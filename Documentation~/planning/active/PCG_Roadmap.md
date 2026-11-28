@@ -1750,3 +1750,10 @@ vegetation — recalibrating vegetation densities for those biomes would change 
 **Relation:** PL-19 (it tests the island rule on the real Drake Passage), PL-16, PL-17.  
 **Status:** idea, after v8.
 
+
+### PL-21 — Same seed, before and after: alteration layers (cross-phase; for the colonisation game)
+**Date:** 2026-11-28  
+**Idea (Claudio: «sí o sí», must-have):** from one seed, generate the world as it was (*before*) and derive the *after* by applying **alteration layers** on top of the unchanged base layers: deforestation, mines (the primordial-serpent scales), settlements and missions, straightened or dammed rivers, roads, burnt or abandoned villages. The base terrain stays identical, so every place stays recognisable and the player sees what was done to it (the *Ocarina of Time* time-skip effect).  
+**Notes to decide later:** whether alterations are deterministic layers with their own sub-seed and an intensity/time parameter (allowing several stages: 1, 7, 20 years), or events written by the game; what they modify (biome, vegetation, hydrology, POIs, region names) and in what order relative to the existing layers; whether they feed back (felling the forest that makes rain → drought, as in «La isla que se seca»).  
+**Relation:** Phase L / PL-14 (the age field: where the river wants to be vs. where it is forced), Phase M2 (vegetation), Phase N (sites/POIs), Phase W (zoom-in: the altered local map). Origin: `../../research/2026-11-capturas.md` (2026-11-28); game side in `videojuego-colonizacion/historia/2026-11-capturas.md`.  
+**Status:** idea; no phase assigned. Not before the ALWTTT demo / current NoiseLab order.

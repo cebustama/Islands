@@ -2,6 +2,14 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-11-28 · Same seed, before and after: alteration layers
+- **Type and origin:** video, Schaffrillas Productions, «Ocarina of Time – 20 Years of Perfection» (2018), https://youtu.be/NUZKGjXl3eo, min. 6:12–7:31. Main entry (in Spanish) in [`videojuego-colonizacion/historia/2026-11-capturas.md`](../../../videojuego-colonizacion/historia/2026-11-capturas.md).
+- **What Claudio said:** «la semilla con capas de alteración (si o si me gustaría tenerlo)».
+- **What it is:** a fan retrospective. Its key point for Islands, quoting Matthew Matosis, is that the 7-year time skip works because the player has the *before* in mind when they see the *after*: every place is recognisable, and every one has been changed in its own way.
+- 💡 agent · **Use here:** generate the island once from a seed (the *before*), then derive the *after* from the same seed plus **alteration layers** on top of the base layers: deforestation, mines, settlements, straightened or dammed rivers, roads, burnt or abandoned villages. The base terrain stays identical, so every place stays recognisable. Recorded as **PL-21** in [`PCG_Roadmap.md`](../planning/active/PCG_Roadmap.md).
+- **Relation:** the Hydrology age field (meanders the colonisers straighten, `2026-11-17-meanders-deltas-hydrology.md`), «La isla que se seca» in `_comun/conexiones.md` (2026-11-01).
+- **Status:** seed; a must-have for Claudio.
+
 ## 2026-11-27 · Bethesda: generate, then hand-retouch for two years (Noclip)
 - **Type and origin:** video, Noclip, «La historia de Bethesda Game Studios» (2018, 88 min, Spanish dub), https://youtu.be/QKn9yiLVlMM. Transcript read in full.
 - **What Claudio said:** «perfecto. guarda todo cómo propones.»
