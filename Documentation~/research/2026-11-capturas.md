@@ -2,6 +2,27 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-11-28 · Streaming a semi-procedural city (*Marvel's Spider-Man* tech postmortem)
+- **Type and origin:** video, GDC 2019, «Marvel's Spider-Man: A Technical Postmortem», Elan Ruskin (Insomniac Games), https://youtu.be/KDhKyIZd3O8 (63 min). Full transcript read.
+- **What Claudio said:** «Genial, guarda todo lo que propones».
+- **What it is:** how Insomniac fitted a ~5.5 km Manhattan onto one Blu-ray at 30 fps on PS4.
+- **In plain terms:**
+  - **Procedural, then hand-edited, then back (10:22–14:15):** Houdini built streets, ground and 8,300 buildings; artists edited by hand in the level editor, and the edits went back into Houdini to regenerate traversal markup (swing points, ledges). It worked because everything was JSON prefabs. Regenerating the city took most of a day (ground ~7 h, each overlay ~40 min).
+  - **Zones as the atom of streaming (10:46, 15:02):** districts → neighbourhoods → tiles (~128 m) → zones (a list of objects plus their assets). Each tile stacks overlays: art, gameplay, time of day / plot stage (the hot-dog cart by day, by night, post-apocalyptic, 16:05), traffic (one global zone, <1 MB).
+  - **Streaming budget (17:20–21:25):** ~9 tiles loaded; at 32 m/s only the 3 ahead matter, ~1.3 s each → 20 MB per tile. **Delay-load detail:** middle texture mips and storefront interiors arrive only when the player slows down («when you're going really fast everything is blurry»).
+  - **Disk vs speed (23:06–29:40):** asset duplication for seek-free reads cost ~10 GB; they un-duplicated big assets and anything used in >400 places. Delta-encoding the index buffers saved ~5 GB with LZ4. Light grids skip empty sky.
+  - **Distance (30:42–36:42):** one low-res zone for the whole city (~195 MB); «impostors» = decimated meshes with a cube-map texture, no UVs or normals; **hibernates**: 600,000 water towers, AC units and fire escapes at 40 bytes each (24 MB), block-relative 16-bit offsets, swapped for full instances up close. Reflection probes rendered at runtime, one face per spare frame, 0 bytes on disk.
+  - **Crowds (42:10–45:28):** from 30 full-AI peds to 1,000+; far ones are unanimated «sack people» four pixels tall.
+  - **Morals (48:30):** simple is good; fit the tech to the context; revisit speed/space trade-offs; have fun.
+  - Trivia he states, not checked: 1,200 alleys in the game vs 7 in real Lower Manhattan (13:35).
+- 💡 agent · **Use here:**
+  - Phase W already gives a world grid where each cell parameterises a local map (`2026-11-05-mundo-finito-o-infinito.md`). This talk is the runtime half: local maps as streamed zones, the neighbours loaded, detail delayed until the player stops.
+  - **The round trip is the open problem for Islands:** today there are only per-biome overrides (`BiomeTileOverride`), not hand edits that survive a regeneration. A layer of hand-placed edits stored apart from the seed (JSON, like their prefabs) and re-applied after generation would fit the deterministic pipeline, and pairs with PL-21's alteration layers.
+  - Hibernates and sack people are cheap tricks for the mobile target of `mundo-islas`.
+  - **Caveat:** these solve a 250-person, fixed-disc problem. Moral 2 applies: don't build streaming in Islands before mundo-islas needs it.
+- **Connects with:** [`mundo-islas/ideas/2026-11-capturas.md`](../../../mundo-islas/ideas/2026-11-capturas.md) (mobile, world → cell zoom); photo-mode idea for ALWTTT in [`ALWTTT25/Docs/reference/ideas/2026-11-capturas.md`](../../../ALWTTT25/Docs/reference/ideas/2026-11-capturas.md); PL-21 above (same place at different times).
+- **Status:** seed; reference, not a task.
+
 ## 2026-11-28 · Same seed, before and after: alteration layers
 - **Type and origin:** video, Schaffrillas Productions, «Ocarina of Time – 20 Years of Perfection» (2018), https://youtu.be/NUZKGjXl3eo, min. 6:12–7:31. Main entry (in Spanish) in [`videojuego-colonizacion/historia/2026-11-capturas.md`](../../../videojuego-colonizacion/historia/2026-11-capturas.md).
 - **What Claudio said:** «la semilla con capas de alteración (si o si me gustaría tenerlo)».
