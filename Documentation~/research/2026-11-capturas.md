@@ -2,6 +2,21 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-11-30 · The map answers the objective (*20 Years of RollerCoaster Tycoon*)
+- **Type and origin:** video, Silvarret, «20 Years of RollerCoaster Tycoon - A Retrospective», https://youtu.be/nyQ1g1EUcX4 (20:56, 2019-03-31). Full transcript read.
+- **What Claudio said:** «Perfecto. Guarda todo».
+- **What it is:** a player-expert retrospective of RCT1–3 (a video essay, not a technical source).
+- **In plain terms:**
+  - **Map ↔ objective (12:01–15:14), the core idea:** in RCT1 each map is built for its goal. *Forest Frontier* is small and open for a one-year tutorial; *Rainbow Valley* forbids removing trees or terraforming, but a river guarantees some open space; *Leafy Lake* has little room around the lake, which is the challenge. In RCT2, *Extreme Heights* and *Lucky Lake* give unlimited money, so you just flatten the hills or the lake and the map stops mattering. Counter-example done right: RCT2 *Rainbow Valley* caps build height and gives huge hills for terrain-following coasters.
+  - **Unlock pressure (15:06):** scenarios unlock by playing, and research matters because you start with few rides.
+  - **Management and creativity intertwined (5:41–8:02):** more elaborate coasters rate higher and earn more.
+  - **Degenerate strategy (8:19):** copy-pasting one shuttle loop beats almost every scenario.
+  - **Tech (1:50–3:25):** Chris Sawyer, ~99 % x86 assembly; Simon Foster pre-rendered 3D models to isometric sprites.
+- **Field check (as of 2026-11-30):** ✅ ~99 % assembly, ~1 % C ([Sawyer FAQ](https://chrissawyergames.com/faq3.htm), [Wikipedia](https://en.wikipedia.org/wiki/RollerCoaster_Tycoon_(video_game))); 🔸 release «31 March 1999» → NA 22 Mar, EU 12 Apr 1999 (Wikipedia); ✅ pre-rendered 3D sprites ([Sawyer interview](https://medium.com/atari-club/interview-with-rollercoaster-tycoons-creator-chris-sawyer-684a0efb0f13)); ❓ «8,000 images per coaster type» (not found).
+- 💡 **Possible use here:** a generation rule, not just terrain: **generate the map against a stated objective/constraint** (the river that guarantees space under a no-terraform rule; hills sized to a height cap). And the RCT2 warning: if the player (or a later layer) can flatten everything cheaply, the generated terrain loses meaning, so constraints and terrain must be designed together. The RCT corner-height view is already in `../planning/exploration/NoiseLab_Views_Catalog.md` and `PCG_Roadmap.md`.
+- **Connects with:** ALWTTT (degenerate strategy ↔ BALANCE-1; crowd noise as progress) `../../../ALWTTT25/Docs/reference/ideas/2026-11-capturas.md`; colonization game (outsiders who flatten the land) `../../../videojuego-colonizacion/historia/2026-11-capturas.md`.
+- **Status:** seed
+
 ## 2026-11-28 · Streaming a semi-procedural city (*Marvel's Spider-Man* tech postmortem)
 - **Type and origin:** video, GDC 2019, «Marvel's Spider-Man: A Technical Postmortem», Elan Ruskin (Insomniac Games), https://youtu.be/KDhKyIZd3O8 (63 min). Full transcript read.
 - **What Claudio said:** «Genial, guarda todo lo que propones».
