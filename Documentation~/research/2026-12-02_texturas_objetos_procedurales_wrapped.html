@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pegar una imagen a algo que no tiene piel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<!-- Fuente del wrapped de la captura del 2026-12-02 («How to texture a procedural object», The Art of Code).
+     Las imágenes (img/*.jpg y g/*.jpg) son fotogramas del video: no están en este repo, viven en
+     D:/Projects/_bandeja/capturas/2026-12-02-art-of-code-texturas/wrapped/ y se adjuntan al publicar. -->
+<style>
+/* Baraja horizontal de tarjetas. Mundo visual: el visor negro de Shadertoy, con el rojo, verde y azul de los ejes. */
+:root{
+  --bg:#0e0f11; --surface:#17191d; --surface-2:#21252b; --line:#3a4049;
+  --fg:#f0f1f3; --muted:#a6acb6; --ember:#ff5d5d; --ember-ink:#2a0505; --teal:#6fd28a; --warn:#e8c36a;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#eceef2; --surface:#fafbfc; --surface-2:#dde1e8; --line:#bcc3cf;
+  --fg:#151a23; --muted:#515b6b; --ember:#b23a12; --ember-ink:#fff4f0; --teal:#0f5f80; --warn:#7d5600;
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#eceef2; --surface:#fafbfc; --surface-2:#dde1e8; --line:#bcc3cf;
+  --fg:#151a23; --muted:#515b6b; --ember:#b23a12; --ember-ink:#fff4f0; --teal:#0f5f80; --warn:#7d5600;
+  color-scheme:light; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-family:var(--mono);font-size:12.5px;color:var(--muted);flex:1 1 220px;min-width:0}
+.bar .src a{color:var(--teal)}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 15px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--ember)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted);letter-spacing:0;text-transform:none}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(38px,8vw,66px)}
+h2{font-size:clamp(28px,5.4vw,42px)}
+p{margin:0;max-width:64ch}
+.lead{font-size:1.12em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:64ch}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.games span i{font-style:italic;color:var(--fg)}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0}
+.tag{font:600 11.5px var(--mono);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--teal);color:var(--bg)}
+.tag.idea{background:var(--ember);color:var(--ember-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+.hero > *{min-width:0}
+@media (max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line);background:var(--surface-2)}
+figcaption{font-size:13.5px;color:var(--muted)}
+.case{fill:var(--surface-2);stroke:var(--ember);stroke-width:3}
+.cell{fill:none;stroke:var(--line);stroke-width:1}
+.item{fill:var(--teal);opacity:.85}
+.item.b{fill:var(--ember)}
+.item.c{fill:var(--muted)}
+.item.x{fill:none;stroke:var(--warn);stroke-width:2;stroke-dasharray:4 4;opacity:1}
+.cap{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--ember)}
+a{color:var(--teal)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gal figcaption{font-size:12.5px;line-height:1.35}
+code{font-family:var(--mono);font-size:.92em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="src">The Art of Code (Martijn Steinrucken), «How to texture a procedural object» · 51:00 · hace unos 5 años · <a href="https://youtu.be/VaYyPTw0V84">ver el video</a></div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 13</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+
+    <section class="card">
+      <div class="hero">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="eyebrow">Wrapped de una captura · 2-dic-2026</div>
+          <h1>Pegar una imagen a algo que no tiene piel</h1>
+          <p class="lead">Un tutorial de 51 minutos de The Art of Code: cómo poner una textura sobre un objeto que solo existe como fórmula, sin malla y sin mapa de coordenadas.</p>
+          <p class="note">Transcripción leída entera (subtítulos automáticos en inglés). Es un tutorial en directo sobre Shadertoy, con el código a la vista. No lleva contraste con el campo: enseña técnica estándar, no hace afirmaciones que haya que comprobar.</p>
+          <p class="note">Avanza con las flechas del teclado, los botones o deslizando.</p>
+        </div>
+        <svg viewBox="0 0 300 240" role="img" aria-label="Dibujo: una esfera en el centro y tres cuadrados alrededor, cada uno proyectando su imagen sobre ella desde un eje distinto">
+          <circle class="case" cx="150" cy="118" r="52"/>
+          <rect class="item" x="20" y="92" width="44" height="52" rx="4"/>
+          <rect class="item b" x="128" y="6" width="44" height="40" rx="4"/>
+          <rect class="item c" x="236" y="92" width="44" height="52" rx="4"/>
+          <path class="cell" d="M64 118 H98 M150 46 V66 M236 118 H202"/>
+          <text class="cap" x="42" y="162">eje X</text>
+          <text class="cap" x="150" y="62">eje Y</text>
+          <text class="cap" x="258" y="162">eje Z</text>
+          <text class="cap" x="150" y="196">tres proyecciones, mezcladas</text>
+          <text class="cap" x="150" y="214">según hacia dónde mira la superficie</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 1 <span class="min">2:17–5:40</span></div>
+      <h2>Una textura se lee con dos números</h2>
+      <p class="lead">Pedirle un color a una imagen es darle una posición dentro de ella: dos números, de 0 a 1. A ese par se le llama coordenada UV.</p>
+      <ul>
+        <li>(0, 0) es la esquina inferior izquierda de la imagen y (1, 1) la superior derecha.</li>
+        <li>Para verlas, se pintan como color: U en el rojo, V en el verde. Negro abajo a la izquierda, amarillo arriba a la derecha.</li>
+        <li>La imagen devuelve cuatro valores (rojo, verde, azul y transparencia). Si solo quieres color, te quedas con tres.</li>
+        <li>El resto del video es una sola pregunta: de dónde saco esos dos números para cada punto de un objeto en 3D.</li>
+      </ul>
+      <figure><img src="img/0530.jpg" alt="Shadertoy: a la izquierda, un degradado de negro a rojo en horizontal y a verde en vertical, amarillo en la esquina; a la derecha, el código" loading="lazy"><figcaption>5:30 · Las coordenadas UV pintadas como color.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya lo usas</span><strong>Web, escenas en WebGL.</strong> Tus explainers Warp Bubble y Mandelbrot ya se pintan con shaders, píxel a píxel. Esta captura es el paso siguiente: en vez de calcular el color, leerlo de una imagen.</p>
+        <p class="note">Fuente: web/claudiobustamante-site/Documentation~/CURRENT_STATE.md (escenas de Labs, 2026-10-24).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 2 <span class="min">5:49–9:10 · 41:38–43:10</span></div>
+      <h2>Fuera del borde: repetir o estirar</h2>
+      <p class="lead">Si pides una posición fuera del rango 0–1, la textura tiene que decidir qué devolver. Hay dos respuestas.</p>
+      <ul>
+        <li><strong>Repetir:</strong> se queda con la parte decimal. Pedir 2,5 es pedir 0,5. Multiplicar las UV por 2 da cuatro copias; por menos de 1, acerca.</li>
+        <li><strong>Estirar el borde</strong> (<em>clamp</em>): todo lo que se pasa devuelve la última fila o columna. Sirve para un dibujo suelto con fondo transparente, que no quieres ver repetido.</li>
+        <li>Sumar el tiempo a U hace que la imagen se desplace. Con «repetir» da la vuelta sin fin; con «estirar», sale y no vuelve.</li>
+        <li>«Repetir» se puede hacer a mano: quedarse con la parte decimal antes de leer.</li>
+      </ul>
+      <p class="note">El video insiste (6:43–7:24) en que nada de esto es propio de Shadertoy: vale casi igual en Unity, Unreal o cualquier motor.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya es tu regla</span><strong>Islands, el planeta cerrado.</strong> Tu mundo da la vuelta este–oeste (un cilindro de 32 vistas) y mediste la costura. Es «repetir» en un solo eje: la misma idea, aplicada al ruido en vez de a una imagen.</p>
+        <p class="note">Fuente: Islands/Documentation~/planning/active/NoiseLab_Migration_Matrix.md (R6, <code>SampleCylinder</code>) y changelog-ssot.md («planet seam max |Δ| 1.85e-5»).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 3 <span class="min">10:23–15:20 · 41:09–41:31</span></div>
+      <h2>Cuando la imagen no tiene bastantes píxeles</h2>
+      <p class="lead">Si acercas mucho, hay más píxeles en pantalla que en la textura. El filtro decide cómo se rellenan los que faltan.</p>
+      <ul>
+        <li><strong>El más cercano</strong> (<em>nearest</em>): cada píxel copia el color del punto de textura más próximo. Sale en bloques. Es lo correcto para pixel art.</li>
+        <li><strong>Lineal</strong> (en Unity, «bilineal»): mezcla con los vecinos según la distancia. Más suave; a veces deja pequeñas cruces porque la mezcla es recta, no curva.</li>
+        <li><strong>Mipmap:</strong> copias reducidas de la misma textura, que se eligen solas según lo pequeña que se vea. Arregla el caso contrario: una textura muy alejada que hierve. El video lo deja para otro día.</li>
+      </ul>
+      <figure><img src="img/1040.jpg" alt="Shadertoy: una imagen muy ampliada, en bloques grandes de color, con el filtro en «nearest»" loading="lazy"><figcaption>10:40 · Muy ampliada y con el filtro «nearest»: cada bloque es un punto de la textura.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya lo cuidas</span><strong>Web, sprites de Flora y Fauna.</strong> Tus sprites se dibujan a 16 y 32 px y se enseñan ampliados. Para que sigan nítidos hace falta «el más cercano»; con lineal se emborronan.</p>
+        <p class="note">Fuente: web/claudiobustamante-site/Documentation~/reference/lab-ui-lessons.md (estilos de 16 y 32 px). No comprobé qué filtro usa cada lab.</p>
+        <p><span class="tag idea">Propuesta</span><strong>ALWTTT.</strong> La misma pregunta vale para cualquier arte que se escale en Unity: el modo de filtro es un ajuste de cada textura al importarla.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 4 <span class="min">15:37–19:15</span></div>
+      <h2>De tres números a dos: proyectar</h2>
+      <p class="lead">Un punto del objeto tiene tres coordenadas y la textura pide dos. Hay infinitas formas de pasar de tres a dos; la más simple es tirar una.</p>
+      <ul>
+        <li>Quedarse con X e Y es proyectar la imagen de frente, como un proyector de diapositivas.</li>
+        <li>En la cara que mira al proyector se ve bien. En las caras de lado, la imagen se estira en rayas.</li>
+        <li>El cubo va de −1 a 1, así que salen cuatro copias. Se multiplica por 0,5 y se suma 0,5 para dejarlo en 0–1: una sola imagen, centrada.</li>
+        <li>Con (Y, Z) se arregla otra cara; con (X, Z), la de arriba.</li>
+      </ul>
+      <p class="note">Ese «por 0,5 más 0,5» aparece una y otra vez en el video. Es el modo de pasar cualquier rango centrado en cero al rango 0–1.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>Islands.</strong> Tu mapa es justo una proyección desde arriba (X, Z). Funciona mientras el terreno sea casi plano. En un acantilado, lo que pintes desde arriba se estiraría en rayas, igual que en los lados del cubo.</p>
+        <p class="note">Lectura del agente. No encontré en los planes de Islands una vista 3D con paredes texturizadas.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 5 <span class="min">19:22–24:20</span></div>
+      <h2>La superficie dice qué proyección le toca</h2>
+      <p class="lead">Se hacen las tres proyecciones y se elige con la normal: la flecha que sale perpendicular a la superficie en cada punto.</p>
+      <ul>
+        <li>Pintada como color, la normal de un cubo da una cara roja (mira a X), una verde (a Y) y una azul (a Z).</li>
+        <li>Las caras contrarias saldrían en negro, porque los números negativos se pintan negros. Se toma el valor absoluto.</li>
+        <li>Cada proyección se multiplica por la componente de la normal del eje que <strong>no</strong> usa. La que proyecta en (X, Y) se multiplica por Z.</li>
+        <li>Sumadas las tres, cada cara recibe solo su proyección buena.</li>
+      </ul>
+      <figure><img src="img/2200.jpg" alt="Shadertoy: un cubo con una cara roja, una verde y una azul; al lado, el código con tres lecturas de textura" loading="lazy"><figcaption>22:00 · La normal del cubo pintada como color: cada cara sabe hacia qué eje mira.</figcaption></figure>
+      <figure><img src="img/2425.jpg" alt="Shadertoy: un cubo con la misma foto de una calle en sus tres caras visibles, sin estirar" loading="lazy"><figcaption>24:25 · El cubo con las tres proyecciones sumadas.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Conexión fuerte</span><strong>Cómo funcionan las cosas.</strong> Pintar un dato como color para entenderlo (las UV, la normal) es el método de todo el video, y es el de tus labs: enseñar lo que el generador sigue por dentro.</p>
+        <p class="note">Fuente: lab-ui-lessons.md, punto 7 («Show the design intent over the result»).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 6 <span class="min">24:28–28:07</span></div>
+      <h2>Si el objeto se mueve, la textura se mueve con él</h2>
+      <p class="lead">Al girar el cubo, la textura se queda quieta en el espacio y el cubo resbala por dentro de ella.</p>
+      <ul>
+        <li>La causa: el objeto se dibuja con el punto girado, pero las UV se calculan con el punto sin girar.</li>
+        <li>El arreglo: aplicar la misma transformación en los dos sitios.</li>
+        <li>El arreglo bueno: una sola función <code>Transform</code> que se llama desde los dos. Así, girar, doblar o deformar se cambia en un único lugar.</li>
+      </ul>
+      <p class="note">«Si tienes código duplicado, nunca es bueno» (27:06). El propio video tropieza aquí en directo: primero pone el giro en el sitio equivocado y lo mueve.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya es tu regla</span><strong>Islands y la web.</strong> Es la misma disciplina que pides al código PCG: funciones puras y un solo sitio para cada transformación, para que el port a C# no se desincronice.</p>
+        <p class="note">Fuente: web/claudiobustamante-site/CLAUDE.md («PCG code must port to C#: pure, flat data, no dependencies»).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 7 <span class="min">28:16–33:50</span></div>
+      <h2>Triplanar: tres proyecciones mezcladas</h2>
+      <p class="lead">Lo que se hizo con el cubo tiene nombre, mapeo triplanar, y donde de verdad sirve es en formas orgánicas: una roca, una rama.</p>
+      <ul>
+        <li>En una esfera la normal cambia poco a poco, así que las tres proyecciones se funden solas.</li>
+        <li>Ventaja principal: no tiene polos ni puntos donde la textura se pellizque, y no hay que diseñar ningún mapa de coordenadas.</li>
+        <li>La transición se hace más brusca elevando la normal a una potencia (2, 10, 20): los valores cercanos a 1 se quedan y los pequeños se hunden.</li>
+        <li>Al hacerlo, los bordes se oscurecen, porque los tres pesos ya no suman 1. Se arregla dividiendo por su suma.</li>
+        <li>Más tarde admite el coste (44:35–44:55): con la transición brusca se ven las juntas; con potencia 2 se disimulan.</li>
+      </ul>
+      <figure><img src="img/3030.jpg" alt="Shadertoy: una esfera con un degradado suave entre azul, rojo y verde" loading="lazy"><figcaption>30:30 · Los pesos de la mezcla sobre la esfera: cada color es una de las tres proyecciones.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>Islands, terreno generado.</strong> El triplanar es la técnica habitual para terreno procedural, justo porque el terreno generado no trae mapa de coordenadas. Si Islands llega a tener paredes, cuevas o acantilados en 3D, es la respuesta por defecto.</p>
+        <p><span class="tag idea">Propuesta</span><strong>Ruido en vez de imagen.</strong> Con Islands.Noise hay un atajo que el video no menciona: el ruido se puede evaluar directamente en el punto 3D, sin proyectar nada. El triplanar hace falta cuando la textura es una imagen.</p>
+        <p class="note">Las dos son lecturas del agente, sin comprobar en el código de Islands.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 8 <span class="min">34:27–41:05</span></div>
+      <h2>Alrededor: coordenadas polares, y sus polos</h2>
+      <p class="lead">Para una banda de dibujos que rodee la esfera, el triplanar no vale. «Cuando hables de <em>alrededor</em> de algo, piensa en coordenadas polares.»</p>
+      <ul>
+        <li>U es el ángulo alrededor del eje vertical (arcotangente de X y Z); V es la altura.</li>
+        <li>El ángulo va de −π a π: se divide por 2π y se suma 0,5. La altura va de −1,5 a 1,5: se divide por 3 y se suma 0,5.</li>
+        <li>El precio: aparecen <strong>polos</strong>, dos puntos donde toda la textura se junta. Hay que esconderlos.</li>
+        <li>Se esconden apagando el dibujo cerca de arriba y de abajo con una transición suave (<code>smoothstep</code>) sobre la altura. El valor absoluto hace que valga para los dos lados.</li>
+        <li>El dibujo se superpone al fondo usando su transparencia como peso de la mezcla.</li>
+      </ul>
+      <figure><img src="img/3735.jpg" alt="Shadertoy: una esfera con tiras rosas repetidas que se juntan y deforman hacia arriba y hacia abajo" loading="lazy"><figcaption>37:35 · Primer intento: la textura se pellizca hacia los polos.</figcaption></figure>
+      <figure><img src="img/4110.jpg" alt="Shadertoy: una esfera de textura rocosa con una banda de gatos pixelados alrededor del ecuador" loading="lazy"><figcaption>41:10 · La banda, ya ajustada y apagada cerca de los polos.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya decidido</span><strong>Islands, el planeta.</strong> Tu planeta es un cilindro, no una esfera: da la vuelta este–oeste y los polos quedan a ±8 vistas del ecuador. Esquiva este problema por diseño, igual que la banda del video se queda lejos de los polos.</p>
+        <p class="note">Fuente: NoiseLab_Migration_Matrix.md (R6 y C3, <code>LatitudeSpan</code>).</p>
+        <p><span class="tag warn">Aviso</span>Si algún día quieres enseñar ese mundo como globo que gira, vuelves a esta tarjeta: mapa cilíndrico sobre esfera, con los polos pellizcados.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 9 <span class="min">43:19–50:10</span></div>
+      <h2>La textura también puede cambiar la forma</h2>
+      <p class="lead">Hasta aquí la textura solo daba color. Leída dentro del cálculo de la forma, la empuja hacia fuera o hacia dentro: es el desplazamiento.</p>
+      <ul>
+        <li>Primero, sin textura: sumar una onda a la distancia hace ondular la esfera.</li>
+        <li>Con textura: se lee un solo canal (el rojo) y se suma a la distancia. Sale del revés, hacia dentro; había que restar.</li>
+        <li>Hace falta una textura pensada para eso. Una foto normal tiene demasiado detalle fino y da un resultado erizado. El «coco peludo» del final es ese fallo, que quizá sirva para pelo.</li>
+        <li>En los polos se apaga con la misma transición suave que en la tarjeta anterior.</li>
+        <li>Si al girar aparecen huecos, el trazador está dando pasos demasiado largos: se acorta el paso.</li>
+      </ul>
+      <figure><img src="img/4810.jpg" alt="Shadertoy: una esfera abultada como un montón de piedras, con un gato pixelado deformado sobre el relieve" loading="lazy"><figcaption>48:10 · La esfera desplazada con una textura de piedras.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya lo haces</span><strong>Islands.</strong> Tu mapa de alturas es exactamente esto: un valor por punto que mueve la superficie. La diferencia es que el tuyo sale del ruido y no de una imagen.</p>
+        <p><span class="tag idea">Propuesta</span><strong>Paisajes reactivos al audio.</strong> Un desplazamiento es un número por punto, y ese número puede venir de una señal. Es una vía barata para la idea de que el sonido deforme el terreno.</p>
+        <p class="note">Fuente: _comun/proyectos.md («Paisajes reactivos al audio», idea sin carpeta). La vía es propuesta del agente.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Galería · todos los fotogramas</div>
+      <h2>Los 20, de un vistazo</h2>
+      <p class="note">Cada uno con su minuto y su destino final: 13 guardados en las referencias generales y 7 fuera. Están recortados al resultado y al código (el video muestra al autor en una esquina). Son capturas de un tutorial: valen como apunte técnico, y el código que se lee en ellas es del autor del canal.</p>
+      <div class="gal">
+        <figure><img src="g/0325.jpg" alt="Foto de una calle repetida y deformada en el visor" loading="lazy"><figcaption><strong>3:25</strong> · La textura con las UV equivocadas<br>✗ fuera (sigue en la bandeja)</figcaption></figure>
+        <figure><img src="g/0530.jpg" alt="Degradado rojo y verde" loading="lazy"><figcaption><strong>5:30</strong> · Las UV como color<br>✓ general · PCG · i 3163</figcaption></figure>
+        <figure><img src="g/0605.jpg" alt="Cuatro copias de la foto" loading="lazy"><figcaption><strong>6:05</strong> · Repetir: UV por 2<br>✗ fuera (sigue en la bandeja)</figcaption></figure>
+        <figure><img src="g/0840.jpg" alt="Foto con los bordes estirados en rayas" loading="lazy"><figcaption><strong>8:40</strong> · Estirar el borde (clamp)<br>✓ general · PCG · i 3164</figcaption></figure>
+        <figure><img src="g/1040.jpg" alt="Imagen en bloques grandes" loading="lazy"><figcaption><strong>10:40</strong> · Filtro «nearest»<br>✓ general · PCG · i 3165</figcaption></figure>
+        <figure><img src="g/1245.jpg" alt="La misma imagen, borrosa" loading="lazy"><figcaption><strong>12:45</strong> · Filtro lineal<br>✓ general · PCG · i 3166</figcaption></figure>
+        <figure><img src="g/1505.jpg" alt="Mosaico de copias diminutas" loading="lazy"><figcaption><strong>15:05</strong> · Muy reducida, sin mipmap<br>✗ fuera (sigue en la bandeja)</figcaption></figure>
+        <figure><img src="g/1755.jpg" alt="Cubo con la foto repetida de frente y rayas en el lado" loading="lazy"><figcaption><strong>17:55</strong> · Una proyección: se estira en los lados<br>✓ general · PCG · i 3167</figcaption></figure>
+        <figure><img src="g/1910.jpg" alt="Cubo con la foto bien en una cara" loading="lazy"><figcaption><strong>19:10</strong> · Una cara ajustada a 0–1<br>✗ fuera (sigue en la bandeja)</figcaption></figure>
+        <figure><img src="g/2200.jpg" alt="Cubo rojo, verde y azul" loading="lazy"><figcaption><strong>22:00</strong> · La normal como color<br>✓ general · PCG · i 3168</figcaption></figure>
+        <figure><img src="g/2425.jpg" alt="Cubo con la foto en tres caras" loading="lazy"><figcaption><strong>24:25</strong> · El cubo con tres proyecciones<br>✓ general · PCG · i 3169</figcaption></figure>
+        <figure><img src="g/2935.jpg" alt="Esfera con textura rocosa" loading="lazy"><figcaption><strong>29:35</strong> · Triplanar en una esfera<br>✓ general · PCG · i 3170</figcaption></figure>
+        <figure><img src="g/3030.jpg" alt="Esfera con degradado de tres colores" loading="lazy"><figcaption><strong>30:30</strong> · Pesos de la mezcla, suave<br>✓ general · PCG · i 3171</figcaption></figure>
+        <figure><img src="g/3325.jpg" alt="Esfera con tres zonas de color bien separadas" loading="lazy"><figcaption><strong>33:25</strong> · Pesos de la mezcla, brusca (potencia 10)<br>✓ general · PCG · i 3172</figcaption></figure>
+        <figure><img src="g/3735.jpg" alt="Esfera con tiras rosas pellizcadas" loading="lazy"><figcaption><strong>37:35</strong> · Polares sin ajustar: los polos<br>✓ general · PCG · i 3173</figcaption></figure>
+        <figure><img src="g/4110.jpg" alt="Esfera con banda de gatos" loading="lazy"><figcaption><strong>41:10</strong> · La banda alrededor del ecuador<br>✓ general · PCG · i 3174</figcaption></figure>
+        <figure><img src="g/4135.jpg" alt="Esfera con gatos de bordes nítidos" loading="lazy"><figcaption><strong>41:35</strong> · La banda con filtro «nearest»<br>✗ fuera (sigue en la bandeja)</figcaption></figure>
+        <figure><img src="g/4640.jpg" alt="Esfera con relieve leve" loading="lazy"><figcaption><strong>46:40</strong> · Desplazamiento, primer intento<br>✗ fuera (sigue en la bandeja)</figcaption></figure>
+        <figure><img src="g/4810.jpg" alt="Esfera abultada como piedras" loading="lazy"><figcaption><strong>48:10</strong> · Desplazamiento con textura de piedras<br>✓ general · PCG · i 3175</figcaption></figure>
+        <figure><img src="g/4925.jpg" alt="Bola erizada como pelo" loading="lazy"><figcaption><strong>49:25</strong> · El «coco peludo»: desplazar con una foto normal<br>✗ fuera (sigue en la bandeja)</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Comprobación para Islands y la web</div>
+      <h2>Qué técnica para qué caso</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Quiero…</th><th>Técnica del video</th><th>En tus proyectos</th></tr></thead>
+        <tbody>
+          <tr><td>Textura sobre terreno plano</td><td>Una proyección desde arriba (X, Z)</td><td>Es lo que ya hace el mapa de Islands</td></tr>
+          <tr><td>Textura en paredes y acantilados</td><td>Triplanar, mezclado por la normal</td><td>Sin vista 3D con paredes, que yo haya encontrado</td></tr>
+          <tr><td>Ruido sobre un objeto 3D</td><td>(No lo trata) evaluar el ruido en el punto 3D</td><td>Islands.Noise ya lo permite; sin comprobar</td></tr>
+          <tr><td>Algo que dé la vuelta</td><td>Polares: ángulo y altura</td><td>El planeta cilíndrico ya lo hace con el ruido</td></tr>
+          <tr><td>Pixel art nítido al ampliar</td><td>Filtro «nearest»</td><td>Sprites de Flora y Fauna; sin comprobar el filtro de cada lab</td></tr>
+          <tr><td>Relieve de verdad, no pintado</td><td>Desplazamiento dentro del cálculo de la forma</td><td>El mapa de alturas de Islands</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">La columna de la derecha sale de los documentos de Islands y de la web citados en las tarjetas. No abrí el código de ninguno de los dos.</p>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Antes de aplicarlo</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li>Casi todo lo tuyo es 2D y sale de ruido, no de imágenes. Lo que te llevas son tres ideas (pasar de 3D a 2D, mezclar por la normal, los polos) más que una técnica que vayas a necesitar pronto.</li>
+        <li>El video es de trazado de rayos en Shadertoy. En Unity, con mallas, el triplanar se escribe en el shader del material o en Shader Graph: el concepto es el mismo y el código no.</li>
+        <li>Dos cosas que el video no cuenta y conviene saber (las digo de memoria, sin buscarlas para esta captura): el triplanar lee la textura tres veces por píxel, y el mapeo polar deja una línea fina en la costura cuando se usan mipmaps, porque ahí el ángulo salta de golpe.</li>
+        <li>Es un directo de 51 minutos con tropiezos. Para repasar, este resumen o el código final te ahorran casi todo el metraje.</li>
+      </ul>
+      <div class="yours"><h3>Foco</h3>
+        <p>El foco es ALWTTT, con la prueba cerrada el 11-dic y ECON-3b como siguiente. Islands sigue con PL-16 (lluvia y aridez), que no toca nada de esto. Queda como referencia técnica.</p></div>
+      <div class="yours"><h3>Para profundizar</h3>
+        <p>Del mismo canal, «Ray Marching for Dummies», que el video da por visto (0:49). Los artículos de Inigo Quilez (iquilezles.org) sobre mapeo «biplanar» y sobre funciones de distancia. Y Ben Golus, «Normal Mapping for a Triplanar Shader», la referencia habitual para hacerlo bien en Unity.</p></div>
+    </section>
+
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
