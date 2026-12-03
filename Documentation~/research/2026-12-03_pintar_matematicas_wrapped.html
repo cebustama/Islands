@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pintar con fórmulas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<!-- Fuente del wrapped de la captura del 2026-12-03 («Learn to Paint with Mathematics», Inigo Quilez, ~2014).
+     Las imágenes (img/*.jpg, g/*.jpg) son fotogramas del video: no están en este repo, viven en
+     D:\Projects\_bandeja\capturas\2026-12-03-quilez-pintar-matematicas\wrapped\ y se adjuntan al publicar. -->
+<style>
+/* VOICE: un pintor que usa fórmulas en vez de pinceles, explicado a alguien curioso.
+   IDEA: la palmera al atardecer del video, construida pieza a pieza.
+   PICTURE: la copa como estrella polar (coseno sobre el ángulo), el tronco y el cielo en degradado.
+   COLOUR and TYPE: noche de atardecer (marrón profundo), naranja y amarillo del cielo como acentos; Fraunces + Source Sans 3.
+   LAYOUT: baraja horizontal de tarjetas, una idea por tarjeta. */
+:root{
+  --bg:#170d08; --surface:#22140c; --surface-2:#2f1c11; --line:#4c3020;
+  --fg:#f6ebe1; --muted:#c3a892; --acc:#ffae4a; --acc-ink:#2a1300; --teal:#8fd6c8; --warn:#ff8a6a;
+  --sky1:#ffd25e; --sky2:#ff6a1a;
+  --display:"Fraunces",Georgia,serif;
+  --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#f6ede4; --surface:#fffaf5; --surface-2:#f0e0d0; --line:#dcc3ab;
+  --fg:#2a170c; --muted:#7a5a44; --acc:#a85200; --acc-ink:#fff6ea; --teal:#0f6b5c; --warn:#a33a1c;
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#f6ede4; --surface:#fffaf5; --surface-2:#f0e0d0; --line:#dcc3ab;
+  --fg:#2a170c; --muted:#7a5a44; --acc:#a85200; --acc-ink:#fff6ea; --teal:#0f6b5c; --warn:#a33a1c;
+  color-scheme:light; }
+
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0;overflow-x:clip}
+.wrap{max-width:880px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-size:14px;color:var(--muted);flex:1 1 240px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 16px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;min-width:44px;min-height:44px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--acc)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible,.deck:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--acc);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted);font-weight:400;font-family:var(--mono);font-size:13px}
+h1,h2{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,60px)}
+h2{font-size:clamp(28px,5.4vw,40px)}
+p{margin:0;max-width:66ch}
+.lead{font-size:1.1em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:66ch}
+code,.f{font-family:var(--mono);font-size:.88em}
+.f{display:block;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow-x:auto;white-space:pre}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 15px var(--body);color:var(--teal);margin:0}
+.tag{font:600 12px var(--mono);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--teal);color:var(--bg)}
+.tag.idea{background:var(--acc);color:var(--acc-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center}
+@media (max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line);background:var(--surface-2)}
+figcaption{font-size:13.5px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px var(--body);color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--acc)}
+a{color:var(--teal)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gal figcaption{font-size:12.5px;line-height:1.35}
+.gal .out img{opacity:.55}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Inigo Quilez, «Learn to Paint with Mathematics» · YouTube, hacia 2014 · 24:01 · <a href="https://youtu.be/0ifChJ0nJfM">ver el video</a> · <a href="https://www.shadertoy.com/view/XssSRX">el código en Shadertoy</a></div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 14</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+
+    <section class="card">
+      <div class="hero">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="eyebrow">Wrapped de una captura · 3-dic-2026</div>
+          <h1>Pintar con fórmulas</h1>
+          <p class="lead">Inigo Quilez, cofundador de Shadertoy, pinta en directo una palmera al atardecer con unas 16 líneas de código. Cada pincel es una función: distancia, umbral, coseno, exponencial, raíz.</p>
+          <p class="note">Transcripción leída entera (subtítulos automáticos en inglés; la pista en español solo cubre los cinco primeros minutos). Avanza con las flechas del teclado, los botones o deslizando.</p>
+        </div>
+        <svg viewBox="0 0 260 200" role="img" aria-label="Dibujo: palmera negra cuya copa es una estrella de diez puntas hecha con un coseno, sobre un cielo naranja y amarillo">
+          <defs><linearGradient id="sky" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="var(--sky2)"/><stop offset=".55" stop-color="#ffa53a"/><stop offset="1" stop-color="var(--sky1)"/></linearGradient></defs>
+          <rect x="0" y="0" width="260" height="200" rx="10" fill="url(#sky)"/>
+          <path d="M0 196 Q40 170 90 176 T260 190 V200 H0Z" fill="#120804"/>
+          <path d="M60 182 C70 150 88 120 108 84 L116 88 C98 122 80 154 74 182Z" fill="#120804"/>
+          <path id="crown" fill="#120804" d="M175.0,78.0 L172.1,74.9 L164.2,72.5 L153.5,71.4 L142.8,71.5 L135.0,71.8 L132.0,71.5 L134.2,69.5 L140.8,65.2 L149.4,58.9 L157.5,51.8 L162.5,45.2 L163.0,41.0 L158.8,40.1 L151.0,42.9 L141.7,48.3 L133.1,54.6 L127.0,59.5 L124.3,61.0 L125.0,58.0 L127.7,50.7 L131.1,40.6 L133.4,30.0 L133.6,21.8 L131.5,18.1 L127.6,19.9 L122.9,26.6 L118.6,36.5 L115.3,46.7 L113.2,54.2 L112.0,57.0 L110.8,54.2 L108.7,46.7 L105.4,36.5 L101.1,26.6 L96.4,19.9 L92.5,18.1 L90.4,21.8 L90.6,30.0 L92.9,40.6 L96.2,50.7 L99.0,58.0 L99.7,61.0 L97.0,59.5 L90.9,54.6 L82.3,48.3 L73.0,42.9 L65.2,40.1 L61.0,41.0 L61.5,45.2 L66.5,51.8 L74.6,58.9 L83.2,65.2 L89.8,69.5 L92.0,71.5 L89.0,71.8 L81.2,71.5 L70.5,71.4 L59.8,72.5 L51.9,74.9 L49.0,78.0 L51.9,81.1 L59.8,83.5 L70.5,84.6 L81.2,84.5 L89.0,84.2 L92.0,84.5 L89.8,86.5 L83.2,90.8 L74.6,97.1 L66.5,104.2 L61.5,110.8 L61.0,115.0 L65.2,115.9 L73.0,113.1 L82.3,107.7 L90.9,101.4 L97.0,96.5 L99.7,95.0 L99.0,98.0 L96.3,105.3 L92.9,115.4 L90.6,126.0 L90.4,134.2 L92.5,137.9 L96.4,136.1 L101.1,129.4 L105.4,119.5 L108.7,109.3 L110.8,101.8 L112.0,99.0 L113.2,101.8 L115.3,109.3 L118.6,119.5 L122.9,129.4 L127.6,136.1 L131.5,137.9 L133.6,134.2 L133.4,126.0 L131.1,115.4 L127.7,105.3 L125.0,98.0 L124.3,95.0 L127.0,96.5 L133.1,101.4 L141.7,107.7 L151.0,113.1 L158.8,115.9 L163.0,115.0 L162.5,110.8 L157.5,104.3 L149.4,97.1 L140.8,90.8 L134.2,86.5 L132.0,84.5 L135.0,84.2 L142.8,84.5 L153.5,84.6 L164.2,83.5 L172.1,81.1Z"/>
+          <text x="130" y="20" text-anchor="middle" style="font:600 10px var(--mono);fill:#3a1a06">r = 0.2 + 0.1·cos(10·θ)</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">La pregunta <span class="min">0:33–3:18</span></div>
+      <h2>¿Para qué, si existe Photoshop?</h2>
+      <p class="lead">Normalmente se pinta con herramientas (Photoshop, 3ds Max, Maya) y las matemáticas quedan escondidas. Aquí se le habla al ordenador directamente: una función decide el color de cada uno del millón de píxeles.</p>
+      <ul>
+        <li><strong>El color son tres números</strong> (2:49): rojo, verde y azul, de 0 a 1. Rojo más verde da amarillo.</li>
+        <li><strong>Todo pasa en vivo</strong> (1:55): escribe, compila con un atajo y la imagen cambia. Por eso se puede «jugar».</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>Ya trajiste este canal de ideas.</strong> La captura de ayer (The Art of Code, texturas) es Shadertoy también; esta es la base que la precede.</p>
+        <p class="note">Fuente: Islands/Documentation~/research/2026-12-capturas.md (2026-12-02).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Pincel 1: distancia <span class="min">3:57–5:20</span></div>
+      <h2>Degradado desde un punto</h2>
+      <p class="lead">El patrón más simple es un degradado: multiplicar el color por la coordenada <code>x</code> del píxel (0 a la izquierda, 1 a la derecha). Más útil: usar la <strong>distancia</strong> de cada píxel al centro. Cerca, oscuro; lejos, el color.</p>
+      <figure><img src="img/distancia.jpg" alt="Fondo naranja que se oscurece hacia un punto negro en el centro" loading="lazy"><figcaption>La distancia al centro como degradado (4:56).</figcaption></figure>
+      <p>Guarda «el píxel respecto al centro» en una variable, <code>q</code>. Será su sistema de coordenadas: mover <code>q</code> moverá todo el dibujo (15:50).</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya está</span><strong>Islands, forma de isla Elipse.</strong> Es exactamente esto: una caída radial suavizada y un domain warp encima. Es la forma por defecto.</p>
+        <p class="note">Fuente: Islands/Runtime/PCG/Layout/Maps/IslandShapeMode.cs (<code>Ellipse = 0</code>).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Pincel 2: umbral <span class="min">5:28–6:55</span></div>
+      <h2>smoothstep recorta</h2>
+      <p class="lead">Con dos radios, <code>smoothstep(0.1, 0.2, d)</code> deja negro lo que está a menos de 0,1, el color lo que está a más de 0,2, y una transición suave en medio. Del degradado sale un círculo.</p>
+      <figure><img src="img/circulo.jpg" alt="Óvalo negro de borde suave sobre fondo naranja" loading="lazy"><figcaption>El círculo (se ve ovalado porque la pantalla no es cuadrada) (6:40).</figcaption></figure>
+      <p>Acercar los dos radios afila el borde; separarlos lo difumina. Es la herramienta de «seleccionar» de esta forma de pintar.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya está</span><strong>La palma de Flora Lab.</strong> <code>jubaea.js</code> usa <code>smoothstep</code> para que la palma crezca con la edad sin saltos: altura, grosor, largo de las hojas.</p>
+        <p class="note">Fuente: web/claudiobustamante-site/src/scripts/flora/jubaea.js (líneas 34–42).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Pincel 3: coseno <span class="min">7:00–10:40</span></div>
+      <h2>El radio sube y baja</h2>
+      <p class="lead">El coseno sube y baja para siempre entre −1 y 1, con un ciclo cada 2π (unos 6,28). Si el radio del círculo suma un coseno del <strong>ángulo</strong> alrededor del centro, el borde ondula: sale una estrella.</p>
+      <span class="f">r = 0.2 + 0.1 · cos(10 · ángulo)</span>
+      <div class="two">
+        <figure><img src="img/estrella10.jpg" alt="Estrella negra de diez puntas sobre naranja" loading="lazy"><figcaption>Amplitud 0,1, frecuencia 10: diez puntas entre radio 0,1 y 0,3 (8:40).</figcaption></figure>
+        <figure><img src="img/estrella26.jpg" alt="Estrella negra de unas veinticinco puntas finas" loading="lazy"><figcaption>Más frecuencia, más puntas (9:45).</figcaption></figure>
+      </div>
+      <p>La <strong>amplitud</strong> decide el tamaño de las puntas; la <strong>frecuencia</strong>, cuántas. El ángulo de cada píxel sale de una arcotangente (9:50).</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Conexión fuerte</span><strong>Islands ya lo tiene apuntado.</strong> El enum de formas de isla deja reservado un modo futuro <code>PolarCoords</code>: «estrella, mancha, polígono», cada una una función (ángulo, radio) → máscara, con perillas nuevas de número de puntas y radios. Esta tarjeta es ese modo.</p>
+        <p class="note">Fuente: Islands/Runtime/PCG/Layout/Maps/IslandShapeMode.cs (comentario «Future: PolarCoords = 4»).</p>
+        <p><span class="tag idea">Propuesta</span>Sumar dos o tres cosenos con frecuencias y fases sacadas de la semilla da una costa con penínsulas y bahías, determinista y barata. El domain warp que ya existe la rompería para que no parezca una flor.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Jugar <span class="min">10:40–12:40</span></div>
+      <h2>Probar sin saber qué pasará</h2>
+      <p class="lead">Con el tiempo aprendes qué expresión hace qué cosa: se arma una caja de herramientas. Pero también conviene probar al azar, «como aprenden los niños». Así descubrió que sumar <code>x</code> dentro del coseno <strong>dobla</strong> las puntas (11:40).</p>
+      <figure><img src="img/dobladas.jpg" alt="Estrella cuyas puntas superiores se doblan hacia los lados, como hojas de palmera" loading="lazy"><figcaption>Las puntas se doblan y la estrella parece la copa de una palmera (12:05).</figcaption></figure>
+      <p>Y de ahí la idea del dibujo entero: «esto parece una palmera, hagamos una palmera».</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>Tu forma de trabajar en los Labs.</strong> La puerta estética de la web es lo mismo: probar variantes y elegir con el ojo (la copa Corazón de la araucaria salió así).</p>
+        <p class="note">Fuente: web/claudiobustamante-site/Documentation~/CURRENT_STATE.md (puerta de la araucaria, 2026-10-29).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">El tronco <span class="min">13:00–16:00</span></div>
+      <h2>Una banda y una goma</h2>
+      <p class="lead">El tronco usa solo la distancia <strong>horizontal</strong> al centro, con valor absoluto para que valga a izquierda y derecha. El resultado es una franja vertical infinita.</p>
+      <div class="two">
+        <figure><img src="img/tronco.jpg" alt="Copa de palmera atravesada por una franja negra vertical que sube hasta arriba" loading="lazy"><figcaption>La franja atraviesa la copa (13:50).</figcaption></figure>
+        <figure><img src="img/borrado.jpg" alt="La misma palmera con el tronco cortado por encima de la copa" loading="lazy"><figcaption>Borrado lo que sobra (15:35).</figcaption></figure>
+      </div>
+      <p>Para «borrar» usa otra selección: todo lo que esté más arriba de cierta altura se quita, con un borde duro o suave (14:30). Como <code>q</code> es el sistema de coordenadas de toda la palmera, moverla es cambiar un número.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">Ojo</span><strong>No es cómo dibuja tu palma.</strong> Flora Lab genera la palma como un modelo (segmentos y órganos en 3D) y luego la dibuja; aquí la figura es una fórmula por píxel. Son dos escuelas: sirve como estilo de silueta, no para sustituir el generador.</p>
+        <p class="note">Fuente: web/.../CURRENT_STATE.md, Flora Lab («one model, several styles»).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Variación <span class="min">16:20–18:00</span></div>
+      <h2>Ningún tronco es recto</h2>
+      <p class="lead">Un <strong>seno</strong> de baja frecuencia desplaza el tronco hacia un lado: se curva. Un <strong>coseno</strong> de frecuencia alta (120) y amplitud pequeña le da un borde rugoso, «porque en la naturaleza nunca verías ese borde liso».</p>
+      <figure><img src="img/rugoso.jpg" alt="Palmera con el tronco curvado hacia la izquierda y el borde ondulado" loading="lazy"><figcaption>Tronco curvado y rugoso (17:58).</figcaption></figure>
+      <p>Regla que repite: «el coseno es tu amigo cuando quieres variación». Frecuencia baja para la forma, alta para la textura.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">Ojo</span><strong>La palma chilena no se curva así.</strong> Según el MMA su tronco es «recto, columniforme, cilíndrico». La curva de Quilez es de cocotero de playa. Si usas el truco en el Palmar, la curva va en el terreno o en pocas palmas, no en todas.</p>
+        <p class="note">Fuente: web/.../research/2026-10-30-palma-chilena-fuentes.md.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Pincel 4: exponencial <span class="min">18:00–19:40</span></div>
+      <h2>Ojo para lo feo</h2>
+      <p class="lead">Una exponencial empieza baja y sube rápido: sirve para que el tronco se abra al tocar el suelo y se funda con él. Su parámetro, «la atenuación», decide lo suave de esa unión.</p>
+      <figure><img src="img/suelo.jpg" alt="Palmera cuyo tronco se abre en una base que se funde con el suelo negro" loading="lazy"><figcaption>El pie de la palmera y el suelo (19:10).</figcaption></figure>
+      <p>Para elegir el valor dice que no tiene buen ojo, sino <strong>ojo para lo feo</strong>: si evitas lo feo, a la gente le gustará (19:05). Es una afirmación suya, no un método.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>La puerta estética de la web.</strong> Tienes reglas escritas de paleta y composición para decidir entre variantes.</p>
+        <p class="note">Fuente: web/claudiobustamante-site/Documentation~/reference/art-direction.md.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Pincel 5: raíz cuadrada <span class="min">19:40–22:10</span></div>
+      <h2>El atardecer baja al horizonte</h2>
+      <p class="lead">El cielo es un degradado vertical de naranja (abajo) a amarillo (arriba). Para que parezca atardecer, el naranja debe quedar pegado al horizonte. Truco: usar <code>sqrt(y)</code> en vez de <code>y</code>.</p>
+      <figure><img src="img/atardecer.jpg" alt="La palmera final sobre un cielo de amarillo arriba a naranja intenso abajo" loading="lazy"><figcaption>La imagen final (21:56).</figcaption></figure>
+      <p>Entre 0 y 1, la raíz agranda los números (√0,5 ≈ 0,71), así que gana el amarillo. Pero √0 sigue siendo 0: el naranja nunca desaparece del todo del suelo.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya está</span><strong>Atardecer es la paleta de tu palma.</strong> Elegiste «Atardecer» como paleta por defecto en la puerta de la palma.</p>
+        <p class="note">Fuente: web/claudiobustamante-site/src/data/palettes.json (<code>species.jubaea</code>).</p>
+        <p><span class="tag idea">Propuesta</span>Para la vista A del Palmar (panorama por capas, en pausa): el cielo con una curva de raíz o de potencia en el degradado y las palmas en «Hojas anchas» como siluetas contra él.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Síntesis <span class="min">12:40 · 22:20–24:01</span></div>
+      <h2>Unas 20 palabras</h2>
+      <p class="lead">«Hay una traducción directa entre la complejidad del código y la de la imagen» (12:40). Con unas 20 herramientas comunes se puede pintar algo tan complejo como quieras; en cuatro minutos fueron 16 líneas.</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Herramienta</th><th>Para qué la usó</th></tr></thead>
+        <tbody>
+          <tr><td><code>length</code> (distancia)</td><td>degradados radiales, círculos</td></tr>
+          <tr><td><code>smoothstep</code></td><td>umbral: recortar una forma con borde duro o suave</td></tr>
+          <tr><td><code>cos</code>, <code>sin</code></td><td>subir y bajar: puntas, curvatura, rugosidad</td></tr>
+          <tr><td><code>atan</code></td><td>el ángulo alrededor de un punto</td></tr>
+          <tr><td><code>abs</code></td><td>simetría (el tronco)</td></tr>
+          <tr><td><code>exp</code></td><td>curvas que se abren (el pie del tronco)</td></tr>
+          <tr><td><code>sqrt</code></td><td>desplazar una transición (el horizonte)</td></tr>
+          <tr><td><code>mix</code></td><td>mezclar dos colores</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Galería · todos los fotogramas</div>
+      <h2>Los 16, de un vistazo</h2>
+      <p class="note">Guardados el 3-dic-2026: 12 en la colección general (carpeta <code>PCG</code>, i 3188–3199); los 4 marcados «fuera» siguen en la bandeja. Son la imagen de Shadertoy recortada del video, sin el código: 798 × 428 px.</p>
+      <div class="gal">
+        <figure class="out"><img src="g/0305.jpg" alt="Pantalla amarilla lisa" loading="lazy"><figcaption><strong>3:05</strong> · Color constante<br>· fuera</figcaption></figure>
+        <figure class="out"><img src="g/0422.jpg" alt="Degradado horizontal de negro a naranja" loading="lazy"><figcaption><strong>4:22</strong> · Degradado en x<br>· fuera</figcaption></figure>
+        <figure><img src="g/0456.jpg" alt="Degradado radial" loading="lazy"><figcaption><strong>4:56</strong> · Distancia al centro<br>✓ PCG · i 3188</figcaption></figure>
+        <figure><img src="g/0640.jpg" alt="Círculo negro" loading="lazy"><figcaption><strong>6:40</strong> · Círculo con smoothstep<br>✓ PCG · i 3189</figcaption></figure>
+        <figure><img src="g/0840.jpg" alt="Estrella de 10 puntas" loading="lazy"><figcaption><strong>8:40</strong> · Estrella de 10 puntas<br>✓ PCG · i 3190</figcaption></figure>
+        <figure><img src="g/0945.jpg" alt="Estrella de muchas puntas" loading="lazy"><figcaption><strong>9:45</strong> · Más frecuencia<br>✓ PCG · i 3191</figcaption></figure>
+        <figure><img src="g/1205.jpg" alt="Puntas dobladas" loading="lazy"><figcaption><strong>12:05</strong> · Puntas dobladas<br>✓ PCG · i 3192</figcaption></figure>
+        <figure><img src="g/1240.jpg" alt="Copa de palmera" loading="lazy"><figcaption><strong>12:40</strong> · Copa con otra fase<br>✓ PCG · i 3193</figcaption></figure>
+        <figure><img src="g/1350.jpg" alt="Franja vertical" loading="lazy"><figcaption><strong>13:50</strong> · Tronco sin borrar<br>✓ PCG · i 3194</figcaption></figure>
+        <figure><img src="g/1535.jpg" alt="Tronco borrado arriba" loading="lazy"><figcaption><strong>15:35</strong> · Tronco borrado<br>✓ PCG · i 3195</figcaption></figure>
+        <figure class="out"><img src="g/1625.jpg" alt="Palmera movida a la izquierda" loading="lazy"><figcaption><strong>16:25</strong> · Palmera desplazada<br>· fuera (repite)</figcaption></figure>
+        <figure><img src="g/1702.jpg" alt="Tronco curvado" loading="lazy"><figcaption><strong>17:02</strong> · Tronco curvado con seno<br>✓ PCG · i 3196</figcaption></figure>
+        <figure><img src="g/1758.jpg" alt="Tronco rugoso" loading="lazy"><figcaption><strong>17:58</strong> · Tronco rugoso con coseno<br>✓ PCG · i 3197</figcaption></figure>
+        <figure><img src="g/1910.jpg" alt="Pie del tronco" loading="lazy"><figcaption><strong>19:10</strong> · Suelo con exponencial<br>✓ PCG · i 3198</figcaption></figure>
+        <figure class="out"><img src="g/2005.jpg" alt="Cielo en degradado" loading="lazy"><figcaption><strong>20:05</strong> · Cielo en degradado<br>· fuera (casi igual a 21:56)</figcaption></figure>
+        <figure><img src="g/2156.jpg" alt="Imagen final al atardecer" loading="lazy"><figcaption><strong>21:56</strong> · Atardecer con raíz<br>✓ PCG · i 3199</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Comprobación · Islands</div>
+      <h2>Lo que ya hay y lo que falta</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Pieza del video</th><th>Hoy en Islands</th><th>Siguiente paso posible</th></tr></thead>
+        <tbody>
+          <tr><td>Distancia + smoothstep</td><td>Forma <code>Ellipse</code>: caída radial suavizada + domain warp (por defecto)</td><td>Nada</td></tr>
+          <tr><td>Radio con coseno del ángulo</td><td><code>PolarCoords</code> reservado como modo futuro, sin código</td><td>r(θ) = r₀ + Σ aₖ·cos(kθ + φₖ), fases por semilla</td></tr>
+          <tr><td>Fase que depende de la posición</td><td>No hay</td><td>Perilla de «torsión» de la costa</td></tr>
+          <tr><td>Forma sin máscara, solo ruido</td><td>Modo <code>NoShape</code> (continentes por umbral)</td><td>Nada: es la alternativa que ya existe</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">«Hoy» sale de Runtime/PCG/Layout/Maps/IslandShapeMode.cs, leído el 3-dic-2026; no se ha ejecutado nada. La idea de Claudio de usar estas formas como máscaras quedó apuntada como PL-22 en el roadmap (3-dic-2026), sin fase asignada.</p>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Antes de aplicarlo</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li>Es un tutorial de iniciación de hace unos doce años: no trae nada que no esté en cualquier curso de shaders. Su valor es el orden en que lo enseña.</li>
+        <li>Una forma polar r(θ) solo dibuja figuras «estrelladas»: cada rayo desde el centro cruza la costa una sola vez. No hay bahías que se metan más allá de la mitad ni lagos. Para islas de verdad, el ruido (<code>NoShape</code>) o el warp encima siguen siendo necesarios.</li>
+        <li>No usa funciones de distancia con signo (SDF) de verdad, sino umbrales sobre distancias: rápido para pintar, pero no sirve para medir distancias a la costa después.</li>
+      </ul>
+      <div class="yours"><h3>Foco</h3>
+        <p>El foco es ALWTTT, con la prueba cerrada el 11-dic. En Islands lo siguiente es PL-16 (lluvia y aridez); el Palmar de la web está en pausa. Esto va a investigación.</p></div>
+      <div class="yours"><h3>Para profundizar</h3>
+        <p>Del propio Quilez: su artículo de <a href="https://iquilezles.org/articles/functions/">funciones para dar forma</a> y el de <a href="https://iquilezles.org/articles/distfunctions2d/">distancias en 2D</a>; y su video largo «Painting a landscape with mathematics». Patricio Gonzalez Vivo y Jen Lowe, <a href="https://thebookofshaders.com/05/">The Book of Shaders, «Shaping functions»</a>.</p></div>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+{
+  const deck=document.getElementById('deck'), cards=[...deck.children];
+  const prev=document.getElementById('prev'), next=document.getElementById('next');
+  const count=document.getElementById('count'), dots=document.getElementById('dots');
+  let i=0;
+  cards.forEach((c,n)=>{
+    const b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',()=>go(n)); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [...dots.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'));
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    const smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',()=>go(i-1));
+  next.addEventListener('click',()=>go(i+1));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  let t; deck.addEventListener('scroll',()=>{
+    clearTimeout(t); t=setTimeout(()=>{
+      let best=0,d=1e9; cards.forEach((c,n)=>{const x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+}
+</script>
+</body>
+</html>

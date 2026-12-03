@@ -2,6 +2,27 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-03 · Painting with formulas (*Learn to Paint with Mathematics*)
+- **Type and origin:** video, Inigo Quilez, «Learn to Paint with Mathematics» (around 2014), https://youtu.be/0ifChJ0nJfM; code at https://www.shadertoy.com/view/XssSRX. Full transcript read (English auto captions; the Spanish track was incomplete). Wrapped (in Spanish): https://claude.ai/artifact/RP8aL7fTzS9VHHoj85QoPQ (source: [`2026-12-03_pintar_matematicas_wrapped.html`](2026-12-03_pintar_matematicas_wrapped.html)).
+- **What Claudio said:** «Perfecto. Creo que lo que más me interesa sería poder generar este tipo de imágenes con Islands PCG/Noise y luego utilizarlas como un tipo de capara de mask para el resto de la generación. Por ejemplo, para la forma del terreno, de un bioma, etc.» and then «Apuntalo en la fase que considere Masks en NoiseLabs y Web. Lo ideal sería poder ver fácilmente cómo es el mask y luego el resultado final, enteniendo la influencia, tipo vista A/B. Para la web, además, agregaría la opción de subir una imagen desde el equipo y transformarla en una mask, ya sea con escala de grises u otra técnica, y luego aplicarla al mapa.»
+- **What it is:** a live Shadertoy lesson that paints a palm tree at sunset using only per-pixel formulas, no brushes and no geometry. Standard technique, so no field contrast was done.
+- **In plain words:**
+  - **Colour from position** (3:05–4:56): each pixel gets a colour from its coordinates; the distance to a centre gives a radial gradient.
+  - **A threshold makes a shape** (6:40): `smoothstep` on that distance gives a circle with a soft edge.
+  - **Polar stars** (8:40–9:45): make the radius depend on the angle, `r = 0.2 + 0.1·cos(10·θ)`; amplitude is the size of the points, frequency how many.
+  - **Bending** (12:05): adding the coordinate to the cosine's phase curves the points, which turns the star into a palm crown.
+  - **Bands and erasing** (13:50–15:35): `abs(x)` below a width gives a vertical band (the trunk); multiplying masks erases the part inside the crown.
+  - **Deforming the space** (17:02–19:10): a sine on `y` bends the trunk, a high-frequency cosine adds rings, `exp` widens the foot.
+  - **Shaping a gradient** (21:56): `sqrt(y)` pushes the sky's orange towards the horizon. About twenty such tools cover most images.
+- 💡 agent · **Possible use here** (proposals, nothing designed):
+  - **The reserved shape mode.** `IslandShapeMode` reserves `PolarCoords = 4` for star, blob and n-gon shapes (`Runtime/PCG/Layout/Maps/IslandShapeMode.cs`); 8:40–12:05 is exactly that.
+  - **The pieces mostly exist.** Phase C already has `Sdf2D` (circle, box, segment, capsule), `SdfComposeOps` (union, intersect, subtract, smooth variants), `SdfToScalarOps` and `ScalarToMaskOps`. Missing: polar star, bends, a `smoothstep` remap as an operator, and a soft shape input (F2c's `MapShapeInput` is binary).
+- **Claudio's idea, now in the roadmap:** **PL-22** in [`../planning/active/PCG_Roadmap.md`](../planning/active/PCG_Roadmap.md): shape fields as masks for terrain shape and for biasing other fields, with an A/B view (mask alone, final map with the mask's contour, a weight slider, «show difference»); NoiseLab first. Web side: the Islands Lab part «From noise to island», with image upload → mask (`web/claudiobustamante-site/Documentation~/research/2026-12-capturas.md`, 2026-12-03).
+- **Caveats:** polar shapes are star-shaped only (each ray from the centre crosses the edge once): no deep bays or inner lakes unless shapes are combined or warped. Quilez thresholds functions; they are not exact signed distances. The Chilean palm's trunk is straight (MMA), so the bent trunk is not a model for Flora Lab's *Jubaea*.
+- **Visual references:** general catalogue, i 3188–3199 (`../../../referencias-visuales/lotes/2026-12-03-b.md`).
+- **To go deeper:** Quilez's articles on 2D distance functions and on domain warping (iquilezles.org); *The Book of Shaders* (Gonzalez Vivo and Lowe), chapters on shaping functions and shapes.
+- **State:** seed, with PL-22. Not on the current path (PL-16: rain and aridity).
+
 ## 2026-12-03 · Mazes with knobs (*Procedural Level Design in Eldritch*)
 - **Type and origin:** video, David Pittman (Minor Key Games), GDC 2015, «Procedural Level Design in Eldritch», https://youtu.be/BYN0PJOdvzs (50:13). Full transcript read. Wrapped (in Spanish): https://claude.ai/artifact/TMn7emDMmPCnC9LZq8kpkH (source: [`2026-12-02_eldritch_niveles_wrapped.html`](2026-12-02_eldritch_niveles_wrapped.html)).
 - **What Claudio said:** «Perfecto. Guarda todo. Creo que lo interesante sería agregar este sistema a nuestro catálogo ya existentes de sistemas de generación de dungeons o mapas»
