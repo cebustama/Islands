@@ -2,6 +2,17 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-03 · Mazes with knobs (*Procedural Level Design in Eldritch*)
+- **Type and origin:** video, David Pittman (Minor Key Games), GDC 2015, «Procedural Level Design in Eldritch», https://youtu.be/BYN0PJOdvzs (50:13). Full transcript read. Wrapped (in Spanish): https://claude.ai/artifact/TMn7emDMmPCnC9LZq8kpkH (source: [`2026-12-02_eldritch_niveles_wrapped.html`](2026-12-02_eldritch_niveles_wrapped.html)).
+- **What Claudio said:** «Perfecto. Guarda todo. Creo que lo interesante sería agregar este sistema a nuestro catálogo ya existentes de sistemas de generación de dungeons o mapas»
+- **What it is:** a design talk on how Eldritch builds levels: a 3D maze (biased Prim), handbuilt voxel modules with fixed face contracts, then spawners and placement rules. Light contrast only (design talk).
+- **In plain words:** see the catalogue entry, which holds the full reconstruction: [`Games Worldgen/Eldritch Levelgen.md`](Games%20Worldgen/Eldritch%20Levelgen.md). Key points: knock random walls down after Prim for loops (20:40, the biggest win); seed shop and exit before the maze (21:01); 64 → 24 module configurations by rotation, kit sized from 10,000 generated mazes (22:15–28:56); dominant theme with fallback (30:11); loot in dead ends, traps in hallways, enemies at junctions (37:51).
+- **Contrast (2026-12-02):** ✅ Prim yields a spanning tree (no loops). ✅ 24 = 6 horizontal shapes × 4 up/down combinations. ✅ Released 21-Oct-2013, «Very Positive» on Steam. Development time only from the talk.
+- 💡 agent · **Possible use here** (proposals, nothing designed): a maze layout with the two Prim knobs and a knock-down ratio as the cheapest loops before backlog #5; degree-based placement for Phase N via `MaskNeighborOps2D`; the 10,000-seed report as the "report first" step of proposal #3 / Phase P; dominant theme with fallback for PL-21. Details in §F of the catalogue entry.
+- **Visual references:** general catalogue, i 3176–3187 (`../../../referencias-visuales/lotes/2026-12-03.md`).
+- **To go deeper:** Kazemi, «Spelunky Generator Lessons»; Boris the Brave, «Dungeon Generation in Unexplored»; Pittman's Gamasutra postmortem (Jan-2014).
+- **State:** seed, research reference. Not on the current path (PL-16: rain and aridity).
+
 ## 2026-12-02 · Texturing an object that has no UVs (*How to texture a procedural object*)
 - **Type and origin:** video, The Art of Code (Martijn Steinrucken), «How to texture a procedural object», https://youtu.be/VaYyPTw0V84 (51:00, about 5 years old). Full transcript read (auto captions). Wrapped (in Spanish): https://claude.ai/artifact/8HeepgC6TEN4WXEcGFJv1e (source: [`2026-12-02_texturas_objetos_procedurales_wrapped.html`](2026-12-02_texturas_objetos_procedurales_wrapped.html)).
 - **What Claudio said:** «Genial Guarda todo y cerramos esta sesión.»

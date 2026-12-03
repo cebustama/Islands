@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laberintos con perillas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<!-- Fuente del wrapped de la captura del 2026-12-02 («Procedural Level Design in Eldritch», David Pittman, GDC 2015).
+     Las imágenes (img/*.jpg, g/*.jpg) son fotogramas del video: no están en este repo, viven en
+     D:\Projects\_bandeja\capturas\2026-12-02-eldritch-niveles\wrapped\ y se adjuntan al publicar. -->
+<style>
+/* VOICE: un ingeniero enseña su generador a un colega, sin humo.
+   IDEA: una ciudad sumergida de piedra verde (Eldritch, Lovecraft) dibujada como plano de laberinto.
+   PICTURE: el laberinto de la portada, con muros derribados y las salas prescritas en amarillo «región segura».
+   COLOUR and TYPE: piedra verde profunda, amarillo de la región segura como acento; Spectral + Source Sans 3.
+   LAYOUT: baraja horizontal de tarjetas, una idea por tarjeta. */
+:root{
+  --bg:#0d1a17; --surface:#13241f; --surface-2:#1b302a; --line:#2f4a42;
+  --fg:#e7efe9; --muted:#9db3aa; --acc:#e9c94a; --acc-ink:#1c1600; --teal:#7fd3b5; --warn:#e49a6a;
+  --display:"Spectral",Georgia,serif;
+  --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#e5ece7; --surface:#f7faf8; --surface-2:#d6e2db; --line:#b1c5bb;
+  --fg:#10201b; --muted:#4a6158; --acc:#8a6a00; --acc-ink:#fffbea; --teal:#0d6b55; --warn:#9a4a14;
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#e5ece7; --surface:#f7faf8; --surface-2:#d6e2db; --line:#b1c5bb;
+  --fg:#10201b; --muted:#4a6158; --acc:#8a6a00; --acc-ink:#fffbea; --teal:#0d6b55; --warn:#9a4a14;
+  color-scheme:light; }
+
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0;overflow-x:clip}
+.wrap{max-width:880px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-size:14px;color:var(--muted);flex:1 1 240px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 16px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;min-width:44px;min-height:44px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--acc)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible,.deck:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--acc);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted);font-weight:400;font-family:var(--mono);font-size:13px}
+h1,h2{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,60px)}
+h2{font-size:clamp(28px,5.4vw,40px)}
+p{margin:0;max-width:66ch}
+.lead{font-size:1.1em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:66ch}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.games span i{color:var(--fg)}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 15px var(--body);color:var(--teal);margin:0}
+.tag{font:600 12px var(--mono);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--teal);color:var(--bg)}
+.tag.idea{background:var(--acc);color:var(--acc-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.tag.chk{border:1px solid var(--teal);color:var(--teal)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center}
+@media (max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line);background:var(--surface-2)}
+figcaption{font-size:13.5px;color:var(--muted)}
+.mz .w{stroke:var(--fg);stroke-width:5;stroke-linecap:square;fill:none}
+.mz .o{stroke:var(--muted);stroke-width:2;stroke-dasharray:5 6;fill:none;opacity:.6}
+.mz .k{stroke:var(--warn);stroke-width:2;stroke-dasharray:2 5;fill:none}
+.mz .p{fill:var(--acc);opacity:.9}
+.mz .fl{fill:var(--surface-2)}
+.mz text{font:600 12px var(--mono);fill:var(--acc-ink);text-anchor:middle}
+.mz .cap{fill:var(--muted);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px var(--body);color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--acc)}
+a{color:var(--teal)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gal figcaption{font-size:12.5px;line-height:1.35}
+.gal .out img{opacity:.55}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="src">David Pittman (Minor Key Games), «Procedural Level Design in Eldritch» · GDC 2015 · 50:13 · <a href="https://youtu.be/BYN0PJOdvzs">ver el video</a></div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 14</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+
+    <section class="card">
+      <div class="hero">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="eyebrow">Wrapped de una captura · 2-dic-2026</div>
+          <h1>Laberintos con perillas</h1>
+          <p class="lead">Cómo un programador solo, en ocho meses, generó los niveles de <em>Eldritch</em>: un laberinto 3D, módulos hechos a mano encima y objetos que se colocan por reglas.</p>
+          <p class="note">Transcripción leída entera; minutos de cada idea en las tarjetas. Avanza con las flechas del teclado, los botones o deslizando.</p>
+        </div>
+        <svg class="mz" viewBox="0 0 260 250" role="img" aria-label="Dibujo: laberinto de 4 por 4 con una tienda y una salida prescritas y dos muros derribados">
+          <rect class="fl" x="20" y="10" width="220" height="220"/>
+          <rect class="p" x="187" y="12" width="51" height="51"/>
+          <rect class="p" x="77" y="122" width="51" height="51"/>
+          <text x="212" y="42">SALIDA</text><text x="102" y="152">TIENDA</text>
+          <path class="o" d="M75 10V230M130 10V230M185 10V230M20 65H240M20 120H240M20 175H240"/>
+          <path class="w" d="M20 10H240V230H20Z M20 65H75 M185 10V65H240 M75 120H130V175H75Z M130 65V120 M185 120V175H240 M75 175V230 M130 175H185"/>
+          <path class="k" d="M130 65V120"/>
+          <text class="cap" x="130" y="246">muros sólidos, aberturas y salas prescritas</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">La pregunta <span class="min">1:09–8:11</span></div>
+      <h2>¿Por qué generar los niveles?</h2>
+      <p class="lead">Pittman, ex programador de IA de <em>BioShock 2</em>, hizo <em>Eldritch</em> solo, en menos de ocho meses (unas 1.500 horas). Da cuatro razones para generar.</p>
+      <ul>
+        <li><strong>Descubrimiento perpetuo</strong> (3:33): en un roguelike aprendes los sistemas, no el mapa.</li>
+        <li><strong>Límites del proyecto</strong> (4:05): para un solo desarrollador, tiempo y dinero son lo mismo; el triángulo de gestión se aplana en una línea.</li>
+        <li><strong>Lo que sabe hacer el equipo</strong> (5:03) y <strong>reusar contenido</strong> (5:27): todo lo que construye aparece una y otra vez.</li>
+        <li><strong>Generar es diseñar</strong> (6:53): quien no sabe qué es un buen nivel no puede escribir un buen generador, porque no sabe juzgar lo que sale.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>El LLM como co-diseñador.</strong> Tu regla para los sistemas PCG: el LLM diseña y prueba, el paquete corre solo. Pittman dice lo mismo de la persona: el criterio de diseño va dentro de las reglas, no se añade después.</p>
+        <p class="note">Fuente: la regla está en tu memoria de agente («LLM co-diseñador») y en Islands/Documentation~/research/2026-11-capturas.md.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Objetivos <span class="min">8:11–11:52</span></div>
+      <h2>Semicoherente</h2>
+      <p class="lead">Niveles compactos (2 a 5 minutos), construidos (no terreno de ruido), continuos (no de sala en sala) y semicoherentes: que algo esté mal en ellos, como la ciudad de Lovecraft «cuya geometría estaba toda mal» (9:42).</p>
+      <figure><img src="img/piranesi.jpg" alt="Diapositiva con un grabado de Piranesi: bóvedas, escaleras y pasarelas de una prisión imaginaria" loading="lazy"><figcaption>Piranesi, <em>Carceri</em>, lámina XIV (10:30): escaleras y pasarelas cuya conexión no se entiende a primera vista.</figcaption></figure>
+      <p>Admite que la extrañeza no le salió (10:05, 11:43). Lo que sí logró: piedra ciclópea, ángulos rectos, verticalidad y niebla para que lo pequeño parezca grande.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>Referencias visuales.</strong> Tienes dos grabados de Piranesi en tu colección: bóvedas de ruinas romanas (i 1916) y una prisión monumental con torre y escaleras (i 1936), los dos en <code>Buildings</code>.</p>
+        <p class="note">Fuente: referencias-visuales/catalogo.csv.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Paso 1: el laberinto <span class="min">13:04–19:15</span></div>
+      <h2>Tres perillas sobre Prim</h2>
+      <p class="lead">Un laberinto da la estructura sin dar geometría. «Laberinto» suena mal, pero en un roguelike perderse es parte del juego; lo que no quería era que todo se viera igual (14:16).</p>
+      <ul>
+        <li><strong>Prim</strong> (14:40): todo cerrado, abre una celda y expande al azar a vecinos cerrados. Sale un árbol: <em>nunca hay bucles</em> ni espacios abiertos.</li>
+        <li><strong>Perilla 1, recencia</strong> (16:09): expandir desde la última celda. Alta, pasillos largos y claustrofóbicos; baja, muchas bifurcaciones.</li>
+        <li><strong>Perilla 2, plano horizontal</strong> (16:49): explorar el piso entero antes de subir o bajar, porque moverse en vertical cansa.</li>
+        <li><strong>Perilla 3, derribar muros al azar</strong> (17:46): cinco minutos de código y la que más cambia el nivel. Da bucles, líneas de visión y patios.</li>
+      </ul>
+      <figure><img src="img/muros.jpg" alt="Diapositiva Modifications: el mismo laberinto con casi todos los muros derribados" loading="lazy"><figcaption>El mismo laberinto tras derribar muros (20:40): casi todo conectado.</figcaption></figure>
+      <p class="note"><span class="tag chk">✅ consenso</span>Que Prim no hace bucles es teoría de grafos: produce un árbol generador. Por eso hay que añadirlos aparte.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>Islands, fase E.</strong> Ya tienes tres generadores de mazmorras 2D: pasillos primero, BSP y rejilla de salas. Y la propuesta 7 pide «primero el camino, luego las plantillas» y el grafo de salas con ciclos (backlog #5).</p>
+        <p><span class="tag idea">Propuesta</span>Un generador de laberinto con estas tres perillas como parámetros. «Derribar muros» es la forma más barata de meter ciclos antes de hacer el grafo con Delaunay.</p>
+        <p class="note">Fuente: Runtime/PCG/Layout/ (CorridorFirstDungeon2D, RoomFirstBspDungeon2D, RoomGridDungeon2D) y research/2026-11-13-pcg-games-proposals.md, punto 7.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Salas prescritas y salas héroe <span class="min">19:24–21:55 · 31:24–33:08</span></div>
+      <h2>Primero lo que no puede faltar</h2>
+      <p class="lead">Buscar un hueco para la tienda después de generar falla: si abres mucho el laberinto, ya no queda ningún callejón sin salida donde ponerla (20:45).</p>
+      <p>La solución: <strong>sembrar antes</strong>. Pone la tienda y la salida en el laberinto cerrado, abre sus vecinas, bloquea sus muros y solo entonces corre Prim. Ni derribando todos los demás muros se toca la tienda.</p>
+      <figure><img src="img/prescritas.jpg" alt="Diapositiva Prescribed rooms: laberinto con una celda SHOP y una celda EXIT rayadas" loading="lazy"><figcaption>Tienda y salida prescritas (21:32).</figcaption></figure>
+      <p>Lo mismo sirve para lo raro: un salón del trono vigilado por estatuas que se mueven si no las miras, o un zigurat de ocho módulos que el laberinto nunca generaría solo. Como mucho uno por nivel (32:27).</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>Islands.</strong> <code>CorridorFirstDungeon2D</code> hace lo contrario: pone salas en los callejones al final (<code>ensureRoomsAtDeadEnds</code>). Y la fase N (colocar sitios y puntos de interés) va antes que la fase O (caminos).</p>
+        <p><span class="tag idea">Propuesta</span>Para el zoom a una casilla de mundo-islas: sembrar la aldea, el puerto o la ruina como salas prescritas, y que los caminos se generen alrededor.</p>
+        <p class="note">Fuente: Runtime/PCG/Layout/CorridorFirstDungeon2D.cs; planning/active/PCG_Roadmap.md, fases N y O.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Paso 2: los módulos <span class="min">21:58–25:05</span></div>
+      <h2>Una región segura en cada cara</h2>
+      <p class="lead">Cada celda se llena con un módulo de vóxeles de 12 × 12 × 8 m, hecho a mano. Cualquier módulo debe encajar con cualquier otro.</p>
+      <p>La regla más simple: un hueco fijo (en amarillo) en cada cara que conecta. Fuera de ese hueco, libertad. Y ahí salen sorpresas: una abertura alta se vuelve balcón, puente roto o escalera compartida. Cuando da contra un muro, pone botín y parece un armario a propósito (24:42).</p>
+      <figure><img src="img/region.jpg" alt="Diapositiva Module design: dos vistas de módulos de vóxeles verdes con recuadros amarillos en las paredes y el suelo" loading="lazy"><figcaption>Las regiones seguras (22:55); la del suelo, para subir o bajar, es más ancha.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>mundo-islas, zoom a la casilla.</strong> Las plantillas del punto 7 necesitan un contrato de borde así: qué franja de cada lado debe quedar libre para que el camino continúe en la casilla vecina.</p>
+        <p><span class="tag warn">Ojo</span>Él mismo avisa: los jugadores aprendieron el truco del armario y lo usó poco.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Cuántos módulos hacer <span class="min">25:06–29:00</span></div>
+      <h2>Generar 10.000 y contar</h2>
+      <p class="lead">Seis salidas posibles por celda dan 2⁶ = 64 combinaciones. Girando los módulos sobre el eje vertical quedan 24 (26:44).</p>
+      <p>Espejar no reduce más, pero el jugador percibe la sala espejada como otra sala. Coste: nada de letras en los muros, porque saldrían al revés.</p>
+      <p>Para decidir cuántas variantes hacer de cada tipo, escribió una herramienta que genera <strong>10.000 laberintos</strong> y vuelca una hoja con la frecuencia de cada configuración (27:35). Si un codo sale ocho veces por nivel, hace ocho codos. Unos 60 módulos por mundo y unos 300 en el juego.</p>
+      <p class="note"><span class="tag chk">✅ comprobado</span>Las 24: sin contar arriba y abajo, cuatro salidas horizontales dan 6 formas distintas al girarlas (ninguna, una, recta, codo, T, cruz); por 4 combinaciones de arriba y abajo, 24.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>Islands, fase P.</strong> Está en pausa porque «no hay rúbrica de qué es un mundo malo». La propuesta 3 dice: primero como informe. La herramienta de Pittman es eso, un informe sobre muchas semillas.</p>
+        <p class="note">Fuente: planning/active/PCG_Roadmap.md, fase P; research/2026-11-13-pcg-games-proposals.md, punto 3.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Temas <span class="min">29:05–31:20</span></div>
+      <h2>Un tema domina, los otros rellenan</h2>
+      <p class="lead">El primer mundo mezclaba pueblo de ladrillo, cuevas y ruinas sumergidas, y salía ruido visual.</p>
+      <p>Hacer tres juegos completos de módulos triplicaba el trabajo. Lo que hizo: cada módulo declara su tema; el nivel elige uno dominante y lo usa siempre que tenga un módulo que encaje. Si no lo tiene, usa otro, y eso se lee como el punto donde la ruina toca la cueva.</p>
+      <figure><img src="img/temas.jpg" alt="Diapositiva Themes: a la izquierda una escena coloreada en rojo, azul y verde por tema; a la derecha una sala de ruinas verdes coherente" loading="lazy"><figcaption>Antes y después (30:45): por colores, cada tema; a la derecha, un nivel de ruinas.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>Islands, PL-21: la misma semilla antes y después</strong>, para el juego de la colonización.</p>
+        <p><span class="tag idea">Propuesta</span>El tema dominante como avance de la colonización: el del pueblo domina al principio; los módulos de los afuerinos entran primero como relleno, en los bordes, y luego pasan a dominar. Las zonas de contacto salen solas.</p>
+        <p class="note">Fuente: planning/active/PCG_Roadmap.md, PL-21.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Paso 3: los objetos <span class="min">33:18–37:00</span></div>
+      <h2>Un generador de posibilidades</h2>
+      <p class="lead">No intentó un algoritmo que coloque cosas: ¿cómo se codifica dónde va una lámpara? Las pone a mano, pero como <strong>spawners</strong>: oportunidades de que algo aparezca.</p>
+      <ul>
+        <li>Siempre lo mismo (el jugador), con una probabilidad (trampas: 1 de cada 2 o 3), o una tabla con pesos.</li>
+        <li><strong>Grupos que se resuelven</strong> (36:05): junta todos los spawners de un tipo y elige un subconjunto. Así fija cuántos enemigos hay (una docena al principio, dos al final) y aplica reglas, como «ningún enemigo cerca de la entrada».</li>
+      </ul>
+      <figure><img src="img/spawners.jpg" alt="Diapositiva Spawners: una tabla de configuración con probabilidad 0,75 y dos sub-spawners con pesos 2 y 3" loading="lazy"><figcaption>El botín de la cámara del banco (35:36): 75 % de que aparezca, y pesos 2 a 3 entre una moneda y un montón.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>mundo-islas, el narrador.</strong> La propuesta 10 hace del narrador un controlador de tensión al estilo RimWorld. Los grupos de Pittman son la versión mínima: un presupuesto por nivel y reglas de distancia.</p>
+        <p class="note">Fuente: research/2026-11-13-pcg-games-proposals.md, punto 10.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">La lección principal <span class="min">37:05–40:10</span></div>
+      <h2>Lo que se coloca enseña a leer el mapa</h2>
+      <p class="lead">Lo descubrió tarde y dice que fue lo que más mejoró el juego. Los jugadores reconocen patrones incluso en niveles aleatorios.</p>
+      <ul>
+        <li><strong>Botín en los callejones sin salida</strong> (una salida): sabes que no es el camino, pero sabes que ahí hay balas y dinero.</li>
+        <li><strong>Trampas en los pasillos</strong> (dos salidas): donde no hay decisión que tomar, la trampa le da interés. También en los callejones, para guardar el botín.</li>
+        <li><strong>Enemigos en los cruces</strong> (tres o más): para rodearlos o colarse. No funcionó del todo, porque los enemigos deambulan.</li>
+      </ul>
+      <p>Su mensaje a los diseñadores de niveles (39:11): esto no está reñido con lo aleatorio; traigan su oficio al generador.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>Islands ya cuenta salidas.</strong> <code>MaskNeighborOps2D</code> cuenta vecinos en cruz y tiene <code>IsDeadEnd4</code>.</p>
+        <p><span class="tag idea">Propuesta</span>Un operador determinista que etiquete cada celda por su número de salidas (callejón, pasillo, cruce) para que la colocación lo lea. Sirve igual para el roguelike que para la aldea en el zoom.</p>
+        <p class="note">Fuente: Runtime/PCG/Layout/MaskNeighborOps2D.cs.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Preguntas del público <span class="min">41:09–49:53</span></div>
+      <h2>Lo que cambiaría</h2>
+      <ul>
+        <li><strong>Subir es lo peor</strong> (41:40): como no sabe si el jugador tiene poderes para trepar, cada módulo que sube necesita escaleras feas que ocupan todo. Caer es fácil.</li>
+        <li><strong>Módulos de varios tamaños</strong> (47:36): 12 × 12 m es poco. En una secuela buscaría huecos grandes en el laberinto para piezas como un pozo de mina.</li>
+        <li><strong>Poco tiempo de verdad</strong> (45:18): unas dos semanas de tecnología y dos de construir niveles.</li>
+        <li><strong>Sin ritmo</strong> (49:23): como cada jugador arma sus poderes, no podía controlar el ritmo dentro del nivel. Le quedó «una sopa de sistemas»; solo sube la cantidad de enemigos entre mundos.</li>
+      </ul>
+      <figure><img src="img/heroe.jpg" alt="Diapositiva Feature modules: un salón del trono rojo con dos estatuas y un zigurat de piedra en la oscuridad" loading="lazy"><figcaption>Salas héroe (32:11): el trono de las estatuas y el zigurat de ocho módulos.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">Ojo</span>Sus dos lamentos (piezas grandes y ritmo) son justo lo que la fase W y el narrador de mundo-islas tendrían que resolver. Conviene diseñarlos desde el principio, no al final como él.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Galería · todos los fotogramas</div>
+      <h2>Los 19, de un vistazo</h2>
+      <p class="note">Guardados el 2026-12-03: 12 en tu colección general (9 en <code>PCG</code>, 1 en <code>Buildings</code>, 2 en <code>Ruins</code>), i 3176–3187. Los 7 atenuados son diapositivas de solo texto o repetidas y se quedan en la bandeja. La reconstrucción completa del sistema está en el catálogo de Islands: <code>Games Worldgen/Eldritch Levelgen.md</code>.</p>
+      <div class="gal">
+        <figure><img src="g/0155.jpg" alt="Eldritch: escena de juego en vóxeles verdes" loading="lazy"><figcaption><strong>1:55</strong> · Eldritch en juego<br>✓ PCG · i 3176</figcaption></figure>
+        <figure class="out"><img src="g/0825.jpg" alt="Lista de objetivos de nivel" loading="lazy"><figcaption><strong>8:25</strong> · Objetivos (texto)<br>· se queda en la bandeja</figcaption></figure>
+        <figure class="out"><img src="g/0940.jpg" alt="Cita de Lovecraft" loading="lazy"><figcaption><strong>9:40</strong> · Cita de Lovecraft (texto)<br>· se queda en la bandeja</figcaption></figure>
+        <figure><img src="g/1030.jpg" alt="Piranesi, Carceri XIV" loading="lazy"><figcaption><strong>10:30</strong> · Piranesi, <em>Carceri</em> XIV<br>✓ Buildings · i 3177</figcaption></figure>
+        <figure><img src="g/1120.jpg" alt="Resultado: ruinas continuas" loading="lazy"><figcaption><strong>11:20</strong> · Hierba que pasa a piedra sin corte<br>✓ PCG · i 3178</figcaption></figure>
+        <figure class="out"><img src="g/1205.jpg" alt="Esquema del laberinto 3D" loading="lazy"><figcaption><strong>12:05</strong> · Esquema del laberinto<br>· se queda en la bandeja (repite 18:05)</figcaption></figure>
+        <figure class="out"><img src="g/1635.jpg" alt="Lista de modificaciones" loading="lazy"><figcaption><strong>16:35</strong> · Las tres perillas (texto)<br>· se queda en la bandeja</figcaption></figure>
+        <figure><img src="g/1805.jpg" alt="Laberinto de Prim" loading="lazy"><figcaption><strong>18:05</strong> · Laberinto de Prim, sin bucles<br>✓ PCG · i 3179</figcaption></figure>
+        <figure class="out"><img src="g/1900.jpg" alt="Lista de referencia de arte" loading="lazy"><figcaption><strong>19:00</strong> · Referencia de arte (texto)<br>· se queda en la bandeja</figcaption></figure>
+        <figure><img src="g/2040.jpg" alt="Muros derribados" loading="lazy"><figcaption><strong>20:40</strong> · Muros derribados, con bucles<br>✓ PCG · i 3180</figcaption></figure>
+        <figure><img src="g/2132.jpg" alt="Salas prescritas" loading="lazy"><figcaption><strong>21:32</strong> · Tienda y salida prescritas<br>✓ PCG · i 3181</figcaption></figure>
+        <figure><img src="g/2255.jpg" alt="Regiones seguras" loading="lazy"><figcaption><strong>22:55</strong> · Regiones seguras de los módulos<br>✓ PCG · i 3182</figcaption></figure>
+        <figure><img src="g/2415.jpg" alt="Módulo de ruina sumergida" loading="lazy"><figcaption><strong>24:15</strong> · Ruina azul con musgo<br>✓ Ruins · i 3183</figcaption></figure>
+        <figure><img src="g/2600.jpg" alt="Rotación de módulos" loading="lazy"><figcaption><strong>26:00</strong> · Rotación de una loseta<br>✓ PCG · i 3184</figcaption></figure>
+        <figure class="out"><img src="g/2745.jpg" alt="24 configuraciones" loading="lazy"><figcaption><strong>27:45</strong> · 24 en vez de 64 (texto)<br>· se queda en la bandeja</figcaption></figure>
+        <figure><img src="g/3045.jpg" alt="Temas" loading="lazy"><figcaption><strong>30:45</strong> · Temas por colores<br>✓ PCG · i 3185</figcaption></figure>
+        <figure><img src="g/3215.jpg" alt="Salas héroe" loading="lazy"><figcaption><strong>32:15</strong> · Trono y zigurat<br>✓ Ruins · i 3186</figcaption></figure>
+        <figure><img src="g/3555.jpg" alt="Tabla de spawners" loading="lazy"><figcaption><strong>35:55</strong> · Spawner con pesos<br>✓ PCG · i 3187</figcaption></figure>
+        <figure class="out"><img src="g/3900.jpg" alt="Colocación por salidas" loading="lazy"><figcaption><strong>39:00</strong> · Botín, trampas, enemigos (texto)<br>· se queda en la bandeja</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Comprobación para Islands</div>
+      <h2>Lo que ya hay y lo que falta</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Pieza de Eldritch</th><th>Hoy en Islands</th><th>Siguiente paso posible</th></tr></thead>
+        <tbody>
+          <tr><td>Laberinto con perillas</td><td>Tres generadores 2D (fase E), sin laberinto de Prim</td><td>Prim con recencia y derribo de muros</td></tr>
+          <tr><td>Ciclos</td><td>Pendiente: grafo de salas con ciclos (backlog #5)</td><td>Derribo de muros como versión mínima</td></tr>
+          <tr><td>Salas prescritas</td><td>Salas en callejones, después de generar</td><td>Sembrar antes y bloquear sus muros</td></tr>
+          <tr><td>Módulos con borde fijo</td><td>No hay plantillas</td><td>Contrato de borde para el zoom a la casilla</td></tr>
+          <tr><td>Informe de 10.000 semillas</td><td>Fase P en pausa, sin rúbrica</td><td>Informe de frecuencias antes que rechazo</td></tr>
+          <tr><td>Tema dominante</td><td>PL-21, en plan</td><td>Dominancia como grado de colonización</td></tr>
+          <tr><td>Colocación por salidas</td><td><code>MaskNeighborOps2D</code>, <code>IsDeadEnd4</code></td><td>Etiqueta de grado por celda</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">«Hoy» sale del código de Runtime/PCG/Layout y de PCG_Roadmap.md, leídos el 2-dic-2026; no se ha ejecutado nada.</p>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Antes de aplicarlo</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li>Es una charla de 2015 y un solo caso. Él mismo dice que la extrañeza no le salió, que no tiene ritmo y que lo de los enemigos en los cruces no funcionó. Lo que trae de valor es el método, no el resultado.</li>
+        <li>Su laberinto es de mazmorra cerrada. Tu mundo es una isla abierta: casi todo esto vale para la escala de la casilla o para interiores, no para el mapa de mundo.</li>
+        <li>Islands promete ser determinista y probado con goldens. Un generador nuevo en Runtime mueve esa gobernanza; mejor medirlo antes fuera (NoiseLab o la web).</li>
+      </ul>
+      <div class="yours"><h3>Foco</h3>
+        <p>El foco es ALWTTT, con la prueba cerrada el 11-dic. En Islands lo siguiente es PL-16 (lluvia y aridez). Esto va a investigación, no a la cola.</p></div>
+      <div class="yours"><h3>Para profundizar</h3>
+        <p>Darius Kazemi, <a href="https://tinysubversions.com/spelunkyGen/">Spelunky Generator Lessons</a> (2013), el que Pittman cita (12:48). Boris the Brave, <a href="https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/">Dungeon Generation in Unexplored</a> (2021): mazmorras que empiezan por los ciclos. Y el postmortem del propio Pittman, «Eldritch: Mountains of Post-Mortem-ness» (Gamasutra, 2014).</p></div>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+{
+  const deck=document.getElementById('deck'), cards=[...deck.children];
+  const prev=document.getElementById('prev'), next=document.getElementById('next');
+  const count=document.getElementById('count'), dots=document.getElementById('dots');
+  let i=0;
+  cards.forEach((c,n)=>{
+    const b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',()=>go(n)); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [...dots.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'));
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    const smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',()=>go(i-1));
+  next.addEventListener('click',()=>go(i+1));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  let t; deck.addEventListener('scroll',()=>{
+    clearTimeout(t); t=setTimeout(()=>{
+      let best=0,d=1e9; cards.forEach((c,n)=>{const x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+}
+</script>
+</body>
+</html>
