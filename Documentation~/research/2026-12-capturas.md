@@ -2,6 +2,10 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-03 · Dying worlds: how the "after" feels (link, for PL-21)
+- **Lives in:** `../../../videojuego-colonizacion/historia/2026-12-capturas.md` (2026-12-03); wrapped https://claude.ai/artifact/CQLqaZ1ytdLEnS1gMHt4wK. 12 frames in the general collection, i 3236–3247.
+- **For PL-21** (same seed, before and after; agent proposal): these games show how an emptied world feels (*Babbdi*, *Naissancee*, *Blame!*). Claudio's rule for the after-state: **"the emptiness has an author"** (in Spanish, «el vacío tenía un autor»): the alteration layers must show who emptied the island.
+
 ## 2026-12-03 · Painting with formulas (*Learn to Paint with Mathematics*)
 - **Type and origin:** video, Inigo Quilez, «Learn to Paint with Mathematics» (around 2014), https://youtu.be/0ifChJ0nJfM; code at https://www.shadertoy.com/view/XssSRX. Full transcript read (English auto captions; the Spanish track was incomplete). Wrapped (in Spanish): https://claude.ai/artifact/RP8aL7fTzS9VHHoj85QoPQ (source: [`2026-12-03_pintar_matematicas_wrapped.html`](2026-12-03_pintar_matematicas_wrapped.html)).
 - **What Claudio said:** «Perfecto. Creo que lo que más me interesa sería poder generar este tipo de imágenes con Islands PCG/Noise y luego utilizarlas como un tipo de capara de mask para el resto de la generación. Por ejemplo, para la forma del terreno, de un bioma, etc.» and then «Apuntalo en la fase que considere Masks en NoiseLabs y Web. Lo ideal sería poder ver fácilmente cómo es el mask y luego el resultado final, enteniendo la influencia, tipo vista A/B. Para la web, además, agregaría la opción de subir una imagen desde el equipo y transformarla en una mask, ya sea con escala de grises u otra técnica, y luego aplicarla al mapa.»
