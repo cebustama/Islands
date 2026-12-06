@@ -2,6 +2,10 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-06 · Creatures with no place in the tree (link)
+- **Main entry:** [`web/…/research/2026-12-capturas.md`](../../../web/claudiobustamante-site/Documentation~/research/2026-12-capturas.md) (ExtinctZoo video; wrapped https://claude.ai/artifact/1bHFJuYSNiZpCwRshPoieQ).
+- 💡 agent · Ties to the Supermountains entry in [`2026-11-capturas.md`](2026-11-capturas.md): *Namacalathus* lived next to *Cloudina* on shallow reefs (Shore 2021), and the Franceville fossils (2.1 Ga) date from the Nuna era.
+
 ## 2026-12-06 · Origami as constraint-based generation (*11 Levels of Origami*, Robert J. Lang)
 - **Type and origin:** video, WIRED, «11 Levels of Origami: Easy to Complex» (https://youtu.be/MDwPXRy9IFc; about 2019, 16 min). Robert J. Lang folds 11 cicadas from simplest to most complex. Full transcript read. Technique and art, so no field contrast was done.
 - **What Claudio said:** «si, guarda todo de todo».
