@@ -71,6 +71,8 @@ cambian.
 | C6 | Viento *Flow*: el viento de fondo rodea el relieve alto (proyección de presión, SOR rojo-negro) | `Flow`, `FlowAirJob`, `FlowMaskJob`, `FlowInitJob` | No existe | A | La misma stage que C5 (modo), campos `WindU`, `WindV` | v6 paso 1 (2026-11-09/11), editor + S22 | MD-2, MD-4 |
 | C7 | La humedad la trae el aire (pesa `windStrength` frente a costa y ruido) | `ClimateManaged` | Humedad = cercanía a la costa + ruido + ríos (`Stage_Biome2D` M.2) | S | `Stage_Biome2D` M.2, leyendo el campo de C5/C6 | v3 | C5 |
 | C8 | Margen fuera de la vista: el clima no cambia al arrastrar (Edge test 0,00 % de biomas) | `Margins`, `SampleMargins`, `EdgeTest` | No aplica (mapa cerrado) | A (contrato) | Ver MD-2 | v5 (2026-11-06) | MD-2 |
+| C10 | Cinturones de lluvia por latitud: humedad += *Latitude* · 0,5 · cos 6φ (Hadley, Ferrel, polar) | `ClimateManaged` / `ViewClimateJob`, `latitudeRain` | No existe | A | `Stage_Biome2D` M.2 (a 0, mismos bits) | PL-16 punto 1 (2026-12-06), editor + S22 | C3, MD-1 |
+| C11 | Aridez: humedad += *Aridity* · (0,5 − T) con T ≥ 0,25 | `ClimateManaged` / `ViewClimateJob`, `aridity`, `AridityFrom` | No existe | A | `Stage_Biome2D` antes de M.3 (a 0, mismos bits) | PL-16 punto 4 (2026-12-06), editor + S22 | — |
 | C9 | Biomas | `ClimateManaged` | `Stage_Biome2D` M.3 + `BiomeTable` | — (comparte fórmulas) | Sin cambio; solo cambian sus entradas | v3 | — |
 
 ### Océano

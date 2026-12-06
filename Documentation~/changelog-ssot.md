@@ -9,6 +9,34 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab PL-16 items 1 and 4 — rain belts by latitude and aridity (sample only)
+Date: 2026-12-04/06. One commit on `main` (code and docs). No runtime code changed.
+
+**What.** `Samples/0.1.0-preview/NoiseLab/NoiseLab.cs`, the land's moisture (`ClimateManaged` and
+`ViewClimateJob`, the same expression in both), two terms added at the end of the sum:
+- *Latitude* (`latitudeRain`, 0–1): `+ latitudeRain · 0.5 · cos(6φ)`, φ = |y| / `LatitudeSpan` · 90°:
+  wet at the equator, dry at ~30°, wet at ~60°, dry at the poles. The same three cells as the
+  ocean's wind (`OceanWindX = sin 6φ`). A fixed curve with one knob (D-PL16-1).
+- *Aridity* (`aridity`, 0–1): `+ aridity · (0.5 − T)` only where T ≥ `AridityFrom` = 0.25: cool land
+  gains moisture, hot land loses it; the cold row of `BiomeTable` is left alone so wetter tundra
+  does not turn to snow (D-PL16-2). `BiomeTable` (Runtime) unchanged.
+- Defaults (D-PL16-3): *Latitude* 0.5, *Aridity* 0.5, *Sea → coast moisture* 3 → 1.5 (the dry belt
+  at ~30° now comes from the belts). NL1 `cl=` has 13 values; codes with 11 or fewer read both new
+  terms as 0 (the same bits). The sliders are in *Climate > Moisture* and under the World ×16
+  picture in Biomes colour (`RainSliders`); the big picture's cache key includes them.
+
+**Why at the end of the sum.** With a knob at 0 the term adds exactly 0, so the earlier terms keep
+their order of operations and old codes keep their bits; the job keeps the saturated temperature
+in a local because `temp` is write-only there.
+
+**Evidence.** Suite 415/415 by the bridge after the change (2026-12-04 22:18). Editor, code B
+(11 values): Burst check climate biome changed 0.000 %, every Burst-twice check 0 differ, the code
+echoes `…,3,0,0`. Editor World ×16 (Claudio): *Latitude* 0 vs 1 shows clear belts (PASS);
+*Aridity* 0 vs 1 turns the cool interiors from desert to forest, cold interior tundra unchanged.
+S22 (2026-12-06 23:19, *Latitude* 0.53, *Aridity* 1, sea moisture 3): Burst check 0 of 327 680
+values differ; climate biome changed 0.000 % (moist |Δ| 2.4E-07); Burst twice 0 everywhere.
+**Not verified:** the three new defaults together in one picture; an old code on the S22.
+
 ## NoiseLab v8 — physical ocean: the island rule and a circumpolar current (sample only)
 Date: 2026-11-25/28. Commits on `main`: `10d4b6c` (steps 1 and 2) and the closing commit (*Polar
 sea from*, *Gyres* help, docs). No runtime code changed. PL-19 item 1; item 2 (relief) still open.

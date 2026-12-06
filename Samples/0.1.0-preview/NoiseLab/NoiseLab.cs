@@ -168,14 +168,27 @@ public class NoiseLab : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float seaTempWeight = 0.5f;          // 2c step 2: the sea's anomaly in the coast's temperature
     [SerializeField, Range(1f, 40f)] float seaReach = 10f;               // 2c step 2: how far inland the sea's temperature reaches, cells of a 256 map
     const float SeaAnomScale = 30f; // 2c: °C of sea anomaly that make 1 on the climate's 0–1 scale
-    [SerializeField, Range(0f, 5f)] float seaMoistWeight = 3f;           // 2c step 3: the sea's anomaly in the air's moisture
+    [SerializeField, Range(0f, 5f)] float seaMoistWeight = 1.5f;          // 2c step 3: the sea's anomaly in the air's moisture
     // 2c step 3: how much more water air can hold per °C, about 7 % (Clausius–Clapeyron near
     // 15–25 °C). Weight 1 uses it as is: air over a sea 10 °C colder than its latitude tops out
-    // at e^(−0.7) ≈ 0.50 instead of 1. The default is 3, a calibration: above 1 the weight also
+    // at e^(−0.7) ≈ 0.50 instead of 1. The default was 3 and is 1.5 since PL-16 item 1 (the
+    // dry belt at ~30° now comes from latitudeRain), still a calibration: above 1 the weight also
     // stands in for the sinking subtropical air and its inversion, which the model lacks and
     // which dries the real Atacama and Namib more than the cold sea alone (PL-16, item 8).
     const float SeaMoistK = 0.07f;
     float SeaK => seaMoistWeight * SeaMoistK;
+
+    // PL-16 item 1: rain belts by latitude, from the same three cells as the ocean's wind
+    // (OceanWindX = sin 6φ): moisture += latitudeRain · 0.5 · cos(6φ), wet at the equator
+    // (ITCZ), dry at ~30° (the subtropical highs), wet at ~60° (the polar front), dry at the
+    // poles. A fixed curve, one knob (D-PL16-1). 0 = no belts (old codes read 0).
+    [SerializeField, Range(0f, 1f)] float latitudeRain = 0.5f;
+    // PL-16 item 4: aridity, not raw moisture. Cold land needs less water (Whittaker reads
+    // rain against temperature): moisture += aridity · (0.5 − T), so cool land gains and hot
+    // land loses. Only at T ≥ AridityFrom: the cold row of BiomeTable is left alone so that
+    // wetter tundra does not turn to snow (D-PL16-2). 0 = raw moisture (old codes read 0).
+    [SerializeField, Range(0f, 1f)] float aridity = 0.5f;
+    const float AridityFrom = 0.25f; // BiomeTable: temperature below 1/4 is the cold row
 
     const float LatitudeSpan = 8f;   // view widths from the equator to a pole
     const float CoastUnits = 256f;   // coast distance unit: one cell of a 256 map
@@ -1616,6 +1629,9 @@ public class NoiseLab : MonoBehaviour
         // 2c step 3: by a cold sea the coast's own moisture shrinks (same expression as ViewClimateJob).
         float seaK = SeaK;
         for (int y = 0; y < n; y++)
+        {
+            float lat = math.saturate(math.abs(offset.y + (y + 0.5f) / n) / LatitudeSpan);
+            float belt = latitudeRain * 0.5f * math.cos(3f * math.PI * lat); // PL-16 item 1 (same as ViewClimateJob)
             for (int x = 0; x < n; x++)
             {
                 int i = y * n + x;
@@ -1623,9 +1639,12 @@ public class NoiseLab : MonoBehaviour
                 float cd = coast[i] * toUnits;
                 float m = moistureNoiseAmplitude * math.saturate(mn[i] * 0.5f + 0.5f)
                         + (sea != null ? coastalMoistureBonus * math.exp(seaK * sea[e]) : coastalMoistureBonus) / (1f + cd * coastDecayRate)
-                        + (wind ? windStrength * windAir[i] : 0f);
+                        + (wind ? windStrength * windAir[i] : 0f)
+                        + belt
+                        + (temp[i] >= AridityFrom ? aridity * (0.5f - temp[i]) : 0f); // PL-16 item 4
                 moist[i] = math.saturate(m);
             }
+        }
     }
 
     float climateMs;
@@ -1721,7 +1740,8 @@ public class NoiseLab : MonoBehaviour
                 baseTemperature = baseTemperature, lapseRate = lapseRate, latitudeEffect = latitudeEffect,
                 coastModeration = coastModeration, tempNoiseAmplitude = tempNoiseAmplitude,
                 moistureNoiseAmplitude = moistureNoiseAmplitude, coastalMoistureBonus = coastalMoistureBonus,
-                coastDecayRate = coastDecayRate, windStrength = windStrength, probe = probe
+                coastDecayRate = coastDecayRate, windStrength = windStrength, probe = probe,
+                latitudeRain = latitudeRain, aridity = aridity, aridityFrom = AridityFrom // PL-16
             }.ScheduleParallel(n, 8, deps).Complete();
 
             dist.CopyTo(extCoast);
@@ -3107,6 +3127,14 @@ public class NoiseLab : MonoBehaviour
     // 2b: the ocean's sliders, shared by the Climate page and the ×4 / ×16 pictures (there
     // they redraw the picture as they move). Every slider that changes the big picture
     // goes here.
+    // PL-16: the rain belts and the aridity, in the Moisture tab and under the big picture
+    // in Biomes colour (where the whole latitude range shows what they do).
+    void RainSliders()
+    {
+        latitudeRain = R2(Slider("Latitude", latitudeRain, 0f, 1f, "0.00", "Rain belts by latitude (Hadley, Ferrel and polar cells): wet at the equator, dry at about 30°, wet at about 60° (the polar front), dry at the poles. Adds up to ± half this value. 0 = no belts."));
+        aridity = R2(Slider("Aridity", aridity, 0f, 1f, "0.00", "Cool land needs less water, hot land more: the biome reads the moisture plus Aridity × (0.5 − temperature), so cool interiors turn to shrubland or taiga and hot ones dry out. Not on cold land (temperature below 0.25), so tundra does not turn to snow. 0 = raw moisture."));
+    }
+
     void OceanSliders()
     {
         oceanWidth = R2(Slider("West current", oceanWidth, 0.1f, 1f, "0.00",
@@ -3120,7 +3148,7 @@ public class NoiseLab : MonoBehaviour
         seaReach = Mathf.Round(Slider("Sea reach", seaReach, 1f, 40f, "0",
             "How far inland the sea's temperature reaches: at this distance it is half as strong. In cells of a 256 map (about 5 km each); 10 ≈ 50 km, like the cool coastal strip of Peru or California. 1 = fades as fast as Coast."));
         seaMoistWeight = R2(Slider("Sea → coast moisture", seaMoistWeight, 0f, 5f, "0.00",
-            "How much the sea's temperature sets the moisture of the air over it and of the coast: air over a cold sea holds less water (about 7 % less per °C below the usual of its latitude, Clausius–Clapeyron), so the wind brings dry air and a cold coast turns to desert (Atacama, Namib, Baja California); a warm sea gives a wetter coast. 1 = the physical rate; above 1 it also stands in for the sinking dry air of the subtropics, which the model does not simulate (default 3: cold west coasts turn to desert); 0 = the air ignores the sea's temperature."));
+            "How much the sea's temperature sets the moisture of the air over it and of the coast: air over a cold sea holds less water (about 7 % less per °C below the usual of its latitude, Clausius–Clapeyron), so the wind brings dry air and a cold coast turns to desert (Atacama, Namib, Baja California); a warm sea gives a wetter coast. 1 = the physical rate; above 1 it also stands in for the sinking dry air of the subtropics, which the model does not simulate (default 1.5, with the rain belts by latitude doing the rest; 3 before them); 0 = the air ignores the sea's temperature."));
     }
 
     static readonly string[] BigColourNames = { "Speed", "Gyres", "Sea temp", "Temp anomaly", "Biomes", "Plates", "Landmasses" };
@@ -3391,7 +3419,7 @@ public class NoiseLab : MonoBehaviour
         $"{F(baseTemperature)}|{F(lapseRate)}|{F(latitudeEffect)}|{F(coastModeration)}|{F(tempNoiseAmplitude)}|" +
         $"{F(moistureNoiseAmplitude)}|{F(coastalMoistureBonus)}|{F(coastDecayRate)}|" +
         $"{wind}|{F(windAngle)}|{F(windStrength)}|{F(windLift)}|{F(windDry)}|{F(windEvaporation)}|" +
-        $"{ocean}|{F(oceanWidth)}|{HeatKey()}|{F(seaTempWeight)}|{F(seaReach)}|{F(seaMoistWeight)}"; // 2c: the sea reaches the land
+        $"{ocean}|{F(oceanWidth)}|{HeatKey()}|{F(seaTempWeight)}|{F(seaReach)}|{F(seaMoistWeight)}|{F(latitudeRain)}|{F(aridity)}"; // 2c: the sea reaches the land; PL-16
 
     void BigBiomes(Color32[] pixels, float[] heights, float[] seaAnom)
     {
@@ -3467,7 +3495,8 @@ public class NoiseLab : MonoBehaviour
                     baseTemperature = baseTemperature, lapseRate = lapseRate, latitudeEffect = latitudeEffect,
                     coastModeration = coastModeration, tempNoiseAmplitude = tempNoiseAmplitude,
                     moistureNoiseAmplitude = moistureNoiseAmplitude, coastalMoistureBonus = coastalMoistureBonus,
-                    coastDecayRate = coastDecayRate, windStrength = windStrength, probe = probe
+                    coastDecayRate = coastDecayRate, windStrength = windStrength, probe = probe,
+                    latitudeRain = latitudeRain, aridity = aridity, aridityFrom = AridityFrom // PL-16
                 }.ScheduleParallel(rows, 8, deps).Complete();
                 bigTemp = Ensure(bigTemp, cells);
                 bigMoist = Ensure(bigMoist, cells);
@@ -3559,6 +3588,7 @@ public class NoiseLab : MonoBehaviour
         }
         GUILayout.EndHorizontal();
         OceanSliders();
+        if (bigColour == BigColour.Biomes) RainSliders(); // PL-16: tune the belts on the whole planet
         if (GUI.changed && !close) { bigDirty = true; viewStale = true; }
         // 2b: other continents in one tap. A new seed moves the sea level too (the world's
         // cuts), so the whole view is recomputed first (dirty), then the picture.
@@ -4398,7 +4428,7 @@ public class NoiseLab : MonoBehaviour
             code += $";k=z;n4={FieldCode(FTemp)};n5={FieldCode(FMoist)};cl=" +
                     string.Join(",", F(baseTemperature), F(lapseRate), F(latitudeEffect), F(coastModeration),
                                 F(tempNoiseAmplitude), F(coastalMoistureBonus), F(coastDecayRate), F(moistureNoiseAmplitude),
-                                F(seaTempWeight), F(seaReach), F(seaMoistWeight)); // 2c: 9th to 11th values
+                                F(seaTempWeight), F(seaReach), F(seaMoistWeight), F(latitudeRain), F(aridity)); // 2c: 9th to 11th values; PL-16: 12th, 13th
         if (colouring == Colouring.Biomes && wind)
             code += ";wd=" + string.Join(",", F(windAngle), F(windStrength), F(windLift), F(windDry), F(windEvaporation));
         if (FlowOn) code += $";wf={F(solidAbove)},{flowIterations}"; // v6: flow model
@@ -4497,7 +4527,9 @@ public class NoiseLab : MonoBehaviour
         upwelling = 0.5f;
         seaTempWeight = 0.5f;
         seaReach = 10f;
-        seaMoistWeight = 3f;
+        seaMoistWeight = 1.5f; // PL-16: 3 before the rain belts took over the dry ~30° belt
+        latitudeRain = 0.5f;
+        aridity = 0.5f;
         // v4: a code without v= opens one panel with the map.
         viewCount = 1;
         DefaultPanels.CopyTo(panelShow, 0);
@@ -4696,7 +4728,7 @@ public class NoiseLab : MonoBehaviour
     bool ReadClimate(string text)
     {
         string[] p = text.Split(',');
-        if (p.Length < 8 || p.Length > 11) return false; // 2c: 9th Sea → coast temp, 10th Sea reach, 11th Sea → coast moisture; old codes have 8
+        if (p.Length < 8 || p.Length > 13) return false; // PL-16: 12th Latitude rain, 13th Aridity; // 2c: 9th Sea → coast temp, 10th Sea reach, 11th Sea → coast moisture; old codes have 8
         var v = new float[p.Length];
         for (int i = 0; i < p.Length; i++) if (!TryF(p[i], out v[i])) return false;
         baseTemperature = Mathf.Clamp01(v[0]);
@@ -4710,6 +4742,8 @@ public class NoiseLab : MonoBehaviour
         seaTempWeight = p.Length > 8 ? Mathf.Clamp01(v[8]) : 0f; // old codes: the land ignores the sea, as before
         seaReach = p.Length > 9 ? Mathf.Clamp(v[9], 1f, 40f) : 10f;
         seaMoistWeight = p.Length > 10 ? Mathf.Clamp(v[10], 0f, 5f) : 0f; // codes before step 3: the air ignores the sea's temperature
+        latitudeRain = p.Length > 11 ? Mathf.Clamp01(v[11]) : 0f; // codes before PL-16: no rain belts, the same bits
+        aridity = p.Length > 12 ? Mathf.Clamp01(v[12]) : 0f;      // codes before PL-16: raw moisture
         return true;
     }
 
@@ -5550,6 +5584,7 @@ public class NoiseLab : MonoBehaviour
             coastalMoistureBonus = R2(Slider("Coast", coastalMoistureBonus, 0f, 1f, "0.00", "Extra moisture near the sea."));
             coastDecayRate = R2(Slider("Decay", coastDecayRate, 0f, 1f, "0.00", "How fast the coastal moisture fades inland. Low = it reaches far."));
             moistureNoiseAmplitude = R2(Slider("Noise", moistureNoiseAmplitude, 0f, 1f, "0.00", "Moisture from the Moist noise, everywhere: random wet and dry patches."));
+            RainSliders();
         }
         else if (climateTab == 3)
         {
@@ -6669,12 +6704,14 @@ struct ViewClimateJob : IJobFor
     public float span; // 2c: view widths the n rows cover (1 for the view; the big picture's scale for its Biomes colour)
     public float baseTemperature, lapseRate, latitudeEffect, coastModeration, tempNoiseAmplitude;
     public float moistureNoiseAmplitude, coastalMoistureBonus, coastDecayRate, windStrength;
+    public float latitudeRain, aridity, aridityFrom; // PL-16 items 1 and 4
 
     public void Execute(int y)
     {
         if (y == 0) BurstProbe.Check(probe);
         float yWorld = offsetY + (y + 0.5f) * span / n; // span 1: the same as (y + 0.5) / n
         float lat = math.saturate(math.abs(yWorld) / latitudeSpan);
+        float belt = latitudeRain * 0.5f * math.cos(3f * math.PI * lat); // PL-16 item 1: cos 6φ, φ = lat · 90°
         for (int x = 0; x < n; x++)
         {
             int i = y * n + x;
@@ -6688,13 +6725,16 @@ struct ViewClimateJob : IJobFor
                     + coastModeration / (1f + cd)
                     + (sea ? seaW * extSea[e] / (1f + cd * seaInv) : 0f)
                     + tempNoiseAmplitude * 0.5f * tn[i];
-            temp[i] = math.saturate(t);
+            float ts = math.saturate(t);
+            temp[i] = ts;
 
             float a = wind ? extAir[e] : 0f;
             if (wind) air[i] = a;
             float m = moistureNoiseAmplitude * math.saturate(mn[i] * 0.5f + 0.5f)
                     + (sea ? coastalMoistureBonus * math.exp(seaK * extSea[e]) : coastalMoistureBonus) / (1f + cd * coastDecayRate)
-                    + (wind ? windStrength * a : 0f);
+                    + (wind ? windStrength * a : 0f)
+                    + belt
+                    + (ts >= aridityFrom ? aridity * (0.5f - ts) : 0f); // PL-16 item 4
             moist[i] = math.saturate(m);
         }
     }

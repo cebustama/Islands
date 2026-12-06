@@ -66,7 +66,9 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   own ψ by superposition, so water passes between landmasses and round the planet; *Landmasses*
   colour, exact check in the summary (ū = τ/eps, −3.390 vs −3.391), *Polar sea from*. Planet off:
   same results. S22: Burst check 0 differences, island rule 133 ms. Detail in `changelog-ssot.md`.
-  Next on this track: PL-16 items 1 and 4 (rain by latitude, aridity), then PL-14 H1.
+  **PL-16 items 1 and 4 DONE 2026-12-06:** rain belts by latitude (*Latitude*, cos 6φ) and aridity
+  (*Aridity*, T ≥ 0.25) in the land's moisture; old codes read 0 (same bits); S22 Burst check 0.
+  Detail in `changelog-ssot.md`. Next on this track: PL-14 H1 (rivers).
 - **Noise range — `PerlinOnSimplex` (A) + fBm amplitude sum (D). RESOLVED 2026-10-31,
   merged into `main` after a user-confirmed visual smoke test.**
   The default terrain noise, `Simplex2D<Perlin>`, peaked at 0.437 because `Perlin`'s
