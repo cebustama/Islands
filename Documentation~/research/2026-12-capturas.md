@@ -2,6 +2,26 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-06 · Origami as constraint-based generation (*11 Levels of Origami*, Robert J. Lang)
+- **Type and origin:** video, WIRED, «11 Levels of Origami: Easy to Complex» (https://youtu.be/MDwPXRy9IFc; about 2019, 16 min). Robert J. Lang folds 11 cicadas from simplest to most complex. Full transcript read. Technique and art, so no field contrast was done.
+- **What Claudio said:** «si, guarda todo de todo».
+- **In plain words:**
+  - 0:12: complexity = how many folds, and how many must close at once.
+  - 1:39: *judgment folds* have no reference point; the folder's hand shows there.
+  - 5:35: every point of the figure costs paper, so design becomes a **paper budget**; Yoshizawa repeated 8 bird bases on a rectangle (5:58).
+  - 10:21: **circle packing**: each leg or wing is a circle packed into the square; the crease pattern follows from the packing. Algorithmic design, not folding by hand.
+  - 12:06: **collapse**: tens or hundreds of creases close at once. 15:04: level 11 is simple to design and very hard to fold.
+- 💡 agent · **Possible use here** (proposals, nothing designed):
+  - **Physical analogy for constraint-based generation:** first share out a finite resource, then the shape follows. The word "collapse" matches WFC, already among the pending references (`2026-10-27-referencias-desde-marcadores.md` §2). Useful to explain WFC or space allocation for settlements: each feature pays from a finite budget.
+  - **Judgment folds ≈ hand edits that survive a regeneration**, the open problem noted in `2026-11-capturas.md:35` (probable).
+- **Caveat:** analogies only; nobody has chosen WFC for Islands yet. Inspiration, not a task.
+- **To go deeper:** Lang, *Origami Design Secrets* (2nd ed., 2011); langorigami.com (TreeMaker); the documentary *Between the Folds* (2008).
+- **State:** seed. Not on the current path (PL-16: rain and aridity).
+
+## 2026-12-06 · Chernobyl's dogs: an "after" with heirs (link, for PL-21)
+- **Lives in:** `../../../videojuego-colonizacion/historia/2026-12-capturas.md` (2026-12-06), Kyle Hill's video on the Chernobyl dogs (https://youtu.be/bmVGwOP_zi8).
+- **For PL-21** (agent proposal): an alteration layer that does not only empty the island but leaves room for feral fauna descended from what the outsiders brought. Fits Claudio's rule **"the emptiness has an author"** («el vacío tenía un autor»): Pripyat's emptiness has an author and heirs.
+
 ## 2026-12-03 · Dying worlds: how the "after" feels (link, for PL-21)
 - **Lives in:** `../../../videojuego-colonizacion/historia/2026-12-capturas.md` (2026-12-03); wrapped https://claude.ai/artifact/CQLqaZ1ytdLEnS1gMHt4wK. 12 frames in the general collection, i 3236–3247.
 - **For PL-21** (same seed, before and after; agent proposal): these games show how an emptied world feels (*Babbdi*, *Naissancee*, *Blame!*). Claudio's rule for the after-state: **"the emptiness has an author"** (in Spanish, «el vacío tenía un autor»): the alteration layers must show who emptied the island.
