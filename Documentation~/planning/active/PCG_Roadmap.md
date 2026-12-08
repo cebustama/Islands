@@ -968,6 +968,13 @@ Planning / exploratory only.
 - Does not require Phase J; operates at a different scale.
 - Archipelago intent: multiple islands generated as distinct Voronoi plate fragments,
   each injected via MapShapeInput (F2c).
+- **Collision duration per boundary (proposal, 2026-12-08, Supermountains capture):** each
+  convergent boundary carries how long it has been colliding. Length and width of the range
+  grow with duration; height saturates at an isostasy cap (~9–10 km equivalent: crustal roots
+  flow beyond that). A very long-lived collision then *is* a supermountain (>8,000 km, up to
+  ~1,000 km wide) with no special rule. Pairs with H2's age (wear after the collision stops)
+  and the per-boundary age proposed on 2026-12-07 (Pangea wrapped). Source:
+  `../../research/2026-11-capturas.md`, «Supermountains».
 
 ### Phase L — Hydrology (Rivers & Lakes)
 **Done.** Implemented, test-gated, golden hashes captured, visual smoke tests 1–4 passed.
@@ -1694,7 +1701,7 @@ vegetation — recalibrating vegetation densities for those biomes would change 
 **Date:** 2026-11-17  
 **Idea (Claudio):** fold the meanders tangent (Fisk 1944; web lab «El río que se mueve», published 2026-11-17) into the engine's hydrology. NoiseLab has no land water today (no rivers, lakes or erosion; its «Erosion» field is a roughness spline). Order accepted by Claudio: **H1** rivers in NoiseLab (Phase L ported to Burst, flow weighted by the v6 climate's rainfall, basins, endorheic lakes) → **H2** erosion with an «age» (FastScape stream power, Braun & Willett 2013; = PL-12 proposal 4, before Phase L) → **H3** meanders (the web's `meander.js` ported to C# with JS = C# parity, on low-slope reaches; outputs Rivers / Lakes / Wetland and a `TerrainAge` field; needs a zoomed view) → **H4** deltas (DeltaRCM-lite). Everything lives in NoiseLab (`Samples/`) first; anything entering `Runtime/` gets its own phase design and goldens.  
 **Source:** `Documentation~/planning/active/Hydrology_Module_Design.md`; research `Documentation~/research/2026-11-17-meanders-deltas-hydrology.md`.  
-**Status:** Design proposal. After NoiseLab v6 (2b, 2c). Nine decisions open (design doc §10).
+**Status:** Design proposal. After NoiseLab v6 (2b, 2c). Eleven decisions open (design doc §10); added 2026-12-08: vegetation cover in H2's erosion constant (D-H2-4) and a coastal nutrient field from H4's sediment (D-H4-2).
 
 
 ### PL-15 — NoiseLab → engine migration matrix (cross-phase, standing record)

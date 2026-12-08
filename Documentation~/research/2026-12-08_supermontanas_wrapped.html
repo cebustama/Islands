@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Montañas que ya no están</title>
+<meta name="claude:search" content="Baraja de tarjetas que resume un video de divulgación sobre las supermontañas: cordilleras antiguas de más de 8.000 km que solo se conocen por cristales de circón, y la hipótesis de que su erosión abonó el mar antes de la explosión cámbrica. Cada tarjeta trae un fotograma, el estado actual de la ciencia y su aplicación a un generador procedural de mundos. Paleta de pizarra, oro y granate.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* VOICE: cuaderno de campo de un geólogo: lo que cuenta el video, cómo está hoy el campo y qué le sirve a Islands.
+   IDEA: una cordillera que ya no existe y solo se conoce por sus cristales.
+   PICTURE: una cordillera larga y baja sobre su raíz, con circones dorados y un granate rojo en lo hondo.
+   COLOUR and TYPE: pizarra profunda, oro de circón, rojo granate; Bitter y Source Sans 3.
+   LAYOUT: baraja horizontal; arriba lo que dice el video, abajo «En tus proyectos». */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2efea,#14161c);--card:light-dark(#fcfbf8,#1c1f27);--card2:light-dark(#ebe5dc,#262a35);
+  --line:light-dark(#d4cabb,#3a3f4e);--ink:light-dark(#1e1c22,#ecebe8);--muted:light-dark(#5e5a63,#a9a7b3);
+  --acc:light-dark(#8e2433,#ff8f9c);--acc-ink:light-dark(#fff5f6,#2a070c);--sky:light-dark(#8a5e0e,#e8c06a);--warn:light-dark(#a3332a,#ff9a87)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.src{font-size:14px;color:var(--muted);flex:1 1 240px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 16px "Source Sans 3",sans-serif;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:999px;min-width:44px;min-height:44px;padding:6px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--acc)}
+button:focus-visible,a:focus-visible,.deck:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.lab{font-size:14px;color:var(--acc);font-weight:600;display:flex;gap:10px;flex-wrap:wrap}
+.lab .min{color:var(--muted);font-weight:400}
+h1,h2{font-family:Bitter,Georgia,serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,56px)}h2{font-size:clamp(28px,5vw,40px)}
+p{margin:0;max-width:66ch}.lead{font-size:1.1em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:66ch}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 15px "Source Sans 3",sans-serif;color:var(--sky);margin:0}
+.tag{font-size:12.5px;font-weight:600;border-radius:4px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--sky);color:var(--card)}.tag.idea{background:var(--acc);color:var(--acc-ink)}.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.chk{font-size:15px;border-left:3px solid var(--acc);padding:8px 12px;background:var(--card2);border-radius:0 8px 8px 0;max-width:66ch}
+.note{font-size:14px;color:var(--muted)}
+code{font-size:.92em;background:var(--card2);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--muted)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gal figure{background:var(--card2);border-radius:10px;padding:6px}
+.gal figcaption b{color:var(--ink)}
+.dest{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--sky)}.dest.out{color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:10px;border-radius:5px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--acc)}
+a{color:var(--sky)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}}
+@media(prefers-reduced-motion:no-preference){.zr{animation:tw 3.2s ease-in-out infinite alternate}.zr:nth-child(2n){animation-delay:1.1s}.zr:nth-child(3n){animation-delay:2s}@keyframes tw{from{opacity:.35}to{opacity:1}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Mr. Science, «When Earth Had Supermountains» · 25:33 · 21-sep-2026 · <a href="https://youtu.be/DUUFOGhMhVQ">ver el video</a></div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 14</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+
+    <section class="card">
+      <div class="hero">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="lab">Wrapped de una captura · 8-dic-2026</div>
+          <h1>Montañas que ya no están</h1>
+          <p class="lead">Dos veces la Tierra levantó cordilleras de más de 8.000 km. No queda nada de ellas sobre el suelo: se conocen por unos cristales. El video propone que su erosión abonó el mar y ayudó a que apareciera la vida compleja.</p>
+          <p class="note">La captura básica es del 12-nov (guardada en Islands). Esto añade fotogramas y un contraste nuevo con el campo (estado a 2026-12-08). Avanza con las flechas, los botones o deslizando.</p>
+        </div>
+        <svg viewBox="0 0 400 240" role="img" aria-label="Corte de una cordillera larga y baja con su raíz hundida en el manto; dentro de la raíz brillan circones dorados y un granate rojo">
+          <rect x="0" y="0" width="400" height="240" rx="14" fill="#14161c"/>
+          <rect x="0" y="96" width="400" height="144" fill="#3a2a22"/>
+          <rect x="0" y="190" width="400" height="50" fill="#5a3324"/>
+          <path d="M0 96 L40 90 L70 70 L95 82 L125 52 L150 66 L180 44 L205 60 L235 48 L262 68 L290 56 L318 76 L350 70 L400 92 L400 96 Z" fill="#8f8a83"/>
+          <path d="M60 96 C110 170 290 170 340 96 Z" fill="#4b3a30"/>
+          <path d="M120 140 C170 200 230 200 280 140 C250 178 150 178 120 140 Z" fill="#5d4536"/>
+          <g fill="#e8c06a"><polygon class="zr" points="150,128 156,122 162,128 156,136"/><polygon class="zr" points="232,132 238,126 244,132 238,140"/><polygon class="zr" points="196,120 201,115 206,120 201,127"/><polygon class="zr" points="262,118 267,113 272,118 267,125"/><polygon class="zr" points="128,112 133,107 138,112 133,119"/></g>
+          <polygon points="196,160 204,152 212,160 204,170" fill="#c2334a"/>
+          <text x="200" y="28" font-family="Source Sans 3,sans-serif" font-size="12" fill="#a9a7b3" text-anchor="middle">más de 8.000 km de largo, tan alta como el Himalaya</text>
+          <text x="300" y="214" font-family="Source Sans 3,sans-serif" font-size="12" fill="#e8c06a" text-anchor="middle">circones · granate</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="lab">La pregunta <span class="min">0:05–2:03</span></div>
+      <h2>La cima del mundo es fondo de mar</h2>
+      <figure><img src="img/0012.jpg" alt="El Everest nevado contra un cielo turquesa, con el rótulo 8.849 metros sobre el nivel del mar" loading="lazy"><figcaption>0:12 · el Everest, 8.849 m. Cerca de la cima hay caliza con restos de lirios de mar de hace ~450 millones de años.</figcaption></figure>
+      <p>La roca más alta del planeta se formó en un mar poco profundo; la subió el choque de la India con Asia. Pero ninguna cordillera es permanente: en cuanto se apaga el motor tectónico, la lluvia, el hielo y la gravedad la devuelven al mar. Con unos 100 millones de años de calma, el Himalaya serían colinas.</p>
+      <p class="chk"><b>⚖️</b> El video dice que la Tierra lleva fabricando cordilleras «casi toda su historia» (1:56). Cuándo empezó la tectónica de placas moderna está abierto: las propuestas van del Hádico al Neoproterozoico, y muchos la sitúan a finales del Arcaico, hace ~2.500 millones de años (Palin et al., 2024).</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">La cicatriz <span class="min">2:14–3:33</span></div>
+      <h2>Una herida repartida en cinco continentes</h2>
+      <figure><img src="img/0240.jpg" alt="Maqueta en relieve de una cordillera larga y estrecha sobre fondo negro, con una barra que mide 8.000 km" loading="lazy"><figcaption>2:40 · la cordillera reconstruida: más de 8.000 km.</figcaption></figure>
+      <p>Los geólogos encontraban la misma franja de roca triturada en África, la India, la Antártida, Australia y Sudamérica. Al juntar los trozos, la herida medía más de 8.000 km: una cordillera tan alta como el Himalaya y tres o cuatro veces más larga. Y ya había pasado antes, mil millones de años atrás.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">La prueba <span class="min">4:25–5:58</span></div>
+      <h2>Un cristal que es un reloj</h2>
+      <figure><img src="img/0440.jpg" alt="Ilustración de un pequeño cristal translúcido intacto bajo una prensa hidráulica" loading="lazy"><figcaption>4:40 · el circón aguanta casi todo: erosión, ríos, enterramiento, calor.</figcaption></figure>
+      <ul>
+        <li><b>Casi indestructible:</b> sale de una montaña, viaja mil kilómetros por un río, se entierra, se calienta, vuelve a salir… y sigue igual. El objeto más antiguo de la Tierra es un circón de Jack Hills (Australia), de 4.400 millones de años.</li>
+        <li><b>Un reloj:</b> al formarse admite uranio pero no plomo. Todo el plomo que lleva dentro viene de la desintegración del uranio, a un ritmo fijo. Se mide la proporción y sale la edad, con un error de pocos millones de años.</li>
+      </ul>
+      <p>El equipo de Squire y Campbell (Universidad Nacional Australiana, 2006) dató miles de circones de areniscas de cinco continentes: todos tenían la <b>misma doble huella de edades</b> (650–550 y 1.200–900 millones de años). Una sola fuente lo había repartido todo.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">«Super» es largo, no alto <span class="min">9:05–9:59</span></div>
+      <h2>Una montaña flota como un iceberg</h2>
+      <figure><img src="img/0925.jpg" alt="Iceberg en el agua: la punta pequeña sobre la superficie y una raíz mucho mayor debajo" loading="lazy"><figcaption>9:25 · la isostasia: para sostener la punta hace falta una raíz.</figcaption></figure>
+      <p>La corteza flota sobre el manto. Una montaña necesita una raíz de corteza debajo, como un iceberg. Pasados 9–10 km de altura, la base de esa raíz está tan caliente y presionada que fluye, y la montaña se asienta. Por eso la supermontaña no era más alta que el Himalaya: era más <b>larga</b>, más <b>ancha</b> (hasta 1.000 km) y duró <b>más</b> (más de 100 millones de años).</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span>El techo de altura por isostasia y «la colisión larga crece a lo ancho, no hacia arriba» están guardados desde el 12-nov y citados en el material de PL-18.</p>
+        <p><span class="tag idea">Propuesta</span>Cuando llegue Phase K, que la <b>duración de la colisión</b> sea un parámetro del borde: largo y ancho crecen con ella y la altura satura. Un borde muy duradero es una supermontaña sin escribir ninguna regla especial.</p>
+        <p class="note">Fuentes: research/2026-11-capturas.md:185-197; PCG_Roadmap.md:960 (Phase K) y 1730-1735 (PL-18).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">La erosión <span class="min">10:06–12:55</span></div>
+      <h2>Una ladera talada de 8.000 km</h2>
+      <figure><img src="img/1220.jpg" alt="Agua marrón cargada de sedimento corriendo sobre un lecho de arena" loading="lazy"><figcaption>12:20 · un río pardo, como el de una ladera recién talada.</figcaption></figure>
+      <ul>
+        <li>La erosión crece mucho con la <b>altura y la pendiente</b>: una cordillera más grande no suelta algo más de sedimento, suelta muchísimo más. El Himalaya pierde del orden de mil millones de toneladas al año.</li>
+        <li><b>La lluvia es el motor:</b> la ladera del monzón del Himalaya se gasta varias veces más rápido que la de Tíbet. La supermontaña estaba en los trópicos.</li>
+        <li><b>No había plantas</b> (colonizan la tierra hace ~470 millones de años): sin raíces ni hojarasca, cada ladera se lavaba como un monte recién talado. Squire calcula ~100 millones de km³ de sedimento.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya planeado</span><strong>H2, erosión con edad (FastScape):</strong> el caudal va ponderado por la lluvia, así que la sombra de lluvia erosiona menos. Y los cinturones de lluvia por latitud (PL-16, hechos el 6-dic) harán que los trópicos se gasten más sin tocar nada.</p>
+        <p><span class="tag idea">Propuesta</span>Un factor de <b>cobertura vegetal</b> en H2: la constante de erosión baja donde hay bosque (Phase M2). Así, un mundo «sin plantas» o una isla talada por el afuerino se lavan más rápido.</p>
+        <p class="note">Fuentes: Hydrology_Module_Design.md §5 (H2: «A = caudal de H1, ponderado por la lluvia»); PCG_Roadmap.md:1721 (PL-16 puntos 1 y 4 hechos); la vegetación de Phase M2, en PCG_Roadmap.md:1760.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">La hipótesis <span class="min">13:00–17:08</span></div>
+      <h2>Las montañas abonaron el mar</h2>
+      <figure><img src="img/1305.jpg" alt="Lámina de roca al microscopio, con texturas rosadas y grietas finas" loading="lazy"><figcaption>13:05 · al microscopio, roca de Namibia del flanco sur de la supermontaña, donde está <i>Cloudina</i>.</figcaption></figure>
+      <p>La explosión cámbrica (desde hace ~539 millones de años) coincide con la supermontaña en su máximo. La cadena que propone Squire: la erosión lleva <b>fósforo y hierro</b> al mar → más plancton → se entierra carbono → sube el <b>oxígeno</b> → caben cuerpos grandes. Y el <b>calcio</b> facilita los primeros esqueletos, como <i>Cloudina</i> (~550 Ma).</p>
+      <p class="chk"><b>⚖️ Debatido.</b> El artículo existe y dice eso, pero su título es una pregunta y nadie fuera del grupo lo ha puesto a prueba (Squire et al., <i>EPSL</i>, 2006). La subida de oxígeno está en duda: un reanálisis de 2024 ve una subida moderada, sin la «oxigenación» completa a finales del Neoproterozoico (Stockey et al., <i>Nature Geoscience</i>). La causa de los esqueletos sigue abierta (calcio, cociente Mg/Ca, oxígeno); la idea de la «desintoxicación del calcio» es una más.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta · especulativa</span>Para Islands: que el sedimento de los ríos sea un <b>campo de nutrientes</b> en la costa, junto a sus desembocaduras. Un mar rico frente a los ríos grandes da pesca y puede guiar dónde viven los pueblos del agua. No está en ningún plan.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">La honestidad del video <span class="min">17:08–18:26</span></div>
+      <h2>Que pasen juntas no las une</h2>
+      <p>El propio video lo dice: en 2006 la única prueba era la <b>coincidencia en el tiempo</b>, y el registro de rocas es tan largo que casi cualquier par de sucesos se solapa en algún punto. Había otras explicaciones: el deshielo de la Tierra «bola de nieve», los primeros depredadores (que obligan a la presa a acorazarse) o cambios en los genes que ordenan el cuerpo. Varias pueden ser ciertas a la vez.</p>
+      <p>Para probarlo hacía falta <b>otro caso</b>: otra supermontaña, en otra época, seguida de otro salto de la vida.</p>
+      <div class="yours"><h3>Para ti</h3>
+        <p><span class="tag idea">Propuesta</span>Es un buen ejemplo para el gimnasio de argumentos: cómo se pasa de «coinciden» a «causa» buscando un segundo caso independiente. El mismo método sirve contra un talking point.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">La segunda supermontaña <span class="min">19:32–22:45</span></div>
+      <h2>Lo que delata el granate</h2>
+      <figure><img src="img/2005.jpg" alt="Corte de una cordillera con la corteza en ocre y el manto debajo; una flecha marca 40-50 km y unos puntos indican cristales en la raíz" loading="lazy"><figcaption>20:05 · a 40–50 km, bajo una gran cordillera, se forma granate.</figcaption></figure>
+      <p>Zhu, Campbell y otros (2022) leyeron los circones de otra manera. A 40–50 km de profundidad, solo bajo cordilleras grandes, cristaliza el <b>granate</b>, que acapara el lutecio como una esponja. Un circón <b>pobre en lutecio</b> creció en la raíz de una montaña. Contando esos circones en una base de datos mundial salen dos picos: 650–500 millones de años (la transgondwánica: el método funciona) y 2.000–1.800 millones (la de <b>Nuna</b>, el primer supercontinente).</p>
+      <p class="chk"><b>⚖️ Debatido.</b> Otro indicador (la anomalía de europio, Tang et al., <i>Science</i>, 2021) apunta en la misma dirección, pero en 2024 varios estudios desconfían de medir el grosor de la corteza con elementos traza del circón, y no hay réplica de otro grupo. Además, la <b>orogenia Grenville</b> (~1.090–980 Ma) se compara en escala con la alpino-himalaya, y un preprint sin revisar la propone como quizá la mayor cordillera de la historia.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Los mil millones aburridos <span class="min">22:53–24:43</span></div>
+      <h2>Sin supermontañas, sin novedades</h2>
+      <figure><img src="img/2355.jpg" alt="Escala del tiempo geológico con una flecha entre 2.000–1.800 millones de años (supermontañas de Nuna) y 800 millones, rotulada The Boring Billion" loading="lazy"><figcaption>23:55 · entre Nuna y hace 800 millones de años, el «mil millones aburrido».</figcaption></figure>
+      <ul>
+        <li>Con Nuna llegan los primeros fósiles visibles a simple vista: <i>Grypania</i>, espirales de Michigan de ~1.900 millones de años.</li>
+        <li>Entre 1.800 y 800 millones de años casi no hay circones pobres en lutecio, y el oxígeno y la evolución apenas se mueven: es el <i>Boring Billion</i>.</li>
+        <li>El video cierra con prudencia (24:31): «es especulación y debe tratarse como tal».</li>
+      </ul>
+      <p class="chk"><b>⚖️</b> La fecha de <i>Grypania</i> (~1,87 Ga) es correcta, pero no se sabe si era un eucariota o una colonia de bacterias, y la biota de Franceville (Gabón, ~2,1 Ga, también discutida) es más antigua. Hay eucariotas multicelulares seguros de ~1.630 millones de años (Miao et al., <i>Science Advances</i>, 2024), en pleno «aburrimiento»: el mil millones fue menos quieto de lo que cuenta el video.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Síntesis <span class="min">24:43–25:30</span></div>
+      <h2>El calcio de tus huesos fue un continente</h2>
+      <p class="lead">La lluvia lo arrancó de una montaña, un río lo llevó al mar, un ser vivo lo recogió, y ha pasado de cuerpo en cuerpo desde entonces. Al principio de esa cadena quizá hubo una cordillera que ya no existe.</p>
+      <p>Lo más sólido del video no es la causa de la explosión cámbrica: es que la historia de las rocas y la de la vida son <b>una sola historia</b>, roca → química → vida → roca.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Conexión fuerte</span><strong>La emergencia:</strong> el interés del perfil, y la conexión ya registrada entre las criaturas raras, Islands y la emergencia (<i>Cloudina</i>, Nuna).</p>
+        <p class="note">Fuentes: _comun/perfil.md (intereses); _comun/conexiones.md:50.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">Galería · todos los fotogramas</div>
+      <h2>Veinte fotogramas</h2>
+      <p class="note">Bajo cada uno, su carpeta en tus referencias generales y su número en el catálogo (lote del 8-dic, i 3338–3350). Los marcados «fuera» siguen en la bandeja. Los planos de paisaje llevan rótulo de documentales de terceros (<i>Planet Earth II</i>, <i>Surviving Earth</i>): referencia privada.</p>
+      <div class="gal" id="gal"></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">Comprobación</div>
+      <h2>Qué tiene Islands y qué falta</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Pregunta</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead>
+        <tbody>
+          <tr><td>¿Techo de altura (isostasia)?</td><td>Apuntado el 12-nov; sin plan</td><td>Entra con Phase K</td></tr>
+          <tr><td>¿Supermontañas?</td><td>Placas solo como vista (PL-18)</td><td>Duración de la colisión como parámetro del borde</td></tr>
+          <tr><td>¿Erosión por la lluvia?</td><td>Planeada (H2, caudal × lluvia); cinturones de lluvia hechos (PL-16)</td><td>Nada más: sale sola al hacer H2</td></tr>
+          <tr><td>¿La vegetación frena la erosión?</td><td>No</td><td>Factor de cobertura en H2, con Phase M2</td></tr>
+          <tr><td>¿Adónde va el sedimento?</td><td>Deltas planeados (H4)</td><td>Campo de nutrientes en la costa (especulativo)</td></tr>
+          <tr><td>¿Edad de cada cordillera?</td><td>H2 planeada; edad por borde propuesta el 7-dic (Pangea)</td><td>Sin cambio</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">«Hoy» sale del roadmap y del diseño de hidrología, leídos el 8-dic; no se ejecutó nada.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Antes de usarlo</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li><b>Es la segunda vez que capturas este video</b> (la primera, el 12-nov). Lo nuevo de hoy son los fotogramas y el contraste; las reglas para Islands ya estaban guardadas.</li>
+        <li>El video describe bien los artículos, pero presenta como hecho la hipótesis de un solo grupo y omite las objeciones (Grenville, los límites del indicador, Stockey 2024). Para citar, los artículos; no el video, de un canal sin autor.</li>
+        <li>Islands ya tiene esta línea en la cola (Phase K, H2, H4). Esto añade dos propuestas pequeñas, no un frente nuevo.</li>
+      </ul>
+      <div class="yours"><h3>Foco</h3><p>ALWTTT hasta el 18-dic (prueba cerrada el 11-dic), luego carrera. Esto va a la cola de Islands, sin sesión asignada.</p></div>
+      <div class="yours"><h3>Para profundizar</h3><p>Squire et al., «Did the Transgondwanan Supermountain trigger the explosive radiation of animals on Earth?», <i>EPSL</i> 250 (2006). Zhu et al., <i>EPSL</i> 580 (2022). Stockey et al., <i>Nature Geoscience</i> 17 (2024).</p></div>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+{
+  const G=[["0012","Everest, collage con rótulo de altura","Terrain · i 3342"],["0105","Himalaya, mapa en relieve oscuro","Maps · i 3338"],["0240","Maqueta de la cordillera de 8.000 km","Terrain · i 3343"],["0414","Areniscas en mesetas (Karoo)","Terrain · i 3344"],["0440","Circón bajo una prensa (ilustración)","PCG · i 3348"],["0505","Jack Hills en el mapa de Australia","fuera"],["0615","Huella de circones en cinco continentes","Maps · i 3339"],["0820","Globo con Gondwana hace 500 Ma","Maps · i 3340"],["0855","Supermontaña transgondwánica, mapa","Maps · i 3341"],["0925","Isostasia: el iceberg","PCG · i 3349"],["1130","Río trenzado de arena negra","Terrain · i 3345"],["1220","Río pardo de sedimento","Terrain · i 3346"],["1305","Lámina de roca al microscopio","fuera"],["1345","Escala Ediacárico–Cámbrico","fuera"],["2005","Raíz de la cordillera, 40–50 km","PCG · i 3350"],["2055","Histograma de circones pobres en Lu","fuera"],["2210","Arenisca tallada por el agua","Terrain · i 3347"],["2305","Grypania en la roca","fuera"],["2355","Escala con el «mil millones aburrido»","fuera"],["2510","Cristales al microscopio","fuera"]];
+  const mm=s=>s.slice(0,2).replace(/^0/,'')+':'+s.slice(2);
+  document.getElementById('gal').innerHTML=G.map(([k,w,d])=>`<figure><img src="g/${k}.jpg" alt="${w}" loading="lazy"><figcaption><b>${mm(k)}</b> · ${w}<br><span class="dest${d==='fuera'?' out':''}">${d==='fuera'?'fuera':'References/'+d}</span></figcaption></figure>`).join('');
+  const deck=document.getElementById('deck'),cards=[...deck.children],prev=document.getElementById('prev'),next=document.getElementById('next'),count=document.getElementById('count'),dots=document.getElementById('dots');let i=0;
+  cards.forEach((c,n)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Tarjeta '+(n+1));b.addEventListener('click',()=>go(n));dots.appendChild(b)});
+  function paint(){count.textContent=(i+1)+' / '+cards.length;prev.disabled=i===0;next.disabled=i===cards.length-1;[...dots.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'))}
+  function go(n){i=Math.max(0,Math.min(cards.length-1,n));deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});paint()}
+  prev.addEventListener('click',()=>go(i-1));next.addEventListener('click',()=>go(i+1));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
+  let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{let best=0,d=1e9;cards.forEach((c,n)=>{const x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft);if(x<d){d=x;best=n}});i=best;paint()},90)});
+  for(const c of document.querySelectorAll('.stack td:not([data-l])')){let k=0,p=c;while(p=p.previousElementSibling)k+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[k]?.textContent||''}
+  paint();
+}
+</script>
+</body>
+</html>

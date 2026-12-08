@@ -78,6 +78,8 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 
 **Hacia el paquete:** es la propuesta 4 de PL-12 («erosión con ríos temporales y una edad») y lo que recomienda la matriz de técnicas: erosión hidráulica **antes** de Phase L. Sería una etapa nueva (`Stage_Erosion2D`, nombre provisional) antes de `Stage_Hydrology2D`, detrás de un interruptor y bit a bit igual apagada. Mueve goldens cuando se encienda: pasa por gobernanza (diseño de fase propio).
 
+**Cobertura vegetal (propuesta, 2026-12-08, captura de las supermontañas):** la constante de erosión baja donde hay vegetación: `K_ef = K · (1 − c · cobertura)`, con `cobertura` ∈ [0, 1] sacada de los biomas (o de Phase M2 en el paquete) y `c` un dial (0 = apagado, bit a bit igual). Motivo: una ladera sin raíces se lava como un monte recién talado (la supermontaña transgondwánica era así: no había plantas en tierra). Da tres cosas gratis: un mundo «sin plantas» que se gasta deprisa, bosques que conservan el relieve y una isla talada (por el afuerino del videojuego) que pierde suelo. Como la lluvia ya entra por `A` y los cinturones de lluvia por latitud están hechos (PL-16), los trópicos sin bosque serán lo que más se gaste. Fuente: `../../research/2026-11-capturas.md`, «Supermountains» (nota del 2026-12-08). Decisión D-H2-4.
+
 **Decisiones:** D-H2-1, ¿difusión de ladera desde el principio o después? D-H2-2, ¿`n = 1` fijo (rápido y estable) o `n ≠ 1` con Newton (más fiel)? Recomendación: `n = 1` y sin difusión en la primera versión.
 
 ## 6. H3 — Meandros (el lab web, portado)
@@ -118,6 +120,8 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 
 **Acoplamiento:** caudal y sedimento de H1 / H2 en la desembocadura; las corrientes de la v6 deciden si hay delta (corriente débil) o estuario (corriente fuerte que se lleva el sedimento). Aleatorio, pero con semilla por desembocadura: determinista.
 
+**Nutrientes en la costa (propuesta especulativa, 2026-12-08):** el sedimento que llega a cada desembocadura deja un campo `CoastNutrients` que decae con la distancia y lo dispersan las corrientes de la v6. Un mar rico frente a los ríos grandes da pesca y puede guiar dónde se asientan los pueblos del agua (Phase N, sitios). La idea viene de la hipótesis de Squire (2006): la erosión de una cordillera abona el mar. La hipótesis está debatida como causa de la explosión cámbrica, pero que los ríos llevan nutrientes al mar es básico. Decisión D-H4-2.
+
 **Después de H4 (sin orden):** inundaciones y lagos que se llenan con tuberías virtuales (Mei, Decaudin y Hu 2007; Šťava et al. 2008), en Burst como el viento; ríos trenzados (Murray y Paola 1994); redes de ríos como grafo que crece desde la costa (Génevaux et al. 2013) como alternativa a la rejilla.
 
 ## 8. Cómo se conecta con lo demás
@@ -153,7 +157,9 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | D-H2-3 | ¿H2 se calcula en vivo o se precalcula por semilla y receta? | Medir en el S22 y decidir. |
 | D-H3-1 | ¿Vista de detalle propia o esperar a PL-7? | Vista propia primero. |
 | D-H3-2 | ¿Confinamiento del cinturón por pendiente lateral? | Sí, tras leer Paris 2023. |
+| D-H2-4 | ¿Cobertura vegetal en la constante de erosión (`K_ef = K · (1 − c · cobertura)`)? | Sí, como dial apagado por defecto; después de la primera versión de H2. |
 | D-H4-1 | ¿DeltaRCM completo o una versión mínima? | Mínima, tras leer pyDeltaRCM. |
+| D-H4-2 | ¿Campo de nutrientes en la costa a partir del sedimento? | Después de H4; solo si Phase N lo usa. |
 
 ## 11. Fuentes (estado de comprobación en la nota de investigación)
 
