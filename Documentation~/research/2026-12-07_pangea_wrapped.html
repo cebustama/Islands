@@ -219,7 +219,7 @@ a{color:var(--sky)}
     <section class="card">
       <div class="lab">Galería · todos los fotogramas</div>
       <h2>Veinte fotogramas</h2>
-      <p class="note">Destino propuesto bajo cada uno, en las carpetas de tus referencias generales (Maps, Terrain, PCG). Nada entra sin tu sí. Los mapas son reconstrucciones de terceros: referencia privada.</p>
+      <p class="note">Destino final bajo cada uno, con su número de catálogo (guardado el 10-dic-2026), en las carpetas de tus referencias generales (Maps, Terrain, PCG). Los mapas son reconstrucciones de terceros: referencia privada.</p>
       <div class="gal" id="gal"></div>
     </section>
 
@@ -258,7 +258,7 @@ a{color:var(--sky)}
 
 <script>
 {
-  const G=[["0105","Globo con continentes antiguos","Maps"],["0700","Paisaje brumoso de montaña","fuera"],["0735","Pangea, mapa paleogeográfico","Maps"],["0800","Mapa actual con rótulo «+025»","fuera"],["1006","Actor como Wegener","fuera"],["1540","Capas del interior de la Tierra","fuera"],["1630","Pangea en relieve, mares someros","Maps"],["1750","Dorsal atlántica, batimetría","Terrain"],["1900","Encaje Sudamérica–África","Maps"],["1938","Península ibérica desde satélite","fuera"],["2602","Grieta de lava","fuera"],["2640","Subducción en corte","PCG"],["2905","Valle andino con laguna","Terrain"],["3810","Volcán en corte","fuera"],["4425","Mediterráneo, mapa estilizado","Maps"],["4625","Mar de dunas","Terrain"],["4850","Selva tropical desde arriba","fuera"],["5035","Reptil del Triásico (recreación)","fuera"],["10010","Pluma del manto en corte","PCG"],["10848","Colinas áridas","Terrain"]];
+  const G=[["0105","Globo con continentes antiguos","Maps · i 3419"],["0700","Paisaje brumoso de montaña","fuera"],["0735","Pangea, mapa paleogeográfico","Maps · i 3420"],["0800","Mapa actual con rótulo «+025»","fuera"],["1006","Actor como Wegener","fuera"],["1540","Capas del interior de la Tierra","fuera"],["1630","Pangea en relieve, mares someros","Maps · i 3421"],["1750","Dorsal atlántica, batimetría","Terrain · i 3422"],["1900","Encaje Sudamérica–África","Maps · i 3423"],["1938","Península ibérica desde satélite","fuera"],["2602","Grieta de lava","fuera"],["2640","Subducción en corte","PCG · i 3424"],["2905","Valle andino con laguna","Terrain · i 3425"],["3810","Volcán en corte","fuera"],["4425","Mediterráneo, mapa estilizado","Maps · i 3426"],["4625","Mar de dunas","Terrain · i 3427"],["4850","Selva tropical desde arriba","fuera"],["5035","Reptil del Triásico (recreación)","fuera"],["10010","Pluma del manto en corte","PCG · i 3428"],["10848","Colinas áridas","Terrain · i 3429"]];
   const mm=s=>s.length>4?s[0]+':'+s.slice(1,3)+':'+s.slice(3):s.slice(0,2).replace(/^0/,'')+':'+s.slice(2);
   document.getElementById('gal').innerHTML=G.map(([k,w,d])=>`<figure><img src="g/${k}.jpg" alt="${w}" loading="lazy"><figcaption><b>${mm(k)}</b> · ${w}<br><span class="dest${d==='fuera'?' out':''}">${d==='fuera'?'fuera':'general · '+d}</span></figcaption></figure>`).join('');
   const deck=document.getElementById('deck'),cards=[...deck.children],prev=document.getElementById('prev'),next=document.getElementById('next'),count=document.getElementById('count'),dots=document.getElementById('dots');let i=0;
