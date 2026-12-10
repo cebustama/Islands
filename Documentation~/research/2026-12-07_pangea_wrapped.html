@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Todas las tierras</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* VOICE: atlas de geología en una mesa de trabajo: lo que cuenta el documental y qué le sirve a Islands.
+   IDEA: un mapa paleogeográfico; Pangea que se parte en dos y deja abrir un océano.
+   PICTURE: el supercontinente en ocre y verde sobre azul profundo, con la grieta de Tetis y el Atlántico abriéndose.
+   COLOUR and TYPE: azul de océano profundo, ocre de tierra seca, verde de selva; Bitter y Source Sans 3.
+   LAYOUT: baraja horizontal; arriba lo que dice el video, abajo «En tus proyectos». */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef1ee,#0d1a26);--card:light-dark(#fbfcf9,#132433);--card2:light-dark(#e4ebe3,#1b3144);
+  --line:light-dark(#c6d2c6,#2c4a63);--ink:light-dark(#14212b,#e9efe9);--muted:light-dark(#516170,#a9bccb);
+  --acc:light-dark(#a35a12,#f2b35e);--acc-ink:light-dark(#fff7ee,#2b1603);--sky:light-dark(#1d5f8a,#8cc8f0);--warn:light-dark(#a3332a,#ff9a87)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.src{font-size:14px;color:var(--muted);flex:1 1 240px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 16px "Source Sans 3",sans-serif;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:999px;min-width:44px;min-height:44px;padding:6px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--acc)}
+button:focus-visible,a:focus-visible,.deck:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.lab{font-size:14px;color:var(--acc);font-weight:600;display:flex;gap:10px;flex-wrap:wrap}
+.lab .min{color:var(--muted);font-weight:400}
+h1,h2{font-family:Bitter,Georgia,serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,56px)}h2{font-size:clamp(28px,5vw,40px)}
+p{margin:0;max-width:66ch}.lead{font-size:1.1em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:66ch}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 15px "Source Sans 3",sans-serif;color:var(--sky);margin:0}
+.tag{font-size:12.5px;font-weight:600;border-radius:4px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--sky);color:var(--card)}.tag.idea{background:var(--acc);color:var(--acc-ink)}.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.chk{font-size:15px;border-left:3px solid var(--acc);padding:8px 12px;background:var(--card2);border-radius:0 8px 8px 0;max-width:66ch}
+.note{font-size:14px;color:var(--muted)}
+code{font-size:.92em;background:var(--card2);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--muted)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gal figure{background:var(--card2);border-radius:10px;padding:6px}
+.gal figcaption b{color:var(--ink)}
+.dest{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--sky)}.dest.out{color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:10px;border-radius:5px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--acc)}
+a{color:var(--sky)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}}
+@media(prefers-reduced-motion:no-preference){.north{animation:drift 7s ease-in-out infinite alternate}@keyframes drift{from{transform:translate(0,0)}to{transform:translate(-10px,-10px)}}.south{animation:drift2 7s ease-in-out infinite alternate}@keyframes drift2{from{transform:translate(0,0)}to{transform:translate(10px,10px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Jodisea, «¿Cómo era la Tierra en la época de Pangea?» · 1:13:05 · 1-ene-2023 · <a href="https://youtu.be/W2_0PYMpdZQ">ver el video</a></div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 14</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+
+    <section class="card">
+      <div class="hero">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="lab">Wrapped de una captura · 7-dic-2026</div>
+          <h1>Todas las tierras</h1>
+          <p class="lead">Cómo se juntaron los continentes en Pangea, cómo se partieron, qué clima tenía un mundo de una sola tierra y qué viene después. Y qué reglas le sirven a Islands.</p>
+          <p class="note">Contrastado con el campo (estado a 2026-12-07) y con los planes y el código de Islands. El documental parece traducido a máquina y trae varios errores: van marcados. Avanza con las flechas, los botones o deslizando.</p>
+        </div>
+        <svg viewBox="0 0 400 240" role="img" aria-label="Un supercontinente ocre y verde que se separa en dos mitades, Laurasia arriba y Gondwana abajo, con una grieta azul entre ellas">
+          <rect x="0" y="0" width="400" height="240" rx="14" fill="#0d1a26"/>
+          <ellipse cx="200" cy="120" rx="186" ry="108" fill="#16324a"/>
+          <line x1="14" y1="120" x2="386" y2="120" stroke="#8cc8f0" stroke-width="1" opacity=".35"/>
+          <g class="north"><path d="M96 54 C130 36 196 34 250 44 C292 52 322 66 318 88 C300 98 262 104 226 106 C196 108 170 112 140 108 C112 104 92 92 88 76 Z" fill="#7d9a5a"/><path d="M228 60 C258 58 290 68 300 84 C280 92 252 94 230 90 Z" fill="#c99a52"/></g>
+          <g class="south"><path d="M120 124 C150 118 190 120 226 124 C262 128 286 140 282 162 C274 186 240 200 204 204 C170 206 140 196 126 178 C112 160 108 140 120 124 Z" fill="#c99a52"/><path d="M134 136 C160 132 190 134 206 142 C196 160 166 166 144 158 Z" fill="#7d9a5a"/></g>
+          <path d="M300 100 C262 112 228 116 190 116 C160 116 128 118 96 114" stroke="#8cc8f0" stroke-width="3" fill="none" stroke-dasharray="6 5"/>
+          <text x="332" y="112" font-family="Source Sans 3,sans-serif" font-size="12" fill="#a9bccb" text-anchor="middle">Tetis</text>
+          <text x="200" y="232" font-family="Source Sans 3,sans-serif" font-size="12" fill="#a9bccb" text-anchor="middle">Pantalasa, el océano que lo rodeaba todo</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="lab">Qué es un supercontinente <span class="min">3:51–8:05 · 1:03:15</span></div>
+      <h2>Se juntan, se rompen, se vuelven a juntar</h2>
+      <figure><img src="img/0735.jpg" alt="Mapa de Pangea en proyección elíptica: las Américas, África y Europa unidas, Asia al este y la Antártida al sur" loading="lazy"><figcaption>7:35 · Pangea en un mapa paleogeográfico con los países de hoy dibujados dentro.</figcaption></figure>
+      <p>Pangea (del griego «toda la tierra») empezó a juntarse hace unos 335 millones de años y se partió desde hace unos 200: Laurasia al norte y Gondwana al sur. Antes hubo otros, como Rodinia. Es un ciclo (el «ciclo de Wilson»): cada 400–500 millones de años los continentes se reúnen. El próximo, «Pangea Última», en unos 250 millones.</p>
+      <p class="chk"><b>✅</b> Fechas y ciclo, con matices: el ensamblaje se da entre 335 y 320 Ma, la ruptura avanzó por fases hasta el Cretácico y el ciclo se suele dar en 400–600 Ma.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">Falta</span>Islands no habla de supercontinentes ni de ciclos en ningún documento.</p>
+        <p><span class="tag idea">Propuesta</span>Un <b>preajuste «supercontinente»</b> en NoiseLab: una sola masa de tierra que cruza el ecuador. Es la prueba de estrés natural del clima (ver la tarjeta del clima).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">La idea rechazada <span class="min">8:11–18:22</span></div>
+      <h2>Wegener tenía razón, pero sin motor</h2>
+      <figure><img src="img/1750.jpg" alt="Globo con el fondo del Atlántico en colores de profundidad: una dorsal roja recorre el centro del océano de norte a sur" loading="lazy"><figcaption>17:50 · la dorsal centroatlántica, donde nace fondo marino nuevo.</figcaption></figure>
+      <p>En 1912, el meteorólogo Alfred Wegener propuso que los continentes se mueven: las costas encajan y hay los mismos fósiles a ambos lados del Atlántico. Lo rechazaron porque no podía explicar <b>qué fuerza</b> los movía. Murió en Groenlandia en 1930. Holmes propuso la convección del manto; en los años 50 se cartografiaron las dorsales y Hess entendió que allí nace corteza nueva. Desde los 60, la idea vuelve como tectónica de placas.</p>
+      <p class="note">El video lo cuenta bien. Es la historia clásica de una idea correcta que no se acepta hasta tener mecanismo.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Las pruebas <span class="min">17:59–25:04</span></div>
+      <h2>Lo sólido y lo inventado</h2>
+      <figure><img src="img/1900.jpg" alt="Sudamérica y África separadas sobre un globo azul, con sus costas que encajan como piezas de puzle" loading="lazy"><figcaption>19:00 · el encaje de Sudamérica y África.</figcaption></figure>
+      <ul>
+        <li><b>✅ El encaje de las costas y los fósiles compartidos</b> (<i>Cynognathus</i> y <i>Lystrosaurus</i> en Sudamérica y África): la prueba clásica.</li>
+        <li><b>❌ «Iberia encaja en el golfo de México y Florida en Vizcaya»:</b> en Pangea, Iberia estaba junto a Terranova; Vizcaya se abrió en el Cretácico, cuando Iberia giró (Angrand et al., 2020).</li>
+        <li><b>❌ Los cangrejos herradura «solo en el Sargazo y el golfo de México»:</b> viven en toda la costa atlántica de EE. UU., y hay otras tres especies en Asia.</li>
+        <li><b>🔸 Las anguilas que van al Sargazo «por atavismo»:</b> una idea de la época de Wegener; las filogenias sitúan el origen de las anguilas en el Indo-Pacífico, y las fechas no cuadran.</li>
+      </ul>
+      <p class="note">Esta parte parece especulación de aficionado presentada como hecho; el video cita «el Museo Zoológico de Moscú» sin más.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Cómo chocan las placas <span class="min">25:10–28:02</span></div>
+      <h2>Fosa, arco, cordillera</h2>
+      <figure><img src="img/2640.jpg" alt="Corte de la corteza: una placa oceánica se hunde bajo otra y el magma sube por dos volcanes" loading="lazy"><figcaption>26:40 · subducción: la placa que se hunde funde roca que sube como volcanes.</figcaption></figure>
+      <ul>
+        <li><b>Oceánica bajo continental (o bajo oceánica):</b> fosa profunda junto a la costa y una cadena de volcanes detrás (Andes, Marianas).</li>
+        <li><b>Continental contra continental:</b> cordilleras altísimas (Himalaya, Alpes).</li>
+        <li><b>Placas que se deslizan de lado:</b> fallas como la de San Andrés.</li>
+        <li><b>Placas que se separan:</b> dorsales y valles de rift (el Mar Rojo hoy).</li>
+      </ul>
+      <p class="chk"><b>⚖️</b> El choque de la India: el video dice 40 Ma; hoy se fecha el inicio en ~55–50 Ma y el final en ~40 Ma.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya hecho</span><strong>NoiseLab ya dibuja placas</strong> (Voronoi con crecimiento) con su movimiento y el tipo de borde, pero solo como vista: todavía no tocan el relieve (PL-18).</p>
+        <p><span class="tag ok">Ya planeado</span><strong>Phase K:</strong> borde convergente → cordillera, divergente → rift, transformante → costa desplazada.</p>
+        <p><span class="tag idea">Propuesta</span>Afinar Phase K con la tabla del video: <b>oceánica bajo continental → fosa + arco volcánico tipo Andes</b>; continental contra continental → cordillera ancha tipo Himalaya.</p>
+        <p class="note">Fuentes: Islands, NoiseLab.cs:817 (GrowPlates); PCG_Roadmap.md:960-970 (Phase K) y 1728-1735 (PL-18).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">La edad de una cordillera <span class="min">6:16–6:50</span></div>
+      <h2>Urales viejos, Andes jóvenes</h2>
+      <p>Las montañas que nacieron al juntarse Pangea (Urales, Apalaches) llevan cientos de millones de años de erosión y hoy son bajas. Las jóvenes (Andes, Himalaya, Alpes) siguen altas y afiladas. La altura de una cordillera dice su edad.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya planeado</span><strong>H2, erosión con edad (FastScape):</strong> un solo deslizador, la edad, que talla valles y gasta montañas.</p>
+        <p><span class="tag ok">Ya apuntado</span>La captura de las supermontañas (12-nov) ya guardó las reglas de colisión, isostasia y erosión.</p>
+        <p><span class="tag idea">Propuesta</span>Una edad <b>por borde de placa</b>: cada cordillera con su propio desgaste, Urales y Andes en el mismo mapa.</p>
+        <p class="note">Fuentes: Hydrology_Module_Design.md:64 (H2); research/2026-11-capturas.md:185 (Supermountains).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">El clima levanta montañas <span class="min">28:29–29:55</span></div>
+      <h2>Los Andes secos crecen más</h2>
+      <figure><img src="img/2905.jpg" alt="Valle andino verde entre nubes, con un río y una laguna turquesa al pie de la montaña" loading="lazy"><figcaption>29:05 · una laguna andina (parece la Humantay, en Perú; sin comprobar).</figcaption></figure>
+      <p>En el sur de Chile llueve, los ríos llevan mucho sedimento al mar y la fosa se llena: las placas rozan con menos fuerza. En el norte, seco, casi no llega sedimento, la placa oceánica raspa el continente y la cordillera sube más. Y cuanto más alta, menos lluvia pasa: el norte se seca aún más.</p>
+      <p class="chk"><b>⚖️ Debatido:</b> es la hipótesis de Lamb y Davis (<i>Nature</i>, 2003). Tiene apoyo (entre 19° y 40° S la altura va al revés que el sedimento de la fosa), pero otros subrayan la causa inversa: que la cordillera alta cambió el clima (Ehlers y Poulsen, 2009).</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Conexión fuerte</span><strong>Atacama y Humboldt:</strong> ya están en Islands (la 2b del océano, la subsidencia subtropical de PL-16 punto 8) y en tu conexión del paso Drake (23-nov).</p>
+        <p><span class="tag idea">Propuesta</span>Un bucle de realimentación para cuando H2 exista: <b>menos lluvia → menos erosión → más relieve → sombra de lluvia más fuerte</b>. Es emergencia pura: el desierto y la cordillera se hacen el uno al otro.</p>
+        <p class="note">Fuentes: PCG_Roadmap.md:1707-1721 (PL-16); Hydrology_Module_Design.md:18; _comun/conexiones.md, 2026-11-23.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">El punto caliente <span class="min">37:14–38:48</span></div>
+      <h2>Una vela bajo una hoja que se mueve</h2>
+      <figure><img src="img/3810.jpg" alt="Corte de un volcán con la lava subiendo por grietas brillantes desde abajo" loading="lazy"><figcaption>38:10 · el volcán por dentro.</figcaption></figure>
+      <p>Bajo Hawái sube una pluma de roca caliente que no se mueve. La placa del Pacífico sí: pasa por encima como una hoja de papel sobre una vela y le van quedando quemaduras en fila. Cada volcán se apaga al alejarse y nace otro. Resultado: una cadena de 3.500 km de islas ordenadas por edad, la más joven (Kīlauea) activa y la más vieja hundida.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">Falta</span>No está en ningún documento de Islands.</p>
+        <p><span class="tag idea">Propuesta</span><b>Entrada PL nueva:</b> pluma fija + vector de movimiento de la placa (que NoiseLab ya tiene) = archipiélago lineal con islas de edad creciente; las viejas, más erosionadas o hundidas (atolones). Encaja con la intención de archipiélagos de Phase K.</p>
+        <p class="note">Fuente: PCG_Roadmap.md:969 (archipiélagos como fragmentos de placa). Que Rapa Nui está sobre un punto caliente es un dato del agente, sin comprobar en el cuaderno.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">El clima de una sola tierra <span class="min">45:31–49:37</span></div>
+      <h2>Desierto por dentro, selva en el ecuador</h2>
+      <figure><img src="img/4625.jpg" alt="Mar de dunas de arena hasta el horizonte bajo un cielo pálido" loading="lazy"><figcaption>46:25 · dunas: las areniscas de dunas fósiles son una de las pruebas de la aridez.</figcaption></figure>
+      <p>El interior de Pangea era muy árido: dunas fósiles, depósitos de sal (evaporitas) y veranos muy calientes con inviernos fríos. Cerca del ecuador había selvas (de ahí el carbón). El video lo atribuye a las montañas que bloqueaban la lluvia.</p>
+      <p class="chk"><b>⚖️</b> La selva y la estacionalidad extrema (el «megamonzón») son consenso. La aridez interior la explican sobre todo la <b>continentalidad</b> (lejos del mar) y la circulación de monzón, más que la sombra de las montañas (Parrish, 1993). Y la selva y la aridez máxima no fueron a la vez.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>PL-16 nació del mismo síntoma:</strong> interiores de continente solo con tundra y desierto. El punto 7, «continentalidad», sigue abierto.</p>
+        <p><span class="tag idea">Propuesta</span>Usar el preajuste «supercontinente» como prueba de PL-16: si el modelo es bueno, debería salir desierto en el interior, selva en el ecuador y franjas húmedas en las costas con viento de mar.</p>
+        <p class="note">Fuente: PCG_Roadmap.md:1707-1716.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">Barreras y extinción <span class="min">43:06–1:01:37</span></div>
+      <h2>Al partirse, el mundo cambia de vida</h2>
+      <figure><img src="img/10010.jpg" alt="Corte de la Tierra: una pluma de roca caliente sube desde el manto y se ensancha bajo la corteza" loading="lazy"><figcaption>1:00:10 · la pluma del manto bajo Siberia.</figcaption></figure>
+      <ul>
+        <li>Los océanos nuevos se volvieron <b>barreras</b>: cada continente siguió su propia evolución. Tetis dejó correr corrientes de este a oeste.</li>
+        <li><b>✅</b> Hace 252 millones de años, las <b>trampas siberianas</b> (lava sobre unos 5 millones de km²) causaron la mayor extinción conocida.</li>
+        <li><b>⚖️</b> «Del 93 al 97 % de la vida marina»: la cifra clásica es 90–96 %, y Stanley (2016) la baja a ~81 %. En plantas, la extinción masiva está discutida.</li>
+        <li><b>🔸</b> Que el ensamblaje de Pangea fuera la causa de fondo es la hipótesis de Yin y Song (2013), criticada por los 50 millones de años de desfase. El video lo cuenta bien.</li>
+        <li><b>❌</b> Errores sueltos: <i>Archaeopteryx</i> no es del Triásico (es del Jurásico superior, ~150 Ma) y los «arqueocetos» (arqueociátidos) son del Cámbrico.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta · especulativa</span>Para la fauna de Islands o de mundo-islas: el mar como barrera, cada isla con su línea propia de criaturas que divergen con el tiempo. Encaja con «Los sin casilla» (6-dic), pero no está comprobado en ningún plan.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">El próximo supercontinente <span class="min">1:05:18–1:12:52</span></div>
+      <h2>Pangea Última, ¿habitable?</h2>
+      <figure><img src="img/10848.jpg" alt="Paisaje de colinas áridas rojas y ocres sin vegetación bajo cielo azul" loading="lazy"><figcaption>1:08:48 · el video ilustra con paisajes áridos el «90 % desierto».</figcaption></figure>
+      <p>En unos 250 millones de años, el Mediterráneo se habrá cerrado (con montañas como el Himalaya en su lugar) y los continentes se reunirán. El video dice que será «90 % desierto» y, a la vez, «habitable al 99,8 %» con 20,7 °C de media.</p>
+      <p class="chk"><b>❌ Mezcla dos estudios:</b> el 99,8 % de Way et al. (2021) mide solo temperaturas con agua líquida en otro supercontinente (Aurica), no habitabilidad para la vida compleja. <b>Lo nuevo:</b> Farnsworth et al. (<i>Nature Geoscience</i>, sept. 2023, posterior al video): en Pangea Última solo entre ~8 y 25 % de la tierra sería habitable para mamíferos, por continentalidad, un Sol más brillante y más CO₂.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Galería · todos los fotogramas</div>
+      <h2>Veinte fotogramas</h2>
+      <p class="note">Destino propuesto bajo cada uno, en las carpetas de tus referencias generales (Maps, Terrain, PCG). Nada entra sin tu sí. Los mapas son reconstrucciones de terceros: referencia privada.</p>
+      <div class="gal" id="gal"></div>
+    </section>
+
+    <section class="card">
+      <div class="lab">Comprobación</div>
+      <h2>Qué tiene Islands y qué falta</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Pregunta</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead>
+        <tbody>
+          <tr><td>¿Placas?</td><td>Vista en NoiseLab (PL-18), sin efecto en el relieve</td><td>Phase K con la tabla fosa / arco / cordillera</td></tr>
+          <tr><td>¿Edad de las cordilleras?</td><td>Planeada (H2)</td><td>Edad por borde de placa</td></tr>
+          <tr><td>¿Clima y relieve se realimentan?</td><td>No</td><td>Bucle lluvia–erosión–relieve, después de H2</td></tr>
+          <tr><td>¿Puntos calientes?</td><td>No están</td><td>Entrada PL: pluma fija + placa que se mueve</td></tr>
+          <tr><td>¿Continentalidad?</td><td>PL-16 punto 7, abierto</td><td>Preajuste «supercontinente» como prueba</td></tr>
+          <tr><td>¿Supercontinentes y ciclo de Wilson?</td><td>Nada</td><td>Material de lore para mundo-islas, sin prisa</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">«Hoy» sale del roadmap y del código de NoiseLab, leídos el 7-dic; no se ejecutó nada.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Antes de usarlo</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li>La fuente es floja: divulgación traducida a máquina, con errores de 100 millones de años y anécdotas inventadas (Iberia en el golfo de México). Sirve como ambiente y para las imágenes, no para citar. Para Islands, las reglas buenas son las de los libros de texto que el video repite bien.</li>
+        <li>Islands ya tiene una cola larga en esta línea (PL-14 ríos, PL-16, PL-18, PL-19, H2). Esto suma una entrada (puntos calientes) y matices; no abre un frente.</li>
+        <li>El bucle de los Andes es precioso pero está debatido: si lo implementas, que sea un dial, no una ley.</li>
+      </ul>
+      <div class="yours"><h3>Foco</h3><p>ALWTTT hasta el 18-dic, luego carrera. Esto va a la cola de Islands, sin sesión asignada.</p></div>
+      <div class="yours"><h3>Para profundizar</h3><p>Lamb y Davis, «Cenozoic climate change as a possible cause for the rise of the Andes», <i>Nature</i> 425 (2003). Parrish, «Climate of the supercontinent Pangea» (1993). Farnsworth et al., <i>Nature Geoscience</i> (2023).</p></div>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+{
+  const G=[["0105","Globo con continentes antiguos","Maps"],["0700","Paisaje brumoso de montaña","fuera"],["0735","Pangea, mapa paleogeográfico","Maps"],["0800","Mapa actual con rótulo «+025»","fuera"],["1006","Actor como Wegener","fuera"],["1540","Capas del interior de la Tierra","fuera"],["1630","Pangea en relieve, mares someros","Maps"],["1750","Dorsal atlántica, batimetría","Terrain"],["1900","Encaje Sudamérica–África","Maps"],["1938","Península ibérica desde satélite","fuera"],["2602","Grieta de lava","fuera"],["2640","Subducción en corte","PCG"],["2905","Valle andino con laguna","Terrain"],["3810","Volcán en corte","fuera"],["4425","Mediterráneo, mapa estilizado","Maps"],["4625","Mar de dunas","Terrain"],["4850","Selva tropical desde arriba","fuera"],["5035","Reptil del Triásico (recreación)","fuera"],["10010","Pluma del manto en corte","PCG"],["10848","Colinas áridas","Terrain"]];
+  const mm=s=>s.length>4?s[0]+':'+s.slice(1,3)+':'+s.slice(3):s.slice(0,2).replace(/^0/,'')+':'+s.slice(2);
+  document.getElementById('gal').innerHTML=G.map(([k,w,d])=>`<figure><img src="g/${k}.jpg" alt="${w}" loading="lazy"><figcaption><b>${mm(k)}</b> · ${w}<br><span class="dest${d==='fuera'?' out':''}">${d==='fuera'?'fuera':'general · '+d}</span></figcaption></figure>`).join('');
+  const deck=document.getElementById('deck'),cards=[...deck.children],prev=document.getElementById('prev'),next=document.getElementById('next'),count=document.getElementById('count'),dots=document.getElementById('dots');let i=0;
+  cards.forEach((c,n)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Tarjeta '+(n+1));b.addEventListener('click',()=>go(n));dots.appendChild(b)});
+  function paint(){count.textContent=(i+1)+' / '+cards.length;prev.disabled=i===0;next.disabled=i===cards.length-1;[...dots.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'))}
+  function go(n){i=Math.max(0,Math.min(cards.length-1,n));deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});paint()}
+  prev.addEventListener('click',()=>go(i-1));next.addEventListener('click',()=>go(i+1));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
+  let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{let best=0,d=1e9;cards.forEach((c,n)=>{const x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft);if(x<d){d=x;best=n}});i=best;paint()},90)});
+  for(const c of document.querySelectorAll('.stack td:not([data-l])')){let k=0,p=c;while(p=p.previousElementSibling)k+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[k]?.textContent||''}
+  paint();
+}
+</script>
+</body>
+</html>

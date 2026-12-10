@@ -2,6 +2,43 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-07 · All the lands: plates, hot spots and the climate of one supercontinent (*¿Cómo era la Tierra en la época de Pangea?*)
+- **Type and origin:** video, Jodisea, «¿Cómo era la Tierra en la época de Pangea?» (1:13:05, 1-Jan-2023), https://youtu.be/W2_0PYMpdZQ. Full capture (-full). Looks machine-translated; weak source.
+- **What it is:** how the continents gathered into Pangea, how it broke up, what climate a single landmass had and what comes next. Wrapped (in Spanish): «Todas las tierras», https://claude.ai/artifact/LBDvdQy35DGeojGcQMYgjk (source: [`2026-12-07_pangea_wrapped.html`](2026-12-07_pangea_wrapped.html)).
+- **In plain words:**
+  - Supercontinents and the Wilson cycle: Pangea assembled from ~335 Ma, split from ~200 Ma; the next one, «Pangea Última», in ~250 Ma (3:51–8:05).
+  - Wegener was right but had no engine; ridges and plate tectonics came later (8:11–18:22).
+  - How plates meet (25:10–28:02): ocean under continent → trench + volcanic arc (Andes); continent against continent → wide range (Himalaya); sideways → faults; apart → ridges and rifts.
+  - Old ranges are low (Urals, Appalachians), young ones high (Andes, Himalaya) (6:16–6:50).
+  - Dry Andes grow more: less sediment in the trench, more friction, more uplift, less rain (28:29–29:55).
+  - Hot spot: a fixed plume under a moving plate leaves a chain of islands ordered by age (37:14–38:48).
+  - Pangea's interior was arid, with forests near the equator (45:31–49:37); the Siberian Traps and the end-Permian extinction (43:06–1:01:37).
+- **Field contrast** (as of 2026-12-07):
+
+  | Claim (min.) | Status | What the field says today |
+  | --- | --- | --- |
+  | Assembly ~335 Ma, Wilson cycle 400–500 Ma | ✅ | With nuances: assembly 335–320 Ma; cycle usually given as 400–600 Ma. |
+  | Iberia fits the Gulf of Mexico (17:59–25:04) | ❌ | Iberia sat next to Newfoundland; Biscay opened in the Cretaceous (Angrand et al., 2020). |
+  | Horseshoe crabs only in the Sargasso and the Gulf | ❌ | Whole US Atlantic coast, plus three Asian species. |
+  | India collision at 40 Ma | ⚖️ | Onset ~55–50 Ma, end ~40 Ma. |
+  | Dry Andes rise more (28:29) | ⚖️ | Lamb and Davis (*Nature*, 2003); others stress the reverse causation (Ehlers and Poulsen, 2009). |
+  | Interior aridity from mountain rain shadow (45:31) | ⚖️ | Mostly continentality and monsoon circulation (Parrish, 1993). |
+  | 93–97 % of marine life lost | ⚖️ | Classic 90–96 %; Stanley (2016) ~81 %. |
+  | *Archaeopteryx* in the Triassic | ❌ | Late Jurassic, ~150 Ma. |
+  | Pangea Última «90 % desert» and «99.8 % habitable» | ❌ | Mixes two studies; Farnsworth et al. (*Nature Geoscience*, 2023): ~8–25 % habitable for mammals. |
+
+- 💡 agent · **Possible use here** (proposals, nothing designed):
+  - **Phase K refinement** with the video's table: ocean under continent → trench + Andes-type arc; continent against continent → wide Himalaya-type range. NoiseLab already draws plates (view only, PL-18).
+  - **Hot spot, new PL entry:** fixed plume + the plate motion vector NoiseLab already has = linear archipelago with islands of increasing age; old ones eroded or sunk (atolls). Not in any Islands doc today.
+  - **«Supercontinent» preset in NoiseLab** as a stress test for PL-16 (point 7, continentality, still open): it should give desert inside, forest at the equator, wet coasts with sea wind.
+  - **One age per plate boundary** for H2 erosion, so Urals and Andes coexist on one map.
+  - **Feedback loop** after H2: less rain → less erosion → more relief → stronger rain shadow. Debated, so a dial, not a law.
+- **Caveat:** use it for ambience and images, not to cite. It adds one entry (hot spots) and nuances; it does not open a new front.
+- **Connects with:** [`../planning/active/PCG_Roadmap.md`](../planning/active/PCG_Roadmap.md) (Phase K, PL-16, PL-18, PL-21); [`../planning/active/Hydrology_Module_Design.md`](../planning/active/Hydrology_Module_Design.md) (H2); the Supermountains entry in [`2026-11-capturas.md`](2026-11-capturas.md); Atacama and Humboldt (`../../../_comun/conexiones.md`, 2026-11-23).
+- **To go deeper:** Lamb and Davis, *Nature* 425 (2003); Parrish, «Climate of the supercontinent Pangea» (1993); Farnsworth et al., *Nature Geoscience* (2023).
+- **Frames:** 20 extracted; 11 to the general visual references (2026-12-10); 9 stay in `_bandeja/capturas/2026-12-07-pangea-jodisea/`.
+- **State:** seed. Not on the current path.
+
 ## 2026-12-06 · Creatures with no place in the tree (link)
 - **Main entry:** [`web/…/research/2026-12-capturas.md`](../../../web/claudiobustamante-site/Documentation~/research/2026-12-capturas.md) (ExtinctZoo video; wrapped https://claude.ai/artifact/1bHFJuYSNiZpCwRshPoieQ).
 - 💡 agent · Ties to the Supermountains entry in [`2026-11-capturas.md`](2026-11-capturas.md): *Namacalathus* lived next to *Cloudina* on shallow reefs (Shore 2021), and the Franceville fossils (2.1 Ga) date from the Nuna era.
