@@ -2,6 +2,24 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-11 · Circles on a sphere made of cubes (*Where do these circles come from?*, Henry Segerman)
+- **Type and origin:** video, Henry Segerman (mathematician, Oklahoma State), «Where do these circles come from?» (4:08, ~2022), https://youtu.be/A2IAyXc0LuE. Shader: https://www.shadertoy.com/view/7ds3zB. Full transcript read.
+- **What Claudio said:** «Está muy interesante y es muy bonito el patrón y el efecto de ondas circulares en la superficie de una esfera. Sería muy útil como el generador en base a sonido, o code art en general. Como criatura, si los círculos se muestran como ojos, podría ser una especie de "ángel bíblico".»
+- **What it is:** all the cube-lattice approximations of a sphere, animated while the cubes shrink. A Lego globe at Legoland shows circles everywhere, not only around the axes. Standard geometry, so only a light field contrast.
+- **In plain words:**
+  - Faces coloured red/green/blue by the direction they face (1:26). Near an axis the default pattern is one colour; where the sphere curves away from the tangent plane the cubes must step, other colours show up and break the pattern. The breaks are contour circles, like a map of a round hill (1:47–2:11).
+  - Between axes the default pattern is stripes (2:18); on the long diagonal, a three-colour tiling (2:42). Their breaks are circles too. Smaller cubes make more complicated directions visible (2:53).
+  - Open question (3:05): why circles around complicated directions ripple faster than around the axes.
+  - At the end, moiré between the cube grid and the pixel grid (3:32).
+- **Agent's hypothesis for the open question** (2026-12-12, not verified): each circle is the intersection of the sphere with a lattice plane `a·x + b·y + c·z = m` for a primitive direction n = (a,b,c); those planes are `1/|n|` apart. When the radius grows by 1 the surface crosses `|n|` planes, so **ripple rate ∝ |n|** (axis 1, face diagonal √2, body diagonal √3, (2,1,0) √5). Second guess: direction n becomes visible roughly when R ≫ |n|². Test: ~60-line Python, sweep R, read the colour at R·n̂ for a dozen directions, FFT, compare with |n|; watch for the visible ripple being a multiple/fraction of |n| and keep moiré out by computing geometry, not pixels. From memory, to check: field ion microscopy (Erwin Müller, 1950s) shows ring systems around low-index poles of hemispherical crystal tips; the interplanar spacing of a simple cubic crystal is d = a/√(h²+k²+l²), with Miller indices = n. If so, the answer may already sit in materials science. Parked as a tangent in `_comun/foco.md`.
+- 💡 **Use here:**
+  - **T2 relief (`../planning/active/PCG_Roadmap.md`, phase T2):** Layer 0 quantizes height to integer levels; a smooth surface turned into steps draws its own contour rings (terracing). Diagnostic: odd rings in the stepped/voxel views are quantization, not a noise bug. Aesthetic: colouring faces by orientation is a cheap way to read terrain shape in the T2.0 gizmo preview.
+  - **NoiseLab:** first Shadertoy capture about sampling and moiré (after Quilez, 2026-12-03, and the UV-less texturing one, 2026-12-02).
+  - **Claudio's ideas:** an audio-driven generator (see the «paisajes reactivos al audio» idea in `_comun/proyectos.md`), code art in general, and a creature: the circles as eyes, a «biblical angel». The ophanim of Ezekiel 1:18, wheels whose rims were «full of eyes round about».
+- **Caveat:** this is aliasing (a continuous shape forced onto a grid), not emergence in the strong sense: no agents, no interaction.
+- **Connects with:** web lab idea in [`../../../web/claudiobustamante-site/Documentation~/research/2026-12-capturas.md`](../../../web/claudiobustamante-site/Documentation~/research/2026-12-capturas.md); the creature in [`../../../videojuego-colonizacion/historia/2026-10-26-bestiario-del-afuerino.md`](../../../videojuego-colonizacion/historia/2026-10-26-bestiario-del-afuerino.md).
+- **Status:** seed.
+
 ## 2026-12-07 · All the lands: plates, hot spots and the climate of one supercontinent (*¿Cómo era la Tierra en la época de Pangea?*)
 - **Type and origin:** video, Jodisea, «¿Cómo era la Tierra en la época de Pangea?» (1:13:05, 1-Jan-2023), https://youtu.be/W2_0PYMpdZQ. Full capture (-full). Looks machine-translated; weak source.
 - **What it is:** how the continents gathered into Pangea, how it broke up, what climate a single landmass had and what comes next. Wrapped (in Spanish): «Todas las tierras», https://claude.ai/artifact/LBDvdQy35DGeojGcQMYgjk (source: [`2026-12-07_pangea_wrapped.html`](2026-12-07_pangea_wrapped.html)).
