@@ -4,54 +4,36 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-06, al cerrar PL-16 puntos 1 y 4.
+Escrito: 2026-12-12, con H1a escrita y a la espera de la prueba de Claudio.
 
 ---
 
-Proyecto Islands.PCG — elegir el siguiente frente: PL-14 H1 (ríos en NoiseLab) o empezar la
-migración NoiseLab → motor para el «primer paseo».
+Proyecto Islands.PCG — PL-14 H1a (ríos en NoiseLab): recoger la prueba en pantalla y cerrar.
 
 **Material (leer primero):**
-- `Documentation~/changelog-ssot.md`: «NoiseLab PL-16 items 1 and 4» y «NoiseLab v8».
-- `Documentation~/planning/active/PCG_Roadmap.md`: PL-14, PL-15, PL-16.
-- `Documentation~/planning/active/Hydrology_Module_Design.md` (H1; nueve decisiones abiertas, §10).
-- `Documentation~/planning/active/NoiseLab_Migration_Matrix.md` (MD-1…MD-5 sin decidir; C10, C11
-  nuevas).
-- `D:\Projects\mundo-islas\ideas\2026-12-05-primer-paseo.md`: Claudio quiere el roguelike dentro
-  del mundo y llevar NoiseLab al motor por capas (decisiones abiertas: cuándo, orden, motor).
+- `Documentation~/planning/active/NoiseLab_H1_Startup.md` (decisiones, diseño, avance, límites).
+- `Samples/0.1.0-preview/NoiseLab/NoiseLab.Rivers.cs`.
 
-**Verificado (con evidencia):**
-- PL-16 puntos 1 y 4 cerrados (commit de cierre del 2026-12-06): *Latitude* (cos 6φ) y *Aridity*
-  (T ≥ 0,25). Suite 415/415 por el puente (2026-12-04 22:18). Editor: código B viejo, Burst check
-  biomas 0,000 %; World ×16, franjas claras (PASS de Claudio). S22 (2026-12-06 23:19): Burst check
-  0 de 327 680, Burst dos veces 0.
+**Verificado (con evidencia, 2026-12-12, editor sin ventana):** paridad con el paquete, Burst = C#,
+balance, vista movida un cuarto y vistas antiguas sin cambios; suite 415/415. Detalle en «Avance».
 
-**Sin verificar:**
-- Los tres valores por defecto juntos (*Latitude* 0,5, *Aridity* 0,5, *Sea → coast moisture* 1,5)
-  en una sola imagen.
-- Un código viejo en el S22 (solo en el editor).
-- El código D (`pl=1,1,1,40`) en el S22; el viento de la prueba de borde en vistas casi todo mar.
+**Sin verificar:** controles en pantalla, arrastre, S22.
 
-**Decisión de arranque (preguntar a Claudio antes de todo):**
-- A) PL-14 H1, el orden acordado (ríos en NoiseLab con caudal por la lluvia nueva).
-- B) Empezar el camino al «primer paseo»: decidir MD-1…MD-5 de la matriz y la primera migración.
-  `mundo-islas` sigue en espera hasta la demo de ALWTTT (18-dic); desde entonces Carrera es el foco
-  principal: comprobarlo en `_comun/foco.md`.
-- C) (añadida el 2026-12-12) El primer paso por la vía roguelike **no necesita cambios en Islands**: usa el paquete tal como está (`Walkable` + adaptador a Tilemap). Se arranca desde `D:\Projects\mundo-islas\ARRANQUE.md`, no desde aquí. Lo que mundo-islas pedirá más adelante: Phase N (lugares) y un campo de sustento por casilla.
-- Por defecto, si dice «dale»: A.
+**Pendiente para cerrar H1a:**
+1. Prueba de Claudio en el editor y en el S22 (*Run all tests*) con el código de abajo.
+2. D-H1-3: ¿la tierra helada suelta menos agua? (recomendado, en H1b).
+3. Docs de cierre: `changelog-ssot.md`, `CURRENT_STATE.md` si procede, PL-14 en `PCG_Roadmap.md`,
+   fila en `NoiseLab_Migration_Matrix.md` (FV1), §4 y §10 de `Hydrology_Module_Design.md`. Commit.
 
-**Fuera de alcance:** PL-16 puntos 2, 3, 5, 7, 8; PL-19 punto 2; PL-20; cambios en `Runtime/` sin
-batch propio.
+**Después:** H1b (lagos, salares, *Basins*). Foco general: `_comun/foco.md` (ALWTTT hasta el 18-dic;
+desde entonces, Carrera).
 
-**No rehacer:** v6, v7, v8, PL-16 puntos 1 y 4, la receta oficial.
+**Fuera de alcance:** H2–H4, cambios en `Runtime/`.
 
-**Códigos de prueba:** A, B, C y D en `planning/archive/NoiseLab_v8_Startup.md`, «Códigos de
-prueba». Con `cl=` de 11 números, *Latitude* y *Aridity* leen 0; para los valores nuevos, terminar
-`cl=` en `…,10,1.5,0.5,0.5`.
+**Código de prueba:**
+`NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-0.515;y=0.593;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;ov=rivers:1;v=4:map,rivers,riverflow,moisture`
 
 **Ritual de arranque:**
-1. `git log --oneline -4` en `D:\Projects\Islands` (último: el commit de cierre de PL-16 o posterior).
-2. Leer el material de la opción que elija Claudio.
-3. Suite por el puente (`ClaudeTests/run.trigger` en el anfitrión): 415/415. Si no la recoge,
-   pedirle a Claudio que dé el foco a Unity (hay dos Unity abiertos a veces).
-4. Proponer el diseño en lenguaje sencillo y confirmar las decisiones antes del código.
+1. `git status` y `git log --oneline -4`: ver si H1a está commiteada.
+2. Suite: por el puente si el anfitrión está abierto; si no, por línea de comandos. 415/415.
+3. Pedir a Claudio el resultado de la prueba si no lo ha dado.

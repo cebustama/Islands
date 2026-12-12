@@ -19,7 +19,7 @@ using static Islands.Noise;
 // editable splines (continentalness, erosion, peaks and valleys), and the land can be
 // coloured by biome from temperature and moisture (a prototype of Stage_Biome2D's
 // rules, not the stage itself). Optional relief shading.
-public class NoiseLab : MonoBehaviour
+public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab.Rivers.cs
 {
     public enum NoiseType
     {
@@ -1274,7 +1274,7 @@ public class NoiseLab : MonoBehaviour
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -3151,7 +3151,7 @@ public class NoiseLab : MonoBehaviour
             "How much the sea's temperature sets the moisture of the air over it and of the coast: air over a cold sea holds less water (about 7 % less per °C below the usual of its latitude, Clausius–Clapeyron), so the wind brings dry air and a cold coast turns to desert (Atacama, Namib, Baja California); a warm sea gives a wetter coast. 1 = the physical rate; above 1 it also stands in for the sinking dry air of the subtropics, which the model does not simulate (default 1.5, with the rain belts by latitude doing the rest; 3 before them); 0 = the air ignores the sea's temperature."));
     }
 
-    static readonly string[] BigColourNames = { "Speed", "Gyres", "Sea temp", "Temp anomaly", "Biomes", "Plates", "Landmasses" };
+    static readonly string[] BigColourNames = { "Speed", "Gyres", "Sea temp", "Temp anomaly", "Biomes", "Plates", "Landmasses", "Rivers", "River flow" };
 
     void BigColourButton()
     {
@@ -3159,10 +3159,11 @@ public class NoiseLab : MonoBehaviour
                 "How the ×4 and ×16 pictures paint the sea (tap to change). Speed: dark = still, orange = four times the interior speed and more. " +
                 "Gyres: the stream function. The water flows along the lines, and between two neighbouring lines the same amount of water passes (close lines = fast water); a gyre is a closed loop. Red = high, blue = low: with every coast at 0 (Island rule off) red turns one way and blue the other; with the island rule each landmass has its own level, so the colour is the level (as in ocean atlases), not the turning. " +
                 "Sea temp: sea surface temperature, blue −2 °C to red 28 °C, a line every 2 °C (isotherms). Temp anomaly: how much warmer (red) or colder (blue) than its latitude, white = the same, full colour at ±6 °C, a line every 1 °C. Biomes: the land's biomes from the same climate as the view, coarser (always the sweep wind, no beach), the sea as in Temp anomaly. Plates (Planet only): the tectonic plates, as in the Plates layer. " +
-                "Landmasses (Planet only): the pieces of land the ocean sees (its coarse grid), each its own colour: the free ones of a view of land or more bright (each its own psi with the island rule), the pole walls grey-blue, the smaller ones (sea for the island rule) dark grey."),
+                "Landmasses (Planet only): the pieces of land the ocean sees (its coarse grid), each its own colour: the free ones of a view of land or more bright (each its own psi with the island rule), the pole walls grey-blue, the smaller ones (sea for the island rule) dark grey. " +
+                "Rivers (Planet only): the biomes with the larger rivers over them. River flow (Planet only): how much water passes through each cell of the rivers' grid, sand (none) to dark blue (100,000 m³/s)."),
                 GUILayout.Width(160f), GUILayout.Height(30f)))
             do bigColour = (BigColour)(((int)bigColour + 1) % BigColourNames.Length);
-            while ((bigColour == BigColour.Plates || bigColour == BigColour.Landmasses) && !planet);
+            while (PlanetOnly(bigColour) && !planet);
     }
 
     // v6 (2a): the currents from four times higher up: 4 × 4 view widths centred on the view,
@@ -3175,7 +3176,9 @@ public class NoiseLab : MonoBehaviour
     int bigScale = 4;
     int bigW = BigN, bigH = BigN; // v7: pixels across and up
     // continents step: paint the stream function instead of the speed; 2b: or the sea temperature
-    enum BigColour { Speed, Gyres, SeaTemp, Anomaly, Biomes, Plates, Landmasses } // 2c: Biomes; v7: Plates, v8: Landmasses (planet only)
+    enum BigColour { Speed, Gyres, SeaTemp, Anomaly, Biomes, Plates, Landmasses, Rivers, Flow } // 2c: Biomes; v7: Plates, v8: Landmasses, H1a: Rivers, Flow (planet only)
+    static bool PlanetOnly(BigColour c) => c >= BigColour.Plates;
+    bool BigLand => bigColour == BigColour.Biomes || bigColour == BigColour.Rivers; // paints the land's biomes
     BigColour bigColour;
     BigColour bigSeaColour; // v7: what the Plates button goes back to
     Texture2D bigPicture;
@@ -3194,7 +3197,7 @@ public class NoiseLab : MonoBehaviour
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         bigScale = scale;
-        if ((bigColour == BigColour.Plates || bigColour == BigColour.Landmasses) && !planet) bigColour = BigColour.Speed;
+        if (PlanetOnly(bigColour) && !planet) bigColour = BigColour.Speed;
         int n = BigN, bh = bigScale == PlanetScale ? BigN / 2 : BigN, cells = n * bh;
         bigW = n;
         bigH = bh;
@@ -3219,10 +3222,11 @@ public class NoiseLab : MonoBehaviour
         var heights = bigHeights;
 
         // v7 (step 2): the plates need no ocean, only the heights (for the coasts).
-        if (bigColour == BigColour.Plates)
+        if (bigColour == BigColour.Plates || bigColour == BigColour.Flow) // H1a: nor the flow's own map
         {
             var plates = new Color32[cells];
-            PlatePixels(plates, n, bh, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step, heights, n / 24);
+            if (bigColour == BigColour.Flow) BigFlow(plates, n, heights, step);
+            else PlatePixels(plates, n, bh, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step, heights, n / 24);
             if (bigPicture != null && (bigPicture.width != n || bigPicture.height != bh)) { Destroy(bigPicture); bigPicture = null; }
             if (bigPicture == null)
                 bigPicture = new Texture2D(n, bh, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
@@ -3240,7 +3244,7 @@ public class NoiseLab : MonoBehaviour
         var u = new float[cells];
         var v = new float[cells];
         var field = bigColour != BigColour.Speed ? new float[cells] : null; // psi or temperature
-        var seaAnom = bigColour == BigColour.Biomes && ocean ? new float[cells] : null; // 2c: T − T0 for the land's climate
+        var seaAnom = BigLand && ocean ? new float[cells] : null; // 2c: T − T0 for the land's climate
         var pixels = new Color32[cells];
         for (int x = 0; x < n; x++)
         {
@@ -3261,7 +3265,7 @@ public class NoiseLab : MonoBehaviour
                 var r1 = regions[k1 - first];
                 if (bigColour == BigColour.Gyres)
                     field[i] = Mathf.Lerp(SampleRegionPsi(r0, wx, wy), SampleRegionPsi(r1, wx, wy), b);
-                else if (bigColour == BigColour.SeaTemp || bigColour == BigColour.Anomaly || bigColour == BigColour.Biomes)
+                else if (bigColour == BigColour.SeaTemp || bigColour == BigColour.Anomaly || BigLand)
                 {
                     field[i] = Mathf.Lerp(SampleRegionField(r0, r0.temp, wx, wy), SampleRegionField(r1, r1.temp, wx, wy), b);
                     if (seaAnom != null)
@@ -3275,10 +3279,11 @@ public class NoiseLab : MonoBehaviour
         else if (bigColour == BigColour.Landmasses) LandmassColours(pixels, n, bh, heights, regions[0], step);
         else if (bigColour == BigColour.SeaTemp) SeaTempColours(pixels, n, bh, heights, field, 2f);
         else if (bigColour == BigColour.Anomaly) AnomalyColours(pixels, n, bh, heights, field, bigOrigin.y, step);
-        else if (bigColour == BigColour.Biomes)
+        else if (BigLand)
         {
             AnomalyColours(pixels, n, bh, heights, field, bigOrigin.y, step); // the sea as in Temp anomaly
             BigBiomes(pixels, heights, seaAnom);
+            if (bigColour == BigColour.Rivers) BigRivers(pixels, n, bh, heights);
         }
         CurrentArrows(pixels, n, bh, n / 32, heights, u, v);
         if (bigPicture != null && (bigPicture.width != n || bigPicture.height != bh)) { Destroy(bigPicture); bigPicture = null; }
@@ -3415,11 +3420,15 @@ public class NoiseLab : MonoBehaviour
     float bigClimateMs;
 
     string BigClimateKey() =>
-        $"{bigHeightsKey}|{F(threshold)}|{FieldKey(FTemp)}|{FieldKey(FMoist)}|" +
+        $"{bigHeightsKey}|{F(threshold)}|{ClimateKey(true)}";
+
+    // The climate's settings as text (without the heights). H1a: the rivers leave Aridity out.
+    string ClimateKey(bool withAridity) =>
+        $"{FieldKey(FTemp)}|{FieldKey(FMoist)}|" +
         $"{F(baseTemperature)}|{F(lapseRate)}|{F(latitudeEffect)}|{F(coastModeration)}|{F(tempNoiseAmplitude)}|" +
         $"{F(moistureNoiseAmplitude)}|{F(coastalMoistureBonus)}|{F(coastDecayRate)}|" +
         $"{wind}|{F(windAngle)}|{F(windStrength)}|{F(windLift)}|{F(windDry)}|{F(windEvaporation)}|" +
-        $"{ocean}|{F(oceanWidth)}|{HeatKey()}|{F(seaTempWeight)}|{F(seaReach)}|{F(seaMoistWeight)}|{F(latitudeRain)}|{F(aridity)}"; // 2c: the sea reaches the land; PL-16
+        $"{ocean}|{F(oceanWidth)}|{HeatKey()}|{F(seaTempWeight)}|{F(seaReach)}|{F(seaMoistWeight)}|{F(latitudeRain)}|{(withAridity ? F(aridity) : "")}"; // 2c: the sea reaches the land; PL-16
 
     void BigBiomes(Color32[] pixels, float[] heights, float[] seaAnom)
     {
@@ -3428,92 +3437,102 @@ public class NoiseLab : MonoBehaviour
         if (bigTemp == null || bigClimateKey != key)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            float step = (float)bigScale / n;
-            var src = new float[2][];
-            int keepState = burstState;
-            for (int k = 0; k < 2; k++)
-            {
-                src[k] = new float[cells];
-                int f = ClimateFields[k];
-                SampleInto(src[k], GetField(f), FieldSeed(f), n, rows, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step);
-            }
-            burstState = keepState;
-            float[] source = CutSource;
-            int below = LowerBound(source, threshold);
-            float toUnits = CoastUnits * bigScale / n;
-            var nHeights = new NativeArray<float>(heights, Allocator.TempJob);
-            var sorted = new NativeArray<float>(source, Allocator.TempJob);
-            var rank = new NativeArray<float>(cells, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
-            var dist = new NativeArray<float>(cells, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
-            var air = new NativeArray<float>(wind ? cells : 1, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
-            var tn = new NativeArray<float>(src[0], Allocator.TempJob);
-            var mn = new NativeArray<float>(src[1], Allocator.TempJob);
-            var coastV = new NativeArray<float>(cells, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
-            var tempV = new NativeArray<float>(cells, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
-            var moistV = new NativeArray<float>(cells, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
-            var airV = new NativeArray<float>(wind ? cells : 1, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
-            var probe = new NativeArray<int>(1, Allocator.TempJob);
-            var rankProbe = new NativeArray<int>(1, Allocator.TempJob);
-            bool hasSea = seaAnom != null;
-            var seaA = hasSea ? new NativeArray<float>(seaAnom, Allocator.TempJob) : new NativeArray<float>(1, Allocator.TempJob);
-            try
-            {
-                var hRank = new RankJob
-                {
-                    heights = nHeights, sorted = sorted, rank = rank, w = n,
-                    below = below, landCount = sorted.Length - below, probe = rankProbe
-                }.ScheduleParallel(rows, 8, default);
-                var hCols = new CoastColumnsJob
-                {
-                    heights = nHeights, dist = dist, w = n, h = rows, threshold = threshold, probe = probe
-                }.ScheduleParallel(n, 8, default);
-                var hRows = new CoastRowsJob { dist = dist, w = n, probe = probe }.ScheduleParallel(rows, 8, hCols);
-                var deps = JobHandle.CombineDependencies(hRank, hRows);
-                if (wind)
-                {
-                    float a = windAngle * Mathf.Deg2Rad;
-                    float wx = Mathf.Cos(a), wy = Mathf.Sin(a);
-                    bool xMajor = Mathf.Abs(wx) >= Mathf.Abs(wy);
-                    float major = xMajor ? wx : wy, minor = xMajor ? wy : wx;
-                    float slope = minor / Mathf.Abs(major);
-                    float stepLen = Mathf.Sqrt(1f + slope * slope) * toUnits;
-                    deps = new WindJob
-                    {
-                        heights = nHeights, rank = rank, air = air, w = n, h = rows, threshold = threshold,
-                        xMajor = xMajor, dir = major >= 0f ? 1 : -1, slope = slope,
-                        keepFlat = Mathf.Exp(-windDry * stepLen), pickUp = 1f - Mathf.Exp(-windEvaporation * stepLen),
-                        lift = windLift * LiftScale, sea = seaA, hasSea = hasSea, seaK = SeaK, probe = probe
-                    }.Schedule(deps);
-                }
-                new ViewClimateJob
-                {
-                    extCoast = dist, extRank = rank, extAir = air, tn = tn, mn = mn,
-                    extSea = seaA, sea = hasSea, seaW = seaTempWeight / SeaAnomScale, seaInv = 1f / seaReach, seaK = SeaK,
-                    coast = coastV, temp = tempV, moist = moistV, air = airV,
-                    n = n, w = n, mL = 0, mB = 0, wind = wind, toUnits = toUnits,
-                    offsetY = bigOrigin.y, latitudeSpan = LatitudeSpan, span = bigScale,
-                    baseTemperature = baseTemperature, lapseRate = lapseRate, latitudeEffect = latitudeEffect,
-                    coastModeration = coastModeration, tempNoiseAmplitude = tempNoiseAmplitude,
-                    moistureNoiseAmplitude = moistureNoiseAmplitude, coastalMoistureBonus = coastalMoistureBonus,
-                    coastDecayRate = coastDecayRate, windStrength = windStrength, probe = probe,
-                    latitudeRain = latitudeRain, aridity = aridity, aridityFrom = AridityFrom // PL-16
-                }.ScheduleParallel(rows, 8, deps).Complete();
-                bigTemp = Ensure(bigTemp, cells);
-                bigMoist = Ensure(bigMoist, cells);
-                tempV.CopyTo(bigTemp);
-                moistV.CopyTo(bigMoist);
-            }
-            finally
-            {
-                nHeights.Dispose(); sorted.Dispose(); rank.Dispose(); dist.Dispose(); air.Dispose();
-                tn.Dispose(); mn.Dispose(); coastV.Dispose(); tempV.Dispose(); moistV.Dispose(); airV.Dispose();
-                probe.Dispose(); rankProbe.Dispose(); seaA.Dispose();
-            }
+            bigTemp = Ensure(bigTemp, cells);
+            bigMoist = Ensure(bigMoist, cells);
+            SweepClimate(heights, seaAnom, n, rows, 0, bigOrigin.x, bigOrigin.y, bigScale, aridity, bigTemp, bigMoist);
             bigClimateKey = key;
             bigClimateMs = (float)watch.Elapsed.TotalMilliseconds;
         }
         for (int i = 0; i < cells; i++)
             if (heights[i] >= threshold) pixels[i] = BiomeColours[(int)BiomeTable.Lookup(bigTemp[i], bigMoist[i])];
+    }
+
+    // The climate of a picture n × rows cells, `span` view widths across, always with the sweep
+    // wind. H1a: shared by the big picture and the rivers. heights and seaAnom carry `margin` more
+    // columns on each side (the big picture: none), which only the wind and the coast read.
+    void SweepClimate(float[] heights, float[] seaAnom, int n, int rows, int margin, float originX, float originY, float span,
+                      float arid, float[] outTemp, float[] outMoist)
+    {
+        int w = n + 2 * margin, cells = n * rows, extCells = w * rows;
+        float step = span / n;
+        var src = new float[2][];
+        int keepState = burstState;
+        for (int k = 0; k < 2; k++)
+        {
+            src[k] = new float[cells];
+            int f = ClimateFields[k];
+            SampleInto(src[k], GetField(f), FieldSeed(f), n, rows, originX + 0.5f * step, originY + 0.5f * step, step);
+        }
+        burstState = keepState;
+        float[] source = CutSource;
+        int below = LowerBound(source, threshold);
+        float toUnits = CoastUnits * span / n;
+        var nHeights = new NativeArray<float>(heights, Allocator.TempJob);
+        var sorted = new NativeArray<float>(source, Allocator.TempJob);
+        var rank = new NativeArray<float>(extCells, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
+        var dist = new NativeArray<float>(extCells, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
+        var air = new NativeArray<float>(wind ? extCells : 1, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
+        var tn = new NativeArray<float>(src[0], Allocator.TempJob);
+        var mn = new NativeArray<float>(src[1], Allocator.TempJob);
+        var coastV = new NativeArray<float>(cells, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
+        var tempV = new NativeArray<float>(cells, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
+        var moistV = new NativeArray<float>(cells, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
+        var airV = new NativeArray<float>(wind ? cells : 1, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
+        var probe = new NativeArray<int>(1, Allocator.TempJob);
+        var rankProbe = new NativeArray<int>(1, Allocator.TempJob);
+        bool hasSea = seaAnom != null;
+        var seaA = hasSea ? new NativeArray<float>(seaAnom, Allocator.TempJob) : new NativeArray<float>(1, Allocator.TempJob);
+        try
+        {
+            var hRank = new RankJob
+            {
+                heights = nHeights, sorted = sorted, rank = rank, w = w,
+                below = below, landCount = sorted.Length - below, probe = rankProbe
+            }.ScheduleParallel(rows, 8, default);
+            var hCols = new CoastColumnsJob
+            {
+                heights = nHeights, dist = dist, w = w, h = rows, threshold = threshold, probe = probe
+            }.ScheduleParallel(w, 8, default);
+            var hRows = new CoastRowsJob { dist = dist, w = w, probe = probe }.ScheduleParallel(rows, 8, hCols);
+            var deps = JobHandle.CombineDependencies(hRank, hRows);
+            if (wind)
+            {
+                float a = windAngle * Mathf.Deg2Rad;
+                float wx = Mathf.Cos(a), wy = Mathf.Sin(a);
+                bool xMajor = Mathf.Abs(wx) >= Mathf.Abs(wy);
+                float major = xMajor ? wx : wy, minor = xMajor ? wy : wx;
+                float slope = minor / Mathf.Abs(major);
+                float stepLen = Mathf.Sqrt(1f + slope * slope) * toUnits;
+                deps = new WindJob
+                {
+                    heights = nHeights, rank = rank, air = air, w = w, h = rows, threshold = threshold,
+                    xMajor = xMajor, dir = major >= 0f ? 1 : -1, slope = slope,
+                    keepFlat = Mathf.Exp(-windDry * stepLen), pickUp = 1f - Mathf.Exp(-windEvaporation * stepLen),
+                    lift = windLift * LiftScale, sea = seaA, hasSea = hasSea, seaK = SeaK, probe = probe
+                }.Schedule(deps);
+            }
+            new ViewClimateJob
+            {
+                extCoast = dist, extRank = rank, extAir = air, tn = tn, mn = mn,
+                extSea = seaA, sea = hasSea, seaW = seaTempWeight / SeaAnomScale, seaInv = 1f / seaReach, seaK = SeaK,
+                coast = coastV, temp = tempV, moist = moistV, air = airV,
+                n = n, w = w, mL = margin, mB = 0, wind = wind, toUnits = toUnits,
+                offsetY = originY, latitudeSpan = LatitudeSpan, span = span,
+                baseTemperature = baseTemperature, lapseRate = lapseRate, latitudeEffect = latitudeEffect,
+                coastModeration = coastModeration, tempNoiseAmplitude = tempNoiseAmplitude,
+                moistureNoiseAmplitude = moistureNoiseAmplitude, coastalMoistureBonus = coastalMoistureBonus,
+                coastDecayRate = coastDecayRate, windStrength = windStrength, probe = probe,
+                latitudeRain = latitudeRain, aridity = arid, aridityFrom = AridityFrom // PL-16
+            }.ScheduleParallel(rows, 8, deps).Complete();
+            tempV.CopyTo(outTemp);
+            moistV.CopyTo(outMoist);
+        }
+        finally
+        {
+            nHeights.Dispose(); sorted.Dispose(); rank.Dispose(); dist.Dispose(); air.Dispose();
+            tn.Dispose(); mn.Dispose(); coastV.Dispose(); tempV.Dispose(); moistV.Dispose(); airV.Dispose();
+            probe.Dispose(); rankProbe.Dispose(); seaA.Dispose();
+        }
     }
 
     // Full screen until a tap on the picture, Back or Escape. 2b: with the ocean's sliders
@@ -3547,7 +3566,7 @@ public class NoiseLab : MonoBehaviour
         DrawRect(new Rect(view.x, view.y, 2f, view.height), line);
         DrawRect(new Rect(view.xMax - 2f, view.y, 2f, view.height), line);
         string name = $"{BigColourNames[(int)bigColour]} ×{bigScale}: lat {LatitudeName(bigOrigin.y)} – {LatitudeName(bigOrigin.y + bigScale * aspect)}, " +
-                      $"the view outlined; {bigMs:0} ms" + (bigColour == BigColour.Biomes ? $" (climate {bigClimateMs:0} ms)" : "");
+                      $"the view outlined; {bigMs:0} ms" + (BigLand ? $" (climate {bigClimateMs:0} ms)" : "");
         DrawRect(new Rect(r.x, r.y, Mathf.Min(8.5f * name.Length + 8f, r.width), 22f), new Color(0f, 0f, 0f, 0.5f));
         GUI.Label(new Rect(r.x + 4f, r.y + 1f, r.width - 4f, 22f), name);
         DrawScaleBar(r, r.y + 26f, KmPerView * bigScale);
@@ -3588,7 +3607,8 @@ public class NoiseLab : MonoBehaviour
         }
         GUILayout.EndHorizontal();
         OceanSliders();
-        if (bigColour == BigColour.Biomes) RainSliders(); // PL-16: tune the belts on the whole planet
+        if (bigColour == BigColour.Rivers || bigColour == BigColour.Flow) RiverSliders(); // H1a
+        if (BigLand || bigColour == BigColour.Flow) RainSliders(); // PL-16: tune the belts on the whole planet
         if (GUI.changed && !close) { bigDirty = true; viewStale = true; }
         // 2b: other continents in one tap. A new seed moves the sea level too (the world's
         // cuts), so the whole view is recomputed first (dirty), then the picture.
@@ -3600,7 +3620,7 @@ public class NoiseLab : MonoBehaviour
         if (GUILayout.Button("Random", GUILayout.Width(90f), GUILayout.Height(30f))) seed = UnityEngine.Random.Range(0, 100000); // UI only
         GUILayout.EndHorizontal();
         if (GUI.changed && !close) { dirty = true; bigDirty = true; }
-        GUILayout.Label(OceanSummary());
+        GUILayout.Label(bigColour == BigColour.Rivers || bigColour == BigColour.Flow ? RiverSummary() : OceanSummary());
         GUI.changed = before;
         GUILayout.EndScrollView();
         GUILayout.EndArea();
@@ -4110,9 +4130,9 @@ public class NoiseLab : MonoBehaviour
     // What the image shows. Map: bands or biomes. The rest: one field on its own.
     // v6: WindFlow goes last; it is a panel layer only (the overlay list maps its entries to
     // Show by index + 1 up to WindAir, and Contours after that).
-    enum Show { Map, Height, Temperature, Moisture, Continent, Erosion, Peaks, WindAir, WindFlow, Currents, SeaTemp, Plates }
-    static readonly string[] ShowNames = { "Map", "Height", "Temperature", "Moisture", "Continent (raw)", "Erosion (raw)", "Peaks (raw)", "Wind air", "Wind flow", "Currents", "Sea temp", "Plates" };
-    static readonly string[] ShowCodes = { "map", "height", "temperature", "moisture", "continent", "erosion", "peaks", "wind", "flow", "currents", "seatemp", "plates" };
+    enum Show { Map, Height, Temperature, Moisture, Continent, Erosion, Peaks, WindAir, WindFlow, Currents, SeaTemp, Plates, Rivers, Flow }
+    static readonly string[] ShowNames = { "Map", "Height", "Temperature", "Moisture", "Continent (raw)", "Erosion (raw)", "Peaks (raw)", "Wind air", "Wind flow", "Currents", "Sea temp", "Plates", "Rivers", "River flow" };
+    static readonly string[] ShowCodes = { "map", "height", "temperature", "moisture", "continent", "erosion", "peaks", "wind", "flow", "currents", "seatemp", "plates", "rivers", "riverflow" };
 
     // v4: number of panels (1, 2 or 4) and the layer each one shows. A choice that is not
     // available (Temperature with Bands) is kept, and the panel shows the map meanwhile.
@@ -4133,6 +4153,7 @@ public class NoiseLab : MonoBehaviour
         Show.WindFlow => FlowOn,
         Show.Currents or Show.SeaTemp => colouring == Colouring.Biomes && ocean,
         Show.Plates => planet, // v7 (step 2)
+        Show.Rivers or Show.Flow => RiversAvailable, // H1a
         _ => true
     };
 
@@ -4148,6 +4169,7 @@ public class NoiseLab : MonoBehaviour
         if (palettes == null) LoadPalettes();
         if (palettes[paletteIndex].id != paletteId) paletteIndex = FindPalette(paletteId); // code or Inspector
         System.Array.Clear(biomeCount, 0, biomeCount.Length);
+        if (RiversShown()) ViewRivers(); // H1a: the planet's rivers, cached, and the view's lines
         bool counted = false; // the biome shares come from the first panel that shows the map
         for (int k = 0; k < viewCount; k++)
         {
@@ -4185,6 +4207,12 @@ public class NoiseLab : MonoBehaviour
         if (show == Show.Plates)
         {
             PlatePixels(pixels, n, n, offset.x + 0.5f / n, offset.y + 0.5f / n, 1f / n, values, Mathf.Max(8, n / 8));
+            return;
+        }
+        if (show == Show.Flow)
+        {
+            for (int i = 0; i < n * n; i++)
+                pixels[i] = FlowMapColour(values[i], offset.x + (i % n + 0.5f) / n, offset.y + (i / n + 0.5f) / n);
             return;
         }
         var bands = Bands;
@@ -4227,7 +4255,8 @@ public class NoiseLab : MonoBehaviour
         Show.WindAir => Color32.Lerp(Dry, Wet, windAir[i]),
         Show.WindFlow => FlowColour(i),
         Show.Currents => CurrentColour(i),
-        Show.Plates => default, // v7: painted whole (PlatePixels)
+        Show.Plates or Show.Flow => default, // v7: painted whole (PlatePixels); H1a: FlowMapColour
+        Show.Rivers => RiverColour(i),
         Show.SeaTemp => default, // painted whole, with its isotherms, after the loop
         _ => Gray(viewField[FCont + (s - Show.Continent)][i])
     };
@@ -4287,12 +4316,12 @@ public class NoiseLab : MonoBehaviour
     }
 
     const int MaxOverlays = 4;
-    const int OvContours = 7;
-    static readonly string[] OverlayCodes = { "height", "temperature", "moisture", "continent", "erosion", "peaks", "wind", "contours" };
-    static readonly string[] OverlayNames = { "Height", "Temperature", "Moisture", "Continent", "Erosion", "Peaks", "Wind air", "Contours" };
+    const int OvContours = 7, OvRivers = 8;
+    static readonly string[] OverlayCodes = { "height", "temperature", "moisture", "continent", "erosion", "peaks", "wind", "contours", "rivers" };
+    static readonly string[] OverlayNames = { "Height", "Temperature", "Moisture", "Continent", "Erosion", "Peaks", "Wind air", "Contours", "Rivers" };
     readonly System.Collections.Generic.List<Overlay> overlays = new();
 
-    bool OverlayAvailable(int layer) => layer == OvContours || Available((Show)(layer + 1));
+    bool OverlayAvailable(int layer) => layer == OvContours || Available(layer == OvRivers ? Show.Rivers : (Show)(layer + 1));
 
     Color32 Overlays(Color32 c, int i, int n, bool contoursOnly)
     {
@@ -4301,6 +4330,7 @@ public class NoiseLab : MonoBehaviour
             var o = overlays[k];
             if (!o.on || o.opacity <= 0f || !OverlayAvailable(o.layer)) continue;
             if (o.layer == OvContours) c = Color32.Lerp(c, Contour(c, i, n), o.opacity);
+            else if (o.layer == OvRivers) { if (!contoursOnly && values[i] >= threshold) c = Color32.Lerp(c, RiverBlue, o.opacity * riverCover[i]); }
             else if (!contoursOnly) c = Color32.Lerp(c, FieldColour((Show)(o.layer + 1), i), o.opacity);
         }
         return c;
@@ -4437,6 +4467,7 @@ public class NoiseLab : MonoBehaviour
         if (planet && (plateCount != 12 || plateShape != PlateShape.Growth))
             code += $";pt={plateCount},{(plateShape == PlateShape.Growth ? "g" : "v")}"; // v7 (step 2)
         if (colouring == Colouring.Biomes && ocean) code += $";oc={F(oceanWidth)},{F(heatMemory)},{F(upwelling)}"; // v6 (2a): currents; 2b: heat memory, upwelling
+        if (riverFrom != RiverFromDefault || evaporation != EvaporationDefault) code += $";rv={F(riverFrom)},{F(evaporation)}"; // H1a
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
         if (overlays.Count > 0) code += ";ov=" + OverlayCode();
@@ -4494,6 +4525,8 @@ public class NoiseLab : MonoBehaviour
         polarSea = 0f;
         islandRule = true; // v8
         polarSeaFrom = PolarSeaFrom;
+        riverFrom = RiverFromDefault; // H1a
+        evaporation = EvaporationDefault;
         plateCount = 12;
         plateShape = PlateShape.Growth;
         heightSource = HeightSource.OneNoise;
@@ -4631,6 +4664,13 @@ public class NoiseLab : MonoBehaviour
                         solidAbove = Mathf.Clamp01(sa);
                         flowIterations = Mathf.Clamp(Mathf.RoundToInt(it), 10, 600);
                     }
+                    break;
+                }
+                case "rv": // H1a: rv=<river from, m³/s>,<evaporation>
+                {
+                    string[] rv = val.Split(',');
+                    if (TryF(rv[0], out float rf)) riverFrom = Mathf.Clamp(rf, 100f, 10000f); else unread.Add(key);
+                    if (rv.Length > 1 && TryF(rv[1], out float ev)) evaporation = Mathf.Clamp01(ev);
                     break;
                 }
                 case "v": ReadView(val); break;
@@ -4782,7 +4822,7 @@ public class NoiseLab : MonoBehaviour
     static readonly string[] WaterLabels = { "Raw threshold", "% water" };
     static readonly string[] HeightLabels = { "One noise", "Splines" };
     static readonly string[] ColouringLabels = { "Bands", "Biomes" };
-    static readonly string[] ClimateLabels = { "Temperature", "Moisture", "Wind", "Clouds", "Ocean" };
+    static readonly string[] ClimateLabels = { "Temperature", "Moisture", "Wind", "Clouds", "Ocean", "Rivers" };
     static readonly string[] WindModelLabels = { "Sweep", "Flow" };
     static readonly string[] WindModelTips =
     {
@@ -4848,6 +4888,7 @@ public class NoiseLab : MonoBehaviour
         "Air that carries moisture from the sea, rains on the slopes it climbs and leaves a rain shadow behind.",
         "Animated clouds over the map. They never change the terrain.",
         "Ocean currents driven by the planet's winds: gyres, fast western currents, slow cold eastern ones. Show them with the Currents layer.",
+        "Rivers fed by the rain of this climate, followed over the whole planet (needs Planet).",
     };
     static readonly string[] FieldTips =
     {
@@ -5596,6 +5637,11 @@ public class NoiseLab : MonoBehaviour
             OceanControls();
             return;
         }
+        else if (climateTab == 5)
+        {
+            RiverControls(); // H1a
+            return;
+        }
         else
         {
             // One row for on/off and the direction; the arrow on the map shows it too.
@@ -5911,6 +5957,7 @@ public class NoiseLab : MonoBehaviour
             if (edgeStatus.Length > 0) sb.AppendLine(edgeStatus);
             if (FlowOn) sb.AppendLine(FlowSummary());
             if (colouring == Colouring.Biomes && ocean) sb.AppendLine(OceanSummary());
+            if (RiversAvailable && rivers != null) sb.AppendLine(RiverSummary());
             if (burstStatus.Length > 0) sb.AppendLine(burstStatus);
             sb.AppendLine("code: " + BuildCode());
             GUIUtility.systemCopyBuffer = sb.ToString();
@@ -5976,6 +6023,7 @@ public class NoiseLab : MonoBehaviour
         sb.AppendLine(edgeStatus);
         if (FlowOn) sb.AppendLine("flow: " + FlowSummary());
         if (ocean) sb.AppendLine("ocean: " + OceanSummary());
+        if (RiversAvailable) sb.AppendLine(RiverSummary());
         sb.AppendLine(burstStatus);
         sb.AppendLine($"snapshot: {png ?? "not saved"} ({tiles})");
         sb.AppendLine($"total: {watch.Elapsed.TotalSeconds:0.0} s");
@@ -6038,6 +6086,7 @@ public class NoiseLab : MonoBehaviour
     {
         var shows = new System.Collections.Generic.List<Show>();
         foreach (Show sh in System.Enum.GetValues(typeof(Show))) if (Available(sh)) shows.Add(sh);
+        if (RiversAvailable) ViewRivers(); // H1a: the snapshot has every layer
         int n = sampleN, gap = 4, cols = Mathf.Min(4, shows.Count), rows = (shows.Count + cols - 1) / cols;
         int width = cols * n + (cols - 1) * gap, height = rows * n + (rows - 1) * gap;
         var all = new Color32[width * height];
