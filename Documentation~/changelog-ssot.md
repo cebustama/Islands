@@ -9,6 +9,29 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab H1a — rivers fed by the rain (sample only)
+Date: 2026-12-12. Commit `3770cbf` and its docs. No runtime code changed. PL-14.
+
+**What.** New file `Samples/0.1.0-preview/NoiseLab/NoiseLab.Rivers.cs` (the class is now `partial`):
+- A grid fixed to the planet (1024×512, 32 cells per view, ~39 km; east joined to west): heights,
+  the sweep climate without *Aridity* (`SweepClimate`, taken out of `BigBiomes` and shared), runoff
+  `max(0, rain − Evaporation · temperature)`.
+- `RiverFlowJob` (Burst, one thread): Priority-Flood+ε, D8 and accumulation in the order of
+  `HeightFieldHydrologyOps2D`, with a binary heap; each cell adds its runoff instead of 1.
+- Units: runoff 1 = 2,000 mm a year (assumption), so the flow reads in m³/s at Earth scale (D-H-1).
+- Drawing: nodes at the lowest of 5×5 samples fixed to the world, smooth curves, width ∝ √flow.
+- Layers *Rivers* and *River flow*, *Rivers* overlay, *Climate > Rivers*, two big-picture colours
+  (planet only). Code `rv=<m³/s>,<evaporation>`, written only when not 500,0.5.
+
+**Why a planet grid and not a margin.** A river can come from farther than any margin; computed in
+the view it would change when dragging.
+
+**Evidence.** Headless editor: with runoff 1 and open edges, 0 of 524,288 cells differ from the
+package (filled, direction, flow; seeds 88775 and 4211, also with Polar sea); managed = Burst; Burst
+twice 0; water balance ~1e-8; view moved a quarter: 0 river pixels change at three places, one on the
+seam. Existing pictures (code B: map, moisture, Biomes ×4 and ×32) hash the same as before. Suite
+415/415. Editor with controls: PASS (Claudio, 2026-12-12). **Not verified:** the S22.
+
 ## NoiseLab PL-16 items 1 and 4 — rain belts by latitude and aridity (sample only)
 Date: 2026-12-04/06. One commit on `main` (code and docs). No runtime code changed.
 
