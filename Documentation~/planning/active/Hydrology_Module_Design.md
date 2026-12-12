@@ -65,6 +65,8 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 
 ## 5. H2 — Erosión con edad (FastScape)
 
+**Arranque escrito (2026-12-12):** `NoiseLab_H2_Startup.md`, con la partición H2a / H2b y dos decisiones nuevas (D-H2-5, la rejilla; D-H2-6, la costa).
+
 **Objetivo:** que el relieve tenga **edad**: valles tallados por los ríos de H1, montañas gastadas, llanuras donde se acumula sedimento. Un solo parámetro visible: la edad (número de pasos de tiempo).
 
 **Algoritmo:** ley de potencia de la corriente, resuelta de forma implícita en O(n) por paso (Braun y Willett 2013):
@@ -158,6 +160,8 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | D-H2-1 | ¿Difusión de ladera? | Después. |
 | D-H2-2 | ¿`n = 1` o `n ≠ 1`? | `n = 1`. |
 | D-H2-3 | ¿H2 se calcula en vivo o se precalcula por semilla y receta? | Medir en el S22 y decidir. |
+| D-H2-5 | ¿Erosión en la rejilla de 39 km de H1 o en una más fina? | La de H1; la vista suma la diferencia interpolada. |
+| D-H2-6 | ¿La costa se queda fija al erosionar? | Sí en la primera versión. |
 | D-H3-1 | ¿Vista de detalle propia o esperar a PL-7? | Vista propia primero. |
 | D-H3-2 | ¿Confinamiento del cinturón por pendiente lateral? | Sí, tras leer Paris 2023. |
 | D-H2-4 | ¿Cobertura vegetal en la constante de erosión (`K_ef = K · (1 − c · cobertura)`)? | Sí, como dial apagado por defecto; después de la primera versión de H2. |
