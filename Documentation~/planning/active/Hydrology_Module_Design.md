@@ -38,7 +38,7 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 
 ## 4. H1 — Ríos en NoiseLab (lluvia → caudal → ríos y lagos)
 
-**Estado (2026-12-12):** partida en H1a (ríos, hecha) y H1b (lagos). Lo implementado y sus decisiones, en `NoiseLab_H1_Startup.md`.
+**Estado (2026-12-12):** **H1 hecha**, en H1a (ríos) y H1b (lagos, salares, cuencas). Lo implementado y sus decisiones, en `../archive/NoiseLab_H1_Startup.md`.
 
 **Objetivo:** ver en NoiseLab por dónde va el agua: ríos con caudal, cuencas y lagos, alimentados por la lluvia del clima de la v6 (no solo por el área que drena).
 
@@ -154,6 +154,7 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | D-H-1 ✔ 2026-12-12: la Tierra | ¿Escala del mundo (km por ancho de vista)? Afecta a W, caudales y si los meandros caben. | Fijarla al empezar H1; Tierra como supuesto de partida. |
 | D-H1-1 ✔ 2026-12-12: A | Borde de la vista: rejilla gruesa fija al mundo o margen. | Rejilla gruesa (A). |
 | D-H1-2 ✔ 2026-12-12: sí, en H1b | ¿Lagos endorreicos con balance lluvia − evaporación desde H1 o después? | Desde H1 (es poco código y da salares). |
+| D-H1-3 ✔ 2026-12-12: sí | ¿La tierra helada suelta menos agua? | Rampa lineal hasta 0,25 de temperatura. |
 | D-H2-1 | ¿Difusión de ladera? | Después. |
 | D-H2-2 | ¿`n = 1` o `n ≠ 1`? | `n = 1`. |
 | D-H2-3 | ¿H2 se calcula en vivo o se precalcula por semilla y receta? | Medir en el S22 y decidir. |

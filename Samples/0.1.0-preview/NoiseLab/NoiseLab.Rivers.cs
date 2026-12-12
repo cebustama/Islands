@@ -23,6 +23,11 @@ using static Islands.Noise;
 //   cells; here each cell adds its runoff = max(0, rain − Evaporation · temperature).
 // - The rain is the moisture of the view's climate (noise, coast, wind, latitude) without
 //   Aridity: that term already is evaporation, for the biomes, and it would count twice.
+// - H1b: lakes. The hollows the first step fills are the places where water stops. Each one deep
+//   enough is a lake with a water balance (RiverLakesJob): if what comes in is more than what its
+//   surface evaporates, it fills to the brim and overflows (an open lake); if not, it shrinks
+//   until both are equal and nothing leaves (a closed lake, salty, with a salt flat around it),
+//   and the rivers of its basin never reach the sea (as Poopó, the Aral or Lake Chad).
 public partial class NoiseLab
 {
     const int RiverPerView = 32;                                // coarse cells per view width (~39 km)
@@ -38,9 +43,12 @@ public partial class NoiseLab
     const float RiverCellKm = KmPerView / RiverPerView;
     const float CellFlow = RiverCellKm * RiverCellKm * 1e6f * (RunoffMm * 1e-3f) / 31557600f; // m³/s of one cell at runoff 1
 
-    const float RiverFromDefault = 500f, EvaporationDefault = 0.5f;
+    const float RiverFromDefault = 500f, EvaporationDefault = 0.5f, LakeDepthDefault = 0.03f;
     [SerializeField, Range(100f, 10000f)] float riverFrom = RiverFromDefault;     // m³/s from which a cell is drawn as a river
     [SerializeField, Range(0f, 1f)] float evaporation = EvaporationDefault;       // runoff = rain − evaporation · temperature
+    [SerializeField, Range(0f, 0.1f)] float lakeDepth = LakeDepthDefault;         // H1b: hollows at least this deep (height units) are lakes
+    const float LakeEvaporation = 2f; // open water gives back this many times what land does: at Evaporation 0.5 and temperature 1, 2,000 mm a year
+    const float FrozenBelow = 0.25f;  // D-H1-3: under this temperature (the cold row of BiomeTable) less water runs, none at 0: it stays as ice
 
     float[] riverHeight, riverTemp, riverRain;   // per coarse cell: height, climate
     string riverHeightKey, riverClimateKey, riverFlowKey;
@@ -54,6 +62,15 @@ public partial class NoiseLab
         public int state, land;
         public float ms, dryShare, filledShare, deepest, imbalance, biggest;
         public int mouths, biggestCell;
+        // H1b: the lakes. lake[cell] = its lake or −1; per lake, the heights above the sea of the
+        // water and of the salt around it (−1 = none), and whether it has no way out.
+        public int[] lake, basin;          // basin[cell] = the cell its water ends in (a mouth or a closed lake's bottom); −1 = sea
+        public float[] water, salt;
+        public bool[] closed;
+        public int[] waterCells, saltCells; // per lake: coarse cells under its water, and under its salt's height
+        public int lakes, closedLakes, dryLakes;
+        public double evaporated;
+        public float lakeMs, inland;
     }
 
     bool RiversAvailable => planet && colouring == Colouring.Biomes;
@@ -94,10 +111,10 @@ public partial class NoiseLab
             riverClimateKey = climateKey;
             riverClimateMs = (float)watch.Elapsed.TotalMilliseconds;
         }
-        string flowKey = $"{climateKey}|{F(evaporation)}";
+        string flowKey = $"{climateKey}|{F(evaporation)}|{F(lakeDepth)}";
         if (rivers == null || riverFlowKey != flowKey)
         {
-            rivers = ComputeRivers(Runoff(), true, useBurst);
+            rivers = ComputeRivers(Runoff(), LakeLoss(), true, useBurst);
             riverFlowKey = flowKey;
         }
     }
@@ -155,17 +172,30 @@ public partial class NoiseLab
         SweepClimate(ext, sea, RiverW, RiverH, RiverMargin, 0f, -LatitudeSpan, PlanetPeriod, 0f, riverTemp, riverRain);
     }
 
+    // D-H1-3: the share of the water that runs instead of staying as ice.
+    static float Thawed(float temperature) => Mathf.Clamp01(temperature / FrozenBelow);
+
     float[] Runoff()
     {
         var r = new float[RiverW * RiverH];
         for (int i = 0; i < r.Length; i++)
-            r[i] = riverHeight[i] >= threshold ? Mathf.Max(0f, riverRain[i] - evaporation * riverTemp[i]) : 0f;
+            r[i] = riverHeight[i] >= threshold ? Mathf.Max(0f, riverRain[i] - evaporation * riverTemp[i]) * Thawed(riverTemp[i]) : 0f;
+        return r;
+    }
+
+    // H1b: what a cell under a lake takes from it: evaporation − rain (negative = it adds water).
+    float[] LakeLoss()
+    {
+        var r = new float[RiverW * RiverH];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = LakeEvaporation * evaporation * riverTemp[i] - riverRain[i] * Thawed(riverTemp[i]);
         return r;
     }
 
     // Fill, D8 and accumulation over the planet grid. runoff: what each cell adds (0–1). The
     // heights go in minus the sea level: the package's D8 reads every sea cell as height 0.
-    RiverNet ComputeRivers(float[] runoff, bool wrap, bool burst)
+    // lakeLoss: LakeLoss(), or null for no lakes (every hollow overflows, as in the package).
+    RiverNet ComputeRivers(float[] runoff, float[] lakeLoss, bool wrap, bool burst)
     {
         int cells = RiverW * RiverH;
         var net = new RiverNet { filled = new float[cells], flow = new float[cells], dir = new int[cells] };
@@ -182,12 +212,13 @@ public partial class NoiseLab
         var filled = new NativeArray<float>(cells, Allocator.TempJob);
         var flow = new NativeArray<float>(cells, Allocator.TempJob);
         var dir = new NativeArray<int>(cells, Allocator.TempJob);
+        var order = new NativeArray<int>(Mathf.Max(net.land, 1), Allocator.TempJob);
         var probe = new NativeArray<int>(1, Allocator.TempJob);
         try
         {
             var job = new RiverFlowJob
             {
-                height = height, land = land, runoff = rain, filled = filled, flow = flow, dir = dir, probe = probe,
+                height = height, land = land, runoff = rain, filled = filled, flow = flow, dir = dir, order = order, probe = probe,
                 w = RiverW, h = RiverH, landCount = net.land, wrap = wrap, epsilon = RiverEpsilon
             };
             var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -195,6 +226,7 @@ public partial class NoiseLab
             net.ms = (float)watch.Elapsed.TotalMilliseconds;
             net.state = !burst ? GridNoiseJob<Simplex2D<Simplex>>.Off
                       : probe[0] != 0 ? GridNoiseJob<Simplex2D<Simplex>>.Managed : GridNoiseJob<Simplex2D<Simplex>>.Compiled;
+            if (lakeLoss != null) Lakes(net, height, land, rain, filled, order, flow, dir, lakeLoss, wrap, burst);
             filled.CopyTo(net.filled);
             flow.CopyTo(net.flow);
             dir.CopyTo(net.dir);
@@ -202,10 +234,11 @@ public partial class NoiseLab
         finally
         {
             height.Dispose(); land.Dispose(); rain.Dispose(); filled.Dispose();
-            flow.Dispose(); dir.Dispose(); probe.Dispose();
+            flow.Dispose(); dir.Dispose(); order.Dispose(); probe.Dispose();
         }
 
-        // Statistics, and the balance: what rains is what reaches the sea.
+        // Statistics, and the balance: what rains is what reaches the sea or
+        // evaporates in the lakes.
         double fallen = 0.0, arrived = 0.0;
         int dry = 0, raised = 0;
         net.biggestCell = -1;
@@ -218,16 +251,99 @@ public partial class NoiseLab
             if (depth > 0f) raised++;
             net.deepest = Mathf.Max(net.deepest, depth);
             int down = Downstream(net, i, wrap);
-            if (down >= 0 && net.dir[down] >= 0) continue;
+            if (net.dir[i] == RiverLakesJob.Sink || (down >= 0 && net.dir[down] != -1)) continue;
             arrived += net.flow[i];                               // a mouth: the next cell is sea
             if (net.flow[i] * CellFlow >= riverFrom) net.mouths++;
             if (net.flow[i] > net.biggest) { net.biggest = net.flow[i]; net.biggestCell = i; }
         }
         net.dryShare = net.land > 0 ? (float)dry / net.land : 0f;
         net.filledShare = net.land > 0 ? (float)raised / net.land : 0f;
-        net.imbalance = fallen > 0.0 ? (float)(System.Math.Abs(arrived - fallen) / fallen) : 0f;
+        net.imbalance = fallen > 0.0 ? (float)(System.Math.Abs(arrived + net.evaporated - fallen) / fallen) : 0f;
         net.biggest *= CellFlow;
+        if (fallen > 0.0) net.evaporated /= fallen; // from here on, a share
+        if (lakeLoss != null) Basins(net, wrap);
         return net;
+    }
+
+    // H1b: the second job, over the result of the first.
+    void Lakes(RiverNet net, NativeArray<float> height, NativeArray<byte> land, NativeArray<float> rain, NativeArray<float> filled,
+               NativeArray<int> order, NativeArray<float> flow, NativeArray<int> dir, float[] lakeLoss, bool wrap, bool burst)
+    {
+        var loss = new NativeArray<float>(lakeLoss, Allocator.TempJob);
+        var lake = new NativeArray<int>(height.Length, Allocator.TempJob);
+        var water = new NativeArray<float>(order.Length, Allocator.TempJob);
+        var salt = new NativeArray<float>(order.Length, Allocator.TempJob);
+        var closed = new NativeArray<byte>(order.Length, Allocator.TempJob);
+        var lakeCount = new NativeArray<int>(1, Allocator.TempJob);
+        var evaporated = new NativeArray<double>(1, Allocator.TempJob);
+        var probe = new NativeArray<int>(1, Allocator.TempJob);
+        try
+        {
+            var job = new RiverLakesJob
+            {
+                height = height, land = land, runoff = rain, loss = loss, filled = filled, order = order, flow = flow, dir = dir,
+                lake = lake, water = water, salt = salt, closed = closed, lakeCount = lakeCount, evaporated = evaporated, probe = probe,
+                w = RiverW, h = RiverH, landCount = net.land, wrap = wrap, minDepth = Mathf.Max(lakeDepth, 1e-3f)
+            };
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            if (burst) job.Schedule().Complete(); else job.Execute();
+            net.lakeMs = (float)watch.Elapsed.TotalMilliseconds;
+            if (burst && probe[0] != 0) net.state = GridNoiseJob<Simplex2D<Simplex>>.Managed;
+            net.lakes = lakeCount[0];
+            net.lake = lake.ToArray();
+            net.water = new float[net.lakes];
+            net.salt = new float[net.lakes];
+            net.closed = new bool[net.lakes];
+            for (int k = 0; k < net.lakes; k++)
+            {
+                net.water[k] = water[k];
+                net.salt[k] = salt[k];
+                net.closed[k] = closed[k] != 0;
+                if (net.closed[k]) net.closedLakes++;
+                if (water[k] < 0f) net.dryLakes++;
+            }
+            net.waterCells = new int[net.lakes];
+            net.saltCells = new int[net.lakes];
+            for (int i = 0; i < net.lake.Length; i++)
+            {
+                int id = net.lake[i];
+                if (id < 0) continue;
+                if (height[i] < net.water[id]) net.waterCells[id]++;
+                if (height[i] < net.salt[id]) net.saltCells[id]++;
+            }
+            net.evaporated = evaporated[0];
+        }
+        finally
+        {
+            loss.Dispose(); lake.Dispose(); water.Dispose(); salt.Dispose(); closed.Dispose();
+            lakeCount.Dispose(); evaporated.Dispose(); probe.Dispose();
+        }
+    }
+
+    // H1b: where the water of each cell ends, following it down (each path once).
+    static void Basins(RiverNet net, bool wrap)
+    {
+        int cells = net.dir.Length, inland = 0;
+        var basin = net.basin = new int[cells];
+        for (int i = 0; i < cells; i++) basin[i] = net.dir[i] == -1 ? -1 : -2; // −2: not known yet
+        var path = new System.Collections.Generic.List<int>();
+        for (int i = 0; i < cells; i++)
+        {
+            if (basin[i] != -2) continue;
+            path.Clear();
+            int c = i;
+            while (true)
+            {
+                path.Add(c);
+                int down = Downstream(net, c, wrap);
+                if (down < 0 || net.dir[down] == -1) break;        // a closed lake's bottom, or a mouth
+                c = down;
+                if (basin[c] != -2) { c = basin[c]; break; }
+            }
+            foreach (int p in path) basin[p] = c;
+        }
+        for (int i = 0; i < cells; i++) if (basin[i] >= 0 && net.dir[basin[i]] == RiverLakesJob.Sink) inland++;
+        net.inland = net.land > 0 ? (float)inland / net.land : 0f;
     }
 
     // The cell the water of cell i goes to (sea cells included), or −1 off the grid.
@@ -258,8 +374,69 @@ public partial class NoiseLab
     {
         EnsureRivers();
         var watch = System.Diagnostics.Stopwatch.StartNew();
+        int n = sampleN;
+        if (riverWater == null || riverWater.Length != n * n) riverWater = new byte[n * n];
+        for (int i = 0; i < riverWater.Length; i++)
+            riverWater[i] = LakeAt(values[i], offset.x + (i % n + 0.5f) / n, offset.y + (i / n + 0.5f) / n);
         riverCover = DrawRivers(riverCover, sampleN, sampleN, offset.x, offset.y, 1f, riverFrom, true);
         riverDrawMs = (float)watch.Elapsed.TotalMilliseconds;
+    }
+
+    // H1b: what lies at a point of the map besides land: a lake, a closed lake or its salt.
+    const byte NoLake = 0, OpenLake = 1, ClosedLake = 2, Salt = 3;
+    byte[] riverWater; // view cells
+
+    // The coarse grid gives the level of the water; the shore is drawn by the fine height at the
+    // point. A lake reaches the points between one of its cells and the next ones (the four
+    // cell centres around the point), so the shore is where the ground rises over the water and
+    // not the side of a coarse cell.
+    byte LakeAt(float height, float x, float y)
+    {
+        float above = height - threshold;
+        if (above < 0f || rivers.lakes == 0) return NoLake;
+        float gx = (x - PlanetPeriod * Mathf.Floor(x / PlanetPeriod)) * RiverPerView - 0.5f;
+        float gy = (y + LatitudeSpan) * RiverPerView - 0.5f;
+        int x0 = Mathf.FloorToInt(gx), y0 = Mathf.FloorToInt(gy);
+        byte found = NoLake;
+        for (int k = 0; k < 4; k++)
+        {
+            int cy = y0 + (k >> 1);
+            if (cy < 0 || cy >= RiverH) continue;
+            int id = rivers.lake[cy * RiverW + (x0 + (k & 1) + RiverW) % RiverW];
+            if (id < 0) continue;
+            if (above < rivers.water[id]) return rivers.closed[id] ? ClosedLake : OpenLake;
+            if (above < rivers.salt[id]) found = Salt;
+        }
+        return found;
+    }
+
+    // The far pictures (×16, ×32), as an atlas does: only the lakes of at least minCells coarse
+    // cells, with the shape they have on the coarse grid. The fine height read once every 40 or
+    // 80 km would turn them into scattered dots.
+    byte FarLakeAt(float height, float x, float y, int minCells)
+    {
+        if (height < threshold || rivers.lakes == 0) return NoLake;
+        float half = 0.5f / RiverPerView;
+        byte found = NoLake;
+        for (int k = 0; k < 4; k++)
+        {
+            int c = RiverCell(x + ((k & 1) == 0 ? -half : half) * 0.99f, y + (k < 2 ? -half : half) * 0.99f);
+            int id = rivers.lake[c];
+            if (id < 0) continue;
+            float above = riverHeight[c] - threshold;
+            if (above < rivers.water[id] && rivers.waterCells[id] >= minCells) return rivers.closed[id] ? ClosedLake : OpenLake;
+            if (above < rivers.salt[id] && rivers.saltCells[id] >= minCells) found = Salt;
+        }
+        return found;
+    }
+
+    // Lakes and rivers over a land colour.
+    static Color32 WithWater(Color32 land, byte lake, float river)
+    {
+        if (lake == OpenLake) return LakeBlue;
+        if (lake == ClosedLake) return SaltLake;
+        if (lake == Salt) land = SaltFlat;
+        return Color32.Lerp(land, RiverBlue, river);
     }
 
     // River cover of a picture n × rows pixels, `span` view widths across, from (x0, y0).
@@ -290,6 +467,10 @@ public partial class NoiseLab
                     int bi = i + RiverFlowJob.Dx(d), bj = j + RiverFlowJob.Dy(d);
                     if (bi < 0 || bj < 0 || bi >= cw || bj >= ch) continue;
                     int kb = bj * cw + bi;
+                    // Inside an open lake there is no river to draw (it would show on its islands).
+                    // The far pictures leave small lakes out, so there the line goes on.
+                    int id = rivers.lake[a];
+                    if (low && id >= 0 && !rivers.closed[id] && rivers.lake[Cell(cx0 + bi, cy0 + bj)] == id) continue;
                     if (pass == 0) { fed[kb] = true; continue; }
 
                     int ka = j * cw + i;
@@ -365,22 +546,46 @@ public partial class NoiseLab
     }
 
     static readonly Color32 RiverBlue = Hex("2F86D8"), PlainSea = Hex("C9DCE6"), PlainLow = Hex("F0EBDC"), PlainHigh = Hex("A8977A");
+    static readonly Color32 LakeBlue = Hex("2F86D8"), SaltLake = Hex("35B5A6"), SaltFlat = Hex("F7F1F4");
     static readonly Color32 FlowLow = Hex("EFE6CF"), FlowMid = Hex("4FA3B8"), FlowHigh = Hex("14285A");
 
     // Layer Rivers: the rivers alone over plain land (darker = higher).
     Color32 RiverColour(int i) => values[i] < threshold ? PlainSea
-        : Color32.Lerp(Color32.Lerp(PlainLow, PlainHigh, (values[i] - threshold) / 0.8f), RiverBlue, riverCover[i]);
+        : WithWater(Color32.Lerp(PlainLow, PlainHigh, (values[i] - threshold) / 0.8f), riverWater[i], riverCover[i]);
 
     // Layer River flow: the water through each coarse cell, as it was computed (log scale, 1 m³/s to
     // 100 000). Land the coarse grid takes for sea is grey.
     Color32 FlowMapColour(float height, float x, float y)
     {
         if (height < threshold) return PlainSea;
+        int c = RiverCell(x, y);
+        if (rivers.dir[c] == -1) return LandTint;
+        return Ramp3(FlowLow, FlowMid, FlowHigh, Mathf.Clamp01(Mathf.Log10(Mathf.Max(1f, rivers.flow[c] * CellFlow)) / 5f));
+    }
+
+    static int RiverCell(float x, float y)
+    {
         int cx = Mathf.FloorToInt((x - PlanetPeriod * Mathf.Floor(x / PlanetPeriod)) * RiverPerView) % RiverW;
         int cy = Mathf.Clamp(Mathf.FloorToInt((y + LatitudeSpan) * RiverPerView), 0, RiverH - 1);
-        int c = cy * RiverW + cx;
-        if (rivers.dir[c] < 0) return LandTint;
-        return Ramp3(FlowLow, FlowMid, FlowHigh, Mathf.Clamp01(Mathf.Log10(Mathf.Max(1f, rivers.flow[c] * CellFlow)) / 5f));
+        return cy * RiverW + cx;
+    }
+
+    // H1b, layer Basins: the land that drains to the same place in one colour. Greens and blues
+    // reach the sea; oranges and pinks end in a closed lake. step: the size of a pixel, for the
+    // dark line between two basins.
+    static readonly Color32[] SeaBasins = { Hex("9CC5A1"), Hex("7FB0C9"), Hex("C3D8A0"), Hex("6FA58C"), Hex("A9C9DB"), Hex("8FA9D0"), Hex("5E93A8"), Hex("B7D3C2") };
+    static readonly Color32[] InlandBasins = { Hex("E8A15C"), Hex("D97B6C"), Hex("F0C27B"), Hex("C98BA8"), Hex("E3B7A0") };
+
+    Color32 BasinColour(float height, float x, float y, float step)
+    {
+        if (height < threshold) return PlainSea;
+        int b = rivers.basin[RiverCell(x, y)];
+        if (b < 0) return LandTint;
+        uint hash = PlateHash(b, 17);
+        Color32 c = rivers.dir[b] == RiverLakesJob.Sink ? InlandBasins[hash % (uint)InlandBasins.Length] : SeaBasins[hash % (uint)SeaBasins.Length];
+        int right = rivers.basin[RiverCell(x + step, y)], up = rivers.basin[RiverCell(x, y + step)];
+        bool border = (right >= 0 && right != b) || (up >= 0 && up != b);
+        return border ? Color32.Lerp(c, Wall, 0.45f) : c;
     }
 
     // The big pictures: rivers over the biomes (Rivers) or the flow itself (River flow). Far away only
@@ -390,7 +595,20 @@ public partial class NoiseLab
         EnsureRivers();
         var cover = DrawRivers(null, n, rows, bigOrigin.x, bigOrigin.y, bigScale, riverFrom * Mathf.Max(1f, 0.25f * bigScale), bigScale < WorldScale);
         for (int i = 0; i < pixels.Length; i++)
-            if (heights[i] >= threshold) pixels[i] = Color32.Lerp(pixels[i], RiverBlue, cover[i]);
+        {
+            if (heights[i] < threshold) continue;
+            float x = bigOrigin.x + (i % n + 0.5f) * bigScale / n, y = bigOrigin.y + (i / n + 0.5f) * bigScale / n;
+            byte lake = bigScale < WorldScale ? LakeAt(heights[i], x, y) : FarLakeAt(heights[i], x, y, bigScale / 2);
+            pixels[i] = WithWater(pixels[i], lake, cover[i]);
+        }
+    }
+
+    void BigBasins(Color32[] pixels, int n, int rows, float[] heights, float step)
+    {
+        EnsureRivers();
+        for (int i = 0; i < pixels.Length; i++)
+            pixels[i] = BasinColour(heights[i], bigOrigin.x + (i % n + 0.5f) * step, bigOrigin.y + (i / n + 0.5f) * step, step);
+        BigRivers(pixels, n, rows, heights);
     }
 
     void BigFlow(Color32[] pixels, int n, float[] heights, float step)
@@ -409,7 +627,9 @@ public partial class NoiseLab
         riverFrom = Mathf.Round(Slider("River from", riverFrom, 100f, 10000f, "0",
             "The water a river needs to be drawn, in m³/s (the Ebro carries about 400, the Rhine 2,300, the Amazon 209,000). Low = many streams; high = only the large rivers. The ×16 and ×32 pictures ask for 4 and 8 times as much.") / 100f) * 100f;
         evaporation = R2(Slider("Evaporation", evaporation, 0f, 1f, "0.00",
-            "The part of the rain that goes back to the air before it runs: rivers get rain − Evaporation × temperature, so hot and dry land feeds none (a river can still cross it, as the Nile). 0 = all the rain runs."));
+            "The part of the rain that goes back to the air before it runs: rivers get rain − Evaporation × temperature, so hot and dry land feeds none (a river can still cross it, as the Nile). 0 = all the rain runs. Lakes lose twice as much from their surface, so it also decides which ones dry out. Frozen land (temperature under 0.25) gives less water, and none at 0."));
+        lakeDepth = Mathf.Round(Slider("Lake depth", lakeDepth, 0f, 0.1f, "0.000",
+            "How deep a hollow must be to hold a lake, in height units. Shallower ones count as filled with sediment and the rivers cross them. Low = many small lakes and more land without a way to the sea.") * 1000f) / 1000f;
     }
 
     void RiverControls()
@@ -422,7 +642,7 @@ public partial class NoiseLab
         }
         var layer = overlays.Find(o => o.layer == OvRivers);
         bool on = layer != null && layer.on;
-        bool want = GUILayout.Toggle(on, new GUIContent(" Rivers over the map", "Adds the Rivers layer to the overlays (Map > Layers). The Rivers and River flow layers show them on their own."), GUILayout.Height(30f));
+        bool want = GUILayout.Toggle(on, new GUIContent(" Rivers and lakes over the map", "Adds the Rivers layer to the overlays (Map > Layers): rivers and lakes blue, closed lakes turquoise, their salt white. The Rivers, River flow and Basins layers show them on their own."), GUILayout.Height(30f));
         if (want != on)
         {
             if (layer != null) layer.on = want;
@@ -444,8 +664,9 @@ public partial class NoiseLab
         float bx = c < 0 ? 0f : WrapX((c % RiverW + 0.5f) / RiverPerView), by = c < 0 ? 0f : (c / RiverW + 0.5f) / RiverPerView - LatitudeSpan;
         return $"rivers on {RiverW}×{RiverH} cells of {RiverCellKm:0} km: {rivers.land} land cells, {100f * rivers.dryShare:0}% give no water, {rivers.mouths} mouths ≥ {riverFrom:0} m³/s, " +
                $"the largest {rivers.biggest:0} m³/s at x {R2(bx).ToString(Inv)}, y {R2(by).ToString(Inv)} ({LatitudeName(by)}); " +
-               $"hollows filled: {100f * rivers.filledShare:0}% of the land, deepest {rivers.deepest:0.000}; water lost {rivers.imbalance:G2}; " +
-               $"heights {riverHeightMs:0} ms, climate {riverClimateMs:0} ms, flow {rivers.ms:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(rivers.state)}), drawing {riverDrawMs:0.0} ms";
+               $"lakes {rivers.lakes} (hollows ≥ {F(lakeDepth)} deep): {rivers.lakes - rivers.closedLakes} open, {rivers.closedLakes} closed ({rivers.dryLakes} of them without water); {100f * rivers.inland:0}% of the land never reaches the sea, {100.0 * rivers.evaporated:0}% of the water evaporates in lakes; " +
+               $"hollows: {100f * rivers.filledShare:0}% of the land, deepest {rivers.deepest:0.000}; water lost {rivers.imbalance:G2}; " +
+               $"heights {riverHeightMs:0} ms, climate {riverClimateMs:0} ms, flow {rivers.ms:0} ms, lakes {rivers.lakeMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(rivers.state)}), drawing {riverDrawMs:0.0} ms";
     }
 
     // Burst check, rivers: plain C# against Burst, Burst twice, the package's operators with
@@ -459,17 +680,20 @@ public partial class NoiseLab
         int Differ(RiverNet p, RiverNet q)
         {
             int d = 0;
-            for (int i = 0; i < cells; i++) if (p.flow[i] != q.flow[i] || p.filled[i] != q.filled[i] || p.dir[i] != q.dir[i]) d++;
+            for (int i = 0; i < cells; i++)
+                if (p.flow[i] != q.flow[i] || p.filled[i] != q.filled[i] || p.dir[i] != q.dir[i] || (p.lake != null && q.lake != null && p.lake[i] != q.lake[i])) d++;
+            if (p.lake != null && q.lake != null)
+                for (int k = 0; k < Mathf.Min(p.lakes, q.lakes); k++) if (p.water[k] != q.water[k] || p.salt[k] != q.salt[k]) d++;
             return d;
         }
-        var runoff = Runoff();
-        var a = ComputeRivers(runoff, true, false);
-        var b = ComputeRivers(runoff, true, true);
-        var b2 = ComputeRivers(runoff, true, true);
+        float[] runoff = Runoff(), loss = LakeLoss();
+        var a = ComputeRivers(runoff, loss, true, false);
+        var b = ComputeRivers(runoff, loss, true, true);
+        var b2 = ComputeRivers(runoff, loss, true, true);
 
         var ones = new float[cells];
         for (int i = 0; i < cells; i++) ones[i] = 1f;
-        var mine = ComputeRivers(ones, false, true);
+        var mine = ComputeRivers(ones, null, false, true);
         var package = new RiverNet { filled = new float[cells], flow = new float[cells], dir = new int[cells] };
         var domain = new GridDomain2D(RiverW, RiverH);
         var height = new ScalarField2D(domain, Allocator.Persistent);
@@ -503,8 +727,8 @@ public partial class NoiseLab
                 if (Mathf.Abs(h - t) > 0.02f) moved1++;
             }
         nodeKey = null;
-        return $"\nrivers: managed {a.ms:0.0} ms, Burst {b.ms:0.0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(b.state)}); cells that differ {Differ(a, b)} of {cells}; Burst run twice: {Differ(b, b2)} differ; " +
-               $"against the package (rain 1 everywhere, {packageMs:0} ms): {Differ(mine, package)} differ; water lost {b.imbalance:G2}; " +
+        return $"\nrivers: managed {a.ms:0.0} ms + lakes {a.lakeMs:0.0}, Burst {b.ms:0.0} ms + lakes {b.lakeMs:0.0} ({GridNoiseJob<Simplex2D<Simplex>>.StateName(b.state)}); cells that differ {Differ(a, b)} of {cells}; Burst run twice: {Differ(b, b2)} differ; " +
+               $"against the package (rain 1 everywhere, no lakes, {packageMs:0} ms): {Differ(mine, package)} differ; water lost {b.imbalance:G2}; " +
                $"view moved a quarter: {moved1} of {drawn} river pixels change";
     }
 }
@@ -521,6 +745,7 @@ struct RiverFlowJob : IJob
     [ReadOnly] public NativeArray<byte> land;
     public NativeArray<float> filled, flow;
     public NativeArray<int> dir, probe;
+    public NativeArray<int> order; // the land cells from the lowest to the highest (filled height, then index)
     public int w, h, landCount;
     public bool wrap;       // the east edge is joined to the west edge
     public float epsilon;
@@ -530,7 +755,9 @@ struct RiverFlowJob : IJob
     public static int Dy(int d) => d <= 1 || d == 7 ? -1 : d >= 3 && d <= 5 ? 1 : 0;
 
     // Cell in direction d of (x, y), or −1 off the grid.
-    int Neighbour(int x, int y, int d)
+    int Neighbour(int x, int y, int d) => Neighbour(x, y, d, w, h, wrap);
+
+    public static int Neighbour(int x, int y, int d, int w, int h, bool wrap)
     {
         x += Dx(d);
         y += Dy(d);
@@ -540,7 +767,7 @@ struct RiverFlowJob : IJob
 
     static bool Less(float ka, int a, float kb, int b) => ka < kb || (ka == kb && a < b);
 
-    static void Push(NativeArray<float> keys, NativeArray<int> items, ref int count, float key, int item)
+    public static void Push(NativeArray<float> keys, NativeArray<int> items, ref int count, float key, int item)
     {
         int i = count++;
         while (i > 0)
@@ -555,7 +782,7 @@ struct RiverFlowJob : IJob
         items[i] = item;
     }
 
-    static int Pop(NativeArray<float> keys, NativeArray<int> items, ref int count)
+    public static int Pop(NativeArray<float> keys, NativeArray<int> items, ref int count)
     {
         int top = items[0];
         count--;
@@ -582,7 +809,6 @@ struct RiverFlowJob : IJob
         int size = math.max(landCount, 1), count = 0, done = 0;
         var keys = new NativeArray<float>(size, Allocator.Temp);
         var items = new NativeArray<int>(size, Allocator.Temp);
-        var order = new NativeArray<int>(size, Allocator.Temp);
         var visited = new NativeArray<byte>(w * h, Allocator.Temp);
 
         // The coast: land next to the sea or to the edge of the grid.
@@ -646,5 +872,199 @@ struct RiverFlowJob : IJob
             int k = Neighbour(i % w, i / w, d);
             if (k >= 0 && land[k] != 0) flow[k] += flow[i];
         }
+    }
+}
+
+// H1b: lakes (see NoiseLab.Rivers). Reads the filled heights and the order of RiverFlowJob and adds
+// the water up again, now with the lakes in the way. One thread.
+// - A lake is a hollow: a connected piece of raised cells at least minDepth deep. Two raised cells
+//   side by side always have the same brim, so each piece has one level and one way out: its
+//   lowest cell in `order` (the first one the fill reached).
+// - The cells are visited from the highest to the lowest. By the time a lake's way out comes up,
+//   everything that flows into the lake has arrived, so its balance can be settled there:
+//     full: inflow − Σ loss ≥ 0 → it overflows: the rest leaves through the way out;
+//     else closed: the lowest cells go under water one by one until what they take is all that
+//     comes in. Nothing leaves. Its cells are turned to drain to its bottom (a Sink).
+// - Salt: where the water of a closed lake would reach with SaltYears times the inflow (an
+//   assumption: the mark of wetter times).
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+struct RiverLakesJob : IJob
+{
+    public const int Sink = -2;        // dir of the bottom of a closed lake
+    const float SaltYears = 3f;
+
+    [ReadOnly] public NativeArray<float> height, runoff, loss, filled;
+    [ReadOnly] public NativeArray<byte> land;
+    [ReadOnly] public NativeArray<int> order;
+    public NativeArray<float> flow, water, salt; // water, salt: per lake, height above the sea (−1 = none)
+    public NativeArray<int> dir, lake, lakeCount, probe;
+    public NativeArray<byte> closed;
+    public NativeArray<double> evaporated;
+    public int w, h, landCount;
+    public bool wrap;
+    public float minDepth;
+
+    int Neighbour(int i, int d) => RiverFlowJob.Neighbour(i % w, i / w, d, w, h, wrap);
+
+    public void Execute()
+    {
+        BurstProbe.Check(probe);
+        const int None = -1, Shallow = -2, Unknown = -3, Reached = -4;
+        int size = math.max(landCount, 1), lakes = 0, tail = 0;
+        var members = new NativeArray<int>(size, Allocator.Temp);   // the cells of each lake, one lake after another
+        var start = new NativeArray<int>(size + 1, Allocator.Temp); // where each lake begins in members
+        var seen = new NativeArray<int>(size, Allocator.Temp);      // cells of the lake visited so far
+        var keys = new NativeArray<float>(size, Allocator.Temp);
+        var items = new NativeArray<int>(size, Allocator.Temp);
+        var inner = new NativeArray<int>(size, Allocator.Temp);
+
+        for (int i = 0; i < lake.Length; i++)
+        {
+            lake[i] = land[i] != 0 && filled[i] > height[i] ? Unknown : None;
+            flow[i] = 0f;
+        }
+
+        // The hollows, from the lowest way out to the highest.
+        for (int j = 0; j < landCount; j++)
+        {
+            int first = order[j];
+            if (lake[first] != Unknown) continue;
+            int head = tail, begin = tail;
+            float deepest = 0f;
+            lake[first] = lakes;
+            members[tail++] = first;
+            while (head < tail)
+            {
+                int c = members[head++];
+                deepest = math.max(deepest, filled[first] - height[c]);
+                for (int d = 0; d < 8; d++)
+                {
+                    int k = Neighbour(c, d);
+                    if (k < 0 || lake[k] != Unknown) continue;
+                    lake[k] = lakes;
+                    members[tail++] = k;
+                }
+            }
+            if (deepest < minDepth)
+            {
+                for (int m = begin; m < tail; m++) lake[members[m]] = Shallow;
+                tail = begin;
+                continue;
+            }
+            start[lakes++] = begin;
+            start[lakes] = tail;
+        }
+
+        double lost = 0.0;
+        for (int j = landCount - 1; j >= 0; j--)
+        {
+            int i = order[j], id = lake[i];
+            if (id < 0)
+            {
+                flow[i] += runoff[i];
+                PassOn(i, flow[i]);
+                continue;
+            }
+            int from = start[id], count = start[id + 1] - from;
+            members[from + seen[id]] = i; // the same cells, now from the highest to the lowest
+            seen[id] = seen[id] + 1;
+            if (seen[id] < count) continue;
+
+            // i is the way out: everything has arrived.
+            double supply = 0.0, rest = 0.0;
+            for (int m = from; m < from + count; m++)
+            {
+                int c = members[m];
+                supply += (double)flow[c] + runoff[c];
+                rest += (double)flow[c] - loss[c];
+            }
+            if (rest >= 0.0)
+            {
+                water[id] = filled[i];
+                salt[id] = -1f;
+                // Inside, the rivers are only drawn to the way out (the water hides them).
+                for (int m = from; m < from + count; m++)
+                {
+                    int c = members[m];
+                    flow[c] += runoff[c];
+                    int k = Neighbour(c, dir[c]);
+                    if (c != i && k >= 0 && lake[k] == id) flow[k] += flow[c];
+                }
+                flow[i] = (float)rest;
+                PassOn(i, flow[i]);
+                lost += supply - rest;
+                continue;
+            }
+
+            closed[id] = 1;
+            lost += supply;
+            int heap = 0, done = 0;
+            for (int m = from; m < from + count; m++) RiverFlowJob.Push(keys, items, ref heap, height[members[m]], members[m]);
+            for (int m = 0; m < count; m++) inner[m] = RiverFlowJob.Pop(keys, items, ref heap); // by height
+            water[id] = Level(inner, count, supply, 1.0, filled[i]);
+            salt[id] = Level(inner, count, supply, SaltYears, filled[i]);
+
+            // The bed drains to its bottom: the fill again, outward from the lowest cell, each
+            // cell draining to the one that reached it.
+            int bottom = inner[0];
+            dir[bottom] = Sink;
+            lake[bottom] = Reached;
+            RiverFlowJob.Push(keys, items, ref heap, height[bottom], bottom);
+            while (heap > 0)
+            {
+                float key = keys[0];
+                int c = RiverFlowJob.Pop(keys, items, ref heap);
+                inner[done++] = c;
+                for (int d = 0; d < 8; d++)
+                {
+                    int k = Neighbour(c, d);
+                    if (k < 0 || lake[k] != id) continue;
+                    lake[k] = Reached;
+                    dir[k] = (d + 4) & 7;
+                    RiverFlowJob.Push(keys, items, ref heap, math.max(key, height[k]), k);
+                }
+            }
+            for (int m = done - 1; m >= 0; m--)
+            {
+                int c = inner[m];
+                lake[c] = id;
+                flow[c] += runoff[c];
+                if (m == 0) continue;
+                int k = Neighbour(c, dir[c]);
+                flow[k] += flow[c];
+            }
+        }
+
+        for (int i = 0; i < lake.Length; i++) if (lake[i] < 0) lake[i] = None;
+        lakeCount[0] = lakes;
+        evaporated[0] = lost;
+    }
+
+    void PassOn(int i, float amount)
+    {
+        if (dir[i] < 0) return;
+        int k = Neighbour(i, dir[i]);
+        if (k >= 0 && land[k] != 0) flow[k] += amount;
+    }
+
+    // The height the water reaches in a closed lake with `years` times its supply: the lowest
+    // cells go under, each taking its loss and no longer giving its runoff; the last one only in
+    // part. −1: no water.
+    float Level(NativeArray<int> byHeight, int count, double supply, double years, float brim)
+    {
+        double left = supply * years;
+        if (left <= 0.0) return -1f;
+        for (int m = 0; m < count; m++)
+        {
+            int c = byHeight[m];
+            double takes = loss[c] + years * runoff[c];
+            if (takes > left)
+            {
+                float next = m + 1 < count ? height[byHeight[m + 1]] : brim;
+                return (float)(height[c] + ((double)next - height[c]) * (left / takes)); // in double: the same bits with and without Burst
+            }
+            left -= takes;
+        }
+        return brim;
     }
 }

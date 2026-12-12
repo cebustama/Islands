@@ -1527,6 +1527,7 @@ Items below are not planned work. They are design seeds worth preserving for whe
 - **Salt channels:** Thin meandering paths through flat crust, much narrower than rivers. Could reuse hydrology flow-trace at very low gradient with a width cap of 1–2 cells.  
 - **Endorheic pools:** Shallow water bodies with no outlet — water collects and evaporates, leaving mineral rings. Seed as local minima in a nearly-flat heightfield, color by mineral type.  
 - **Abrupt color banding:** Transitions between salt, sulfur, water, and mineral zones are sharp (1–3 cell edges), not blended. Biome-transition blending should be suppressed or minimal within a salar.  
+**Where (2026-12-12):** NoiseLab H1b gives their place: the closed lakes and the salt around them (PL-14); patterns and minerals still open.  
 **Reference:** Salar de Gorbea and Salar de Atacama, Chile — aerial photography showing sulfur blob formations, brine channels, and mineral pool systems at high altitude.  
 **Relevance:** `BiomeType` extension, `Stage_Biome2D` terrain-texture assignment, potentially `Stage_Vegetation2D` (salares are nearly vegetation-free — acts as a vegetation suppression zone). Phase M biome palette or a future "exotic biomes" pass.  
 **Status:** Unvalidated seed. No implementation work.
@@ -1701,7 +1702,7 @@ vegetation — recalibrating vegetation densities for those biomes would change 
 **Date:** 2026-11-17  
 **Idea (Claudio):** fold the meanders tangent (Fisk 1944; web lab «El río que se mueve», published 2026-11-17) into the engine's hydrology. NoiseLab has no land water today (no rivers, lakes or erosion; its «Erosion» field is a roughness spline). Order accepted by Claudio: **H1** rivers in NoiseLab (Phase L ported to Burst, flow weighted by the v6 climate's rainfall, basins, endorheic lakes) → **H2** erosion with an «age» (FastScape stream power, Braun & Willett 2013; = PL-12 proposal 4, before Phase L) → **H3** meanders (the web's `meander.js` ported to C# with JS = C# parity, on low-slope reaches; outputs Rivers / Lakes / Wetland and a `TerrainAge` field; needs a zoomed view) → **H4** deltas (DeltaRCM-lite). Everything lives in NoiseLab (`Samples/`) first; anything entering `Runtime/` gets its own phase design and goldens.  
 **Source:** `Documentation~/planning/active/Hydrology_Module_Design.md`; research `Documentation~/research/2026-11-17-meanders-deltas-hydrology.md`.  
-**Status:** **H1a (rivers) DONE 2026-12-12** in NoiseLab (`changelog-ssot.md`; `NoiseLab_H1_Startup.md`); H1b (lakes, salt flats, basins) next. H2–H4: design proposal. Eleven decisions open (design doc §10); added 2026-12-08: vegetation cover in H2's erosion constant (D-H2-4) and a coastal nutrient field from H4's sediment (D-H4-2).
+**Status:** **H1 (rivers, lakes, salt flats, basins) DONE 2026-12-12** in NoiseLab, editor and S22 (`changelog-ssot.md`; `planning/archive/NoiseLab_H1_Startup.md`). Next: H2. H2–H4: design proposal. Eleven decisions open (design doc §10); added 2026-12-08: vegetation cover in H2's erosion constant (D-H2-4) and a coastal nutrient field from H4's sediment (D-H4-2).
 
 
 ### PL-15 — NoiseLab → engine migration matrix (cross-phase, standing record)

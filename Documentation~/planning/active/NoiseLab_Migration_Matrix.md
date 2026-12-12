@@ -108,7 +108,7 @@ el motor tal cual hasta que NoiseLab las pruebe o se decida conservarlas.
 
 | ID | Pieza del motor | Dónde | Cómo se cubre | Nota |
 |---|---|---|---|---|
-| FV1 | Ríos y lagos (D8, relleno de depresiones, acumulación de flujo) | `Stage_Hydrology2D`, `HeightFieldHydrologyOps2D` | **H1** del módulo de hidrología (`Hydrology_Module_Design.md`, PL-14): ríos en NoiseLab con caudal por la lluvia de C5/C7 | Es el puente natural: lo primero que se valida encima del clima nuevo. **H1a hecha (2026-12-12):** `RiverFlowJob` da las mismas celdas que el paquete con lluvia igual; falta el S22 |
+| FV1 | Ríos y lagos (D8, relleno de depresiones, acumulación de flujo) | `Stage_Hydrology2D`, `HeightFieldHydrologyOps2D` | **H1** del módulo de hidrología (`Hydrology_Module_Design.md`, PL-14): ríos en NoiseLab con caudal por la lluvia de C5/C7 | Es el puente natural: lo primero que se valida encima del clima nuevo. **H1a hecha (2026-12-12):** `RiverFlowJob` da las mismas celdas que el paquete con lluvia igual. **H1b hecha (2026-12-12):** lagos con balance, salares y cuencas (`RiverLakesJob`), que el motor no tiene. Editor + S22 |
 | FV2 | Colinas como capas (`HillsL1`, `HillsL2`, cuantil de área) | `Stage_Hills2D` | Comprobar que el cuantil de área sigue teniendo sentido con R1 (las montañas ya vienen de PV) | Puede quedar redundante con R1 |
 | FV3 | Morfología: `LandEdge`, `LandCore`, `LandInterior` | `Stage_Morphology2D` | Sin cambio previsto; solo cambia `CoastDist` (C1) | — |
 | FV4 | Bandas de agua `ShallowWater`, `MidWater`, `DeepWater` | `Stage_Shore2D` | R4 | — |
@@ -139,4 +139,4 @@ Un problema por batch, como siempre.
 | 2026-11-22 | O4 validada (2c cerrada en el editor y el S22). La v6 queda completa. |
 | 2026-11-23 | Filas R6, R7, O5, T8 y T9 (NoiseLab v7: planeta cerrado, océano periódico, pruebas, placas). |
 | 2026-11-28 | Filas O6 y T10 (NoiseLab v8: la regla de la isla). R7: *Polar sea from* (latitud del hundimiento, `pl=1,<v>,<regla>,<lat>`). |
-| 2026-12-12 | FV1: H1a (ríos con caudal por la lluvia) validada en el editor. |
+| 2026-12-12 | FV1: H1a (ríos con caudal por la lluvia) y H1b (lagos, salares, cuencas) validadas en el editor y el S22. |

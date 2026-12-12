@@ -9,6 +9,39 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab H1b — lakes, salt flats and basins; the big pictures' controls (sample only)
+Date: 2026-12-12. No runtime code changed. PL-14; closes H1.
+
+**What.** `Samples/0.1.0-preview/NoiseLab/NoiseLab.Rivers.cs`:
+- `RiverLakesJob` (Burst, one thread, after `RiverFlowJob`). A lake is a connected piece of the cells
+  the fill raised, at least *Lake depth* deep (0.03 height units). Each of its cells takes
+  `2 · Evaporation · temperature − rain`. If the inflow is more than the full lake takes, it
+  overflows (open); if not, its lowest cells go under water one by one until they take all of it
+  (closed): nothing leaves, and its bed is turned to drain to its bottom (`dir` = `Sink`).
+- Salt: where a closed lake would reach with three times its inflow (assumption).
+- Frozen land (D-H1-3): runoff × `saturate(temperature / 0.25)`.
+- The level comes from the coarse grid, the shore from the view's own height. ×16 and ×32 draw only
+  the large lakes, with their coarse shape.
+- *Basins* layer and big-picture colour: greens and blues reach the sea, oranges and pinks end in a
+  closed lake. Code: `rv=<m³/s>,<evaporation>,<lake depth>`.
+- **Controls (asked by Claudio):** ×4, ×16 and ×32 moved from *Climate > Ocean* to *Map > View*; inside
+  the picture, arrows for the scale (×1 goes back to the view) and for *Colour*; in the water
+  colours their own sliders come first.
+
+**Why settle each lake in the water's order.** The cells are visited from high to low, so when a
+lake's way out comes up everything that flows into it has arrived. In any other order a lake
+downstream would not know that the one above kept the water.
+
+**Evidence.** Editor, headless, three places and seeds: managed = Burst and Burst twice, 0 of 524,288
+cells; package parity without lakes, 0; rain = sea + evaporated in lakes, ~1e-8; view moved a quarter, 0
+river pixels. Old pictures hash the same. Suite 415/415, controls included. On screen: PASS in the editor and on the S22 (Claudio). S22
+(*Run all tests*, seed 12): every river check 0, same lakes and largest river as the PC; heights 74 ms,
+climate 100, flow 46, lakes 7. This also covers H1a on the S22.
+**Not verified:** the new controls on screen.
+**Known limits:** lakes do not change the climate; an inland pool below the sea level counts as sea; the
+first and last rows of the planet are outlets; some shores are straight where the fine relief has a gap
+the coarse grid does not see.
+
 ## NoiseLab H1a — rivers fed by the rain (sample only)
 Date: 2026-12-12. Commit `3770cbf` and its docs. No runtime code changed. PL-14.
 
@@ -30,7 +63,7 @@ the view it would change when dragging.
 package (filled, direction, flow; seeds 88775 and 4211, also with Polar sea); managed = Burst; Burst
 twice 0; water balance ~1e-8; view moved a quarter: 0 river pixels change at three places, one on the
 seam. Existing pictures (code B: map, moisture, Biomes ×4 and ×32) hash the same as before. Suite
-415/415. Editor with controls: PASS (Claudio, 2026-12-12). **Not verified:** the S22.
+415/415. Editor with controls: PASS (Claudio, 2026-12-12). S22: see H1b.
 
 ## NoiseLab PL-16 items 1 and 4 — rain belts by latitude and aridity (sample only)
 Date: 2026-12-04/06. One commit on `main` (code and docs). No runtime code changed.

@@ -1,5 +1,7 @@
 # Arranque: NoiseLab H1 (ríos con caudal por la lluvia)
 
+**Cerrada el 2026-12-12** (H1a y H1b, editor y S22). Ver `changelog-ssot.md`. Sigue H2, la erosión con edad.
+
 Fecha: 2026-12-12. Rama: `main`. Diseño general: `Hydrology_Module_Design.md` §4 (PL-14). Sigue a
 PL-16 puntos 1 y 4.
 
@@ -57,7 +59,7 @@ punto 6), mundo abierto sin *Planet*.
     misma huella antes y después.
   - Tiempos con Burst: alturas ~80 ms, clima ~70 ms, agua ~60–90 ms (una vez por mapa); dibujo ~9 ms.
   - Suite 415/415 tras el cambio.
-- **Sin comprobar:** los controles en pantalla, arrastrar, y todo en el S22 (pendiente de Claudio).
+- **Editor, en pantalla:** PASS de Claudio (2026-12-12). **S22:** con H1b.
 - **Límites conocidos:**
   - *Demasiada agua en los polos:* a 0 °C en la escala no hay evaporación y la nieve corre como
     lluvia; el río mayor del código B lleva 167.000 m³/s a 72°S. Por decidir (D-H1-3).
@@ -69,4 +71,49 @@ punto 6), mundo abierto sin *Planet*.
 
 | Id | Pregunta | Recomendación |
 | --- | --- | --- |
-| D-H1-3 | ¿Que la tierra helada suelte menos agua? | Sí, en H1b: una rampa por temperatura, junto con la evaporación de los lagos. |
+| D-H1-3 ✔ 2026-12-12 | ¿Que la tierra helada suelte menos agua? | Sí, en H1b: rampa lineal de 0 (temperatura 0) a todo (0,25, la fila fría de `BiomeTable`). |
+
+# H1b: lagos, salares y cuencas (2026-12-12)
+
+Claudio: «sigamos de una con H1b con tus recomendaciones».
+
+## Diseño
+- **Qué es un lago:** un hoyo de los que rellena H1a (un grupo conexo de celdas levantadas) de al menos
+  *Lake depth* (0,03 en unidades de altura). Los menos hondos se dan por rellenos de sedimento: la
+  rejilla toma una muestra cada ~39 km y muchos hoyos pequeños son ruido de muestreo.
+- **Balance** (`RiverLakesJob`, tras `RiverFlowJob`): cada celda de lago pierde
+  `2 · Evaporation · temperatura − lluvia`. Si entra más de lo que pierde lleno, rebosa (*abierto*).
+  Si no, las celdas más bajas se inundan una a una hasta gastar lo que entra (*cerrado*): nada sale,
+  y sus ríos no llegan al mar.
+- **Sal:** hasta donde llegaría el agua con el triple de aporte (supuesto).
+- **Orilla:** el nivel sale de la rejilla; el borde, de la altura fina de la vista.
+- **Vistas ×16 y ×32:** solo los lagos grandes, con la forma de la rejilla.
+- **Cuencas** (*Basins*): verdes y azules llegan al mar; naranjas y rosas acaban en un lago cerrado.
+- **Código:** `rv=<m³/s>,<evaporación>,<hondura>`. Capa `basins`.
+
+**Por qué el balance se hace en el orden del agua.** Cada lago se resuelve cuando ya ha llegado todo
+lo que entra en él; si se hiciera en otro orden, un lago río abajo no sabría que el de arriba se
+quedó con el agua.
+
+## Avance
+- **Comprobado (editor sin ventana, PC), en tres sitios con tres semillas:** C# frente a Burst 0 de
+  524.288; Burst dos veces 0; paridad con el paquete (sin lagos) 0; lo que llueve = mar + evaporado en
+  lagos (~1e-8); vista movida un cuarto, 0 píxeles de río. Vistas antiguas, misma huella. Suite
+  415/415 (en un proyecto temporal con el mismo paquete).
+- **Coste:** ~15 ms más con Burst.
+- **Cifras** (semillas 88775, 4211, 12): 5, 18 y 28 % de la tierra no desagua en el mar; el río mayor
+  baja de 167.000 a 76.000 m³/s en la primera, por la tierra helada.
+- **Editor, en pantalla:** PASS de Claudio (2026-12-12).
+- **S22:** PASS (*Run all tests*, semilla 12): todas las pruebas de ríos a 0 y las mismas cifras que el
+  PC; alturas 74 ms, clima 100, agua 46, lagos 7. Cubre también H1a.
+- **Controles de vista (pedido de Claudio, 2026-12-12):** ×4, ×16 y ×32 salen de *Climate > Ocean* y
+  pasan a *Map > View*. Dentro de la vista grande, escala con flechas (×1, ×4, ×16, ×32) y *Colour* con
+  flechas; en los colores del agua, sus perillas van primero. Compila y las vistas antiguas dan la
+  misma huella; **falta verlo en pantalla**.
+- **Wrapped de la fase:** «La lluvia busca el mar», https://claude.ai/artifact/VG9PQxDnsuBdVViHwYazg3
+  (fuente: `../../research/2026-12-12_hidrologia_wrapped.html`).
+- **Visto al prepararlo:** un charco interior bajo el nivel del mar cuenta como mar; el río que cruza
+  el desierto en el código 1 acaba en uno, no en la costa.
+- **Límites conocidos:** los lagos no humedecen ni templan el clima; algún borde recto donde el
+  relieve fino deja un hueco que la rejilla no ve; la prueba de mover la vista cuenta píxeles de río,
+  no de lago.

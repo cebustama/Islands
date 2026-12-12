@@ -317,7 +317,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (bigPicture != null && bigDirty)
         {
             bigDirty = false;
-            MakeBigPicture(bigScale);
+            MakeBigPicture(bigWanted);
         }
 
         // v4: the clouds move every frame; the terrain is not touched.
@@ -3107,19 +3107,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(new GUIContent("Copy", "Copy this summary as text."), GUILayout.Width(90f), GUILayout.Height(30f)))
                 GUIUtility.systemCopyBuffer = OceanSummary();
-            if (GUILayout.Button(new GUIContent("Zoom out ×4", "The currents from 4 times higher up: 4×4 view widths around the view, full screen."), GUILayout.Width(140f), GUILayout.Height(30f)))
-                MakeBigPicture(4);
-            GUILayout.EndHorizontal();
-            // v7: the big pictures on a row of their own. Four buttons in one row were wider than
-            // the panel on the S22: the row and every label above it ran off the right edge.
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(new GUIContent("World ×16", "The whole latitude range, pole to pole: 16×16 view widths, centred on the view's longitude, full screen. The first time it may solve a few more ocean regions."), GUILayout.Width(140f), GUILayout.Height(30f)))
-                MakeBigPicture(WorldScale);
-            if (planet && GUILayout.Button(new GUIContent("World ×32", "The whole planet: 32 view widths around, 16 from pole to pole (2:1), centred on the view's longitude, full screen."), GUILayout.Width(140f), GUILayout.Height(30f)))
-                MakeBigPicture(PlanetScale);
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal(); // its own row: three buttons do not fit on a narrow panel
-            BigColourButton();
+            GUILayout.Label("From higher up (×4, ×16, ×32): Map > View.");
             GUILayout.EndHorizontal();
         }
     }
@@ -3151,19 +3139,66 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             "How much the sea's temperature sets the moisture of the air over it and of the coast: air over a cold sea holds less water (about 7 % less per °C below the usual of its latitude, Clausius–Clapeyron), so the wind brings dry air and a cold coast turns to desert (Atacama, Namib, Baja California); a warm sea gives a wetter coast. 1 = the physical rate; above 1 it also stands in for the sinking dry air of the subtropics, which the model does not simulate (default 1.5, with the rain belts by latitude doing the rest; 3 before them); 0 = the air ignores the sea's temperature."));
     }
 
-    static readonly string[] BigColourNames = { "Speed", "Gyres", "Sea temp", "Temp anomaly", "Biomes", "Plates", "Landmasses", "Rivers", "River flow" };
+    static readonly string[] BigColourNames = { "Speed", "Gyres", "Sea temp", "Temp anomaly", "Biomes", "Plates", "Landmasses", "Rivers", "River flow", "Basins" };
+
+    void StepBigColour(int direction)
+    {
+        int count = BigColourNames.Length;
+        do bigColour = (BigColour)(((int)bigColour + direction + count) % count);
+        while (!BigAvailable(bigColour));
+    }
 
     void BigColourButton()
     {
+        if (GUILayout.Button("<", GUILayout.Width(36f), GUILayout.Height(30f))) StepBigColour(-1);
         if (GUILayout.Button(new GUIContent($"Colour: {BigColourNames[(int)bigColour]}",
-                "How the ×4 and ×16 pictures paint the sea (tap to change). Speed: dark = still, orange = four times the interior speed and more. " +
+                "What the ×4, ×16 and ×32 pictures show (tap or use the arrows to change). Speed: dark = still, orange = four times the interior speed and more. " +
                 "Gyres: the stream function. The water flows along the lines, and between two neighbouring lines the same amount of water passes (close lines = fast water); a gyre is a closed loop. Red = high, blue = low: with every coast at 0 (Island rule off) red turns one way and blue the other; with the island rule each landmass has its own level, so the colour is the level (as in ocean atlases), not the turning. " +
                 "Sea temp: sea surface temperature, blue −2 °C to red 28 °C, a line every 2 °C (isotherms). Temp anomaly: how much warmer (red) or colder (blue) than its latitude, white = the same, full colour at ±6 °C, a line every 1 °C. Biomes: the land's biomes from the same climate as the view, coarser (always the sweep wind, no beach), the sea as in Temp anomaly. Plates (Planet only): the tectonic plates, as in the Plates layer. " +
                 "Landmasses (Planet only): the pieces of land the ocean sees (its coarse grid), each its own colour: the free ones of a view of land or more bright (each its own psi with the island rule), the pole walls grey-blue, the smaller ones (sea for the island rule) dark grey. " +
-                "Rivers (Planet only): the biomes with the larger rivers over them. River flow (Planet only): how much water passes through each cell of the rivers' grid, sand (none) to dark blue (100,000 m³/s)."),
-                GUILayout.Width(160f), GUILayout.Height(30f)))
-            do bigColour = (BigColour)(((int)bigColour + 1) % BigColourNames.Length);
-            while (PlanetOnly(bigColour) && !planet);
+                "Rivers (Planet only): the biomes with the larger rivers over them. River flow (Planet only): how much water passes through each cell of the rivers' grid, sand (none) to dark blue (100,000 m³/s). Basins (Planet only): the land that drains to the same place in one colour; greens and blues reach the sea, oranges and pinks end in a closed lake."),
+                GUILayout.Width(170f), GUILayout.Height(30f))) StepBigColour(+1);
+        if (GUILayout.Button(">", GUILayout.Width(36f), GUILayout.Height(30f))) StepBigColour(+1);
+    }
+
+    // The scale: ×1 is the view itself, ×4 and ×16 pictures around it, ×32 the planet. Returns the
+    // scale chosen (the same one when nothing is tapped). Beside the picture.
+    int ScaleSelector(int scale)
+    {
+        int last = planet ? 3 : 2, k = Mathf.Max(0, System.Array.IndexOf(Scales, scale));
+        bool enabled = GUI.enabled;
+        GUI.enabled = enabled && k > 0;
+        if (GUILayout.Button("<", GUILayout.Width(36f), GUILayout.Height(30f))) k--;
+        GUI.enabled = enabled;
+        GUILayout.Label(new GUIContent($"×{Scales[k]}",
+            "How much of the world you see. ×1: the view. ×4: 4×4 view widths around it. ×16: the whole latitude range, pole to pole. ×32 (Planet only): the whole planet."),
+            CentredLabel(), GUILayout.Width(44f), GUILayout.Height(30f));
+        GUI.enabled = enabled && k < last;
+        if (GUILayout.Button(">", GUILayout.Width(36f), GUILayout.Height(30f))) k++;
+        GUI.enabled = enabled;
+        return Scales[k];
+    }
+
+    static readonly int[] Scales = { 1, 4, WorldScale, PlanetScale };
+    GUIStyle centredLabel;
+    GUIStyle CentredLabel() => centredLabel ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
+
+    // Map > View: the pictures from higher up. They were in Climate > Ocean, where they began.
+    void ViewTab()
+    {
+        GUILayout.Label("The world from higher up, full screen, with its own scale and colour arrows:");
+        int chosen = 1;
+        GUILayout.BeginHorizontal(GUILayout.Height(30f));
+        foreach (int scale in Scales)
+            if (scale > 1 && (scale != PlanetScale || planet) &&
+                GUILayout.Button($"Open ×{scale}", GUILayout.Width(100f), GUILayout.Height(30f))) chosen = scale;
+        GUILayout.EndHorizontal();
+        GUILayout.BeginHorizontal(GUILayout.Height(30f));
+        BigColourButton();
+        GUILayout.EndHorizontal();
+        if (!planet) GUILayout.Label("×32, Plates, Landmasses, Rivers, River flow and Basins need Planet (Climate > Ocean).");
+        else if (!RiversAvailable) GUILayout.Label("Rivers, River flow and Basins need Biomes (Climate).");
+        if (chosen > 1) MakeBigPicture(chosen);
     }
 
     // v6 (2a): the currents from four times higher up: 4 × 4 view widths centred on the view,
@@ -3174,10 +3209,13 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     const int BigN = 512, WorldScale = 16;
     const int PlanetScale = 32; // v7: the whole planet, BigN × BigN / 2 (2:1)
     int bigScale = 4;
+    int bigWanted = 4; // the scale to draw next (Update draws it, as when a slider moves)
     int bigW = BigN, bigH = BigN; // v7: pixels across and up
     // continents step: paint the stream function instead of the speed; 2b: or the sea temperature
-    enum BigColour { Speed, Gyres, SeaTemp, Anomaly, Biomes, Plates, Landmasses, Rivers, Flow } // 2c: Biomes; v7: Plates, v8: Landmasses, H1a: Rivers, Flow (planet only)
-    static bool PlanetOnly(BigColour c) => c >= BigColour.Plates;
+    enum BigColour { Speed, Gyres, SeaTemp, Anomaly, Biomes, Plates, Landmasses, Rivers, Flow, Basins } // 2c: Biomes; v7: Plates, v8: Landmasses, H1: Rivers, Flow, Basins (planet only)
+    bool BigWater => bigColour >= BigColour.Rivers;
+    // Plates and Landmasses need the planet; the water ones, the planet and the biomes' climate.
+    bool BigAvailable(BigColour c) => c >= BigColour.Rivers ? RiversAvailable : c < BigColour.Plates || planet;
     bool BigLand => bigColour == BigColour.Biomes || bigColour == BigColour.Rivers; // paints the land's biomes
     BigColour bigColour;
     BigColour bigSeaColour; // v7: what the Plates button goes back to
@@ -3197,7 +3235,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         bigScale = scale;
-        if (PlanetOnly(bigColour) && !planet) bigColour = BigColour.Speed;
+        if (!BigAvailable(bigColour)) bigColour = BigColour.Speed;
+        bigWanted = scale;
         int n = BigN, bh = bigScale == PlanetScale ? BigN / 2 : BigN, cells = n * bh;
         bigW = n;
         bigH = bh;
@@ -3222,10 +3261,11 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         var heights = bigHeights;
 
         // v7 (step 2): the plates need no ocean, only the heights (for the coasts).
-        if (bigColour == BigColour.Plates || bigColour == BigColour.Flow) // H1a: nor the flow's own map
+        if (bigColour == BigColour.Plates || bigColour == BigColour.Flow || bigColour == BigColour.Basins) // H1: nor the flow's and the basins' maps
         {
             var plates = new Color32[cells];
             if (bigColour == BigColour.Flow) BigFlow(plates, n, heights, step);
+            else if (bigColour == BigColour.Basins) BigBasins(plates, n, bh, heights, step);
             else PlatePixels(plates, n, bh, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step, heights, n / 24);
             if (bigPicture != null && (bigPicture.width != n || bigPicture.height != bh)) { Destroy(bigPicture); bigPicture = null; }
             if (bigPicture == null)
@@ -3593,22 +3633,28 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUI.changed = false;
         GUILayout.BeginHorizontal();
         BigColourButton();
-        if (GUILayout.Button(new GUIContent("Back", "Back to the view where it was (or Esc). Tapping the picture takes the view to that point."), GUILayout.Width(90f), GUILayout.Height(30f)))
-            close = true;
-        // v7 (step 2): the same picture, plates or sea, in one tap. On a row of its own: three
-        // buttons ran off the right edge on the S22.
         GUILayout.EndHorizontal();
         GUILayout.BeginHorizontal();
+        int chosen = ScaleSelector(bigWanted);
+        if (chosen == 1) close = true;
+        else bigWanted = chosen;
+        GUILayout.Space(12f);
+        if (GUILayout.Button(new GUIContent("Back", "Back to the view where it was (or Esc). Tapping the picture takes the view to that point."), GUILayout.Width(80f), GUILayout.Height(30f)))
+            close = true;
+        // v7 (step 2): the same picture, plates or sea, in one tap.
         if (planet && GUILayout.Button(new GUIContent(bigColour == BigColour.Plates ? "Sea" : "Plates",
-                "Switches this picture between the tectonic plates and the sea colouring it had."), GUILayout.Width(90f), GUILayout.Height(30f)))
+                "Switches this picture between the tectonic plates and the colouring it had."), GUILayout.Width(80f), GUILayout.Height(30f)))
         {
             if (bigColour == BigColour.Plates) bigColour = bigSeaColour;
             else { bigSeaColour = bigColour; bigColour = BigColour.Plates; }
         }
         GUILayout.EndHorizontal();
+        // The colour and the scale only redraw the picture; a slider also leaves the view behind.
+        if (GUI.changed && !close) bigDirty = true;
+        GUI.changed = false;
+        if (BigWater) RiverSliders(); // H1: what the picture shows goes first
+        if (BigLand || BigWater) RainSliders(); // PL-16: tune the belts on the whole planet
         OceanSliders();
-        if (bigColour == BigColour.Rivers || bigColour == BigColour.Flow) RiverSliders(); // H1a
-        if (BigLand || bigColour == BigColour.Flow) RainSliders(); // PL-16: tune the belts on the whole planet
         if (GUI.changed && !close) { bigDirty = true; viewStale = true; }
         // 2b: other continents in one tap. A new seed moves the sea level too (the world's
         // cuts), so the whole view is recomputed first (dirty), then the picture.
@@ -3620,7 +3666,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (GUILayout.Button("Random", GUILayout.Width(90f), GUILayout.Height(30f))) seed = UnityEngine.Random.Range(0, 100000); // UI only
         GUILayout.EndHorizontal();
         if (GUI.changed && !close) { dirty = true; bigDirty = true; }
-        GUILayout.Label(bigColour == BigColour.Rivers || bigColour == BigColour.Flow ? RiverSummary() : OceanSummary());
+        GUILayout.Label(BigWater ? RiverSummary() : OceanSummary());
         GUI.changed = before;
         GUILayout.EndScrollView();
         GUILayout.EndArea();
@@ -4130,9 +4176,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     // What the image shows. Map: bands or biomes. The rest: one field on its own.
     // v6: WindFlow goes last; it is a panel layer only (the overlay list maps its entries to
     // Show by index + 1 up to WindAir, and Contours after that).
-    enum Show { Map, Height, Temperature, Moisture, Continent, Erosion, Peaks, WindAir, WindFlow, Currents, SeaTemp, Plates, Rivers, Flow }
-    static readonly string[] ShowNames = { "Map", "Height", "Temperature", "Moisture", "Continent (raw)", "Erosion (raw)", "Peaks (raw)", "Wind air", "Wind flow", "Currents", "Sea temp", "Plates", "Rivers", "River flow" };
-    static readonly string[] ShowCodes = { "map", "height", "temperature", "moisture", "continent", "erosion", "peaks", "wind", "flow", "currents", "seatemp", "plates", "rivers", "riverflow" };
+    enum Show { Map, Height, Temperature, Moisture, Continent, Erosion, Peaks, WindAir, WindFlow, Currents, SeaTemp, Plates, Rivers, Flow, Basins }
+    static readonly string[] ShowNames = { "Map", "Height", "Temperature", "Moisture", "Continent (raw)", "Erosion (raw)", "Peaks (raw)", "Wind air", "Wind flow", "Currents", "Sea temp", "Plates", "Rivers", "River flow", "Basins" };
+    static readonly string[] ShowCodes = { "map", "height", "temperature", "moisture", "continent", "erosion", "peaks", "wind", "flow", "currents", "seatemp", "plates", "rivers", "riverflow", "basins" };
 
     // v4: number of panels (1, 2 or 4) and the layer each one shows. A choice that is not
     // available (Temperature with Bands) is kept, and the panel shows the map meanwhile.
@@ -4153,7 +4199,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         Show.WindFlow => FlowOn,
         Show.Currents or Show.SeaTemp => colouring == Colouring.Biomes && ocean,
         Show.Plates => planet, // v7 (step 2)
-        Show.Rivers or Show.Flow => RiversAvailable, // H1a
+        Show.Rivers or Show.Flow or Show.Basins => RiversAvailable, // H1a, H1b
         _ => true
     };
 
@@ -4215,6 +4261,15 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                 pixels[i] = FlowMapColour(values[i], offset.x + (i % n + 0.5f) / n, offset.y + (i / n + 0.5f) / n);
             return;
         }
+        if (show == Show.Basins) // H1b: the basins, with the rivers and the lakes over them
+        {
+            for (int i = 0; i < n * n; i++)
+            {
+                Color32 land = BasinColour(values[i], offset.x + (i % n + 0.5f) / n, offset.y + (i / n + 0.5f) / n, 1f / n);
+                pixels[i] = values[i] < threshold ? land : WithWater(land, riverWater[i], riverCover[i]);
+            }
+            return;
+        }
         var bands = Bands;
         bool biomes = colouring == Colouring.Biomes;
 
@@ -4255,7 +4310,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         Show.WindAir => Color32.Lerp(Dry, Wet, windAir[i]),
         Show.WindFlow => FlowColour(i),
         Show.Currents => CurrentColour(i),
-        Show.Plates or Show.Flow => default, // v7: painted whole (PlatePixels); H1a: FlowMapColour
+        Show.Plates or Show.Flow or Show.Basins => default, // v7: painted whole (PlatePixels); H1: FlowMapColour, BasinColour
         Show.Rivers => RiverColour(i),
         Show.SeaTemp => default, // painted whole, with its isotherms, after the loop
         _ => Gray(viewField[FCont + (s - Show.Continent)][i])
@@ -4330,7 +4385,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             var o = overlays[k];
             if (!o.on || o.opacity <= 0f || !OverlayAvailable(o.layer)) continue;
             if (o.layer == OvContours) c = Color32.Lerp(c, Contour(c, i, n), o.opacity);
-            else if (o.layer == OvRivers) { if (!contoursOnly && values[i] >= threshold) c = Color32.Lerp(c, RiverBlue, o.opacity * riverCover[i]); }
+            else if (o.layer == OvRivers) { if (!contoursOnly && values[i] >= threshold) c = Color32.Lerp(c, WithWater(c, riverWater[i], riverCover[i]), o.opacity); }
             else if (!contoursOnly) c = Color32.Lerp(c, FieldColour((Show)(o.layer + 1), i), o.opacity);
         }
         return c;
@@ -4467,7 +4522,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (planet && (plateCount != 12 || plateShape != PlateShape.Growth))
             code += $";pt={plateCount},{(plateShape == PlateShape.Growth ? "g" : "v")}"; // v7 (step 2)
         if (colouring == Colouring.Biomes && ocean) code += $";oc={F(oceanWidth)},{F(heatMemory)},{F(upwelling)}"; // v6 (2a): currents; 2b: heat memory, upwelling
-        if (riverFrom != RiverFromDefault || evaporation != EvaporationDefault) code += $";rv={F(riverFrom)},{F(evaporation)}"; // H1a
+        if (riverFrom != RiverFromDefault || evaporation != EvaporationDefault || lakeDepth != LakeDepthDefault) // H1a; H1b: lake depth
+            code += $";rv={F(riverFrom)},{F(evaporation)}" + (lakeDepth != LakeDepthDefault ? $",{F(lakeDepth)}" : "");
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
         if (overlays.Count > 0) code += ";ov=" + OverlayCode();
@@ -4527,6 +4583,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         polarSeaFrom = PolarSeaFrom;
         riverFrom = RiverFromDefault; // H1a
         evaporation = EvaporationDefault;
+        lakeDepth = LakeDepthDefault;
         plateCount = 12;
         plateShape = PlateShape.Growth;
         heightSource = HeightSource.OneNoise;
@@ -4666,11 +4723,12 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     }
                     break;
                 }
-                case "rv": // H1a: rv=<river from, m³/s>,<evaporation>
+                case "rv": // H1a: rv=<river from, m³/s>,<evaporation>; H1b: ,<lake depth>
                 {
                     string[] rv = val.Split(',');
                     if (TryF(rv[0], out float rf)) riverFrom = Mathf.Clamp(rf, 100f, 10000f); else unread.Add(key);
                     if (rv.Length > 1 && TryF(rv[1], out float ev)) evaporation = Mathf.Clamp01(ev);
+                    if (rv.Length > 2 && TryF(rv[2], out float ld)) lakeDepth = Mathf.Clamp(ld, 0f, 0.1f);
                     break;
                 }
                 case "v": ReadView(val); break;
@@ -4909,6 +4967,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     {
         "Water level, band shares and palette.",
         "The split view (1, 1×2, 2×2), the layer of each panel and the overlays.",
+        "The world from higher up: ×4, ×16 and the whole planet (×32), and what they show.",
     };
     static readonly string[] ViewTips =
     {
@@ -5463,7 +5522,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     }
 
     // v4: two sub-tabs, so the overlay list fits on a phone.
-    static readonly string[] MapTabLabels = { "Bands", "Layers" };
+    static readonly string[] MapTabLabels = { "Bands", "Layers", "View" };
     int mapTab;
 
     void MapPage()
@@ -5471,7 +5530,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         mapTab = GUILayout.Toolbar(mapTab, Tipped(MapTabLabels, MapTabTips), GUILayout.Height(30f));
         Row(3);
         if (mapTab == 0) BandsTab();
-        else LayersTab();
+        else if (mapTab == 1) LayersTab();
+        else ViewTab();
     }
 
     void BandsTab()

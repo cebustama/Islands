@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La lluvia busca el mar</title>
+<meta name="claude:search" content="Baraja de tarjetas que explica cómo un generador procedural de planetas crea ríos, lagos, salares y cuencas: relleno de hoyos (Priority-Flood), dirección D8, suma del caudal y balance de agua de cada lago. Tiene dos demos interactivas, una rejilla para seguir una gota y un lago que se llena o se seca, y deslizadores que comparan mapas según cada parámetro. Estilo de atlas, en azul, turquesa, sal y naranja.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#d9eaf2,#0a1d2b);--card:light-dark(#ffffff,#112a3c);--soft:light-dark(#eaf4f8,#193850);
+  --line:light-dark(#b5d1de,#2b5069);--ink:light-dark(#0d2433,#eef6fa);--muted:light-dark(#466273,#a3bfce);
+  --lake:light-dark(#1b69b3,#6db5f2);--salt:light-dark(#12766b,#5bd3c4);--dry:light-dark(#a8500f,#f2b277);--on:light-dark(#fff,#0a1d2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.src{font-size:14px;color:var(--muted);flex:1 1 220px}
+.nav{display:flex;align-items:center;gap:8px}
+button{font:600 16px "Source Sans 3",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--lake)}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--lake);border-color:var(--lake);color:var(--on)}
+:focus-visible{outline:3px solid var(--lake);outline-offset:2px}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border-radius:14px;padding:clamp(20px,4vw,38px);display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,52px)}h2{font-size:clamp(28px,5vw,40px)}h3{font-size:20px}
+p{margin:0;max-width:68ch}.lead{font-size:1.14em}.lab{font-size:15px;font-weight:600;color:var(--lake)}.note{font-size:14.5px;color:var(--muted)}
+ul,ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;max-width:68ch}
+figure{margin:0}img{width:100%;height:auto;display:block;border-radius:8px;image-rendering:pixelated;background:var(--soft)}
+figcaption{font-size:14.5px;color:var(--muted);margin-top:6px}
+.cover{padding:0;overflow:hidden}.cover img{border-radius:0;aspect-ratio:16/9;object-fit:cover;object-position:50% 52%}.cover>div{padding:4px clamp(20px,4vw,38px) clamp(20px,4vw,38px);display:flex;flex-direction:column;gap:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;align-items:start}
+.two>div{display:flex;flex-direction:column;gap:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;list-style:none;padding:0;max-width:none}
+.steps b{display:block}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.formula{font-size:1.12em;background:var(--soft);border-radius:10px;padding:14px 16px;max-width:none}
+.yours{background:var(--soft);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.tag{font-size:13px;font-weight:600;border-radius:5px;padding:2px 8px;margin-right:6px;white-space:nowrap}
+.ok{background:var(--salt);color:var(--on)}.idea{background:var(--dry);color:var(--on)}
+.figs{display:flex;flex-wrap:wrap;gap:10px 26px}.figs div{display:flex;flex-direction:column}.figs b{font:700 32px/1.1 "Familjen Grotesk",sans-serif;font-variant-numeric:tabular-nums;color:var(--lake)}.figs span{font-size:14.5px;color:var(--muted)}
+label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-weight:600;max-width:560px}label output{font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--lake)}
+svg{display:block;width:100%;height:auto;border-radius:8px}
+#toy{touch-action:manipulation;cursor:pointer}
+.state{font:700 22px/1.2 "Familjen Grotesk",sans-serif}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--muted)}
+code{font-size:.9em;overflow-wrap:anywhere}pre{margin:0;background:var(--soft);border-radius:8px;padding:12px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:132px;overflow:auto}
+.dots{display:flex;gap:2px;justify-content:center;margin-top:10px;flex-wrap:wrap}.dots button{min-width:0;min-height:0;width:26px;height:26px;padding:0;border:0;background:none}.dots button::before{content:"";display:block;width:16px;height:7px;margin:auto;border-radius:4px;background:var(--line)}.dots button[aria-current=true]::before{background:var(--lake)}
+a{color:var(--lake)}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Islands · NoiseLab, fase H1 (ríos y lagos) · 12-dic-2026</div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count"></span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas">
+
+    <section class="card cover">
+      <img src="img/hero.png" alt="Mapa de 5.000 km de lado: bosque al oeste, estepa en el centro y desierto al sur. Varios ríos bajan a un gran lago azul, y de él sale otro río que cruza el desierto por lagos más pequeños.">
+      <div>
+        <h1>La lluvia busca el mar</h1>
+        <p class="lead">Tu planeta ya tiene ríos, lagos, salares y cuencas. Nadie los dibujó: salen de la lluvia que cae, del relieve que la guía y del calor que la evapora.</p>
+        <p class="note">Aquí está toda la fase de hidrología: qué hace cada algoritmo, qué mueve cada perilla y qué falta. Todas las imágenes son de NoiseLab. Avanza con las flechas o deslizando.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="lab">El recorrido</div>
+      <h2>De la altura al río en cinco pasos</h2>
+      <ol class="steps">
+        <li><img src="img/s1-0.png" alt="Mapa de alturas en grises" loading="lazy"><b>Altura</b>El relieve que ya hacían los ruidos y las curvas.</li>
+        <li><img src="img/s1-1.png" alt="Mapa de humedad, de ocre seco a verde húmedo" loading="lazy"><b>Lluvia</b>La del clima: viento, costa, mar y latitud.</li>
+        <li><img src="img/s1-2.png" alt="Rejilla de celdas grandes, más azules cuanta más agua pasa" loading="lazy"><b>Caudal</b>Cada celda pasa su agua a la de abajo.</li>
+        <li><img src="img/s1-3.png" alt="Ríos finos que llegan a un lago azul" loading="lazy"><b>Ríos y lagos</b>Donde pasa mucha agua, río. Donde se para, lago.</li>
+        <li><img src="img/s2-1.png" alt="La misma zona en colores planos, uno por cuenca" loading="lazy"><b>Cuencas</b>La tierra que desagua en el mismo sitio.</li>
+      </ol>
+      <p>Las cinco imágenes son el mismo lugar, de unos 1.250 km de lado. La tercera es la que manda: ahí se decide por dónde va el agua. Lo demás es dibujarla con más detalle.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Pruébalo · los tres algoritmos</div>
+      <h2>Sigue una gota</h2>
+      <div class="btns" id="toyBtns" role="group" aria-label="Paso"></div>
+      <svg id="toy" role="img" aria-label="Rejilla de terreno. Toca una celda para ver por dónde baja su agua."></svg>
+      <p id="toyTxt" aria-live="polite"></p>
+      <p class="note" id="toyDrop" aria-live="polite">Toca cualquier celda de tierra para soltar una gota.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Las técnicas</div>
+      <h2>Tres recetas conocidas y un balance propio</h2>
+      <table class="stack">
+        <thead><tr><th>Técnica</th><th>Qué resuelve</th><th>De dónde viene</th></tr></thead>
+        <tbody>
+          <tr><td><b>Priority-Flood + ε</b></td><td>Los hoyos atrapan el agua. Se inunda desde la costa hacia dentro, siempre por la celda más baja, y lo que queda hundido se levanta hasta su borde. La ε es una pendiente mínima para que el agua siga corriendo.</td><td>Barnes, Lehman y Mulla, 2014</td></tr>
+          <tr><td><b>D8</b></td><td>Cada celda mira a sus ocho vecinas y manda el agua a la de mayor bajada.</td><td>Clásico de los mapas digitales del terreno</td></tr>
+          <tr><td><b>Acumulación</b></td><td>De la celda más alta a la más baja, cada una pasa todo lo que lleva. Así basta una pasada.</td><td>La misma familia; ya estaba en el motor (Phase L)</td></tr>
+          <tr><td><b>Balance de cada lago</b></td><td>Compara lo que entra con lo que evapora y decide si rebosa o encoge.</td><td>Nuevo en NoiseLab (H1b)</td></tr>
+        </tbody>
+      </table>
+      <p><b>El orden es el truco.</b> Para rellenar hoyos hay que visitar las celdas de abajo arriba. Para sumar el agua, de arriba abajo. El relleno ya deja hecha esa lista, así que la suma la lee al revés y se ahorra ordenar medio millón de celdas.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Cuánta agua</div>
+      <h2>No toda la lluvia llega a ser río</h2>
+      <p class="formula"><b>Agua que corre</b> = lluvia − <i>Evaporation</i> × temperatura<br><span class="note">Nunca menos de cero. Si la tierra está helada, corre solo una parte.</span></p>
+      <div class="two">
+        <figure><img src="img/lim.png" alt="Mapa de caudal: el norte lleno de venas azules y el desierto del sur casi vacío, cruzado por unos pocos ríos oscuros" loading="lazy"><figcaption>Caudal por celda. El desierto no suelta agua, pero unos pocos ríos lo cruzan.</figcaption></figure>
+        <div>
+          <p>El motor antiguo contaba celdas: un desierto hacía ríos igual que una selva. Ahora cada celda aporta lo que de verdad le sobra.</p>
+          <ul>
+            <li><b>Calor:</b> cuanto más cálida la tierra, más agua vuelve al aire.</li>
+            <li><b>Hielo:</b> bajo 0,25 de temperatura corre cada vez menos, y nada a 0. Sin esto, el mayor río del planeta estaba a 72°S, con 167.000 m³/s. Con el hielo y los lagos baja a 76.000.</li>
+            <li><b>Metros cúbicos por segundo:</b> con el planeta al tamaño de la Tierra y 2.000 mm al año como máximo (un supuesto), el caudal se lee en unidades reales.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="lab">La decisión de diseño</div>
+      <h2>El río no sabe dónde miras</h2>
+      <figure><img src="img/p32f.png" alt="Planeta entero en caudal: continentes con venas azules en las zonas húmedas y arena en los desiertos" loading="lazy"><figcaption>La rejilla del planeta: 1.024 × 512 celdas de unos 39 km, con el este unido al oeste.</figcaption></figure>
+      <p>El caudal de un punto depende de todo lo que hay río arriba, que suele quedar fuera de la pantalla. Si se calculara en la vista, cada río cambiaría al arrastrar el mapa.</p>
+      <p>Por eso el agua se decide <b>una vez para todo el planeta</b>. La vista solo elige por qué valle pasa: busca el punto más bajo dentro de cada celda y une esos puntos con curvas. El ancho crece con la raíz del caudal, y está exagerado: a esta escala, un río real es más fino que un píxel.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Pruébalo · lagos</div>
+      <h2>Un lago es una cuenta entre lo que entra y lo que se va</h2>
+      <svg id="lake" viewBox="0 0 720 300" role="img" aria-label="Corte de un lago que se llena o se vacía según los dos controles"></svg>
+      <p class="state" id="lakeState" aria-live="polite"></p>
+      <div class="two">
+        <label for="lIn">Agua que llega<output id="oIn"></output><input id="lIn" type="range" min="0" max="30" step="1" value="14"></label>
+        <label for="lEv">Evaporation<output id="oEv"></output><input id="lEv" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+      </div>
+      <p>La evaporación actúa sobre la <b>superficie</b>: un lago que encoge pierde menos, y por eso acaba encontrando su tamaño. Si ni lleno gasta todo lo que recibe, rebosa y nace un río.</p>
+      <p class="note">La marca blanca es la sal: hasta donde llegaría el agua con el triple de aporte, como en tiempos más húmedos. Ese triple es un supuesto.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">El caso real</div>
+      <h2>El Altiplano ya lo hace</h2>
+      <div class="figs"><div><b>93 %</b><span>del agua que pierde el Titicaca se evapora</span></div><div><b>7 %</b><span>sale por el Desaguadero, hacia el Poopó</span></div></div>
+      <p class="lead">El Titicaca es un lago abierto por muy poco. Una revisión de 2019 avisa de que un pequeño aumento de la evaporación, o algo menos de lluvia, podría dejarlo sin salida.</p>
+      <p>Es exactamente lo que hace tu perilla <i>Evaporation</i>: el lago azul pasa a turquesa, y el río que salía de él desaparece. El Poopó, donde acaba el Desaguadero, es el lago cerrado del final de la cadena.</p>
+      <figure><img src="img/s3-1.png" alt="Cuenca con lagos turquesa rodeados de sal blanca, unidos por un río" loading="lazy" style="max-width:560px"><figcaption>La misma figura en tu planeta (semilla 12): un río que acaba en lagos cerrados con su salar.</figcaption></figure>
+      <p class="note">Fuentes: balance del Titicaca en <a href="https://hess.copernicus.org/articles/29/655/2025/">HESS, 2025</a>; riesgo de cierre en <a href="https://hess.copernicus.org/articles/23/657/2019/">HESS, 2019</a>. Leídas en extracto, no completas.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Cuencas</div>
+      <h2>Lo naranja nunca llega al mar</h2>
+      <figure><img src="img/c32b.png" alt="Planeta dividido en cuencas: verdes y azules junto a las costas, naranjas y rosas en el interior de los desiertos" loading="lazy"><figcaption>Semilla 12. Verdes y azules desaguan en el mar; naranjas y rosas, en un lago cerrado.</figcaption></figure>
+      <p>Cada color es la tierra cuya agua acaba en el mismo punto. En este planeta, el <b>28 %</b> de la tierra no desagua en el mar. En la Tierra es cerca de una quinta parte.</p>
+      <p>Aparecen solas en el interior seco de los continentes, donde están en la realidad: el Altiplano, el Caspio o Asia central. Para un juego, una cuenca es una región natural: quien vive río arriba decide sobre quien vive río abajo.</p>
+      <p class="note">La quinta parte es de Wang et al., <a href="https://www.sciencedaily.com/releases/2018/11/181130153841.htm"><i>Nature Geoscience</i>, 2018</a> (nota de prensa).</p>
+    </section>
+
+    <section class="card"><div class="lab">Perilla 1</div><h2>Evaporation decide qué lagos sobreviven</h2><div class="flip" data-k="ev"></div>
+      <p>Es la perilla con más efecto. Actúa dos veces: quita agua a los ríos y, con el doble de fuerza, a la superficie de los lagos. Alrededor de 0,5 conviven lagos abiertos, cerrados y salares.</p></section>
+
+    <section class="card"><div class="lab">Perilla 2</div><h2>Lake depth decide qué hoyo merece ser lago</h2><div class="flip" data-k="ld"></div>
+      <p>La rejilla toma una muestra cada 39 km, y muchos hoyos pequeños son ruido de ese muestreo. Los menos hondos que este valor se dan por rellenos de sedimento, y el río los cruza. Al subirla, las cuencas cerradas se unen a las que llegan al mar.</p></section>
+
+    <section class="card"><div class="lab">Perilla 3</div><h2>River from solo cambia el dibujo</h2><div class="flip" data-k="rf"></div>
+      <p>Es el caudal mínimo para pintar un río. No mueve el agua: los lagos y las cuencas quedan igual. Para orientarse, el Rin lleva unos 2.300 m³/s y el Amazonas, 209.000.</p></section>
+
+    <section class="card">
+      <div class="lab">El resto de controles</div>
+      <h2>El agua hereda todo lo anterior</h2>
+      <table class="stack">
+        <thead><tr><th>Control</th><th>Qué le hace al agua</th></tr></thead>
+        <tbody>
+          <tr><td><b>Latitude</b></td><td>Cinturones de lluvia: ríos en el ecuador y hacia los 60°, desiertos hacia los 30°.</td></tr>
+          <tr><td><b>Viento (Lift, Dry)</b></td><td>Más lluvia en la ladera que mira al viento y menos detrás.</td></tr>
+          <tr><td><b>Sea → coast moisture</b></td><td>Una costa de mar frío se seca, y con ella sus ríos.</td></tr>
+          <tr><td><b>Curva C y Erosion</b></td><td>El relieve: dónde hay hoyos y hacia dónde baja el agua.</td></tr>
+          <tr><td><b>% water, Polar sea, semilla</b></td><td>Mueven la costa, y con ella todas las desembocaduras.</td></tr>
+          <tr><td><b>Aridity</b></td><td>Nada. Ya es evaporación, para los biomas, y contaría dos veces.</td></tr>
+        </tbody>
+      </table>
+      <p>En el código del mapa, las tres perillas van juntas: <code>rv=500,0.5,0.03</code> es <i>River from</i>, <i>Evaporation</i> y <i>Lake depth</i>. Con los valores por defecto no se escribe.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Cómo sabemos que está bien</div>
+      <h2>Seis pruebas, ninguna a ojo</h2>
+      <div class="figs"><div><b>0</b><span>celdas distintas del motor, de 524.288</span></div><div><b>0</b><span>celdas distintas con Burst y sin él</span></div><div><b>0</b><span>píxeles de río que cambian al mover la vista</span></div></div>
+      <ul>
+        <li><b>Contra el motor:</b> con lluvia igual en todas partes y sin lagos, sale lo mismo que en Phase L, celda a celda.</li>
+        <li><b>El agua cuadra:</b> lo que llueve es lo que llega al mar más lo que se evapora en los lagos. El error es de una cienmillonésima.</li>
+        <li><b>Nada viejo cambia:</b> las vistas anteriores salen idénticas, bit a bit.</li>
+        <li><b>La suite del motor:</b> 415 de 415.</li>
+      </ul>
+      <p>En tu S22, con las mismas pruebas a cero, un planeta nuevo tarda 227 ms: 74 las alturas, 100 el clima, 46 el agua y 7 los lagos. El PC tarda más o menos lo mismo.</p>
+    </section>
+
+    <section class="card">
+      <div class="lab">Lo que aún no hace</div>
+      <h2>Cinco límites que conviene saber</h2>
+      <ul>
+        <li><b>El agua no cambia el clima.</b> Un lago no humedece su orilla ni un río hace un corredor verde. Está apuntado en PL-16.</li>
+        <li><b>Los charcos bajo el nivel del mar cuentan como mar.</b> El río que cruza el desierto en la portada acaba en uno de ellos, no en la costa.</li>
+        <li><b>El borde del mapa es una salida:</b> un río puede «desembocar» en el polo.</li>
+        <li><b>Alguna orilla sale recta,</b> donde el relieve fino tiene un hueco que la rejilla de 39 km no ve.</li>
+        <li><b>El relieve no responde.</b> El agua sigue los valles, pero todavía no los talla.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="lab">Qué viene</div>
+      <h2>Ahora el agua puede tallar la piedra</h2>
+      <p class="lead">H1 dice cuánta agua pasa por cada sitio. Es justo el dato que necesita la erosión.</p>
+      <div class="yours">
+        <h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya planeado</span><b>H2, erosión con edad.</b> Los ríos excavan valles y las montañas se gastan, con una sola perilla: la edad. Después, meandros (H3) y deltas (H4).</p>
+        <p><span class="tag ok">Ya apuntado</span><b>PL-3, salares.</b> Las cuencas cerradas les dan por fin su sitio natural.</p>
+        <p><span class="tag ok">Ya apuntado</span><b>mundo-islas.</b> Ríos navegables, vados y lagos para caminar, pescar y decidir dónde vive la gente.</p>
+        <p><span class="tag idea">Propuesta</span><b>El videojuego.</b> Que un afuerino desvíe un río y la perilla <i>Evaporation</i> haga el resto: el lago del pueblo se cierra, se vuelve salado y deja un salar.</p>
+        <p class="note">Respaldo: Hydrology_Module_Design.md §5–8 y §10 · NoiseLab_H1_Startup.md</p>
+      </div>
+      <p><b>Para abrir la portada en NoiseLab,</b> pega este código y mira en ×4:</p>
+      <pre id="code">NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=1.4;y=-1.6;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;ov=rivers:1;v=4:map,rivers,basins,moisture</pre>
+      <div><button id="copy" type="button">Copiar código</button></div>
+    </section>
+  </div>
+  <div class="dots" id="dots"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),deck=$('#deck'),cards=[...deck.children],dots=$('#dots');
+let at=0;
+dots.innerHTML=cards.map((_,i)=>`<button type="button" aria-label="Tarjeta ${i+1}"></button>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const go=i=>{i=Math.max(0,Math.min(cards.length-1,i));deck.scrollTo({left:cards[i].offsetLeft-cards[0].offsetLeft,behavior:calm?'auto':'smooth'});scrollTo({top:0})};
+const mark=()=>{$('#count').textContent=`${at+1} / ${cards.length}`;$('#prev').disabled=!at;$('#next').disabled=at==cards.length-1;[...dots.children].forEach((d,i)=>d.setAttribute('aria-current',i==at))};
+const fit=()=>{const i=Math.round(deck.scrollLeft/(deck.clientWidth+16));if(i!=at){at=i;mark()}};
+deck.addEventListener('scroll',fit,{passive:true});mark();
+$('#prev').onclick=()=>go(at-1);$('#next').onclick=()=>go(at+1);
+dots.onclick=e=>{const i=[...dots.children].indexOf(e.target);if(i>=0)go(i)};
+addEventListener('keydown',e=>{if(e.target.type=='range')return;if(e.key=='ArrowRight'){e.preventDefault();go(at+1)}if(e.key=='ArrowLeft'){e.preventDefault();go(at-1)}});
+$('#copy').onclick=async e=>{try{await navigator.clipboard.writeText($('#code').textContent);e.target.textContent='Copiado'}catch{getSelection().selectAllChildren($('#code'));e.target.textContent='Seleccionado: cópialo con Ctrl+C'}};
+
+// Deslizadores de imágenes: el mismo sitio con la perilla en varios valores
+const flips={
+ ev:{name:'Evaporation',vals:['0','0,25','0,5','0,75','1'],files:['0','0.25','0.5','0.75','1'],start:2,figs:['lagos cerrados, de 644','de la tierra no llega al mar','ríos llegan al mar con 500 m³/s o más'],data:[[0,'0 %',715],[179,'16 %',517],[270,'28 %',351],[364,'37 %',208],[441,'41 %',132]],alt:'Biomas con ríos y lagos. Con más evaporación hay menos lagos azules, más lagos turquesa con sal y menos ríos.'},
+ ld:{name:'Lake depth',vals:['0','0,02','0,03','0,05','0,1'],files:['0','0.02','0.03','0.05','0.1'],start:2,figs:['lagos','de la tierra no llega al mar'],data:[['3.409','39 %'],['1.069','33 %'],[644,'28 %'],[160,'13 %'],[3,'0 %']],alt:'Cuencas de la misma zona. Al subir la profundidad mínima quedan menos lagos y menos cuencas naranjas.'},
+ rf:{name:'River from',vals:['100 m³/s','500 m³/s','2.000 m³/s','10.000 m³/s'],files:['100','500','2000','10000'],start:1,figs:['desembocaduras con ese caudal'],data:[['2.154'],[521],[121],[19]],alt:'La misma zona con muchos ríos finos, o solo con los mayores.'}};
+for(const el of document.querySelectorAll('.flip')){
+  const k=el.dataset.k,f=flips[k];
+  el.innerHTML=`<div class="two"><div style="display:grid;gap:0">${f.files.map(v=>`<img src="img/${k}${v}.png" alt="${f.alt} ${f.name} ${v}." style="grid-area:1/1">`).join('')}</div><div><label for="f-${k}">${f.name}<output></output><input id="f-${k}" type="range" min="0" max="${f.vals.length-1}" step="1" value="${f.start}"></label><div class="figs">${f.figs.map(t=>`<div><b></b><span>${t}</span></div>`).join('')}</div><p class="note">La imagen es una zona de 5.000 km de lado; las cifras son del planeta entero (semilla ${k=='rf'?'88775':'12'}).</p></div></div>`;
+  const inp=el.querySelector('input'),show=()=>{const i=+inp.value;el.querySelectorAll('img').forEach((m,j)=>{m.style.visibility=i==j?'visible':'hidden'});el.querySelector('output').textContent=f.vals[i]+(i==f.start?' (por defecto)':'');inp.setAttribute('aria-valuetext',f.vals[i]);el.querySelectorAll('.figs b').forEach((b,j)=>b.textContent=f.data[i][j])};
+  inp.oninput=show;show();
+}
+
+// Demo 1: los mismos tres pasos que el motor, en una rejilla pequeña
+const W=20,H=12,C=36,dx=[0,1,1,1,0,-1,-1,-1],dy=[-1,-1,0,1,1,1,0,-1],h=[],land=[];
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  let v=.1+.042*x+.05*Math.sin(x*.75+y*.55)+.06*Math.cos(y*1.05-x*.3)+.018*Math.sin(x*2.3+y*3.1)-.5*Math.exp(-((x-12)**2/5+(y-5.5)**2/4))-.2*Math.exp(-((x-6)**2+(y-9)**2)/2.2);
+  if(x<2)v=Math.min(v,-.1);if(x>16)v+=.12;h.push(v);land.push(x>=2&&(v>.05||x>4));
+}
+for(let i=0;i<h.length;i++)if(land[i])h[i]=Math.max(h[i],.02);
+const nb=(i,d)=>{const x=i%W+dx[d],y=(i/W|0)+dy[d];return x<0||x>=W||y<0||y>=H?-1:y*W+x};
+const fill=h.slice(),seen=h.map(()=>0),order=[],q=[];
+// solo el mar es salida: los bordes del dibujo no desaguan
+h.forEach((_,i)=>{if(land[i]&&[0,1,2,3,4,5,6,7].some(d=>{const k=nb(i,d);return k>=0&&!land[k]})){seen[i]=1;q.push(i)}});
+while(q.length){q.sort((a,b)=>fill[a]-fill[b]||a-b);const c=q.shift();order.push(c);for(let d=0;d<8;d++){const k=nb(c,d);if(k<0||!land[k]||seen[k])continue;seen[k]=1;if(fill[k]<=fill[c])fill[k]=fill[c]+1e-5;q.push(k)}}
+const dir=h.map((_,i)=>{if(!land[i])return -1;let b=0,r=-1;for(let d=0;d<8;d++){const k=nb(i,d);if(k<0)continue;const s=(fill[i]-(land[k]?fill[k]:0))/(d%2?Math.SQRT2:1);if(s>b){b=s;r=d}}return r});
+const acc=h.map((_,i)=>land[i]?1:0);
+for(const i of order.slice().reverse()){const k=dir[i]<0?-1:nb(i,dir[i]);if(k>=0&&land[k])acc[k]+=acc[i]}
+const mix=(a,b,t)=>'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*Math.max(0,Math.min(1,t)))).join()+')';
+const texts=[['Relieve','<b>El terreno.</b> Más oscuro es más alto, y el mar está a la izquierda. Tiene hoyos que aquí casi no se notan: el agua que cae en ellos no tiene por dónde salir.'],
+ ['Rellenar','<b>Priority-Flood.</b> El agua entra desde la costa, siempre por la celda más baja que toca. Lo turquesa es lo que hubo que levantar: son los futuros lagos.'],
+ ['Dirección','<b>D8.</b> Cada celda apunta a la vecina de mayor bajada. Con los hoyos llenos, todas las flechas acaban en el mar.'],
+ ['Sumar','<b>Acumulación.</b> De la más alta a la más baja, cada celda entrega toda su agua. El número dice cuántas celdas desaguan por ahí.'],
+ ['Ríos','<b>El umbral.</b> Se pinta río donde pasa el agua de ocho celdas o más. Con otro mínimo habría más o menos ríos, pero el agua sería la misma.']];
+let step=1,drop=-1;
+$('#toyBtns').innerHTML=texts.map((t,i)=>`<button type="button">${t[0]}</button>`).join('');
+const toy=$('#toy');toy.setAttribute('viewBox',`0 0 ${W*C} ${H*C}`);
+const cx=i=>(i%W+.5)*C,cy=i=>((i/W|0)+.5)*C;
+const draw=()=>{
+  let s='';
+  h.forEach((v,i)=>{
+    let c=!land[i]?'#b9d7e6':mix([243,234,212],[150,120,84],v/1.05);
+    if(land[i]&&step>=1&&fill[i]>h[i]+1e-3)c='#35b5a6';
+    if(land[i]&&step==3)c=mix([239,230,207],[20,60,120],Math.log(acc[i])/Math.log(90));
+    s+=`<rect x="${i%W*C}" y="${(i/W|0)*C}" width="${C+.5}" height="${C+.5}" fill="${c}"/>`;
+    if(land[i]&&step==2&&dir[i]>=0){const d=dir[i],l=d%2?.2:.28,X=cx(i),Y=cy(i);s+=`<path d="M${X-dx[d]*l*C} ${Y-dy[d]*l*C}L${X+dx[d]*l*C} ${Y+dy[d]*l*C}" stroke="#0d2433" stroke-width="2"/><circle cx="${X+dx[d]*l*C}" cy="${Y+dy[d]*l*C}" r="4" fill="#0d2433"/>`}
+    if(land[i]&&step==3)s+=`<text x="${cx(i)}" y="${cy(i)+5}" text-anchor="middle" font-size="14" font-family="Source Sans 3,sans-serif" fill="${acc[i]>7?'#fff':'#0d2433'}">${acc[i]}</text>`;
+  });
+  if(step==4)order.forEach(i=>{if(acc[i]>=8){const k=nb(i,dir[i]);s+=`<path d="M${cx(i)} ${cy(i)}L${cx(k)} ${cy(k)}" stroke="#1b69b3" stroke-linecap="round" stroke-width="${1.6*Math.sqrt(acc[i])}"/>`}});
+  if(drop>=0){let p=`M${cx(drop)} ${cy(drop)}`,i=drop,n=0;while(land[i]&&dir[i]>=0&&n<200){i=nb(i,dir[i]);p+=`L${cx(i)} ${cy(i)}`;n++}
+    s+=`<path d="${p}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="${p}" fill="none" stroke="#d9480f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${cx(drop)}" cy="${cy(drop)}" r="9" fill="#d9480f" stroke="#fff" stroke-width="3"/>`;
+    $('#toyDrop').textContent=`Esta gota llega al mar en ${n} pasos. Toca otra celda.`}
+  toy.innerHTML=s;$('#toyTxt').innerHTML=texts[step][1];
+  [...$('#toyBtns').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==step));
+};
+$('#toyBtns').onclick=e=>{const i=[...$('#toyBtns').children].indexOf(e.target);if(i>=0){step=i;draw()}};
+toy.onclick=e=>{const r=toy.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H),i=y*W+x;drop=land[i]?i:-1;draw()};
+draw();
+
+// Demo 2: el balance de un lago, con la misma cuenta que el motor
+const N=60,bed=[];for(let i=0;i<N;i++){const t=i/(N-1);bed.push(.1+.95*Math.pow(Math.abs(t-.5)*2,1.7)*(t<.5?1.1:.83)+.035*Math.sin(i*.9)+.02*Math.sin(i*2.1))}
+const lip=.8,inside=[];let l0=0,l1=N-1;for(let i=30;i>=0;i--){if(bed[i]>=lip){l0=i+1;break}}for(let i=30;i<N;i++){if(bed[i]>=lip){l1=i-1;break}}
+for(let i=l0;i<=l1;i++)inside.push(i);inside.sort((a,b)=>bed[a]-bed[b]);
+const level=(left,loss)=>{if(left<=0)return -1;for(let m=0;m<inside.length;m++){if(loss>left){const a=bed[inside[m]],b=m+1<inside.length?bed[inside[m+1]]:lip;return a+(b-a)*left/loss}left-=loss}return lip};
+const px=i=>i/(N-1)*720,py=v=>275-v*215;
+const area=(lv,fillc)=>{if(lv<0)return '';let s='';for(let i=0;i<N-1;i++){if(i+1<l0||i>l1)continue;const a=bed[i],b=bed[i+1];if(a>=lv&&b>=lv)continue;let x0=px(i),x1=px(i+1),ya=a,yb=b;if(a>lv){x0=px(i+(a-lv)/(a-b));ya=lv}if(b>lv){x1=px(i+(lv-a)/(b-a));yb=lv}s+=`M${x0} ${py(lv)}L${x1} ${py(lv)}L${x1} ${py(yb)}L${x0} ${py(ya)}Z`}return `<path d="${s}" fill="${fillc}"/>`};
+const lake=()=>{
+  const S=+$('#lIn').value,E=+$('#lEv').value,loss=2*E*.6,full=S-loss*inside.length,open=S>0&&full>=0;
+  const w=open?lip:level(S,loss),salt=open?-1:level(3*S,loss);
+  $('#oIn').textContent=S;$('#oEv').textContent=E.toFixed(2).replace('.',',');
+  const ground='M0 300'+bed.map((v,i)=>`L${px(i)} ${py(v)}`).join('')+'L720 300Z';
+  let s=`<rect width="720" height="300" fill="#dcecf4"/><path d="${ground}" fill="#c2a578"/>`;
+  if(salt>0){let p='',on=false;for(let i=l0;i<=l1;i++){if(bed[i]<=salt&&bed[i]>w){p+=(on?'L':'M')+px(i)+' '+py(bed[i]);on=true}else on=false}s+=`<path d="${p}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`}
+  s+=area(w,open?'#2f86d8':'#35b5a6');
+  const riv=(a,b,wd)=>{let p='';for(let i=a;i<=b;i++)p+=(i==a?'M':'L')+px(i)+' '+(py(bed[i])-wd/2);return `<path d="${p}" fill="none" stroke="#2f86d8" stroke-width="${wd}" stroke-linecap="round"/>`};
+  if(S>0){let b=0;while(b<30&&bed[b]>Math.max(w,0))b++;s+=riv(0,b,1.5+S/4)}
+  const T=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="17" font-weight="600" font-family="Source Sans 3,sans-serif" fill="#0d2433">${t}</text>`;
+  s+=T(14,24,S>0?'Entra el río':'No llega agua','start');
+  if(open&&full>0){const o=1.5+full/4;s+=`<path d="M${px(l1)} ${py(lip)-o/2}L720 ${py(lip)+4-o/2}" stroke="#2f86d8" stroke-width="${o}"/>`+T(706,py(lip)-18,'Rebosa y sale','end')}
+  else s+=T(706,24,'No sale nada','end');
+  if(E>0&&w>0)for(let x=-1;x<2;x++){const X=360+x*70,Y=py(w)-12;s+=`<path d="M${X} ${Y}v-${8+34*E}m-5 7l5 -7l5 7" fill="none" stroke="#a8500f" stroke-width="2.5"/>`}
+  $('#lake').innerHTML=s;
+  const pct=Math.round(100*Math.min(1,S>0?(open?loss*inside.length/S:1):0));
+  $('#lakeState').textContent=S==0?'Seco: un hoyo sin agua':open?`Lago abierto: se evapora el ${pct} % y el resto sigue río abajo`:`Lago cerrado: se evapora todo lo que llega, y deja sal`;
+};
+$('#lIn').oninput=$('#lEv').oninput=lake;lake();
+}
+</script>
+</body>
+</html>
