@@ -2,6 +2,15 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-12 · Primer's simulations: carrying capacity, a forest that plants itself, isolation (video series, link)
+- **Main entry:** [`mundo-islas/ideas/2026-12-12-primer-simulaciones.md`](../../../mundo-islas/ideas/2026-12-12-primer-simulaciones.md) (23 videos by Primer, one wrapped each; conclusion «Las reglas pequeñas»: https://claude.ai/artifact/KsAX5DjkcG8XkUZkcVbmcs).
+- 💡 agent · **Possible use here** (proposals, nothing designed, no phase opened):
+  - **Sustenance per cell.** A new field summing water, coast and biome inside the catchment radius gives each settlement its population ceiling (logistic growth, «Lo que el lugar aguanta»). Links the map to the settlement guide.
+  - **Vegetation with history.** Trees are born near other trees and die when crowded («Simulating the Evolution of Aging», 3:05). Deterministic with the seed; today vegetation is noise with a per-biome quota (Phase M2).
+  - **Isolation metric.** Island size and distance as a measure of how much cultural difference an archipelago can hold (spatial rock–paper–scissors, Kerr et al. 2002).
+- **Visual references:** general catalogue, i 3445–3492 (`../../../referencias-visuales/lotes/2026-12-12.md`).
+- **State:** seed.
+
 ## 2026-12-11 · Circles on a sphere made of cubes (*Where do these circles come from?*, Henry Segerman)
 - **Type and origin:** video, Henry Segerman (mathematician, Oklahoma State), «Where do these circles come from?» (4:08, ~2022), https://youtu.be/A2IAyXc0LuE. Shader: https://www.shadertoy.com/view/7ds3zB. Full transcript read.
 - **What Claudio said:** «Está muy interesante y es muy bonito el patrón y el efecto de ondas circulares en la superficie de una esfera. Sería muy útil como el generador en base a sonido, o code art en general. Como criatura, si los círculos se muestran como ojos, podría ser una especie de "ángel bíblico".»
