@@ -37,6 +37,7 @@ migración NoiseLab → motor para el «primer paseo».
 - B) Empezar el camino al «primer paseo»: decidir MD-1…MD-5 de la matriz y la primera migración.
   `mundo-islas` sigue en espera hasta la demo de ALWTTT (18-dic); desde entonces Carrera es el foco
   principal: comprobarlo en `_comun/foco.md`.
+- C) (añadida el 2026-12-12) El primer paso por la vía roguelike **no necesita cambios en Islands**: usa el paquete tal como está (`Walkable` + adaptador a Tilemap). Se arranca desde `D:\Projects\mundo-islas\ARRANQUE.md`, no desde aquí. Lo que mundo-islas pedirá más adelante: Phase N (lugares) y un campo de sustento por casilla.
 - Por defecto, si dice «dale»: A.
 
 **Fuera de alcance:** PL-16 puntos 2, 3, 5, 7, 8; PL-19 punto 2; PL-20; cambios en `Runtime/` sin
