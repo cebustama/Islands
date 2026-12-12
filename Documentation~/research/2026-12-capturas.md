@@ -2,6 +2,11 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-12 · Ten lizards on an island (link, for PL-21)
+- **Lives in:** `../../../mundo-islas/ideas/2026-12-capturas.md` (2026-12-12), TREY the Explainer, "Rapid Evolution" (https://youtu.be/NArlXzSFt2Y); one-pager: https://claude.ai/artifact/TEHga4jFALNzbQFMujPiCH.
+- **For PL-21** (agent proposal): a real, dated case of introduced fauna that changes an island: ten lizards released on Pod Mrčaru in 1971. According to the video they displaced the native species. Goes with the Chernobyl dogs entry below.
+- **State:** seed.
+
 ## 2026-12-12 · Primer's simulations: carrying capacity, a forest that plants itself, isolation (video series, link)
 - **Main entry:** [`mundo-islas/ideas/2026-12-12-primer-simulaciones.md`](../../../mundo-islas/ideas/2026-12-12-primer-simulaciones.md) (23 videos by Primer, one wrapped each; conclusion «Las reglas pequeñas»: https://claude.ai/artifact/KsAX5DjkcG8XkUZkcVbmcs).
 - 💡 agent · **Possible use here** (proposals, nothing designed, no phase opened):
