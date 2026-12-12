@@ -79,3 +79,26 @@ anfitrión. Sacar las huellas de **antes** de tocar nada.
 ## Fuera de alcance
 H3 (meandros), H4 (deltas), levantamiento y placas, que los lagos cambien el clima (PL-16 punto 6),
 cambios en `Runtime/`.
+
+## Estado (2026-12-12, noche): H2a programada, sin commit, falta el PASS de Claudio
+Claudio aceptó las recomendaciones (D-H2-5, D-H2-6, D-H2-1, D-H2-2, D-H2-3) y **D-H2-7**: el nivel del mar y los
+cortes por porcentaje se miden en el relieve original. Pidió antes una búsqueda:
+`../../research/2026-12-12-erosion-state-of-the-art.md`.
+
+**Cambios sobre la propuesta de arriba** (código: `NoiseLab.Erosion.cs`):
+- Se guarda la **proporción** de altura sobre el mar que conserva cada celda, no la diferencia Δ: así la costa no se
+  puede cruzar y nada sube. Se lee con una B-spline cúbica.
+- No entra en `CombineHeight` sino después de fijar el nivel del mar (`ErodeView`), porque la erosión lo necesita.
+- La lluvia que erosiona es la del relieve original; el clima, los biomas y los ríos que se ven se recalculan **una vez** sobre el gastado.
+- Mandos nuevos: *Wander*, *Canyons*, *Rock*, *Layers* (al soltar) y *Age* (en vivo). Código NL1: `er=age,wander,canyons,rock,layers`.
+- Fuerza (`ErosionStrength` 40) elegida a ojo, sin calibrar. La erosión trata los lagos cerrados como si rebosaran.
+
+**Comprobado en el PC (proyecto temporal):** 11 huellas iguales con *Age* 0; Burst = C# bit a bit en tres semillas; ninguna
+celda sube ni cruza la costa; altura media siempre a la baja; el agua cuadra; vista movida un cuarto, igual. Tanda de 16 pasos:
+~1,4–1,8 s. Suite 415/415. **Sin comprobar:** los mandos en pantalla, el S22.
+
+**Primera prueba de Claudio (2026-12-12, editor, vista ×4, video y capturas):** *Age* funciona; *Canyons* y *Rock* apenas se
+notaban. Causa: las capturas estaban a *Age* 0,16 y la vista ×4 solo pinta biomas (Canyons 0 → 1 cambiaba el 8 % de los
+píxeles a 0,16 y el 23 % a 0,7). Hecho: vistas grandes **Relief** y **Worn**, sombreado (*Shade*) también en Biomes y Rivers grandes,
+*Canyons* con exponente de 0,125 a 1 (antes 0,25–0,75) y *Rock* con casi el doble de contraste. Huellas con *Age* 0 iguales; falta su PASS.
+**H2b (propuesta):** sedimento (Yuan 2019), nivel del mar, levantamiento con las placas, detalle en la vista; ver la nota de investigación.

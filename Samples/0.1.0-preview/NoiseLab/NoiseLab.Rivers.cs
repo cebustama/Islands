@@ -94,27 +94,35 @@ public partial class NoiseLab
     void EnsureRivers()
     {
         if (!RiversAvailable) return;
-        string heightKey = HeightKey();
-        if (riverHeight == null || riverHeightKey != heightKey)
+        EnsureBase();
+        string heightKey = baseHeightKey, climateKey = baseClimateKey;
+        if (!ErosionOn)
         {
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            const float step = 1f / RiverPerView;
-            riverHeight = RiverHeights(0f, -LatitudeSpan, RiverW, RiverH, step);
-            riverHeightKey = heightKey;
-            riverHeightMs = (float)watch.Elapsed.TotalMilliseconds;
+            riverHeight = baseHeight;
+            riverTemp = baseTemp;
+            riverRain = baseRain;
         }
-        string climateKey = $"{heightKey}|{F(threshold)}|{ClimateKey(false)}|{islandRule}";
-        if (riverRain == null || riverClimateKey != climateKey)
+        else
         {
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            RiverClimate();
-            riverClimateKey = climateKey;
-            riverClimateMs = (float)watch.Elapsed.TotalMilliseconds;
+            // H2a: the worn relief, and the climate over it.
+            EnsureErosion();
+            heightKey += ErosionKey();
+            climateKey = heightKey;
+            if (riverClimateKey != climateKey)
+            {
+                riverHeight = new float[RiverW * RiverH];
+                for (int i = 0; i < riverHeight.Length; i++)
+                    riverHeight[i] = baseHeight[i] < threshold ? baseHeight[i] : threshold + (baseHeight[i] - threshold) * erosionKeep[i];
+                riverTemp = riverRain = null; // not the arrays of the uneroded climate
+                RiverClimate(riverHeight, ref riverTemp, ref riverRain);
+            }
         }
+        riverHeightKey = heightKey;
+        riverClimateKey = climateKey;
         string flowKey = $"{climateKey}|{F(evaporation)}|{F(lakeDepth)}";
         if (rivers == null || riverFlowKey != flowKey)
         {
-            rivers = ComputeRivers(Runoff(), LakeLoss(), true, useBurst);
+            rivers = ComputeRivers(Runoff(riverHeight, riverTemp, riverRain), LakeLoss(), true, useBurst);
             riverFlowKey = flowKey;
         }
     }
@@ -138,13 +146,13 @@ public partial class NoiseLab
     // Temperature and moisture of every coarse cell, with the big picture's climate (always the
     // sweep wind). The grid carries RiverMargin cells of the other side of the planet at each
     // end, so the wind and the coast do not notice the seam.
-    void RiverClimate()
+    void RiverClimate(float[] heights, ref float[] temps, ref float[] rains)
     {
         const int w = RiverW + 2 * RiverMargin;
         var ext = new float[w * RiverH];
         for (int y = 0; y < RiverH; y++)
             for (int x = 0; x < w; x++)
-                ext[y * w + x] = riverHeight[y * RiverW + (x - RiverMargin + RiverW) % RiverW];
+                ext[y * w + x] = heights[y * RiverW + (x - RiverMargin + RiverW) % RiverW];
 
         float[] sea = null;
         if (ocean)
@@ -167,19 +175,19 @@ public partial class NoiseLab
             }
             finally { field.Dispose(); output.Dispose(); probe.Dispose(); }
         }
-        riverTemp = Ensure(riverTemp, RiverW * RiverH);
-        riverRain = Ensure(riverRain, RiverW * RiverH);
-        SweepClimate(ext, sea, RiverW, RiverH, RiverMargin, 0f, -LatitudeSpan, PlanetPeriod, 0f, riverTemp, riverRain);
+        temps = Ensure(temps, RiverW * RiverH);
+        rains = Ensure(rains, RiverW * RiverH);
+        SweepClimate(ext, sea, RiverW, RiverH, RiverMargin, 0f, -LatitudeSpan, PlanetPeriod, 0f, temps, rains);
     }
 
     // D-H1-3: the share of the water that runs instead of staying as ice.
     static float Thawed(float temperature) => Mathf.Clamp01(temperature / FrozenBelow);
 
-    float[] Runoff()
+    float[] Runoff(float[] heights, float[] temps, float[] rains)
     {
         var r = new float[RiverW * RiverH];
         for (int i = 0; i < r.Length; i++)
-            r[i] = riverHeight[i] >= threshold ? Mathf.Max(0f, riverRain[i] - evaporation * riverTemp[i]) * Thawed(riverTemp[i]) : 0f;
+            r[i] = heights[i] >= threshold ? Mathf.Max(0f, rains[i] - evaporation * temps[i]) * Thawed(temps[i]) : 0f;
         return r;
     }
 
@@ -219,7 +227,8 @@ public partial class NoiseLab
             var job = new RiverFlowJob
             {
                 height = height, land = land, runoff = rain, filled = filled, flow = flow, dir = dir, order = order, probe = probe,
-                w = RiverW, h = RiverH, landCount = net.land, wrap = wrap, epsilon = RiverEpsilon
+                w = RiverW, h = RiverH, landCount = net.land, wrap = wrap, epsilon = RiverEpsilon,
+                wander = wrap ? RiverWander : 0f, salt = (uint)seed // H2a (the check against the package has no wrap and no wander)
             };
             var watch = System.Diagnostics.Stopwatch.StartNew();
             if (burst) job.Schedule().Complete(); else job.Execute();
@@ -505,6 +514,7 @@ public partial class NoiseLab
         nodeY = new float[cw * ch];
         int w = cw * RiverSub;
         float[] fine = low ? RiverHeights(cx0 * cell, cy0 * cell - LatitudeSpan, w, ch * RiverSub, sub) : null;
+        if (low) ErodeHeights(fine, w, cx0 * cell + 0.5f * sub, cy0 * cell - LatitudeSpan + 0.5f * sub, sub);
         for (int j = 0; j < ch; j++)
             for (int i = 0; i < cw; i++)
             {
@@ -652,7 +662,9 @@ public partial class NoiseLab
                 overlays.Add(new Overlay { layer = OvRivers, opacity = 1f });
             }
         }
+        ErosionSliders(); // H2a
         RiverSliders();
+        GUILayout.Label(ErosionSummary());
         GUILayout.Label(RiverSummary());
     }
 
@@ -686,7 +698,7 @@ public partial class NoiseLab
                 for (int k = 0; k < Mathf.Min(p.lakes, q.lakes); k++) if (p.water[k] != q.water[k] || p.salt[k] != q.salt[k]) d++;
             return d;
         }
-        float[] runoff = Runoff(), loss = LakeLoss();
+        float[] runoff = Runoff(riverHeight, riverTemp, riverRain), loss = LakeLoss();
         var a = ComputeRivers(runoff, loss, true, false);
         var b = ComputeRivers(runoff, loss, true, true);
         var b2 = ComputeRivers(runoff, loss, true, true);
@@ -749,6 +761,20 @@ struct RiverFlowJob : IJob
     public int w, h, landCount;
     public bool wrap;       // the east edge is joined to the west edge
     public float epsilon;
+    public float wander;    // H2a: 0 = the steepest neighbour; up to 1 = each slope counts for a random part of itself
+    public uint salt;
+
+    // A fixed random number in [0, 1) for direction d of cell i.
+    static float Chance(int i, int d, uint salt)
+    {
+        uint n = (uint)(i * 8 + d) * 0x9E3779B1u ^ salt * 0x85EBCA77u;
+        n ^= n >> 15;
+        n *= 0x2C1B3C6Du;
+        n ^= n >> 12;
+        n *= 0x297A2D39u;
+        n ^= n >> 15;
+        return (n >> 8) * (1f / 16777216f);
+    }
 
     // Directions as the package: clockwise from North (0, −1).
     public static int Dx(int d) => d >= 1 && d <= 3 ? 1 : d >= 5 ? -1 : 0;
@@ -860,6 +886,8 @@ struct RiverFlowJob : IJob
                     int k = Neighbour(x, y, d);
                     float nh = k < 0 || land[k] == 0 ? 0f : filled[k];
                     float slope = (filled[i] - nh) / ((d & 1) == 0 ? 1f : 1.41421356f);
+                    if (wander > 0f) // in double: the same bits with and without Burst
+                        slope = (float)(((double)filled[i] - nh) / ((d & 1) == 0 ? 1.0 : 1.4142135623730951) * (1.0 - (double)wander * Chance(i, d, salt))); // still only lower neighbours, so the order holds
                     if (slope > best) { best = slope; dir[i] = d; }
                 }
             }

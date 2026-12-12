@@ -9,6 +9,33 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab H2a — erosion with age (sample only)
+Date: 2026-12-12. No runtime code changed. PL-14.
+
+**What.** New file `Samples/0.1.0-preview/NoiseLab/NoiseLab.Erosion.cs`:
+- `ErosionJob` (Burst, one thread, planet grid 1024×512): 16 steps of fill → receivers → water → cut. The cut
+  is the stream power law with `n = 1`, implicit from the coast upward: `h = (h + F·h_down) / (1 + F)`.
+  Nothing is cut under a lake; its way out is, so lakes drain. Ridges crumble a little each step.
+- *Age* (0 = off) picks a moment of one run (9 kept, interpolated). *Wander*: the receiver is the steepest
+  neighbour after each slope is cut by a fixed random part. *Canyons*: exponent of the water, 0.125–1.
+  *Rock*: hard and soft regions. *Layers*: hard and soft beds by height. Code `er=age,wander,canyons,rock,layers`.
+- Big pictures *Relief* and *Worn*; *Shade* now also shades the big *Biomes* and *Rivers*.
+
+**Why a share and not a difference.** The maps get the share (0–1) of its height above the sea that each
+coarse cell keeps, read with a cubic B-spline. A difference, interpolated, could push a low fine cell under
+the sea and move the coast, and with it the ocean and the sea level the erosion started from. A share cannot.
+It enters after the sea level is fixed (`ErodeView`), not in `CombineHeight`, and the cuts of the bands are
+measured on the uneroded relief (D-H2-7): measured again, worn mountains would still be the top 8 %.
+
+**Order with the climate.** The rain of the uneroded relief erodes; the climate, biomes, rivers and lakes shown are
+computed once more on the worn one. No loop.
+
+**Evidence.** *Age* 0: 14 pictures hash as before. Three seeds: managed = Burst and Burst twice, 0 of 4,718,592
+values; no cell rises or crosses the coast; mean height always falls; water lost ~1e-8; view moved a quarter,
+0 change. PC: 1.4–1.8 s a run. Suite 415/415. PASS in the editor and on the S22 (Claudio); no S22 times taken.
+**Known limits:** the strength is chosen by eye; closed lakes wear as if they overflowed; what is worn vanishes
+(sediment: H2b); valleys are never narrower than a 39 km cell. Sources: `research/2026-12-12-erosion-state-of-the-art.md`.
+
 ## NoiseLab H1b — lakes, salt flats and basins; the big pictures' controls (sample only)
 Date: 2026-12-12. No runtime code changed. PL-14; closes H1.
 
