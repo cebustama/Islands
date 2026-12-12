@@ -2,6 +2,32 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-12 · Four shadows: a cube's average shadow, and a number for "how indented" (3Blue1Brown)
+- **Type and origin:** video, 3Blue1Brown (Grant Sanderson), «A tale of two problem solvers | Average cube shadow area» (40:05, 20-dec-2021), https://youtu.be/ltLUadnCyi0. Full transcript read (community Spanish translation).
+- **What Claudio said:** `/capturar -full https://youtu.be/ltLUadnCyi0`
+- **Wrapped:** «Cuatro sombras», https://claude.ai/artifact/CMAGg4r5teu41hr8sXpFfu (source: [`2026-12-12_sombra-del-cubo_wrapped.html`](2026-12-12_sombra-del-cubo_wrapped.html)). It has a small simulator and a gallery of 20 frames (files in `_bandeja/capturas/2026-12-12-sombra-del-cubo/`).
+- **In plain words:**
+  - Bob computes: one tilted face shrinks by a cosine; averaged over all directions, its shadow is half the face (5:29–9:02, 22:14–29:44).
+  - Alice generalises: the factor is the same for any flat shape, as long as the light is far away (9:11–13:21).
+  - A light ray crosses a convex solid twice, so the faces' shadows cover its shadow twice (13:40–17:04).
+  - So one constant serves every convex solid; the sphere gives it away: **average shadow = surface ÷ 4** (30:06–34:01).
+  - 4 × shadow ÷ surface is 1 for convex solids and less when there are hollows (38:08).
+  - Alice's elegance is trained by doing many calculations like Bob's (34:12–37:44).
+- **Field contrast** (as of 2026-12-12):
+
+  | Claim | Status | What is known | Source |
+  | --- | --- | --- | --- |
+  | Average shadow = surface ÷ 4 for convex solids (31:20) | ✅ | Cauchy's formula. Agent's simulation, 2 million poses: 1.4999 for the unit cube | [MathWorld](https://mathworld.wolfram.com/CauchysSurfaceAreaFormula.html); own check |
+  | Proved by Cauchy in 1832 (35:53) | ✅ with a nuance | 1832 memoir; other sources cite the 1841 and 1850 papers | [Nature, 1948](https://www.nature.com/articles/162330a0.pdf); [arXiv 1604.05815](https://arxiv.org/abs/1604.05815) |
+  | The ratio measures convexity (38:08) | ✅ | It also equals 1 − mean ambient occlusion. Agent checked 4 voxel solids with two independent methods (L 0.97, U 0.95, 7-cube cross 0.84) | [Feizabadi](https://mazeyar.com/blogs/average-shadow/main.html) (not peer reviewed); own check |
+  | "Random orientation" needs a definition (4:00) | ✅ | Three uniform angles are biased: the cube gives 1.447 instead of 1.5 | [explanation](https://y7k4.github.io/2020/10/16/random-sampling-on-so-3.html); own check |
+- 💡 agent · **Possible use here** (proposals, nothing designed):
+  - **Coast index in 2D:** hull perimeter ÷ perimeter, 1 for a round island. On toy outlines: 1.0, 0.985, 0.93 as they get more indented. It would sit next to the box-counting metric already listed ([`NoiseLab_v3_Inputs.md`](../planning/active/NoiseLab_v3_Inputs.md) n.º 4) and still missing from the code. Grid stair-steps inflate the perimeter: calibrate with a disc first.
+  - **Random 3D rotations:** if rocks or trees ever get one, use a uniform quaternion, not three angles. No such code found today.
+- **Caveat:** an easy metric nobody asked for. Only worth it if it decides something, such as rejecting islands that are too round.
+- **Connects with:** circles on a sphere made of cubes (2026-12-11, below); the web explainer recipe (naive version first).
+- **State:** seed. Not on the current path.
+
 ## 2026-12-12 · Ten lizards on an island (link, for PL-21)
 - **Lives in:** `../../../mundo-islas/ideas/2026-12-capturas.md` (2026-12-12), TREY the Explainer, "Rapid Evolution" (https://youtu.be/NArlXzSFt2Y); one-pager: https://claude.ai/artifact/TEHga4jFALNzbQFMujPiCH.
 - **For PL-21** (agent proposal): a real, dated case of introduced fauna that changes an island: ten lizards released on Pod Mrčaru in 1971. According to the video they displaced the native species. Goes with the Chernobyl dogs entry below.

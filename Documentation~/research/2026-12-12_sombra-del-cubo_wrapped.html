@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuatro sombras</title>
+<meta name="claude:search" content="Resumen en tarjetas, en español, de un video sobre el área media de la sombra de un cubo y dos maneras de resolver problemas. Se pasa tarjeta a tarjeta e incluye un simulador para lanzar el cubo al azar, una galería de fotogramas y usos en proyectos propios. Wrapped didáctico con fondo oscuro, azul y amarillo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=STIX+Two+Text:wght@600;700&display=swap">
+<style>:root{--bg:#15181d;--surface:#1e232a;--surface-2:#2a313b;--line:#3b4552;--fg:#eef2f4;--muted:#a7b3bf;--ember:#ffd84a;--ember-ink:#241c00;--teal:#6cc6e0;--warn:#ff9d7a;
+--display:"STIX Two Text",Georgia,serif;--body:"Inter",system-ui,sans-serif;--mono:"Inter",system-ui,sans-serif;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#e9eef1;--surface:#fff;--surface-2:#dfe8ec;--line:#bfccd4;--fg:#14202a;--muted:#4b5d6a;--ember:#8a6400;--ember-ink:#fff;--teal:#0f6d89;--warn:#a8401b;color-scheme:light}}
+:root[data-theme="light"]{--bg:#e9eef1;--surface:#fff;--surface-2:#dfe8ec;--line:#bfccd4;--fg:#14202a;--muted:#4b5d6a;--ember:#8a6400;--ember-ink:#fff;--teal:#0f6d89;--warn:#a8401b;color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-family:var(--mono);font-size:14px;color:var(--muted);flex:1 1 220px;min-width:0}
+.bar .src a{color:var(--teal)}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 15px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--ember)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:14px;color:var(--ember);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted);letter-spacing:0;text-transform:none}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(38px,8vw,66px)}
+h2{font-size:clamp(28px,5.4vw,42px)}
+p{margin:0;max-width:64ch}
+.lead{font-size:1.12em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:64ch}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.games span i{font-style:italic;color:var(--fg)}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 15px var(--mono);color:var(--teal);margin:0}
+.tag{font:600 13px var(--mono);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--teal);color:var(--bg)}
+.tag.idea{background:var(--ember);color:var(--ember-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+.hero > *{min-width:0}
+@media (max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.hub-line{stroke:var(--line);stroke-width:2;fill:none}
+.hub-back{stroke:var(--ember);stroke-width:2;stroke-dasharray:4 5;fill:none}
+.hub-node{fill:var(--surface-2);stroke:var(--line);stroke-width:2}
+.hub-core{fill:var(--ember)}
+.hub-glow{fill:var(--ember);opacity:.16}
+.hub-txt{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}
+.hub-core-txt{font:800 15px var(--display);fill:var(--ember-ink);text-anchor:middle}
+@media (prefers-reduced-motion:no-preference){.hub-glow{animation:breathe 4s ease-in-out infinite;transform-origin:150px 130px}
+  @keyframes breathe{50%{transform:scale(1.18);opacity:.28}}}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px var(--mono);color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--ember)}
+a{color:var(--teal)}
+.eyebrow .min{font-weight:400}figure{margin:0}figure img{width:100%;border-radius:8px;display:block}figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.gal b{color:var(--fg)}
+.big{font:700 clamp(30px,6vw,46px) var(--display);color:var(--ember);line-height:1.1}
+.lab{background:var(--surface-2);border-radius:10px;padding:16px;display:grid;gap:12px}.lab .r{display:flex;flex-wrap:wrap;gap:8px}
+.lab button{font:600 16px var(--body);min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}.lab button[aria-pressed=true]{background:var(--ember);color:var(--ember-ink);border-color:var(--ember)}.lab button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.lab svg{width:100%}.card>*{min-width:0}
+</style></head><body><div class="wrap"><div class="bar"><div class="src">3Blue1Brown, «A tale of two problem solvers» · 40:05 · 2021 · <a href="https://youtu.be/ltLUadnCyi0">ver el video</a></div>
+<div class="nav"><button id="prev" type="button" aria-label="Tarjeta anterior">←</button><span class="count" id="count"></span><button id="next" type="button" aria-label="Tarjeta siguiente">→</button></div></div>
+<div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen"><section class="card"><div class="hero"><div style="display:flex;flex-direction:column;gap:16px"><div class="eyebrow">Wrapped de una captura <span class="min">12-dic-2026</span></div>
+<h1>Cuatro sombras</h1><p class="lead">¿Cuánto mide, de media, la sombra de un cubo lanzado al aire? Un cuarto de su superficie. Y lo mismo vale para un dado, un huevo o un planeta.</p>
+<p>El video usa el acertijo para comparar dos maneras de pensar: calcular y generalizar.</p><p class="note">Avanza con las flechas del teclado, los botones o deslizando.</p></div>
+<svg viewBox="0 0 300 300" role="img" aria-label="Un cubo iluminado desde arriba y su sombra hexagonal en el suelo"><path d="M110 0h80l50 215H60z" fill="var(--ember)" opacity=".13"/><path d="M150 40l62 36v70l-62 36-62-36V76z" fill="var(--teal)"/><path d="M150 40l62 36-62 36-62-36z" fill="#fff" opacity=".38"/><path d="M150 112l62-36v70l-62 36z" fill="#000" opacity=".28"/><path d="M88 240l31-17h62l31 17-31 17h-62z" fill="var(--fg)" opacity=".55"/></svg></div></section><section class="card"><div class="eyebrow">La pregunta <span class="min">1:13–5:18</span></div><h2>Entre 1 y 1,73</h2><figure><img src="img/0257.jpg" alt="Sombra hexagonal de un cubo visto por su diagonal; área 1,73" loading="lazy"><figcaption>2:57. Con la diagonal hacia la luz, la sombra es un hexágono regular.</figcaption></figure><p class="lead">Un cubo de lado 1 da sombras distintas según cómo caiga. Derecho, un cuadrado de área 1. De punta, un hexágono de área √3, la mayor posible.</p><p>¿Y la media de todas las posturas? El video simplifica: la luz viene de muy lejos, justo desde arriba.</p></section><section class="card"><div class="eyebrow">Beto, el que calcula <span class="min">5:29–9:02 y 22:14–29:44</span></div><h2>Una cara, un coseno</h2><p class="lead">Beto empieza por lo más pequeño: una sola cara. Al inclinarla, su sombra se encoge según el coseno del ángulo.</p><p>Después promedia ese coseno sobre todas las direcciones, como puntos repartidos por una esfera. Le sale un número limpio:</p><div class="big">La sombra media de una cara es la mitad de la cara</div><p class="note"><span class="tag ok">Comprobado</span>Con dos millones de posturas simuladas por el agente sale 0,4999.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya apuntado</span>Empezar por un caso concreto y luego mejorar es ya una regla de tu receta de explicaciones para la web: primero la versión ingenua. <span class="note">web, explainer-recipe.md</span></p></div></section><section class="card"><div class="eyebrow">Ale, la que generaliza <span class="min">9:11–13:21</span></div><h2>¿Qué importa y qué no?</h2><figure><img src="img/1139.jpg" alt="Un gato plano cerca de la luz: su cola da una sombra enorme" loading="lazy"><figcaption>11:39. Con la luz cerca, la cola crece más que el resto y la regla se rompe.</figcaption></figure><p class="lead">Ale no calcula todavía. Pregunta qué partes del problema pesan. ¿Que la cara sea cuadrada? No: vale hasta un gato. ¿Que la luz esté lejos? Sí, es imprescindible.</p><p>Así descubre que toda figura plana encoge, de media, por el mismo factor, aunque aún no sabe cuál.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span>Una buena pregunta para tus generadores: antes de ajustar un parámetro, ¿el resultado depende de él o solo lo parece?</p></div></section><section class="card"><div class="eyebrow">Primera idea de Ale <span class="min">13:40–17:04</span></div><h2>El rayo entra y sale</h2><figure><img src="img/1509.jpg" alt="Un rayo amarillo atraviesa el cubo por dos caras y marca un punto de la sombra" loading="lazy"><figcaption>15:09. Cada punto de la sombra corresponde a dos caras.</figcaption></figure><p class="lead">Cada rayo que toca el cubo lo cruza dos veces: entra por una cara y sale por otra. Así que las sombras de las seis caras cubren la sombra del cubo exactamente dos veces.</p><p>Solo funciona con formas <strong>convexas</strong>, las que no tienen huecos ni hendiduras. Una dona puede cruzarse cuatro veces.</p></section><section class="card"><div class="eyebrow">El golpe final <span class="min">18:25–34:01</span></div><h2>Basta con una esfera</h2><figure><img src="img/3056.jpg" alt="La Tierra y su sombra circular, de área pi por radio al cuadrado" loading="lazy"><figcaption>30:56. La esfera da siempre la misma sombra.</figcaption></figure><p class="lead">Ale suma por columnas en vez de por filas: en lugar de promediar el cubo entero, promedia cada cara. El resultado es que la media es proporcional a la superficie, con <strong>la misma constante para toda forma convexa</strong>.</p><p>Entonces elige la forma más fácil. La sombra de una esfera es πR² y su superficie, 4πR².</p><div class="big">Sombra media = superficie&nbsp;÷&nbsp;4</div><p>Para el cubo: 6 ÷ 4 = 1,5. <span class="tag ok">Consenso</span>Es la fórmula de Cauchy (<a href="https://mathworld.wolfram.com/CauchysSurfaceAreaFormula.html">MathWorld</a>).</p></section><section class="card"><div class="eyebrow">Una regla para medir huecos <span class="min">38:08–38:31</span></div><h2>El medidor de convexidad</h2><figure><img src="img/3830.jpg" alt="Escala de no convexo a convexo con un sólido de dos lóbulos en 0,93" loading="lazy"><figcaption>38:30. Cuatro veces la sombra media, dividido por la superficie.</figcaption></figure><p class="lead">Si la forma tiene huecos, la cuenta da menos de 1. Cuanto más baja, más se tapa a sí misma.</p><p><span class="tag ok">Lo nuevo</span>Ese número es también <strong>1 menos la oclusión ambiental media</strong>, el sombreado de rincones que usan los videojuegos. Lo propone <a href="https://mazeyar.com/blogs/average-shadow/main.html">una nota sin revisión por pares</a>. El agente lo probó con cuatro sólidos y dos métodos: coinciden (0,84 y 0,84 en una cruz de siete cubos).</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span>En 2D sirve para una isla: perímetro de su envolvente dividido por su perímetro. En contornos de prueba dio 1 para una isla redonda y 0,93 para una muy recortada.</p><p><span class="tag ok">Ya apuntado</span>NoiseLab tenía en lista medir la rugosidad de la costa, y sigue sin estar en el código. <span class="note">NoiseLab_v3_Inputs.md, n.º 4</span></p></div></section><section class="card"><div class="eyebrow">La trampa <span class="min">4:00–4:44 y 38:59</span></div><h2>¿Qué es «al azar»?</h2><p class="lead">El video deja una tarea: nadie ha dicho cómo se elige una postura al azar. Importa. Lanza el cubo de las dos maneras.</p>
+<div class="lab"><div class="r"><button id="m0" aria-pressed="true">Dirección uniforme</button><button id="m1" aria-pressed="false">Tres ángulos al azar</button></div>
+<svg id="pl" viewBox="0 0 600 190" role="img" aria-label="Media de la sombra según el número de lanzamientos"></svg>
+<div id="say" aria-live="polite"></div><div class="r"><button id="k1">Lanzar 100</button><button id="k2">Lanzar 10.000</button><button id="k0">Empezar de cero</button></div></div>
+<p>Sortear tres ángulos parece justo, pero amontona posturas cerca de los polos. La media baja a 1,447 y nada avisa del error.</p>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="tag warn">Ojo</span>Si algún día giras rocas, árboles o dados en 3D, usa un cuaternión uniforme y no tres ángulos (<a href="https://y7k4.github.io/2020/10/16/random-sampling-on-so-3.html">explicación</a>). No encontré giros 3D al azar en Islands ni en los scripts de ALWTTT: es prevención, no un fallo.</p></div></section><section class="card"><div class="eyebrow">¿Cuál es mejor? <span class="min">34:12–38:48</span></div><h2>Las dos, y en ese orden</h2><figure><img src="img/3608.jpg" alt="Retrato de Cauchy y su memoria manuscrita de 1832, con una integral resaltada" loading="lazy"><figcaption>36:08. La memoria de Cauchy, de 1832: cálculos de Beto, conclusión de Ale.</figcaption></figure><p class="lead">Los videos de matemáticas premian la idea brillante de Ale. El autor admite que es un sesgo, también suyo: esa intuición se entrena haciendo muchas cuentas.</p><p>Cauchy calculó como Beto y concluyó como Ale.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya hecho</span>Tu agente de armonía hizo eso: primero el bucle escrito a mano, sin la herramienta que lo automatiza. <span class="note">agente-armonia, PLAN.md, fase 1</span></p><p><span class="tag idea">Propuesta</span>Con un LLM es fácil saltarse a Beto. En lo que quieras dominar, haz tú las primeras cuentas y deja que compruebe después.</p></div></section><section class="card"><div class="eyebrow">Galería <span class="min">20 fotogramas</span></div><h2>Elige cuáles guardar</h2><p>8 irían a tus referencias generales, como ejemplos de explicar con luz y sombra. Los demás son fórmulas o repiten una imagen parecida.</p><div class="gal"><figure><img src="g/0030.jpg" alt="Beto y el cubo en su cilindro de luz" loading="lazy"><figcaption><b>00:30</b> Beto y el cubo en su cilindro de luz. Destino propuesto: General, Charts</figcaption></figure><figure><img src="g/0122.jpg" alt="El cubo y su sombra" loading="lazy"><figcaption><b>01:22</b> El cubo y su sombra. Destino propuesto: fuera</figcaption></figure><figure><img src="g/0257.jpg" alt="Sombra hexagonal" loading="lazy"><figcaption><b>02:57</b> Sombra hexagonal. Destino propuesto: General, Charts</figcaption></figure><figure><img src="g/0348.jpg" alt="Lanzamientos y media" loading="lazy"><figcaption><b>03:48</b> Lanzamientos y media. Destino propuesto: fuera</figcaption></figure><figure><img src="g/0424.jpg" alt="Espacio de orientaciones" loading="lazy"><figcaption><b>04:24</b> Espacio de orientaciones. Destino propuesto: fuera</figcaption></figure><figure><img src="g/0754.jpg" alt="El coseno de la inclinación" loading="lazy"><figcaption><b>07:54</b> El coseno de la inclinación. Destino propuesto: fuera</figcaption></figure><figure><img src="g/1032.jpg" alt="El gato y su sombra" loading="lazy"><figcaption><b>10:32</b> El gato y su sombra. Destino propuesto: fuera</figcaption></figure><figure><img src="g/1139.jpg" alt="El gato con la luz cerca" loading="lazy"><figcaption><b>11:39</b> El gato con la luz cerca. Destino propuesto: General, Charts</figcaption></figure><figure><img src="g/1509.jpg" alt="El rayo entra y sale" loading="lazy"><figcaption><b>15:09</b> El rayo entra y sale. Destino propuesto: General, Charts</figcaption></figure><figure><img src="g/1614.jpg" alt="Pi no es convexa" loading="lazy"><figcaption><b>16:14</b> Pi no es convexa. Destino propuesto: fuera</figcaption></figure><figure><img src="g/1653.jpg" alt="La dona y el rayo" loading="lazy"><figcaption><b>16:53</b> La dona y el rayo. Destino propuesto: General, Charts</figcaption></figure><figure><img src="g/1910.jpg" alt="Filas y columnas" loading="lazy"><figcaption><b>19:10</b> Filas y columnas. Destino propuesto: fuera</figcaption></figure><figure><img src="g/2237.jpg" alt="Direcciones en la esfera" loading="lazy"><figcaption><b>22:37</b> Direcciones en la esfera. Destino propuesto: General, Charts</figcaption></figure><figure><img src="g/2652.jpg" alt="Una banda de la esfera" loading="lazy"><figcaption><b>26:52</b> Una banda de la esfera. Destino propuesto: fuera</figcaption></figure><figure><img src="g/2930.jpg" alt="La integral de Beto" loading="lazy"><figcaption><b>29:30</b> La integral de Beto. Destino propuesto: fuera</figcaption></figure><figure><img src="g/3056.jpg" alt="La esfera y su círculo" loading="lazy"><figcaption><b>30:56</b> La esfera y su círculo. Destino propuesto: fuera</figcaption></figure><figure><img src="g/3220.jpg" alt="El dodecaedro" loading="lazy"><figcaption><b>32:20</b> El dodecaedro. Destino propuesto: fuera</figcaption></figure><figure><img src="g/3324.jpg" alt="Poliedros hacia la esfera" loading="lazy"><figcaption><b>33:24</b> Poliedros hacia la esfera. Destino propuesto: General, Charts</figcaption></figure><figure><img src="g/3608.jpg" alt="La memoria de Cauchy" loading="lazy"><figcaption><b>36:08</b> La memoria de Cauchy. Destino propuesto: fuera</figcaption></figure><figure><img src="g/3830.jpg" alt="Medidor de convexidad" loading="lazy"><figcaption><b>38:30</b> Medidor de convexidad. Destino propuesto: General, Charts</figcaption></figure></div></section><section class="card"><div class="eyebrow">Comprobación <span class="min">para Islands</span></div><h2>Medir una costa</h2><div class="tblwrap"><table><thead><tr><th>Pregunta</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead><tbody><tr><td>¿Se mide lo recortada que es una isla?</td><td>No; está en lista</td><td>Índice envolvente ÷ perímetro, en el inspector</td></tr><tr><td>¿Basta ese índice?</td><td>No: casi no ve lo fino (0,985 con recorte medio)</td><td>Usarlo junto a la dimensión fractal ya prevista</td></tr><tr><td>¿Es fiable en una rejilla?</td><td>Sin probar: los escalones alargan el perímetro</td><td>Calibrar con un círculo</td></tr><tr><td>¿Hay giros 3D al azar mal hechos?</td><td>No encontré ninguno</td><td>Nada que hacer</td></tr></tbody></table></div><p class="note">«Hoy» sale de leer los planes y buscar en el código. No se probó en Unity.</p></section><section class="card"><div class="eyebrow">Te cuestiono <span class="min">y para seguir</span></div><h2>Es bonito, no urgente</h2><p class="lead">El índice de convexidad es fácil de programar, y ese es su peligro: una métrica que nadie pidió. Solo vale si decide algo, como rechazar islas demasiado redondas.</p><p>Ale y Beto son personajes: nadie piensa siempre de una sola manera.</p><p><strong>Foco:</strong> ALWTTT hasta el 18 de diciembre. Esto queda como semilla.</p><ul><li>La tarea del video: ¿en qué paso supuso Ale, sin decirlo, qué es «al azar»?</li><li>Greg Egan, <a href="https://www.gregegan.net/SCIENCE/AverageShadows/AverageShadows.html">Average Shadows</a>: el caso de la luz cercana, que el video deja abierto.</li><li>Tsukerman y Veomett, <a href="https://arxiv.org/abs/1604.05815">una demostración corta</a>.</li></ul></section></div><div class="dots" id="dots"></div></div>
+<script>
+(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script>
+<script>{
+const $=i=>document.getElementById(i),R=Math.random,T=2*Math.PI;let m=0,n=0,s=0,h=[];
+const uno=()=>{let z;if(m==0){const c=2*R()-1,f=T*R(),q=Math.sqrt(1-c*c);z=[q*Math.cos(f),q*Math.sin(f),c]}else{const a=T*R(),b=T*R();z=[Math.sin(b),Math.sin(a)*Math.cos(b),Math.cos(a)*Math.cos(b)]}return Math.abs(z[0])+Math.abs(z[1])+Math.abs(z[2])};
+const num=(x,d=3)=>x.toFixed(d).replace('.',',');
+const draw=()=>{const X=k=>40+540*Math.log10(Math.max(1,k))/5,Y=v=>170-(v-1.3)/.4*150;
+$('pl').innerHTML=`<line x1="40" x2="580" y1="${Y(1.5)}" y2="${Y(1.5)}" stroke="var(--teal)" stroke-width="2" stroke-dasharray="6 5"/><text x="580" y="${Y(1.5)-8}" text-anchor="end" font-size="16" fill="var(--teal)">1,5 exacto</text><polyline fill="none" stroke="var(--ember)" stroke-width="3" points="${h.map(([k,v])=>X(k).toFixed(1)+','+Math.max(5,Math.min(185,Y(v))).toFixed(1)).join(' ')}"/>`;
+$('say').textContent=n?`${n.toLocaleString('es')} lanzamientos: media ${num(s/n)}`:'Sin lanzamientos todavía.';$('m0').setAttribute('aria-pressed',m==0);$('m1').setAttribute('aria-pressed',m==1)};
+const go=k=>{k=Math.min(k,100000-n);for(let i=0;i<k;i++){s+=uno();n++;if(n<20||n%Math.ceil(n/40)==0)h.push([n,s/n])}if(n)h.push([n,s/n]);draw()},cero=()=>{n=s=0;h=[]};
+$('k1').onclick=()=>go(100);$('k2').onclick=()=>go(10000);$('k0').onclick=()=>{cero();draw()};
+for(const q of[0,1])$('m'+q).onclick=()=>{m=q;cero();go(10000)};go(10000)}</script></body></html>
