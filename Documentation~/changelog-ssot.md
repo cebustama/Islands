@@ -9,8 +9,22 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab — relief layers in the view, test map at startup, Age on its own tab (sample only)
+Date: 2026-12-13. `7c13a3b`. No runtime code changed. Asked by Claudio while testing H2c-a.
+
+- **Layers *Relief*, *Worn* and *Sediment*** for the panels (codes `relief`, `worn`, `sediment` in `v=`): until now only the ×4, ×16
+  and ×32 pictures had them. *Map > View > Colour* now also changes the selected panel, where the view has that layer.
+- **The app opens with the test of the batch** (`NoiseLab.TestMap.cs`: `TestName`, `TestCode`), not with the scene's values. A map set as
+  default on a device wins until a build brings another test; then it moves to *Saved maps*. Button *Test map* in *Code*.
+  Rule: every batch updates `TestCode`, with all the modules of the engine on.
+- ***Age* moves from *Climate > Rivers* to *Map > Time***: it is the time of the whole map. The code (`er=`) does not change.
+- Fixed: a view with only *Basins* did not ask for the rivers.
+
+**Evidence.** 33 picture hashes as before; suite 415/415 (open editor); start-up with no default, an old one, one of this test and an
+unreadable one checked headless. PASS (Claudio, 2026-12-13).
+
 ## NoiseLab H2c-a — inland seas are lakes (sample only)
-Date: 2026-12-13. No runtime code changed. PL-14.
+Date: 2026-12-13. `3fd92e6`, and `295e121` for the outlet. No runtime code changed. PL-14.
 
 **What.** New file `NoiseLab.Seas.cs`, toggle *Inland seas* (fifth value of `rv=`, 0 = off). On the planet grid, water under the
 sea level that does not reach the ocean is ground for the rivers and lakes: the H1b balance decides whether it overflows, shrinks
@@ -22,18 +36,26 @@ level (`RaiseInland`), so the dozens of readers of `threshold` take them for lan
 Raised before the climate, the interior would dry and its rivers with it.
 
 **Finding.** The plan expected a salt lake, as the Caspian. At the default *Evaporation* (0.5) the large ones take in more
-than they lose and overflow. Test sea (442,000 km² under the sea level, *Age* 0.98): 0.5 → 1.4 million km², fresh, +0.037;
+than they lose and overflow. Test sea (442,000 km² under the sea level, *Age* 0.98): 0.5 → 468,000 km², fresh, +0.041;
 0.75 → 407,000, salt, −0.009; 1 → 101,000, −0.095.
 
-**Decisions (Claudio).** D-H2-10 (inland seas alone first), D-H2-13 (rain of the shore), D-H2-14 (the erosion does not cut their way
-out yet), D-H2-11 and D-H2-12 (for H2c-b: the sea moves once, at the end; cuts measured with the original level).
+**The outlet is cut (D-H2-14, reopened the same day).** In `ErosionJob` the bed of an inland sea that overflows is `Basin`: fixed at the
+sea level, crossed by the water as a lake; it gives its spare (shore rain − evaporation) to its outlet, which is cut from the coast
+inland. The sediment that reaches it counts as lost to the sea. Which seas overflow is decided once, with the unworn relief
+(`InlandOverflow`). Those that do not are still an end for the rivers. Same sea, *Evaporation* 0.5, by *Age*: 0.12 → 1.46 million km²,
++0.164; 0.5 → 0.99 million, +0.119; 0.98 → 468,000, +0.041 (uncut: 1.4 million, +0.037). The size falls; the level does not go down to
+the sea as expected, because at *Sediment* 1 the rivers fill the new valley (*Sediment* 0: +0.022). 0.75 and 1 do not change.
+
+**Decisions (Claudio).** D-H2-10 (inland seas alone first), D-H2-13 (rain of the shore), D-H2-14 (first left as it was; then cut), D-H2-11 and D-H2-12 (for H2c-b: the sea moves once, at the end; cuts measured with the original level).
 
 **Evidence.** Toggle off: 33 picture hashes and 24 codes as before. On, three seeds, headless: managed = Burst, 0 of 524,288 cells;
 same cells as the package with uniform rain; moved view 0 change; water lost under 1e-8. Suite 415/415 (open editor).
 **PASS (Claudio, 2026-12-13):** editor (look, no currents, off = as before) and S22. S22 report with the toggle on, read over adb:
 all the checks of rivers, lakes, erosion and soil at 0; lakes 6 ms, erosion 878 ms, *Run all tests* 5.6 s. The PC report he pasted had the toggle off.
+With the outlet cut: the 33 hashes again, 0 of 9,437,184 erosion values between managed and Burst, suite 415/415, PASS in the editor and
+the S22 (all 0; erosion 1,004 ms, *Run all tests* 6.0 s).
 **Known limits:** a dry bed has no relief; seas at a pole stay ocean; a puddle smaller than a 39 km cell may still be sea;
-the erosion still ends at the sea level there.
+the set of seas that overflow does not change during the run; a 39 km cell cannot show a narrow gorge, and at *Age* 1 the outlet is a broad plain.
 
 ## NoiseLab H2m — the land the river leaves (sample only)
 Date: 2026-12-13. No runtime code changed. PL-14. Includes H2g (watered banks) and H2h (soft sediment).

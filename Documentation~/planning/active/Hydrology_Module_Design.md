@@ -134,7 +134,7 @@ y el sedimento rellena los demás. Ningún proceso del modelo **crea** cuencas n
 
 | Vía | Qué da | Dónde |
 | --- | --- | --- |
-| Mares interiores: el agua bajo el nivel del mar sin conexión con el océano (hoy se trata como océano, con corrientes) | Lago salado con balance propio, como el Caspio | Con H2c, que ya recalcula la costa |
+| Mares interiores: el agua bajo el nivel del mar sin conexión con el océano (hoy se trata como océano, con corrientes) | Lago salado con balance propio, como el Caspio | Hecho en H2c-a (2026-12-13): duran los que rebosan y los salados |
 | Terreno que sube o se hunde mientras se erosiona | Lagos que duran porque la cuenca se renueva (Baikal, Tanganica) | H2d |
 | H2l: balance de los lagos cerrados dentro de la tanda | Que un lago que no rebosa no corte su salida | Junto con H2d |
 
@@ -142,9 +142,11 @@ y el sedimento rellena los demás. Ningún proceso del modelo **crea** cuencas n
 
 Código: `NoiseLab.Seas.cs`, mando *Inland seas*. Corrige la tabla de arriba: con *Evaporation* 0,5 no sale un lago salado, sino uno
 dulce que rebosa; el Caspio sale hacia 0,75 y una depresión casi seca con 1. Son de 26 a 37 por planeta (semillas 88775, 0 y 777), casi todos de
-una o dos celdas. **Pendiente, D-H2-14:** la erosión sigue acabando en el nivel del mar ahí, así que el río que rebosa no talla su
-salida y el lago puede quedar grande. Tallarla lo bajaría hacia el nivel del mar, y su fondo hundido lo conservaría: sería el primer
-lago que dura.
+una o dos celdas. **La salida se talla (D-H2-14, 2026-12-13):**
+el lecho del mar que rebosa queda fijo a nivel del mar, el agua lo cruza como un lago y el sobrante corta su salida desde la costa.
+Con *Evaporation* 0,5, el de prueba pasa de 1,46 millones de km² con *Age* 0,12 a 0,47 con 0,98. Su nivel acaba en +0,041 y no a ras
+del mar, porque con *Sediment* 1 los ríos rellenan el valle nuevo. Es el primer **lago que dura**: su fondo hundido no se gasta.
+El sedimento que le llega cuenta como perdido en el mar, así que no se colmata; con relieve en el lecho, se podría cambiar.
 
 ### H2m — La tierra que deja el río
 
@@ -343,7 +345,9 @@ una con olas muy de lado forma flechas; Burst = C#; y el caso del Guadalquivir c
 | D-H2-11 ✔ 2026-12-13 | H2c: ¿el mar cambia una vez o varias durante la tanda? | Una vez, al final. |
 | D-H2-12 ✔ 2026-12-13 | H2c: ¿los cortes siguen midiéndose con el nivel original? | Sí. |
 | D-H2-13 ✔ 2026-12-13 | ¿Qué lluvia cae sobre un mar encerrado? | La media de su orilla. |
-| D-H2-14 ✔ 2026-12-13: todavía no | ¿El río que rebosa de un mar encerrado talla su salida en la erosión? | Verlo primero; se reabre si el lago parece demasiado grande. |
+| D-H2-14 ✔ 2026-12-13: sí | ¿El río que rebosa de un mar encerrado talla su salida en la erosión? | Primero se dejó como estaba; al verlo, Claudio pidió tallarla el mismo día. |
+| D-H2-15 | H2c-b: ¿la lluvia que talla es la del nivel original, y el clima que se ve, el del nuevo? | Sí, como en H2a. |
+| D-H2-16 | H2c-b: si el mar baja, ¿se talla la tierra que aparece? | Empezar solo por subir el mar; la bajada, después de verlo. |
 | D-H-2 | ¿Seguir el orden de §3b o el atajo del Guadalquivir (H2c → HZ → H4 → H5, y H2d y H3 después)? | Decidirlo al cerrar H2c. |
 | D-HZ-1 | ¿Zoom continuo o por niveles (×4, ×16)? | Por niveles: cada uno se guarda en caché. |
 | D-HZ-2 | ¿Qué mandos van en km y cuáles en celdas? | Tabla antes de programar HZa. |
