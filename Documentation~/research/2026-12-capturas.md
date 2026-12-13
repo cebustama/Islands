@@ -5,7 +5,7 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
 ## 2026-12-12 · Four shadows: a cube's average shadow, and a number for "how indented" (3Blue1Brown)
 - **Type and origin:** video, 3Blue1Brown (Grant Sanderson), «A tale of two problem solvers | Average cube shadow area» (40:05, 20-dec-2021), https://youtu.be/ltLUadnCyi0. Full transcript read (community Spanish translation).
 - **What Claudio said:** `/capturar -full https://youtu.be/ltLUadnCyi0`
-- **Wrapped:** «Cuatro sombras», https://claude.ai/artifact/CMAGg4r5teu41hr8sXpFfu (source: [`2026-12-12_sombra-del-cubo_wrapped.html`](2026-12-12_sombra-del-cubo_wrapped.html)). It has a small simulator and a gallery of 20 frames (files in `_bandeja/capturas/2026-12-12-sombra-del-cubo/`).
+- **Wrapped:** «Cuatro sombras», https://claude.ai/artifact/CMAGg4r5teu41hr8sXpFfu (source: [`2026-12-12_sombra-del-cubo_wrapped.html`](2026-12-12_sombra-del-cubo_wrapped.html)). It has a small simulator and a gallery of 20 frames (files in `_bandeja/capturas/2026-12-12-sombra-del-cubo/`). 8 frames filed on 2026-12-13 in the general references, i 3493–3500.
 - **In plain words:**
   - Bob computes: one tilted face shrinks by a cosine; averaged over all directions, its shadow is half the face (5:29–9:02, 22:14–29:44).
   - Alice generalises: the factor is the same for any flat shape, as long as the light is far away (9:11–13:21).
