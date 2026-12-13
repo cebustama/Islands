@@ -9,6 +9,32 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab H2c-a — inland seas are lakes (sample only)
+Date: 2026-12-13. No runtime code changed. PL-14.
+
+**What.** New file `NoiseLab.Seas.cs`, toggle *Inland seas* (fifth value of `rv=`, 0 = off). On the planet grid, water under the
+sea level that does not reach the ocean is ground for the rivers and lakes: the H1b balance decides whether it overflows, shrinks
+(also under the sea level) or dries out. Ocean = the largest body, any of 1 % of the planet or more, and those that touch a pole.
+Its rain is the mean of its shore. `NoWater` (−100) replaces −1 as "no level", since a bed can now be under 0.
+
+**How it reaches the maps.** The climate still sees water there. Right after it, those points are raised to just above the sea
+level (`RaiseInland`), so the dozens of readers of `threshold` take them for land; their real depth is kept apart (`viewBed`, `bigBed`).
+Raised before the climate, the interior would dry and its rivers with it.
+
+**Finding.** The plan expected a salt lake, as the Caspian. At the default *Evaporation* (0.5) the large ones take in more
+than they lose and overflow. Test sea (442,000 km² under the sea level, *Age* 0.98): 0.5 → 1.4 million km², fresh, +0.037;
+0.75 → 407,000, salt, −0.009; 1 → 101,000, −0.095.
+
+**Decisions (Claudio).** D-H2-10 (inland seas alone first), D-H2-13 (rain of the shore), D-H2-14 (the erosion does not cut their way
+out yet), D-H2-11 and D-H2-12 (for H2c-b: the sea moves once, at the end; cuts measured with the original level).
+
+**Evidence.** Toggle off: 33 picture hashes and 24 codes as before. On, three seeds, headless: managed = Burst, 0 of 524,288 cells;
+same cells as the package with uniform rain; moved view 0 change; water lost under 1e-8. Suite 415/415 (open editor).
+**PASS (Claudio, 2026-12-13):** editor (look, no currents, off = as before) and S22. S22 report with the toggle on, read over adb:
+all the checks of rivers, lakes, erosion and soil at 0; lakes 6 ms, erosion 878 ms, *Run all tests* 5.6 s. The PC report he pasted had the toggle off.
+**Known limits:** a dry bed has no relief; seas at a pole stay ocean; a puddle smaller than a 39 km cell may still be sea;
+the erosion still ends at the sea level there.
+
 ## NoiseLab H2m — the land the river leaves (sample only)
 Date: 2026-12-13. No runtime code changed. PL-14. Includes H2g (watered banks) and H2h (soft sediment).
 

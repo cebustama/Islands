@@ -74,7 +74,9 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   planet. Detail in `changelog-ssot.md`. **PL-14 H2a DONE 2026-12-12** (`08bda30`): erosion
   with age on the planet grid (*Age*, *Wander*, *Canyons*, *Rock*, *Layers*), *Relief* and *Worn* pictures;
   Age 0 = same bits; editor and S22 PASS. **H2b DONE 2026-12-13**: *Sediment* (lakes fill, lowlands build
-  up, canyons fill); editor and S22 PASS. Next on this track: H2m (the soil the river leaves, proposal).
+  up, canyons fill); editor and S22 PASS. **H2m DONE 2026-12-13**
+  (*Fertile*, *Soft soil*, *Sediment* picture) and **H2c-a DONE 2026-12-13** (*Inland seas*: water with no way to the ocean is a
+  lake with a balance); editor and S22 PASS. Next on this track: H2c-b, the sea level moves (proposal).
 - **Noise range — `PerlinOnSimplex` (A) + fBm amplitude sum (D). RESOLVED 2026-10-31,
   merged into `main` after a user-confirmed visual smoke test.**
   The default terrain noise, `Simplex2D<Perlin>`, peaked at 0.437 because `Perlin`'s

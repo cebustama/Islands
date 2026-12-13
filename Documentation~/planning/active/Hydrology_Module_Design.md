@@ -43,7 +43,8 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | H1 | Ríos, lagos, salares | — | Hecho (2026-12-12) |
 | H2a, H2b | Erosión con edad, sedimento | H1 | Hecho (2026-12-13) |
 | H2m (+ H2g, H2h) | La tierra que deja el río | H2b | Hecho (2026-12-13); la parte d, pendiente |
-| H2c | Nivel del mar: la costa se mueve | H2b | **Siguiente** |
+| H2c-a | Mares encerrados como lagos | H2b | Hecho (2026-12-13) |
+| H2c-b | Nivel del mar: la costa se mueve | H2b | **Siguiente** |
 | H2d | Levantamiento con las placas | H2c mejor antes | Planificado |
 | **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | **En el plan** |
 | H3 | Meandros | HZ | Planificado |
@@ -136,6 +137,14 @@ y el sedimento rellena los demás. Ningún proceso del modelo **crea** cuencas n
 | Mares interiores: el agua bajo el nivel del mar sin conexión con el océano (hoy se trata como océano, con corrientes) | Lago salado con balance propio, como el Caspio | Con H2c, que ya recalcula la costa |
 | Terreno que sube o se hunde mientras se erosiona | Lagos que duran porque la cuenca se renueva (Baikal, Tanganica) | H2d |
 | H2l: balance de los lagos cerrados dentro de la tanda | Que un lago que no rebosa no corte su salida | Junto con H2d |
+
+### H2c-a — Mares encerrados (hecha, 2026-12-13)
+
+Código: `NoiseLab.Seas.cs`, mando *Inland seas*. Corrige la tabla de arriba: con *Evaporation* 0,5 no sale un lago salado, sino uno
+dulce que rebosa; el Caspio sale hacia 0,75 y una depresión casi seca con 1. Son de 26 a 37 por planeta (semillas 88775, 0 y 777), casi todos de
+una o dos celdas. **Pendiente, D-H2-14:** la erosión sigue acabando en el nivel del mar ahí, así que el río que rebosa no talla su
+salida y el lago puede quedar grande. Tallarla lo bajaría hacia el nivel del mar, y su fondo hundido lo conservaría: sería el primer
+lago que dura.
 
 ### H2m — La tierra que deja el río
 
@@ -330,9 +339,11 @@ una con olas muy de lado forma flechas; Burst = C#; y el caso del Guadalquivir c
 | D-H2-7 ✔ 2026-12-12 | ¿Con qué relieve se miden el nivel del mar y los cortes? | Con el original. |
 | D-H2-8 ✔ 2026-12-13 | ¿La tierra que deja el río (H2m) antes que el nivel del mar (H2c)? | Sí. |
 | D-H2-9 ✔ 2026-12-13: humedad, por ahora | ¿La fertilidad como humedad del bioma o como campo propio? | Humedad en NoiseLab; separar «fértil» de «lluvioso» en un campo propio cuando sea necesario (motor, cultivos). |
-| D-H2-10 | H2c: ¿mares encerrados y nivel del mar en la misma sesión? | Primero los mares encerrados. |
-| D-H2-11 | H2c: ¿el mar cambia una vez o varias durante la tanda? | Una vez, al final. |
-| D-H2-12 | H2c: ¿los cortes siguen midiéndose con el nivel original? | Sí. |
+| D-H2-10 ✔ 2026-12-13 | H2c: ¿mares encerrados y nivel del mar en la misma sesión? | Primero los mares encerrados. |
+| D-H2-11 ✔ 2026-12-13 | H2c: ¿el mar cambia una vez o varias durante la tanda? | Una vez, al final. |
+| D-H2-12 ✔ 2026-12-13 | H2c: ¿los cortes siguen midiéndose con el nivel original? | Sí. |
+| D-H2-13 ✔ 2026-12-13 | ¿Qué lluvia cae sobre un mar encerrado? | La media de su orilla. |
+| D-H2-14 ✔ 2026-12-13: todavía no | ¿El río que rebosa de un mar encerrado talla su salida en la erosión? | Verlo primero; se reabre si el lago parece demasiado grande. |
 | D-H-2 | ¿Seguir el orden de §3b o el atajo del Guadalquivir (H2c → HZ → H4 → H5, y H2d y H3 después)? | Decidirlo al cerrar H2c. |
 | D-HZ-1 | ¿Zoom continuo o por niveles (×4, ×16)? | Por niveles: cada uno se guarda en caché. |
 | D-HZ-2 | ¿Qué mandos van en km y cuáles en celdas? | Tabla antes de programar HZa. |
