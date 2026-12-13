@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relieve de NoiseLab</title>
+<meta name="claude:search" content="Página única en español que explica cómo genera el relieve NoiseLab, un laboratorio de terreno procedural: ruido, nivel del mar, ríos, lagos, erosión con edad, sedimento y suelo fértil. Un deslizador recorre la edad de un continente con imágenes reales del motor, y cada parámetro lleva qué modela y qué pasa al bajarlo o subirlo. Guía de parámetros, hoja de referencia, mapa físico sobre fondo arena.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ecd9a0,#2a1d18);--ink:light-dark(#2a1a14,#f4e6c4);--deep:light-dark(#4d6f45,#34502f);--on:#fbf4dd;--sand:light-dark(#f7ecc9,#3a2a22);--wine:light-dark(#7a1526,#f0a08e);--river:light-dark(#1a5f9e,#7fbdf0);--line:light-dark(#b99d5f,#6b5242)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:23px}p{margin:.5em 0;max-width:68ch}
+.band{padding:clamp(24px,3.4vw,48px) max(16px,calc((100vw - 1200px)/2))}.deep{background:var(--deep);color:var(--on)}.sand{background:var(--sand)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
+.hero img{width:100%;display:block;aspect-ratio:1}
+.read{display:flex;gap:26px;margin:14px 0;flex-wrap:wrap}.n{font-size:40px;font-weight:700;display:block}
+input[type=range]{width:100%;height:44px;accent-color:#f0c75a;margin:0}label{font-weight:600}
+.tog{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.tog button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--on);background:none;color:var(--on);cursor:pointer}.tog button[aria-pressed=true]{background:var(--on);color:#2f4a2a}
+:focus-visible{outline:3px solid #f0c75a;outline-offset:2px}
+ol.flow{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;padding:0;margin:20px 0 0}ol.flow li{border-top:6px solid var(--river);padding-top:10px}ol.flow p{margin:.35em 0}
+.time{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 36px;margin-top:22px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.pair img{width:100%;height:auto;aspect-ratio:1;display:block}figure{margin:0}figcaption{font-size:14px}
+table{border-collapse:collapse;width:100%;margin-top:14px}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-top:1px solid var(--line)}th{font-weight:600}td:first-child{font-weight:600;white-space:nowrap}
+code{font:600 15px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}ul{padding-left:20px;margin:.6em 0}li{margin:.3em 0}.w{color:var(--wine);font-weight:600}
+@media(max-width:760px){.hero,.two,.time{grid-template-columns:minmax(0,1fr)}ol.flow{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal}.stack td:first-child{font-size:18px}.stack td[data-l]::before{content:attr(data-l) ": ";font-weight:600}}
+.bars{display:grid;gap:10px;margin:18px 0}.bars div{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr);gap:14px;align-items:center}.bars i{display:block;height:30px;background:#8cc8f5;min-width:3px}.bars span{display:flex;align-items:center;gap:10px;font:700 24px "Barlow Condensed","Arial Narrow",sans-serif}.bars .dry i{background:#f0c75a}.wide h3+p{margin-bottom:1.1em}
+.wide{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:760px){.wide{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:minmax(0,8.5em) minmax(0,1fr)}}
+</style></head><body>
+<header class="band deep"><div class="hero">
+<div><h1>El ruido levanta la tierra; el agua y el tiempo le dan forma</h1>
+<p>Así genera NoiseLab el relieve de un planeta. Mueve la edad: es el mismo continente, con los mismos ríos trabajando más tiempo.</p>
+<label for="age">Age: <span id="av">0,3</span></label><input id="age" type="range" min="0" max="10" value="3">
+<div class="read"><div><span class="n" id="lk">14</span>lagos en el planeta</div><div><span class="n" id="mh">87 %</span>de la altura media inicial</div></div>
+<div class="tog"><button id="b0" aria-pressed="true">Relief: la altura</button><button id="b1" aria-pressed="false">Worn: lo que cambió</button></div>
+<p id="cap" style="font-size:15px"></p></div>
+<img id="pic" src="relief-3.jpg" width="512" height="512" alt="Mapa físico de un continente con ríos y montañas, según la edad elegida">
+</div></header>
+
+<section class="band"><h2>Cinco pasos, siempre en este orden</h2>
+<ol class="flow">
+<li><h3>Forma</h3><p>Tres ruidos, cada uno doblado por una curva, dan la altura de cada punto.</p><code>C + E · PV</code></li>
+<li><h3>Mar</h3><p>Se busca el nivel que deja bajo el agua el porcentaje pedido. La costa queda fija.</p></li>
+<li><h3>Lluvia y ríos</h3><p>El clima reparte la lluvia. El agua baja de celda en celda y llena los hoyos: son los lagos.</p></li>
+<li><h3>Tiempo</h3><p>En 16 pasos, cada río se acerca a la altura del punto al que entrega su agua, y deja parte de lo que arranca.</p><code>h = (h + F·h↓) / (1 + F)</code></li>
+<li><h3>Lo que ves</h3><p>Clima, biomas, ríos y lagos se calculan otra vez sobre el relieve gastado. Al final se suma la humedad que guarda la tierra del río.</p></li>
+</ol>
+<p>El agua y el tiempo trabajan sobre todo el planeta en celdas de unos 39 km. El detalle fino lo sigue poniendo el ruido: por eso los valles nunca son más estrechos que una celda.</p></section>
+
+<section class="band sand"><h2>El tiempo: Climate &gt; Rivers</h2>
+<p>Todos van de 0 a 1 y solo actúan con <b>Age</b> por encima de 0. Age es la duración del trabajo: con poca edad, los demás apenas se notan. Las imágenes son la misma zona con Age 0,6.</p>
+<div class="time" id="time"></div></section>
+
+<section class="band"><h2>La tierra que deja el río</h2>
+<p>Lo que el río posa es un suelo distinto: profundo, blando y cerca del agua. Dos mandos, los dos a 0 por defecto, lo tienen en cuenta. Las imágenes son otra zona del mismo planeta, con Age 0,98 y Sediment 1.</p>
+<div class="time">
+<article><h3>Fertile</h3><p>Cuánto más verde es la tierra junto al agua dulce y sobre el sedimento grueso.</p><div class="pair"><figure><img loading="lazy" src="fertile-0.jpg" width="512" height="512" alt="Mapa de biomas con Fertile a 0: franjas de clima sin rastro de los ríos"><figcaption><b>0:</b> los biomas solo conocen la lluvia.</figcaption></figure><figure><img loading="lazy" src="fertile-1.jpg" width="512" height="512" alt="Mapa de biomas con Fertile a 1: corredores verdes siguen los ríos por el desierto"><figcaption><b>1:</b> corredores verdes por el desierto, como el Nilo, y un lago rellenado que ahora es bosque.</figcaption></figure></div>
+<p>Esta humedad solo la leen los biomas. Si contara como lluvia, más río daría más lluvia y más río. Los lagos cerrados dejan sal y no riegan; la tierra helada no cambia.</p></article>
+<article><h3>Soft soil</h3><p>Cuánto más rápido corta el río su propia tierra que la roca de debajo.</p><div class="pair"><figure><img loading="lazy" src="soft-0.jpg" width="512" height="512" alt="Grosor del sedimento con Soft soil a 0: manchas marrones gruesas"><figcaption><b>0:</b> igual que la roca: los llanos se conservan.</figcaption></figure><figure><img loading="lazy" src="soft-1.jpg" width="512" height="512" alt="Grosor del sedimento con Soft soil a 1: la mancha del antiguo lago se aclara"><figcaption><b>1:</b> ocho veces más rápido: el río vuelve a abrir el lago que rellenó.</figcaption></figure></div>
+<p>Las imágenes usan el color <b>Sediment</b>: de pálido a marrón, el grosor de la tierra posada, también en el fondo de los cañones. Con el mando alto, más tierra acaba en el mar.</p></article></div></section>
+
+<section class="band deep"><h2>Con el tiempo, los lagos se acaban</h2>
+<div class="wide"><div><p>Lagos en el planeta según la edad, con Sediment a 1:</p><div class="bars" id="lakes"></div>
+<p style="font-size:15px">Contados en la semilla 88775, con hoyos de al menos 0,03 de hondo. De los 52 sin sedimento, 44 están secos: son salares.</p></div>
+<div><h3>Dos cosas los matan</h3><p>El río gasta la salida hasta vaciarlos, y el sedimento rellena los que quedan. En la Tierra también son pasajeros: muchos de los actuales nacieron con la última glaciación.</p>
+<h3>Los que duran necesitan un suelo que se mueva</h3><p>El Baikal o el Tanganica siguen ahí porque su cuenca se sigue hundiendo. NoiseLab gasta cuencas, pero todavía no crea ninguna.</p>
+<h3>Un mar encerrado no es un lago, aún</h3><p>Si una hondonada queda bajo el nivel del mar, NoiseLab la trata como océano, con corrientes y todo, aunque no toque el océano. En la Tierra sería un Caspio.</p></div></div></section>
+
+<section class="band"><h2>La forma: Noise y Shape</h2>
+<table class="stack"><thead><tr><th>Parámetro</th><th>Qué modela</th><th>Bajo</th><th>Alto</th></tr></thead><tbody id="t1"></tbody></table></section>
+
+<section class="band sand"><h2>El mar y el agua: Map, Climate &gt; Ocean y Rivers</h2>
+<table class="stack"><thead><tr><th>Parámetro</th><th>Qué modela</th><th>Bajo</th><th>Alto</th></tr></thead><tbody id="t2"></tbody></table>
+<p>También cuenta el clima. Donde no llueve no hay ríos, y lo que no tiene ríos apenas se gasta: los desiertos conservan su relieve viejo.</p></section>
+
+<section class="band deep"><div class="two"><div><h2>Cómo leer el mapa</h2><ul>
+<li><b>Los colores de los biomas son clima, no altura.</b> Un valle cambia de color porque está más bajo y es más cálido, no porque el río lo riegue. Para que lo riegue, sube Fertile.</li>
+<li><b>Para ver el relieve</b>, abre ×4 y elige Relief, Worn o Sediment. En Worn, del naranja al granate es tierra perdida; del verde al azul, altura ganada. Sediment enseña toda la tierra posada, aunque el río se llevara más de la que dejó.</li></ul></div>
+<div><h2>Lo que aún no modela</h2><ul>
+<li>El nivel del mar no cambia: no hay valles inundados ni rías. Es lo siguiente, junto con los mares encerrados.</li>
+<li>Las placas no levantan montañas ni hunden cuencas: el tiempo solo gasta.</li>
+<li>Los ríos no serpentean ni hacen crecer la costa con deltas.</li>
+<li>Suelo fértil y tierra lluviosa son lo mismo para el bioma. Se separarán cuando haga falta, por ejemplo para cultivos.</li>
+<li>La fuerza de la erosión está elegida a ojo. Age es un orden, no millones de años.</li></ul></div></div></section>
+<footer class="band"><p>Estado del 13 de diciembre de 2026. Erosión (H2a), sedimento (H2b) y tierra del río (H2m), probados en el editor y en el S22. Semilla 88775; zona de Age y sus mandos: x 1,4, y −1,6; zona de Fertile y Soft soil: x 2,231, y −2,608. En el código NL1, <code>er=age,wander,canyons,rock,layers,sediment,soft soil</code> y <code>rv=river from,evaporation,lake depth,fertile</code>.</p></footer>
+<script>{
+const D=[[233, 0.406, 1.105], [44, 0.39, 1.097], [22, 0.372, 1.089], [14, 0.354, 1.082], [9, 0.337, 1.075], [5, 0.321, 1.068], [3, 0.307, 1.061], [2, 0.295, 1.055], [1, 0.283, 1.049], [0, 0.273, 1.043], [0, 0.263, 1.038]],$=i=>document.getElementById(i),es=n=>String(n).replace('.',',');let worn=0;
+const txt=a=>a==0?'Recién hecho: hoyos llenos de agua y ningún valle.':a<3?'Los lagos buscan salida y se abren los primeros valles desde la costa.':a<7?'Los valles llegan a las cumbres y las llanuras del norte se ensanchan.':'Queda el esqueleto: crestas entre valles anchos.';
+function draw(){const a=+$('age').value;$('pic').src=(worn?'worn-':'relief-')+a+'.jpg';$('av').textContent=es(a/10);$('lk').textContent=D[a][0];$('mh').textContent=Math.round(100*D[a][1]/D[0][1])+' %';$('cap').textContent=txt(a);$('b0').setAttribute('aria-pressed',!worn);$('b1').setAttribute('aria-pressed',!!worn)}
+$('age').oninput=draw;$('b0').onclick=()=>{worn=0;draw()};$('b1').onclick=()=>{worn=1;draw()};draw();
+for(let k=0;k<11;k++)for(const c of['relief-','worn-'])new Image().src=c+k+'.jpg';
+const T=[['canyons','Canyons','Cuánto pesa el tamaño del río en la erosión.','todos los arroyos gastan casi igual: lomas suaves.','mandan los grandes ríos: gargantas hondas entre tierra que sigue alta.'],
+['rock','Rock','La dureza de la roca, por grandes regiones.','toda la roca es igual.','macizos viejos que resisten junto a llanuras gastadas.'],
+['layers','Layers','Capas duras y blandas apiladas, como en una tarta.','sin capas.','mesetas con bordes de acantilado.'],
+['sediment','Sediment','Cuánto de lo arrancado se posa por el camino, sobre todo donde el río se aplana.','todo acaba en el mar.','lagos rellenos, cañones tapados y llanuras lisas.'],
+['wander','Wander','La libertad del agua para elegir por dónde baja.','siempre la mayor pendiente: tramos más rectos.','más rodeos. Es el que menos se nota: el relieve ya decide casi todo.']];
+$('time').innerHTML=T.map(([k,n,q,l,h])=>`<article><h3>${n}</h3><p>${q}</p><div class="pair"><figure><img loading="lazy" src="${k}-0.jpg" width="362" height="362" alt="${n} a 0"><figcaption><b>0:</b> ${l}</figcaption></figure><figure><img loading="lazy" src="${k}-1.jpg" width="362" height="362" alt="${n} a 1"><figcaption><b>1:</b> ${h}</figcaption></figure></div></article>`).join('')+
+`<article><h3>Age</h3><p>Cuánto tiempo llevan trabajando los ríos. Es el único que se ve al moverlo; los demás se aplican al soltar.</p><p><b>0:</b> el relieve tal como lo hizo el ruido.</p><p><b>1:</b> valles hasta las cumbres, pocos lagos y montañas más bajas.</p><p>Por dentro es una sola tanda de 16 pasos de la que se guardan 9 momentos. Age elige uno y mezcla los vecinos, así los ríos no saltan al moverlo.</p><p class="w">En el PC, recalcular la tanda tarda unos 2,5 segundos; en el S22, 0,9.</p></article>`;
+$('lakes').innerHTML=[['Age 0',233],['Age 0,1',43],['Age 0,3',15],['Age 0,5',6],['Age 1',1],['Age 1, sin sedimento',52,'dry']].map(([t,n,c])=>`<div class="${c||''}"><b>${t}</b><span><i style="width:${n/233*85}%"></i>${n}</span></div>`).join('');
+const row=(id,R)=>$(id).innerHTML=R.map(r=>`<tr>${r.map((c,i)=>`<td${i?` data-l="${['','Modela','Bajo','Alto'][i]}"`:''}>${c}</td>`).join('')}</tr>`).join('');
+row('t1',[['Continent (C)','Dónde hay tierra y dónde mar, a gran escala. Su curva da la altura base.','fondo del mar','interior de un continente'],
+['Erosion (E)','Lo accidentado que puede ser cada sitio: multiplica a los picos. Ojo, no es la erosión del agua.','llano','montañoso'],
+['Peaks (PV)','Las cimas y los valles pequeños.','hondonadas','cumbres'],
+['Curvas','Cómo se convierte cada ruido en altura. Un tramo vertical en la curva hace un acantilado; uno plano, una llanura.','punto abajo: más hondo','punto arriba: más alto'],
+['Frequency','Cuántas formas caben en un ancho de vista (0,05 a 32).','continentes enormes','islas y cerros pequeños'],
+['Octaves','Capas de ruido sumadas, cada una más fina (1 a 6).','formas lisas','más detalle'],
+['Lacunarity','Cuánto más fina es cada capa (2 a 4).','detalle continuo','salto brusco al detalle fino'],
+['Gain','Cuánta fuerza tiene cada capa frente a la anterior (0 a 1).','suave','áspero']]);
+row('t2',[['Water %','La parte del mundo cubierta de agua; el nivel del mar se ajusta solo.','casi todo tierra','archipiélagos'],
+['Planet','Cierra el mundo de este a oeste. Ríos y erosión lo necesitan encendido.','apagado: franja abierta','encendido: 32 vistas de vuelta'],
+['Polar sea','Hunde la tierra del polo sur para abrir un océano a su alrededor.','0: no actúa','1: solo mar diez grados más allá de donde empieza'],
+['Polar sea from','La latitud sur donde empieza a hundirse (30° a 70°).','mar desde más al norte','solo cerca del polo'],
+['Evaporation','La parte de la lluvia que vuelve al aire antes de correr.','más agua: ríos y erosión por todas partes','ríos escasos y lagos que se secan en salares'],
+['Lake depth','Lo hondo que debe ser un hoyo para ser lago (0 a 0,1).','muchos lagos pequeños','solo los grandes'],
+['River from','El caudal mínimo para dibujar un río (100 a 10.000 m³/s). Solo cambia el dibujo.','muchos arroyos','solo los grandes ríos']]);
+}</script></body></html>

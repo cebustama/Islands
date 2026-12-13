@@ -117,10 +117,10 @@ abajo es **propuesta**, sin decidir. Fuentes y lectura de los artículos: `../..
 | H2g | Ríos que riegan su orilla (PL-16, punto 6) | Corredores verdes en el desierto, como el Nilo. Hoy ni los ríos ni los lagos cambian la humedad ni el bioma en NoiseLab: el valle es verde solo por ser más bajo y cálido. El paquete sí suma humedad, pero solo en la propia celda del río (`Stage_Biome2D`, `riverMoistureBonus`) | Sumar humedad cerca de ríos y lagos, también en la vista | Bajo |
 | H2h | Roca bajo el sedimento | Sedimento más blando que la roca (K_fs de Yuan 2019): los ríos vuelven a abrir sus llanuras | Un factor más en `Cut` | Bajo |
 | H2i | Agua repartida entre varios vecinos | Menos sesgo de la rejilla que con *Wander* solo, que se nota poco | Reparto con exponente 1,1 a 1,3 | Medio |
-| H2j | Velocidad | Tanda de ~2,5 s en el PC con sedimento; **S22 sin medir** | Recalcular las rutas cada k pasos, o la tanda en segundo plano | Medir antes |
+| H2j | Velocidad | Tanda de ~2,5 s en el PC con sedimento; S22: 0,9 s (2026-12-13) | Recalcular las rutas cada k pasos, o la tanda en segundo plano | Medir antes |
 | H2k | Calibrar | *Age* en años, K y sedimento en unidades reales | Comparar con cuencas reales | Medio |
 | H2l | Lagos cerrados | Hoy se gastan como si rebosaran | Usar el balance de H1b dentro de la tanda | Medio |
-| **H2m** | **La tierra que deja el río** (2026-12-13, preguntas de Claudio al ver el lago relleno) | El sedimento como suelo: llanos fértiles, lechos de lago, arcilla y grava | Ver abajo | Bajo a medio |
+| H2m ✔ (con H2g y H2h) | La tierra que deja el río (2026-12-13, preguntas de Claudio al ver el lago relleno) | El sedimento como suelo: llanos fértiles, lechos de lago, arcilla y grava | Ver abajo | Bajo a medio |
 
 **Orden que recomiendo (2026-12-13):** H2m con H2g y H2h → H2c → H2d → HZ; el plan completo, en §3b. La tierra va primero porque usa datos
 que ya existen y no mueve la costa. H4 (deltas) puede usar el sedimento que H2b entrega en cada desembocadura.
@@ -330,6 +330,9 @@ una con olas muy de lado forma flechas; Burst = C#; y el caso del Guadalquivir c
 | D-H2-7 ✔ 2026-12-12 | ¿Con qué relieve se miden el nivel del mar y los cortes? | Con el original. |
 | D-H2-8 ✔ 2026-12-13 | ¿La tierra que deja el río (H2m) antes que el nivel del mar (H2c)? | Sí. |
 | D-H2-9 ✔ 2026-12-13: humedad, por ahora | ¿La fertilidad como humedad del bioma o como campo propio? | Humedad en NoiseLab; separar «fértil» de «lluvioso» en un campo propio cuando sea necesario (motor, cultivos). |
+| D-H2-10 | H2c: ¿mares encerrados y nivel del mar en la misma sesión? | Primero los mares encerrados. |
+| D-H2-11 | H2c: ¿el mar cambia una vez o varias durante la tanda? | Una vez, al final. |
+| D-H2-12 | H2c: ¿los cortes siguen midiéndose con el nivel original? | Sí. |
 | D-H-2 | ¿Seguir el orden de §3b o el atajo del Guadalquivir (H2c → HZ → H4 → H5, y H2d y H3 después)? | Decidirlo al cerrar H2c. |
 | D-HZ-1 | ¿Zoom continuo o por niveles (×4, ×16)? | Por niveles: cada uno se guarda en caché. |
 | D-HZ-2 | ¿Qué mandos van en km y cuáles en celdas? | Tabla antes de programar HZa. |
