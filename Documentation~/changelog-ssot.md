@@ -9,6 +9,26 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab H2m — the land the river leaves (sample only)
+Date: 2026-12-13. No runtime code changed. PL-14. Includes H2g (watered banks) and H2h (soft sediment).
+
+**What.** New file `NoiseLab.Soil.cs`:
+- Picture *Sediment*: how thick the sediment is, also at the bottom of a canyon.
+- *Fertile* (fourth value of `rv=`, 0 = off): soil water near rivers (by flow), in open lakes and over thick sediment, added
+  to the moisture the biomes read. After the climate: the rain of the rivers and of the erosion never reads it, or more river
+  would give more rain. Closed lakes, their salt and the cold row of the biome table get nothing.
+- *Soft soil* (seventh value of `er=`, 0 = off), in `ErosionJob.Cut`: sediment is cut up to 8 times faster than the rock under it.
+
+**Decisions (Claudio).** D-H2-8: before H2c. D-H2-9: fertility is moisture for now; telling fertile from rainy land apart, in a
+field of its own, waits until it is needed (the engine, crops).
+
+**Evidence.** Dials at 0: 39 picture hashes and their codes as before. Three seeds, headless: managed = Burst, 0 of 9,437,184;
+worn = settled + sea to ~1e-8. Suite 415/415. At *Fertile* 1 the biome changes in 12.9 % of the land of the test view.
+**PASS (Claudio, 2026-12-13):** the look, in the editor; the S22 report (read over adb) shows Burst = C#, 0 differences, and
+erosion in **892 ms** (managed 1,691), the time H2b left unmeasured; *Run all tests* 5.7 s.
+**Known limits:** the green banks are one or two 39 km cells wide, more than real ones. Lakes hardly survive a long *Age*:
+233 at 0, 43 at 0.1, 1 at 1 (measured; see H2l in `Hydrology_Module_Design.md` §5b).
+
 ## NoiseLab H2b — sediment (sample only)
 Date: 2026-12-12 (code), 2026-12-13 (PASS). No runtime code changed. PL-14.
 

@@ -663,7 +663,9 @@ public partial class NoiseLab
             }
         }
         ErosionSliders(); // H2a
+        FertileSlider(); // H2m
         RiverSliders();
+        if (FertileOn) GUILayout.Label(SoilSummary());
         GUILayout.Label(ErosionSummary());
         GUILayout.Label(RiverSummary());
     }

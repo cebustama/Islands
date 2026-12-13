@@ -42,8 +42,8 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | --- | --- | --- | --- |
 | H1 | Ríos, lagos, salares | — | Hecho (2026-12-12) |
 | H2a, H2b | Erosión con edad, sedimento | H1 | Hecho (2026-12-13) |
-| H2m (+ H2g, H2h) | La tierra que deja el río | H2b | **Siguiente** |
-| H2c | Nivel del mar: la costa se mueve | H2b | Planificado |
+| H2m (+ H2g, H2h) | La tierra que deja el río | H2b | Hecho (2026-12-13); la parte d, pendiente |
+| H2c | Nivel del mar: la costa se mueve | H2b | **Siguiente** |
 | H2d | Levantamiento con las placas | H2c mejor antes | Planificado |
 | **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | **En el plan** |
 | H3 | Meandros | HZ | Planificado |
@@ -125,7 +125,25 @@ abajo es **propuesta**, sin decidir. Fuentes y lectura de los artículos: `../..
 **Orden que recomiendo (2026-12-13):** H2m con H2g y H2h → H2c → H2d → HZ; el plan completo, en §3b. La tierra va primero porque usa datos
 que ya existen y no mueve la costa. H4 (deltas) puede usar el sedimento que H2b entrega en cada desembocadura.
 
-### H2m — La tierra que deja el río (propuesta)
+### Lagos que duran (pregunta de Claudio, 2026-12-13)
+
+Medido en la semilla 88775, lagos de al menos 0,03 de hondo: 233 con *Age* 0; 43 con 0,1; 15 con 0,3; 1 con 1. Sin sedimento y
+*Age* 1 quedan 52 (4 abiertos, 48 cerrados, 44 de ellos secos). O sea, dos causas: el río corta la salida de los lagos abiertos
+y el sedimento rellena los demás. Ningún proceso del modelo **crea** cuencas nuevas. Propuesto, sin decidir:
+
+| Vía | Qué da | Dónde |
+| --- | --- | --- |
+| Mares interiores: el agua bajo el nivel del mar sin conexión con el océano (hoy se trata como océano, con corrientes) | Lago salado con balance propio, como el Caspio | Con H2c, que ya recalcula la costa |
+| Terreno que sube o se hunde mientras se erosiona | Lagos que duran porque la cuenca se renueva (Baikal, Tanganica) | H2d |
+| H2l: balance de los lagos cerrados dentro de la tanda | Que un lago que no rebosa no corte su salida | Junto con H2d |
+
+### H2m — La tierra que deja el río
+
+**Estado (2026-12-13): partes a, b y c hechas, con PASS de Claudio.** Código: `NoiseLab.Soil.cs` (a y b) y `Cut` en
+`NoiseLab.Erosion.cs` (c). Color *Sediment*; mandos *Fertile* (cuarto valor de `rv=`) y *Soft soil* (séptimo de `er=`),
+los dos a 0 por defecto. La humedad añadida solo la leen los biomas, nunca la lluvia de los ríos ni de la erosión; los lagos
+cerrados y su sal no riegan; la tierra fría no cambia (más humedad sería nieve). Las partes d siguen pendientes.
+Lo que sigue es la propuesta original.
 
 Hoy el sedimento solo cambia la **altura** y borra el relieve fino donde es grueso (`BuryDepth`). El bioma no sabe que
 el suelo es distinto. Y *Worn* compara con la altura original: el sedimento del fondo de un cañón no se ve en verde.
@@ -151,8 +169,9 @@ marisma: mar alto → llanos de marea → laguna tras una flecha de arena → ma
 (H2c), sedimento en la desembocadura (H4) y arena arrastrada a lo largo de la costa (H5). Toda la
 marisma cabe en una celda de 39 km: pide el zoom (HZ). Fuentes y fechas: `../../research/2026-12-capturas.md`.
 
-**Decisiones abiertas:** D-H2-8, ¿H2m antes que H2c? (recomiendo sí). D-H2-9, ¿la fertilidad entra como humedad del bioma o
-como campo propio? (recomiendo humedad en NoiseLab: se ve enseguida; el campo propio, al pasar al motor).
+**Decisiones (Claudio, 2026-12-13):** D-H2-8, H2m va antes que H2c. D-H2-9, la fertilidad entra como **humedad del bioma** en
+NoiseLab. **Pendiente a propósito:** separar «suelo fértil» de «lluvioso» en un campo propio cuando haga falta (al pasar al
+motor, o antes si el juego lo pide para cultivos o arcilla). El dato ya está aparte (`soilWater`): solo se suma al final.
 
 ## 5c. HZ — Zoom: acercarse a una región (propuesta, 2026-12-13)
 
@@ -309,8 +328,8 @@ una con olas muy de lado forma flechas; Burst = C#; y el caso del Guadalquivir c
 | D-H2-5 ✔ 2026-12-12 | ¿Erosión en la rejilla de 39 km de H1 o en una más fina? | La de H1; la vista multiplica por la proporción que queda y suma el sedimento. |
 | D-H2-6 ✔ 2026-12-12 | ¿La costa se queda fija al erosionar? | Sí en la primera versión; se reabre en H2c. |
 | D-H2-7 ✔ 2026-12-12 | ¿Con qué relieve se miden el nivel del mar y los cortes? | Con el original. |
-| D-H2-8 | ¿La tierra que deja el río (H2m) antes que el nivel del mar (H2c)? | Sí. |
-| D-H2-9 | ¿La fertilidad como humedad del bioma o como campo propio? | Humedad en NoiseLab; campo propio al pasar al motor. |
+| D-H2-8 ✔ 2026-12-13 | ¿La tierra que deja el río (H2m) antes que el nivel del mar (H2c)? | Sí. |
+| D-H2-9 ✔ 2026-12-13: humedad, por ahora | ¿La fertilidad como humedad del bioma o como campo propio? | Humedad en NoiseLab; separar «fértil» de «lluvioso» en un campo propio cuando sea necesario (motor, cultivos). |
 | D-H-2 | ¿Seguir el orden de §3b o el atajo del Guadalquivir (H2c → HZ → H4 → H5, y H2d y H3 después)? | Decidirlo al cerrar H2c. |
 | D-HZ-1 | ¿Zoom continuo o por niveles (×4, ×16)? | Por niveles: cada uno se guarda en caché. |
 | D-HZ-2 | ¿Qué mandos van en km y cuáles en celdas? | Tabla antes de programar HZa. |
