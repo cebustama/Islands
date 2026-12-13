@@ -9,8 +9,10 @@ using UnityEngine;
 //   can overflow (fresh, with a river out), shrink under the sea level (as the Caspian) or dry out.
 // - Their rain is that of their shore, the mean of the body. The climate gives the most rain over any water
 //   (the air there is full), and with it almost none of them would ever shrink.
-// - What does not change: the ocean and its currents, the climate (an inland sea still moistens the
-//   air) and the erosion, which still ends at the sea level there. So their way out is not cut (D-H2-14).
+// - What does not change: the ocean and its currents, and the climate (an inland sea still moistens the air).
+// - Those that overflow cut their way out during the erosion (D-H2-14), so with Age they come down toward the
+//   sea level; not under it, so they never drain. Which ones overflow is settled once, on the uneroded
+//   relief (InlandOverflow). The rest are, for the erosion, where the rivers end, as the ocean.
 // - On the maps, after the climate, the points of an inland sea are raised to just above the sea level,
 //   so that all that asks "is this sea?" says no. Their real depth is kept apart (viewBed, bigBed) for
 //   the level of the water. Price: a dry bed has no relief.
@@ -74,6 +76,33 @@ public partial class NoiseLab
         lakeRainKey = climateKey;
     }
 
+    // For the erosion: what each cell of the inland seas that overflow adds to the water on its way out (rain less
+    // what open water evaporates; it can be negative). NaN = any other cell. null = there are none.
+    float[] InlandOverflow()
+    {
+        if (!InlandOn) return null;
+        // The lakes of the uneroded planet, without touching what the maps are using.
+        var keep = (riverHeight, riverTemp, riverRain, lakeRain, lakeRainKey, seaBody, seaCells, seaRain, seaBodyKey);
+        riverHeight = baseHeight;
+        riverTemp = baseTemp;
+        riverRain = baseRain;
+        EnsureInland(baseHeightKey, baseClimateKey);
+        float[] loss = LakeLoss(), spare = null;
+        var net = ComputeRivers(RiverRunoff(), loss, true, useBurst);
+        for (int i = 0; i < seaBody.Length; i++)
+        {
+            if (seaBody[i] <= 0 || net.closed[net.lake[i]]) continue;
+            if (spare == null)
+            {
+                spare = new float[seaBody.Length];
+                for (int k = 0; k < spare.Length; k++) spare[k] = float.NaN;
+            }
+            spare[i] = -loss[i];
+        }
+        (riverHeight, riverTemp, riverRain, lakeRain, lakeRainKey, seaBody, seaCells, seaRain, seaBodyKey) = keep;
+        return spare;
+    }
+
     // Bodies of water, joined by any of the eight neighbours (as the water runs).
     void LabelSeas()
     {
@@ -122,7 +151,8 @@ public partial class NoiseLab
     }
 
     // The inland sea a point under the sea level belongs to, 0 = none: that of the nearest sea cell
-    // of the four around it. With none near (a bay the coarse grid does not see), the lake that covers them.
+    // of the four around it. With none near (a bay the coarse grid does not see), the lake that covers them,
+    // or the nearest sea cell a little farther.
     int InlandAt(float x, float y)
     {
         float gx = (x - PlanetPeriod * Mathf.Floor(x / PlanetPeriod)) * RiverPerView - 0.5f;
@@ -140,7 +170,17 @@ public partial class NoiseLab
             float dx = gx - cx, dy = gy - cy, far = dx * dx + dy * dy;
             if (far < nearest) { nearest = far; found = seaBody[c]; }
         }
-        return found >= 0 ? found : flooded;
+        if (found >= 0) return found;
+        if (flooded > 0) return flooded;
+        // A thin bay a little farther from its sea: the nearest sea cell within two more cells.
+        for (int cy = Mathf.Max(0, y0 - 2); cy <= Mathf.Min(RiverH - 1, y0 + 3); cy++)
+            for (int cx = x0 - 2; cx <= x0 + 3; cx++)
+            {
+                int c = cy * RiverW + (cx + RiverW) % RiverW;
+                float dx = gx - cx, dy = gy - cy, far = dx * dx + dy * dy;
+                if (seaBody[c] >= 0 && far < nearest) { nearest = far; found = seaBody[c]; }
+            }
+        return Mathf.Max(0, found);
     }
 
     // Raises the points of the inland seas in a w-wide grid whose first one is (x, y), and says
@@ -227,7 +267,7 @@ public partial class NoiseLab
     void InlandToggle()
     {
         inlandSeas = GUILayout.Toggle(inlandSeas, new GUIContent(" Inland seas",
-            "Water under the sea level that never reaches the ocean is a lake, with what comes in against what evaporates. Cool and rainy: it overflows and floods the land around it. Raise Evaporation and it turns salt and shrinks, also under the sea level, until only its bed is left. Off = it is sea, with currents."), GUILayout.Height(30f));
+            "Water under the sea level that never reaches the ocean is a lake, with what comes in against what evaporates. Cool and rainy: it overflows, floods the land around it and, with Age, cuts its way out and comes down. Raise Evaporation and it turns salt and shrinks, also under the sea level, until only its bed is left. Off = it is sea, with currents."), GUILayout.Height(30f));
         if (InlandOn) GUILayout.Label(InlandSummary());
     }
 

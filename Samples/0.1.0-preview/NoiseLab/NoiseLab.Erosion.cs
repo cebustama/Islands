@@ -81,7 +81,7 @@ public partial class NoiseLab
     string BaseClimateKey() => $"{HeightKey()}|{F(threshold)}|{ClimateKey(false)}|{islandRule}";
 
     // What the eroded heights depend on besides HeightKey; "" when there is no erosion.
-    string ErosionKey() => ErosionOn ? $"|er{ErosionCode()}|{F(evaporation)}|{BaseClimateKey()}" : "";
+    string ErosionKey() => ErosionOn ? $"|er{ErosionCode()}|{F(evaporation)}|{BaseClimateKey()}" + (InlandOn ? "|is1" : "") : "";
 
     // The uneroded planet: heights and climate on the coarse grid.
     void EnsureBase()
@@ -107,7 +107,7 @@ public partial class NoiseLab
     void EnsureErosion()
     {
         EnsureBase();
-        string runKey = $"{baseClimateKey}|{F(evaporation)}|{F(erosionWander)}|{F(erosionCanyons)}|{F(erosionRock)}|{F(erosionLayers)}|{F(erosionSediment)}|{F(erosionSoft)}";
+        string runKey = $"{baseClimateKey}|{F(evaporation)}|{F(erosionWander)}|{F(erosionCanyons)}|{F(erosionRock)}|{F(erosionLayers)}|{F(erosionSediment)}|{F(erosionSoft)}" + (InlandOn ? "|is1" : ""); // H2c: the inland seas that overflow cut their way out
         if (erosionFrames == null || erosionRunKey != runKey)
         {
             erosionFrames = Erode(useBurst, out sedimentFrames);
@@ -157,7 +157,17 @@ public partial class NoiseLab
             height[i] = baseHeight[i] - threshold;
             landCount++;
         }
-        var rain = new NativeArray<float>(Runoff(baseHeight, baseTemp, baseRain), Allocator.TempJob);
+        float[] water = Runoff(baseHeight, baseTemp, baseRain);
+        float[] spare = InlandOverflow();
+        if (spare != null)
+            for (int i = 0; i < cells; i++)
+            {
+                if (float.IsNaN(spare[i])) continue;
+                land[i] = ErosionJob.Basin; // its height stays 0, as the ocean's
+                water[i] = spare[i];
+                landCount++;
+            }
+        var rain = new NativeArray<float>(water, Allocator.TempJob);
         var filled = new NativeArray<float>(cells, Allocator.TempJob);
         var flow = new NativeArray<float>(cells, Allocator.TempJob);
         var dir = new NativeArray<int>(cells, Allocator.TempJob);
@@ -484,6 +494,10 @@ struct ErosionJob : IJob
     public float looser;                                 // H2h: how many times faster the sediment is cut than the rock; 1 = the same
     public uint salt;
 
+    // H2c: land = Basin is the bed of an inland sea that overflows. The water crosses it, as any lake, so
+    // its way out is cut; but its height stays 0 and what the rivers bring to it is gone, as in the ocean.
+    public const byte Basin = 2;
+
     const double MinDrop = 1e-4; // per cell
     const double BedsPerUnit = 7.0; // pairs of beds in one unit of height (the land spans about 0.9)
 
@@ -569,6 +583,7 @@ struct ErosionJob : IJob
         for (int j = landCount - 1; j >= 0; j--)
         {
             int i = order[j], d = dir[i];
+            if (land[i] == Basin) { sea += carried[i]; continue; }
             int k = d < 0 ? -1 : RiverFlowJob.Neighbour(i % w, i / w, d, w, h, true);
             double load = carried[i], room = 0.0;
             if (level[i] >= 0f) room = math.min(load * trap, math.max(0.0, (double)level[i] - height[i]));
@@ -597,19 +612,19 @@ struct ErosionJob : IJob
             {
                 int i = y * w + x;
                 double loose = (double)height[i] - bed[i];
-                if (land[i] == 0 || loose <= 0.0) continue;
+                if (land[i] != 1 || loose <= 0.0) continue;
                 double wants = 0.0;
                 for (int d = 0; d < 8; d++)
                 {
                     int k = RiverFlowJob.Neighbour(x, y, d, w, h, true);
-                    if (k >= 0 && land[k] != 0 && height[k] < height[i]) wants += Share * ((double)height[i] - height[k]);
+                    if (k >= 0 && land[k] == 1 && height[k] < height[i]) wants += Share * ((double)height[i] - height[k]);
                 }
                 if (wants <= 0.0) continue;
                 double part = math.min(1.0, loose / wants);
                 for (int d = 0; d < 8; d++)
                 {
                     int k = RiverFlowJob.Neighbour(x, y, d, w, h, true);
-                    if (k >= 0 && land[k] != 0 && height[k] < height[i]) carried[k] += part * Share * ((double)height[i] - height[k]);
+                    if (k >= 0 && land[k] == 1 && height[k] < height[i]) carried[k] += part * Share * ((double)height[i] - height[k]);
                 }
                 carried[i] -= part * wants;
             }
@@ -624,13 +639,13 @@ struct ErosionJob : IJob
         for (int j = 0; j < landCount; j++)
         {
             int i = order[j], d = dir[i];
-            if (d < 0 || next[i] != 0f) continue; // under a lake nothing is cut; its way out is, and the lake drains
+            if (d < 0 || next[i] != 0f || land[i] == Basin) continue; // under a lake nothing is cut; its way out is, and the lake drains
             int k = RiverFlowJob.Neighbour(i % w, i / w, d, w, h, true);
             float down = k < 0 || land[k] == 0 ? 0f : next[k] != 0f ? filled[k] : height[k]; // a lake: its surface
             float here = height[i];
             if (down >= here) continue;
             double far = (d & 1) == 0 ? 1.0 : 1.4142135623730951;
-            double f = time * (double)soft[i] * Water(flow[i] * (double)flowScale) / far;
+            double f = time * (double)soft[i] * Water(math.max(0.0, flow[i] * (double)flowScale)) / far;
             if (layers > 0f) f *= Bed(here + 0.12 * rock[i]);
             if (looser > 1f && here > bed[i])
             {
@@ -670,7 +685,7 @@ struct ErosionJob : IJob
             {
                 int i = y * w + x;
                 next[i] = height[i];
-                if (land[i] == 0) continue;
+                if (land[i] != 1) continue;
                 double sum = 0.0, weight = 0.0;
                 for (int d = 0; d < 8; d++)
                 {
