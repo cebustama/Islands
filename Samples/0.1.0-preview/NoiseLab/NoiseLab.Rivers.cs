@@ -84,7 +84,7 @@ public partial class NoiseLab
         for (int k = 0; k < viewCount; k++)
         {
             Show s = Effective(k);
-            if (s == Show.Rivers || s == Show.Flow) return true;
+            if (s >= Show.Rivers) return true;
             map |= s == Show.Map;
         }
         if (map) foreach (var o in overlays) if (o.layer == OvRivers && o.on && o.opacity > 0f) return true;
@@ -685,6 +685,7 @@ public partial class NoiseLab
                 overlays.Add(new Overlay { layer = OvRivers, opacity = 1f });
             }
         }
+        if (erosionAge == 0f) GUILayout.Label("The rivers have not worn the land yet: Age is 0 (Map > Time).");
         ErosionSliders(); // H2a
         FertileSlider(); // H2m
         RiverSliders();

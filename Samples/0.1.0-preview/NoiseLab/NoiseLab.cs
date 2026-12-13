@@ -274,9 +274,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     void Start()
     {
         Application.targetFrameRate = 60;
-        // v6 UI: this device's default map (Code > Set as default) over the scene's values.
-        string start = PlayerPrefs.GetString(DefaultKey, "");
-        if (start.Length > 0 && ApplyCode(start) != null) PlayerPrefs.DeleteKey(DefaultKey); // unreadable: forget it
+        OpenFirstMap(); // this device's default, or the test map of this version (NoiseLab.TestMap)
         var cam = Camera.main;
         if (cam != null)
         {
@@ -3187,10 +3185,21 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     GUIStyle centredLabel;
     GUIStyle CentredLabel() => centredLabel ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
 
+    // The layer of the view that shows the same as a colour of the pictures; −1 = none.
+    static Show LayerOf(BigColour c) => c switch
+    {
+        BigColour.Speed => Show.Currents,
+        BigColour.SeaTemp => Show.SeaTemp,
+        BigColour.Biomes => Show.Map,
+        BigColour.Plates => Show.Plates,
+        >= BigColour.Rivers => Show.Rivers + (c - BigColour.Rivers), // the same order in both
+        _ => (Show)(-1)
+    };
+
     // Map > View: the pictures from higher up. They were in Climate > Ocean, where they began.
     void ViewTab()
     {
-        GUILayout.Label("The world from higher up, full screen, with its own scale and colour arrows:");
+        GUILayout.Label("The world from higher up, full screen. The colour also changes the selected panel:");
         int chosen = 1;
         GUILayout.BeginHorizontal(GUILayout.Height(30f));
         foreach (int scale in Scales)
@@ -3198,8 +3207,13 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                 GUILayout.Button($"Open ×{scale}", GUILayout.Width(100f), GUILayout.Height(30f))) chosen = scale;
         GUILayout.EndHorizontal();
         GUILayout.BeginHorizontal(GUILayout.Height(30f));
+        BigColour before = bigColour;
         BigColourButton();
         GUILayout.EndHorizontal();
+        // The view follows, where it has the same layer.
+        Show same = LayerOf(bigColour);
+        if (bigColour != before && same >= 0) panelShow[selectedPanel] = same;
+        if (same < 0) GUILayout.Label($"{BigColourNames[(int)bigColour]} is only in the pictures: the view stays as it was.");
         if (!planet) GUILayout.Label("×32, Plates, Landmasses, Rivers, River flow and Basins need Planet (Climate > Ocean).");
         else if (!RiversAvailable) GUILayout.Label("Rivers, River flow and Basins need Biomes (Climate).");
         if (chosen > 1) MakeBigPicture(chosen);
@@ -3675,7 +3689,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         // The colour and the scale only redraw the picture; a slider also leaves the view behind.
         if (GUI.changed && !close) bigDirty = true;
         GUI.changed = false;
-        if (RiversAvailable) ErosionSliders(); // H2a: every picture shows the relief
+        if (RiversAvailable) { AgeSlider(); ErosionSliders(); } // H2a: every picture shows the relief
         if (RiversAvailable && BigLand) FertileSlider(); // H2m: only the biomes read it
         if (BigWater) RiverSliders(); // H1: what the picture shows goes first
         if (BigLand || BigWater) RainSliders(); // PL-16: tune the belts on the whole planet
@@ -4201,9 +4215,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     // What the image shows. Map: bands or biomes. The rest: one field on its own.
     // v6: WindFlow goes last; it is a panel layer only (the overlay list maps its entries to
     // Show by index + 1 up to WindAir, and Contours after that).
-    enum Show { Map, Height, Temperature, Moisture, Continent, Erosion, Peaks, WindAir, WindFlow, Currents, SeaTemp, Plates, Rivers, Flow, Basins }
-    static readonly string[] ShowNames = { "Map", "Height", "Temperature", "Moisture", "Continent (raw)", "Erosion (raw)", "Peaks (raw)", "Wind air", "Wind flow", "Currents", "Sea temp", "Plates", "Rivers", "River flow", "Basins" };
-    static readonly string[] ShowCodes = { "map", "height", "temperature", "moisture", "continent", "erosion", "peaks", "wind", "flow", "currents", "seatemp", "plates", "rivers", "riverflow", "basins" };
+    enum Show { Map, Height, Temperature, Moisture, Continent, Erosion, Peaks, WindAir, WindFlow, Currents, SeaTemp, Plates, Rivers, Flow, Basins, Relief, Worn, Sediment }
+    static readonly string[] ShowNames = { "Map", "Height", "Temperature", "Moisture", "Continent (raw)", "Erosion (raw)", "Peaks (raw)", "Wind air", "Wind flow", "Currents", "Sea temp", "Plates", "Rivers", "River flow", "Basins", "Relief", "Worn", "Sediment" };
+    static readonly string[] ShowCodes = { "map", "height", "temperature", "moisture", "continent", "erosion", "peaks", "wind", "flow", "currents", "seatemp", "plates", "rivers", "riverflow", "basins", "relief", "worn", "sediment" };
 
     // v4: number of panels (1, 2 or 4) and the layer each one shows. A choice that is not
     // available (Temperature with Bands) is kept, and the panel shows the map meanwhile.
@@ -4224,7 +4238,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         Show.WindFlow => FlowOn,
         Show.Currents or Show.SeaTemp => colouring == Colouring.Biomes && ocean,
         Show.Plates => planet, // v7 (step 2)
-        Show.Rivers or Show.Flow or Show.Basins => RiversAvailable, // H1a, H1b
+        >= Show.Rivers => RiversAvailable, // H1a, H1b; the relief
         _ => true
     };
 
@@ -4295,6 +4309,11 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             }
             return;
         }
+        if (show >= Show.Relief)
+        {
+            ViewRelief(pixels, n, show);
+            return;
+        }
         var bands = Bands;
         bool biomes = colouring == Colouring.Biomes;
 
@@ -4336,7 +4355,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         Show.WindAir => Color32.Lerp(Dry, Wet, windAir[i]),
         Show.WindFlow => FlowColour(i),
         Show.Currents => CurrentColour(i),
-        Show.Plates or Show.Flow or Show.Basins => default, // v7: painted whole (PlatePixels); H1: FlowMapColour, BasinColour
+        Show.Plates or Show.Flow or Show.Basins or >= Show.Relief => default, // v7: painted whole (PlatePixels); H1: FlowMapColour, BasinColour; ViewRelief
         Show.Rivers => RiverColour(i),
         Show.SeaTemp => default, // painted whole, with its isotherms, after the loop
         _ => Gray(viewField[FCont + (s - Show.Continent)][i])
@@ -5012,6 +5031,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         "Water level, band shares and palette.",
         "The split view (1, 1×2, 2×2), the layer of each panel and the overlays.",
         "The world from higher up: ×4, ×16 and the whole planet (×32), and what they show.",
+        "The age of the world: from the young relief to the one the rivers have worn.",
     };
     static readonly string[] ViewTips =
     {
@@ -5566,7 +5586,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     }
 
     // v4: two sub-tabs, so the overlay list fits on a phone.
-    static readonly string[] MapTabLabels = { "Bands", "Layers", "View" };
+    static readonly string[] MapTabLabels = { "Bands", "Layers", "View", "Time" };
     int mapTab;
 
     void MapPage()
@@ -5575,7 +5595,21 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         Row(3);
         if (mapTab == 0) BandsTab();
         else if (mapTab == 1) LayersTab();
-        else ViewTab();
+        else if (mapTab == 2) ViewTab();
+        else TimeTab();
+    }
+
+    // The age of the world, apart from the rivers: they are the first thing that ages with it.
+    void TimeTab()
+    {
+        if (!RiversAvailable)
+        {
+            GUILayout.Label("Age needs Planet (Climate > Ocean) and Biomes (Climate).");
+            return;
+        }
+        AgeSlider();
+        GUILayout.Label("How the land wears down is in Climate > Rivers.");
+        GUILayout.Label(ErosionSummary());
     }
 
     void BandsTab()
@@ -5862,24 +5896,26 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         }
         GUILayout.EndHorizontal();
 
-        // v6 UI: the map the app opens with on this device (PlayerPrefs). Without one, the
-        // values of the NoiseLab component in the scene (the Inspector) are the default.
+        // The map the app opens with on this device (see NoiseLab.TestMap).
         bool hasDefault = PlayerPrefs.HasKey(DefaultKey);
         GUILayout.BeginHorizontal();
-        if (GUILayout.Button(new GUIContent("Set as default", "Open the app with the current map on this device (its whole code: noises, curves, climate, wind, panels)."), GUILayout.Height(40f)))
+        if (GUILayout.Button(new GUIContent("Set as default", "Open the app with the current map on this device (its whole code: noises, curves, climate, wind, panels), until a new version brings another test map."), GUILayout.Height(40f)))
         {
-            PlayerPrefs.SetString(DefaultKey, BuildCode());
-            PlayerPrefs.Save();
+            SetDefault();
             codeStatus = "This map is now the default on this device.";
         }
         GUI.enabled = hasDefault;
-        if (GUILayout.Button(new GUIContent("Clear default", "Open the app with the scene's values again."), GUILayout.Height(40f)))
+        if (GUILayout.Button(new GUIContent("Clear default", "Open the app with the test map again."), GUILayout.Height(40f)))
         {
-            PlayerPrefs.DeleteKey(DefaultKey);
-            PlayerPrefs.Save();
-            codeStatus = "Default cleared: the app opens with the scene's values.";
+            ClearDefault();
+            codeStatus = "Default cleared: the app opens with the test map.";
         }
         GUI.enabled = true;
+        if (GUILayout.Button(new GUIContent("Test map", "Open the map this version is tested with: " + TestName + "."), GUILayout.Height(40f)))
+        {
+            OpenTestMap();
+            GUIUtility.keyboardControl = 0;
+        }
         GUILayout.EndHorizontal();
         GUILayout.Label(codeStatus);
         SavedCodes();
@@ -5888,7 +5924,6 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     // v6 UI: codes saved on this device (PlayerPrefs: the editor and the S22 each keep their
     // own list). One line per entry, "name<TAB>code"; codes never hold tabs or new lines.
     const string SavedKey = "NoiseLab.savedCodes";
-    const string DefaultKey = "NoiseLab.defaultCode";
     readonly System.Collections.Generic.List<(string name, string code)> saved = new();
     bool savedRead;
     string saveName = "";

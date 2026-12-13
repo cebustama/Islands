@@ -275,6 +275,7 @@ public partial class NoiseLab
     // The view and its climate margins, after Sample and once the sea level is known.
     void ErodeView()
     {
+        viewRaw = ErosionOn ? (float[])values.Clone() : null;
         if (!ErosionOn) return;
         EnsureErosion();
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -294,10 +295,15 @@ public partial class NoiseLab
     readonly float[] erosionWaiting = new float[6];
     bool erosionHeld;
 
-    void ErosionSliders()
+    // Not with the others: it is the time of the whole map, not a setting of the rivers.
+    void AgeSlider()
     {
         erosionAge = R2(Slider("Age", erosionAge, 0f, 1f, "0.00",
             "How long the rivers have been wearing the land. 0 = young: the relief as the noise made it. Higher: valleys open from the coast inland, lakes find a way out and the mountains come down. The coast does not move."));
+    }
+
+    void ErosionSliders()
+    {
         GUI.enabled = erosionAge > 0f;
         if (!erosionHeld)
         {
@@ -344,7 +350,8 @@ public partial class NoiseLab
     // climate to another, so most of what the erosion does is not in their colours.
     // ---------------------------------------------------------------------------------
 
-    float[] bigRaw; // the heights of the big picture before the erosion (null = none)
+    float[] bigRaw;  // the heights of the big picture before the erosion (null = none)
+    float[] viewRaw; // and those of the view
 
     static readonly Color32[] ReliefRamp = { Hex("5F8F5B"), Hex("A9B878"), Hex("DCCB93"), Hex("B58B5E"), Hex("8A6A5A"), Hex("F2F0EE") };
     static readonly Color32 LaidHalf = Hex("7FB8A4"), LaidMost = Hex("1D4E6B");
@@ -369,14 +376,32 @@ public partial class NoiseLab
         BigRivers(pixels, n, rows, heights);
     }
 
+    // The same three pictures (Relief, Worn, Sediment) in the view.
+    void ViewRelief(Color32[] pixels, int n, Show show)
+    {
+        float step = 1f / n;
+        bool laid = show == Show.Sediment && ErosionOn && erosionSediment > 0f;
+        var thick = laid ? ReadPlanet(sedimentAt, n, n, offset.x + 0.5f * step, offset.y + 0.5f * step, step, useBurst) : null;
+        for (int i = 0; i < pixels.Length; i++)
+            pixels[i] = values[i] < threshold ? PlainSea
+                      : show == Show.Relief ? Ramp(ReliefRamp, (values[i] - threshold) / 0.9f)
+                      : show == Show.Sediment ? SedimentColour(thick == null ? 0f : thick[i])
+                      : WornColour(viewRaw == null || (viewInlandWater != null && viewInlandWater[i] > 0) ? 0f : viewRaw[i] - values[i]);
+        ShadeHeights(pixels, n, n, values, 1f, 1);
+        for (int i = 0; i < pixels.Length; i++)
+            if (values[i] >= threshold) pixels[i] = WithWater(pixels[i], riverWater[i], riverCover[i]);
+    }
+
     static Color32 WornColour(float lost) => lost >= 0f ? Ramp3(WornNone, WornHalf, WornMost, Mathf.Clamp01(lost / 0.4f))
                                                         : Ramp3(WornNone, LaidHalf, LaidMost, Mathf.Clamp01(-lost / 0.2f));
 
     // The shading of the view (Shade), for a picture. From far away slopes are gentler, so
     // they are drawn steeper.
-    void BigShade(Color32[] pixels, int n, int rows, float[] heights, float strength)
+    void BigShade(Color32[] pixels, int n, int rows, float[] heights, float strength) => ShadeHeights(pixels, n, rows, heights, strength, bigScale);
+
+    void ShadeHeights(Color32[] pixels, int n, int rows, float[] heights, float strength, int scale)
     {
-        float k = strength * 0.05f * n / bigScale * 0.5f * Mathf.Sqrt(bigScale);
+        float k = strength * 0.05f * n / scale * 0.5f * Mathf.Sqrt(scale);
         float3 light = math.normalize(new float3(-1f, 1f, 1.2f));
         for (int i = 0; i < pixels.Length; i++)
         {

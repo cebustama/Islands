@@ -123,11 +123,12 @@ public partial class NoiseLab
         var thick = laid ? ReadPlanet(sedimentAt, n, rows, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step, useBurst) : null;
         for (int i = 0; i < pixels.Length; i++)
             pixels[i] = heights[i] < threshold ? PlainSea
-                      : thick == null ? WornNone
-                      : Ramp3(WornNone, SedimentSome, SedimentFull, Mathf.Sqrt(Mathf.Clamp01(thick[i] / SedimentMost))); // √: the thin sheets show too
+                      : SedimentColour(thick == null ? 0f : thick[i]);
         BigShade(pixels, n, rows, heights, 1f);
         BigRivers(pixels, n, rows, heights);
     }
+
+    static Color32 SedimentColour(float thick) => Ramp3(WornNone, SedimentSome, SedimentFull, Mathf.Sqrt(Mathf.Clamp01(thick / SedimentMost))); // √: the thin sheets show too
 
     void FertileSlider()
     {
