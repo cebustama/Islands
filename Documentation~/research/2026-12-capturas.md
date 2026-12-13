@@ -2,6 +2,32 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-13 · The sea used to reach Seville: how the Guadalquivir filled its bay
+- **Type and origin:** article, M. del M. Castro García, «The LiguSTAR Project: Archaeological Survey Techniques as Applied to the Study of Roman Settlement on the Riverbanks of the Lacus Ligustinus», *Theoretical Roman Archaeology Journal* 3(1), 2020, https://traj.openlibhums.org/article/id/4023/ (DOI 10.16995/traj.418). **Only the abstract was read:** the journal's site blocks automated readers. With it, a four-panel map (image kept out of the repo, in `_bandeja/capturas/2026-12-13-guadalquivir/`). It is the same map as figure 4 of Borja Barrera et al. (2018), with Montelirio added; the dates below are that figure's.
+- **What Claudio said:** «Me encantó este paper, muy interesante, no sabía que había cambiado tanto el Guadalquivir.» «actualmente los ríos y lagos no afectan la humedad y los biomas?»
+- **One-pager:** «El mar llegaba a Sevilla», https://claude.ai/artifact/25pSU6J2HrTfLs8cqrD4yU (source: [`2026-12-13_guadalquivir_one-pager.html`](2026-12-13_guadalquivir_one-pager.html)).
+- **In plain words:**
+  - About 6,500 years ago the sea was at its highest and filled the whole bay, up to Seville.
+  - 3,300–2,800 years ago: tidal flats grow inside and a sand spit appears at the mouth.
+  - 2,390–1,600 years ago (Turdetani to Romans): marsh almost everywhere, a lagoon left by the sea, the *Lacus Ligustinus*.
+  - Last centuries: the spit closes and the whole bay is marsh, about 140,000 ha.
+  - The article itself is about finding Roman farms on the old shore, not about how the bay filled.
+- **Field contrast** (as of 2026-12-13):
+
+  | Claim | Status | What is known | Source |
+  | --- | --- | --- | --- |
+  | A great bay about 6,500 years ago, filled since | ✅ | Agreed by the sources read; mostly river sediment, plus tides, sheltered by the spits | [Borja 2018](https://doi.org/10.21701/bolgeomin.129.1.015); [Guerra 2020](https://doi.org/10.3989/egeol.43851.585); [Rodríguez-Ramírez 2019](https://digital.csic.es/handle/10261/214053) |
+  | The exact shorelines of each stage | ⚖️ | The authors call it a «tentative» reconstruction | Borja 2018, fig. 4 |
+  | A lagoon open to the sea in Roman times | ✅ | Seen in the microfossils of a core in Doñana | Guerra 2020 |
+  | «Lacus Ligustinus» was its name | ⚖️ | A 2012 study: carried over from the Gulf of Lion, not the name the Greeks or Romans gave this place (abstract only) | [Spal 21, 2012](https://doi.org/10.12795/spal.2012.i21.03) |
+
+  **New:** without its dike, sea level rise would flood the Doñana marsh with brackish water at spring tides by the end of the century ([EBD-CSIC, 2024](https://www.ebd.csic.es/divulgacion/noticias/la-marisma-de-donana-se-inundara-con-agua-salobre-finales-de-siglo-como), news item).
+- **Answer, checked in the code (2026-12-13):** in NoiseLab, rivers and lakes do **not** change moisture or biomes; they read the climate and are drawn over it. The package does it in part: `Stage_Biome2D` adds `riverMoistureBonus` (0.4) by flow, only on the river's own cell, only with the hydrology stage on (off by default).
+- 💡 agent · **Possible use here** (proposal): a **test case** for H2c + H4: rising sea, drowned valley, fill behind a sand spit, lagoon, marsh. Registered in [`Hydrology_Module_Design.md`](../planning/active/Hydrology_Module_Design.md) §5b.
+- **Caveat:** the whole marsh (1,400 km²) is about one NoiseLab cell (39 km, 1,521 km²). It needs the detail view (H2e, PL-7), not the planet grid. Sand spits also need waves and drift along the coast, which nothing models.
+- **Connects with:** the temporal atlas of Andalusia (cuaderno-civilizaciones): its coast should change with the date.
+- **State:** seed.
+
 ## 2026-12-12 · Four shadows: a cube's average shadow, and a number for "how indented" (3Blue1Brown)
 - **Type and origin:** video, 3Blue1Brown (Grant Sanderson), «A tale of two problem solvers | Average cube shadow area» (40:05, 20-dec-2021), https://youtu.be/ltLUadnCyi0. Full transcript read (community Spanish translation).
 - **What Claudio said:** `/capturar -full https://youtu.be/ltLUadnCyi0`

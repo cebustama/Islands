@@ -20,6 +20,8 @@ El foco general sigue en `_comun/foco.md` (ALWTTT hasta el 18-dic; desde entonce
 
 **Verificado:** H2a y H2b en el editor y el S22 (Claudio, 12 y 13-dic); Burst = C#; lo arrancado = lo posado + lo que va al
 mar; suite 415/415 (2026-12-12).
+**Comprobado en el código (2026-12-13):** en NoiseLab los ríos y lagos no cambian la humedad ni el bioma; el paquete, solo en
+la celda del río (`Stage_Biome2D`, `riverMoistureBonus`). Es el hueco que cubre la parte b.
 **Sin medir:** lo que tarda la tanda en el S22 (~2,5 s en el PC). Pedir el resumen de *Run all tests* del móvil.
 
 **Trabajo propuesto (sin decidir):**

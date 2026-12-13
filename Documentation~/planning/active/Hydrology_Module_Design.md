@@ -97,7 +97,7 @@ abajo es **propuesta**, sin decidir. Fuentes y lectura de los artículos: `../..
 | **H2d** | **Levantamiento con las placas** (Schott 2023; Phase K) | Cordilleras que nacen del choque de placas, asimétricas, talladas mientras suben | Un mapa de levantamiento desde los bordes convergentes de PL-18; *Age* pasa a ser un equilibrio, no solo desgaste | Medio |
 | **H2e** | **Detalle en la vista** (idea de Schott 2024; o el filtro de surcos de Johansen 2026) | Barrancos y cárcavas que una celda de 39 km no puede mostrar | Va con el zoom (PL-7); uno o dos niveles guiados por los ríos gruesos | Medio |
 | H2f | Vegetación que protege el suelo (D-H2-4) | El monte talado se lava | `K · (1 − c · cobertura)` desde los biomas | Bajo |
-| H2g | Ríos que riegan su orilla (PL-16, punto 6) | Corredores verdes en el desierto, como el Nilo. Hoy el valle es verde solo por ser más bajo y cálido | Sumar humedad cerca de ríos y lagos, también en la vista | Bajo |
+| H2g | Ríos que riegan su orilla (PL-16, punto 6) | Corredores verdes en el desierto, como el Nilo. Hoy ni los ríos ni los lagos cambian la humedad ni el bioma en NoiseLab: el valle es verde solo por ser más bajo y cálido. El paquete sí suma humedad, pero solo en la propia celda del río (`Stage_Biome2D`, `riverMoistureBonus`) | Sumar humedad cerca de ríos y lagos, también en la vista | Bajo |
 | H2h | Roca bajo el sedimento | Sedimento más blando que la roca (K_fs de Yuan 2019): los ríos vuelven a abrir sus llanuras | Un factor más en `Cut` | Bajo |
 | H2i | Agua repartida entre varios vecinos | Menos sesgo de la rejilla que con *Wander* solo, que se nota poco | Reparto con exponente 1,1 a 1,3 | Medio |
 | H2j | Velocidad | Tanda de ~2,5 s en el PC con sedimento; **S22 sin medir** | Recalcular las rutas cada k pasos, o la tanda en segundo plano | Medir antes |
@@ -128,6 +128,11 @@ Ejemplos reales: el lago Agassiz (llanura del río Rojo), el lago de Texcoco (Ci
 (marismas del Guadalquivir). Enlaces: North Dakota Geological Survey, https://www.dmr.nd.gov/dmr/ndgs/agassiz ; CORDIS 798529,
 https://cordis.europa.eu/project/id/798529/es ; suelo blando de México, https://link.springer.com/article/10.1007/s10518-023-01812-w
 (leídos solo en el resumen del buscador).
+
+**Caso de prueba para H2c y H4, el Guadalquivir (2026-12-13):** en unos 6.500 años, una bahía que llegaba a Sevilla pasó a
+marisma: mar alto → llanos de marea → laguna tras una flecha de arena → marisma cerrada. Pide que la costa se mueva
+(H2c), sedimento en la desembocadura (H4) y arena arrastrada a lo largo de la costa, que hoy no está en el plan. Toda la
+marisma cabe en una celda de 39 km: va con la vista de detalle. Fuentes y fechas: `../../research/2026-12-capturas.md`.
 
 **Decisiones abiertas:** D-H2-8, ¿H2m antes que H2c? (recomiendo sí). D-H2-9, ¿la fertilidad entra como humedad del bioma o
 como campo propio? (recomiendo humedad en NoiseLab: se ve enseguida; el campo propio, al pasar al motor).

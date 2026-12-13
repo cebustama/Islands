@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El mar llegaba a Sevilla</title>
+<meta name="claude:search" content="One-pager en español sobre cómo se rellenó el estuario del Guadalquivir. Cuatro mapas esquemáticos, de la bahía de hace 6.500 años a la marisma actual, con el Lacus Ligustinus romano en grande. Incluye qué es sólido, qué se discute, usos en generación de mapas y fuentes. Infografía o ficha resumen en azul, verde marisma y arena.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1c22);--ink:light-dark(#0c2a33,#e6f1ee);--soft:light-dark(#48656c,#a3bcbd);--hero:light-dark(#e6c580,#57492a);--land:light-dark(#e6c580,#57492a);--sea:light-dark(#3f9fc0,#1f6f8d);--marsh:light-dark(#6d9a55,#4f7a43);--sand:light-dark(#fff3cf,#e9d08d);--vega:light-dark(#a5bf63,#70893f);--line:light-dark(#d7e0da,#25414a);--tint:light-dark(#e2eed9,#17302b);--link:light-dark(#0b5f80,#8fd0e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.42 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--hero)}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 32px}
+h1,h2{font-family:Alegreya,Georgia,serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.7vw,52px)}h2{font-size:24px;margin-bottom:8px}
+p{margin:0}a{color:var(--link)}
+.say{display:flex;flex-direction:column;gap:14px;padding-block:28px 24px;justify-content:center}
+.lead{font-size:19px;max-width:44ch}.src{font-size:15px}.src a{color:inherit;font-weight:700}
+svg{display:block;width:100%}
+header svg{align-self:stretch;max-height:450px;margin:auto}
+svg text{font:700 15px "Alegreya Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round}
+svg text.w{stroke:var(--sea);fill:#fff}:root svg text.w{stroke-width:3px;stroke:#1b6480}
+main .in{padding-block:24px 28px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:26px 32px}
+.a,.c{grid-column:1/-1}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+figure{margin:0}figcaption{margin-top:8px}figcaption b{display:block;font-size:19px}
+dl{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 24px}dt{font-weight:700}dd{margin:0}
+.use{background:var(--tint);margin-inline:calc(50% - 50vw);padding-block:22px}
+.use .in{display:grid;padding-block:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+small{display:block;margin-top:6px;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+footer{font-size:14.5px;color:var(--soft)}
+@media(max-width:820px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}dl,.use .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){header .in{grid-template-columns:minmax(0,1fr)}.say{padding-bottom:0}header svg{max-height:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="bay" d="M0 220L26 262L60 302Q77 300 74 285L75 195L95 180L135 150L170 125L230 115L260 110L275 65L287 0L301 0L303 40L296 95L285 120L272 150L320 175L355 220L380 232L365 255L330 275L315 295L275 305L240 320L200 345L175 375L135 395L113 405L80 435H0Z"/>
+<clipPath id="cb"><use href="#bay"/></clipPath>
+<g id="vega"><path fill="var(--vega)" d="M248 118L270 62L280 0H306L312 40L300 100L286 124L266 130Z"/></g>
+</defs></svg>
+<header><div class="in">
+<div class="say">
+<h1>El mar llegaba hasta Sevilla, y el río lo rellenó</h1>
+<p class="lead">Hace unos 6.500 años, la marisma era una bahía. El barro del Guadalquivir y las mareas la fueron llenando, resguardadas por una flecha de arena.</p>
+<p class="src">A partir del <a href="https://traj.openlibhums.org/article/id/4023/">proyecto LiguSTAR</a> (Castro García, 2020) y del mapa de <a href="https://doi.org/10.21701/bolgeomin.129.1.015">Borja Barrera y otros (2018)</a>. Contrastado el 13 de diciembre de 2026.</p>
+</div>
+<svg viewBox="0 0 400 435" role="img" aria-label="Esquema de la desembocadura en época romana: la marisma ocupa casi toda la antigua bahía, queda una laguna junto al mar y una flecha de arena la resguarda">
+<rect width="400" height="435" fill="var(--land)"/><use href="#bay" fill="var(--sea)"/>
+<g clip-path="url(#cb)"><path fill="var(--marsh)" d="M70 190V60H240V100L400 100V440H125L150 385Q140 350 175 345Q215 320 205 295Q170 270 125 290Q100 300 98 325L70 290Z"/>
+<path fill="none" stroke="var(--sea)" stroke-width="5" stroke-linecap="round" d="M262 112Q250 150 258 175Q270 215 235 235Q215 255 222 280Q215 295 195 300M258 175Q215 160 190 190Q165 215 175 245Q180 265 160 288M85 190Q80 230 95 260Q105 285 112 300M258 175Q300 190 300 225Q298 265 255 285Q230 300 203 312"/></g>
+<use href="#vega"/><path fill="none" stroke="var(--sea)" stroke-width="5" d="M291 0Q300 30 284 55Q276 80 280 95Q268 105 262 114"/>
+<path fill="var(--sand)" d="M26 262L58 282Q95 300 114 332Q116 344 100 342Q70 335 52 305Z"/><path fill="var(--sand)" d="M134 352L124 388L118 398L127 396L138 362Z"/>
+<g fill="var(--ink)"><circle cx="309" cy="52" r="5"/><circle cx="266" cy="112" r="5"/><circle cx="112" cy="408" r="5"/></g>
+<text x="319" y="57">Sevilla</text><text x="168" y="98">Coria del Río</text><text x="122" y="424">Sanlúcar</text>
+<text class="w" x="108" y="318">Lacus Ligustinus</text><text class="w" x="8" y="385">Atlántico</text><text x="8" y="250">Flecha de arena</text><text class="w" x="282" y="255" style="stroke:#33552a">Marisma</text>
+</svg>
+</div></header>
+<main><div class="in">
+<section class="a"><h2>Seis milenios en cuatro mapas</h2><div class="four">
+<figure><svg viewBox="0 0 400 435" role="img" aria-label="Toda la bahía es mar"><rect width="400" height="435" fill="var(--land)"/><use href="#bay" fill="var(--sea)"/></svg><figcaption><b>Hace unos 6.500 años</b>El mar, en su máximo, ocupa toda la bahía.</figcaption></figure>
+<figure><svg viewBox="0 0 400 435" role="img" aria-label="La marisma cubre la mitad interior"><rect width="400" height="435" fill="var(--land)"/><use href="#bay" fill="var(--sea)"/><g clip-path="url(#cb)"><path fill="var(--marsh)" d="M70 180V60H240V100H400V320L260 330L215 320Q240 280 225 270Q200 290 195 310Q180 270 150 285Q125 250 110 270L92 240L75 260Z"/><path fill="var(--sea)" d="M190 215Q215 195 230 215Q225 240 200 238Z"/></g><use href="#vega"/><path fill="var(--sand)" d="M52 292Q80 296 104 318Q82 318 60 308Z"/><path fill="var(--sand)" d="M134 355L118 390L128 388Z"/></svg><figcaption><b>Hace 3.300–2.800</b>Crecen los llanos de marea y asoma la flecha de arena.</figcaption></figure>
+<figure><svg viewBox="0 0 400 435" role="img" aria-label="Queda una laguna junto al mar"><rect width="400" height="435" fill="var(--land)"/><use href="#bay" fill="var(--sea)"/><g clip-path="url(#cb)"><path fill="var(--marsh)" d="M70 190V60H240V100L400 100V440H125L150 385Q140 350 175 345Q215 320 205 295Q170 270 125 290Q100 300 98 325L70 290Z"/></g><use href="#vega"/><path fill="var(--sand)" d="M26 262L58 282Q95 300 114 332Q116 344 100 342Q70 335 52 305Z"/><path fill="var(--sand)" d="M134 352L118 398L127 396L138 362Z"/></svg><figcaption><b>Hace 2.390–1.600</b>De turdetanos a romanos: queda una laguna junto al mar.</figcaption></figure>
+<figure><svg viewBox="0 0 400 435" role="img" aria-label="Todo es marisma, cerrada por la arena"><rect width="400" height="435" fill="var(--land)"/><use href="#bay" fill="var(--sea)"/><g clip-path="url(#cb)"><path fill="var(--marsh)" d="M60 180V60H240V100H400V440H122L112 396L80 330L40 270Z"/></g><use href="#vega"/><path fill="none" stroke="var(--sea)" stroke-width="7" d="M291 0Q300 30 284 55Q276 80 272 105Q262 150 272 190Q262 240 200 285Q130 320 112 408"/><path fill="var(--sand)" d="M10 248L60 288Q88 325 106 398Q92 400 78 372Q55 310 10 262Z"/></svg><figcaption><b>Últimos siglos</b>Marisma en toda la bahía: unas 140.000 hectáreas.</figcaption></figure>
+</div></section>
+<section class="a"><h2>Cuánto creerse</h2>
+<dl><div><dt>Sólido</dt><dd>Hubo una gran bahía hace unos 6.500 años y se rellenó, sobre todo con lo que trajo el río.</dd></div>
+<div><dt>Frágil</dt><dd>Los bordes exactos. Sus autores llaman «tentativa» a la reconstrucción.</dd></div>
+<div><dt>Discutido</dt><dd>El nombre. Un estudio de 2012 cree que <i>Ligustinus</i> viene del golfo de León y no era el de este lugar.</dd></div>
+<div><dt>Nuevo</dt><dd>Sin su dique, Doñana volvería a inundarse con agua salobre en mareas vivas a fin de siglo (2024).</dd></div></dl></section>
+<div class="c use"><div class="in">
+<section><h2>Para Islands: un caso de prueba</h2><p>El mar sube, inunda el valle y el río lo rellena tras una barra de arena. Un motor con H2c y deltas (H4) debería repetir estos cuatro mapas.</p><small>Propuesta. Hoy la costa no se mueve al erosionar: Hydrology_Module_Design.md, D-H2-6.</small></section>
+<section><h2>Para el Atlas de Andalucía</h2><p>La costa tendría que cambiar con la fecha. Con la de hoy, los puertos fenicios y romanos del estuario quedarían tierra adentro.</p><small>Propuesta. El atlas es candidato: cuaderno-civilizaciones/flujos/atlas-temporal.md.</small></section>
+<section><h2>La objeción</h2><p>Toda esa marisma cabe en una sola celda de NoiseLab (39 km de lado). A escala de planeta no se vería.</p><small>Siguiente paso: ninguno nuevo. Esperar al zoom y a los deltas.</small></section>
+</div></div>
+<footer class="c">Fuentes: <a href="https://doi.org/10.21701/bolgeomin.129.1.015">mapas y fechas, 2018</a> · <a href="https://doi.org/10.3989/egeol.43851.585">la laguna romana en un sondeo, 2020</a> · <a href="https://digital.csic.es/handle/10261/214053">marisma y flechas, 2019</a> · <a href="https://doi.org/10.12795/spal.2012.i21.03">el nombre, 2012</a> · <a href="https://www.ebd.csic.es/divulgacion/noticias/la-marisma-de-donana-se-inundara-con-agua-salobre-finales-de-siglo-como">fin de siglo, 2024</a>. Mapas redibujados a mano alzada desde la figura 4 de 2018: son un esquema. Del artículo de LiguSTAR y del estudio del nombre, solo el resumen.</footer>
+</div></main></body></html>
