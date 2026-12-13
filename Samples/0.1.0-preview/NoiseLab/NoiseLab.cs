@@ -1276,7 +1276,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + ErosionCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -1537,6 +1537,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         var watch = System.Diagnostics.Stopwatch.StartNew();
         if (useBurst) ClimateBurst(); else ClimateManaged();
         climateMs = (float)watch.Elapsed.TotalMilliseconds; // v6 1b: includes the flow and its air
+        InlandView(); // H2c
         FertileView(); // H2m
         ViewMeans();
         SeaCoastStats();
@@ -3264,6 +3265,14 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             bigHeightsKey = heightsKey;
         }
         var heights = bigHeights;
+        bigInland = null;
+        bigBed = null;
+        if (InlandOn) // H2c: the climate below still reads bigBed
+        {
+            bigBed = bigHeights;
+            heights = (float[])bigHeights.Clone();
+            bigInland = RaiseInland(heights, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step);
+        }
 
         // v7 (step 2): the plates need no ocean, only the heights (for the coasts).
         if (bigColour == BigColour.Plates || bigColour == BigColour.Flow || bigColour >= BigColour.Basins) // H1: nor the flow's and the basins' maps; H2a: nor the relief's
@@ -3487,13 +3496,18 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             var watch = System.Diagnostics.Stopwatch.StartNew();
             bigTemp = Ensure(bigTemp, cells);
             bigMoist = Ensure(bigMoist, cells);
-            SweepClimate(heights, seaAnom, n, rows, 0, bigOrigin.x, bigOrigin.y, bigScale, aridity, bigTemp, bigMoist);
+            SweepClimate(bigBed ?? heights, seaAnom, n, rows, 0, bigOrigin.x, bigOrigin.y, bigScale, aridity, bigTemp, bigMoist);
             bigClimateKey = key;
             bigClimateMs = (float)watch.Elapsed.TotalMilliseconds;
         }
         var soil = BigSoil(); // H2m
         for (int i = 0; i < cells; i++)
-            if (heights[i] >= threshold) pixels[i] = BiomeColours[(int)BiomeTable.Lookup(bigTemp[i], soil == null ? bigMoist[i] : Watered(bigMoist[i], bigTemp[i], soil[i]))];
+        {
+            if (heights[i] < threshold) continue;
+            float m = bigInland != null && bigInland[i] > 0 ? BedMoisture(bigInland[i], bigTemp[i]) : bigMoist[i]; // H2c
+            pixels[i] = BiomeColours[(int)BiomeTable.Lookup(bigTemp[i], soil == null ? m : Watered(m, bigTemp[i], soil[i]))];
+            pixels[i] = WithInland(pixels[i], i);
+        }
     }
 
     // The climate of a picture n × rows cells, `span` view widths across, always with the sweep
@@ -4300,6 +4314,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     }
                     else c = bands[band];
                     if (shade) c = Shade(c, i, n);
+                    if (viewInlandWater != null) c = WithWater(c, viewInlandWater[i], 0f); // H2c
                     break;
                 default: c = FieldColour(show, i); break;
             }
@@ -4533,8 +4548,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (planet && (plateCount != 12 || plateShape != PlateShape.Growth))
             code += $";pt={plateCount},{(plateShape == PlateShape.Growth ? "g" : "v")}"; // v7 (step 2)
         if (colouring == Colouring.Biomes && ocean) code += $";oc={F(oceanWidth)},{F(heatMemory)},{F(upwelling)}"; // v6 (2a): currents; 2b: heat memory, upwelling
-        if (riverFrom != RiverFromDefault || evaporation != EvaporationDefault || lakeDepth != LakeDepthDefault || fertile != 0f) // H1a; H1b: lake depth; H2m: fertile
-            code += $";rv={F(riverFrom)},{F(evaporation)}" + (lakeDepth != LakeDepthDefault || fertile != 0f ? $",{F(lakeDepth)}" : "") + (fertile != 0f ? $",{F(fertile)}" : "");
+        if (riverFrom != RiverFromDefault || evaporation != EvaporationDefault || lakeDepth != LakeDepthDefault || fertile != 0f || inlandSeas) // H1a; H1b: lake depth; H2m: fertile
+            code += $";rv={F(riverFrom)},{F(evaporation)}" + (lakeDepth != LakeDepthDefault || fertile != 0f || inlandSeas ? $",{F(lakeDepth)}" : "") + (fertile != 0f || inlandSeas ? $",{F(fertile)}" : "") + (inlandSeas ? ",1" : ""); // H2c: inland seas
         if (!ErosionIsDefault) code += $";er={ErosionCode()}"; // H2a: age, wander, canyons, rock, layers, sediment; H2h: soft soil
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
@@ -4597,6 +4612,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         evaporation = EvaporationDefault;
         lakeDepth = LakeDepthDefault;
         fertile = 0f; // H2m
+        inlandSeas = false; // H2c
         ResetErosion(); // H2a
         plateCount = 12;
         plateShape = PlateShape.Growth;
@@ -4737,13 +4753,14 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     }
                     break;
                 }
-                case "rv": // H1a: rv=<river from, m³/s>,<evaporation>; H1b: ,<lake depth>; H2m: ,<fertile>
+                case "rv": // H1a: rv=<river from, m³/s>,<evaporation>; H1b: ,<lake depth>; H2m: ,<fertile>; H2c: ,<inland seas, 0 or 1>
                 {
                     string[] rv = val.Split(',');
                     if (TryF(rv[0], out float rf)) riverFrom = Mathf.Clamp(rf, 100f, 10000f); else unread.Add(key);
                     if (rv.Length > 1 && TryF(rv[1], out float ev)) evaporation = Mathf.Clamp01(ev);
                     if (rv.Length > 2 && TryF(rv[2], out float ld)) lakeDepth = Mathf.Clamp(ld, 0f, 0.1f);
                     if (rv.Length > 3 && TryF(rv[3], out float fe)) fertile = Mathf.Clamp01(fe);
+                    if (rv.Length > 4) inlandSeas = rv[4] == "1"; // H2c
                     break;
                 }
                 case "er": // H2a: er=<age>,<wander>,<canyons>,<rock>,<layers>; H2b: ,<sediment>; H2h: ,<soft soil>
@@ -6112,6 +6129,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (FlowOn) sb.AppendLine("flow: " + FlowSummary());
         if (ocean) sb.AppendLine("ocean: " + OceanSummary());
         if (RiversAvailable) sb.AppendLine(RiverSummary());
+        if (InlandOn) sb.AppendLine(InlandSummary()); // H2c
         if (ErosionOn) sb.AppendLine(ErosionSummary());
         if (FertileOn) sb.AppendLine(SoilSummary());
         sb.AppendLine(burstStatus);

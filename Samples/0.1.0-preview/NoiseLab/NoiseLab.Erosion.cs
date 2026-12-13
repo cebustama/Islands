@@ -353,7 +353,7 @@ public partial class NoiseLab
     {
         for (int i = 0; i < pixels.Length; i++)
             pixels[i] = heights[i] < threshold ? PlainSea
-                      : worn ? WornColour(bigRaw == null ? 0f : bigRaw[i] - heights[i])
+                      : worn ? WornColour(bigRaw == null || (bigInland != null && bigInland[i] > 0) ? 0f : bigRaw[i] - heights[i])
                       : Ramp(ReliefRamp, (heights[i] - threshold) / 0.9f);
         BigShade(pixels, n, rows, heights, 1f);
         BigRivers(pixels, n, rows, heights);

@@ -40,7 +40,7 @@ public partial class NoiseLab
         soilWater = new float[RiverW * RiverH];
         for (int i = 0; i < soilWater.Length; i++)
         {
-            if (riverHeight[i] < threshold) continue;
+            if (SeaCell(i)) continue;
             int id = rivers.lake[i];
             float above = riverHeight[i] - threshold;
             if (id >= 0 && rivers.closed[id] && above < Mathf.Max(rivers.water[id], rivers.salt[id])) continue; // salt
@@ -51,7 +51,7 @@ public partial class NoiseLab
             // The sea cell of a mouth takes the most of the rivers that reach it: without it the
             // banks would fade before the coast.
             int down = Downstream(rivers, i, true);
-            if (down >= 0 && riverHeight[down] < threshold) soilWater[down] = Mathf.Max(soilWater[down], soilWater[i]);
+            if (down >= 0 && SeaCell(down)) soilWater[down] = Mathf.Max(soilWater[down], soilWater[i]);
         }
         soilKey = riverFlowKey;
     }
