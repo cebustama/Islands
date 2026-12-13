@@ -1604,7 +1604,7 @@ world closer up:
 A usable zoom therefore needs a *policy* for which tunables are cell-denominated and must
 be rescaled, which are domain-relative and must not be, and which are neither. That policy
 does not exist and is a prerequisite, not an implementation detail.
-**Status:** Idea only, no design.
+**Status:** Idea only, no design for the engine. A first step is planned in NoiseLab (2026-12-13): HZ, zoom into a region by levels, `Hydrology_Module_Design.md` §5c; its table of scales is this policy.
 
 ### PL-7b — Runtime pan / zoom control surface (Phase V / Adapter)
 **Date:** 2026-08-19
@@ -1702,7 +1702,7 @@ vegetation — recalibrating vegetation densities for those biomes would change 
 **Date:** 2026-11-17  
 **Idea (Claudio):** fold the meanders tangent (Fisk 1944; web lab «El río que se mueve», published 2026-11-17) into the engine's hydrology. NoiseLab has no land water today (no rivers, lakes or erosion; its «Erosion» field is a roughness spline). Order accepted by Claudio: **H1** rivers in NoiseLab (Phase L ported to Burst, flow weighted by the v6 climate's rainfall, basins, endorheic lakes) → **H2** erosion with an «age» (FastScape stream power, Braun & Willett 2013; = PL-12 proposal 4, before Phase L) → **H3** meanders (the web's `meander.js` ported to C# with JS = C# parity, on low-slope reaches; outputs Rivers / Lakes / Wetland and a `TerrainAge` field; needs a zoomed view) → **H4** deltas (DeltaRCM-lite). Everything lives in NoiseLab (`Samples/`) first; anything entering `Runtime/` gets its own phase design and goldens.  
 **Source:** `Documentation~/planning/active/Hydrology_Module_Design.md`; research `Documentation~/research/2026-11-17-meanders-deltas-hydrology.md`.  
-**Status:** **H1 (rivers, lakes, salt flats, basins) DONE 2026-12-12** in NoiseLab, editor and S22 (`changelog-ssot.md`; `planning/archive/NoiseLab_H1_Startup.md`). **H2a (erosion with age) DONE 2026-12-12** (`08bda30`). **H2b (sediment) DONE 2026-12-13**, editor and S22. Next, registered as proposals H2c–H2m in the design doc §5b: the soil the river leaves (H2m with H2g and H2h) → sea level during the erosion → uplift from the plates → detail in the view. H3, H4: design proposal. Open decisions in the design doc §10; added 2026-12-08: vegetation cover in H2's erosion constant (D-H2-4) and a coastal nutrient field from H4's sediment (D-H4-2).
+**Status:** **H1 (rivers, lakes, salt flats, basins) DONE 2026-12-12** in NoiseLab, editor and S22 (`changelog-ssot.md`; `planning/archive/NoiseLab_H1_Startup.md`). **H2a (erosion with age) DONE 2026-12-12** (`08bda30`). **H2b (sediment) DONE 2026-12-13**, editor and S22. Next, registered as proposals H2c–H2m in the design doc §5b: the soil the river leaves (H2m with H2g and H2h) → sea level during the erosion (H2c) → uplift from the plates (H2d). **Added 2026-12-13 (Claudio):** **HZ**, zoom into a region (first step of PL-7; takes in H2e); **H4** deltas extended (H4a on the planet grid, H4b in the zoom); **H5**, sand moved by waves (spits, bars, lagoons; Ashton & Murray's one-line coast). Full plan and dependencies: design doc §3b. HZ, H3, H4, H5: design proposal. Open decisions in the design doc §10; added 2026-12-08: vegetation cover in H2's erosion constant (D-H2-4) and a coastal nutrient field from H4's sediment (D-H4-2).
 
 
 ### PL-15 — NoiseLab → engine migration matrix (cross-phase, standing record)

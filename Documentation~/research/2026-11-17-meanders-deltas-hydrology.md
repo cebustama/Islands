@@ -75,5 +75,5 @@ Already in NoiseLab v6: Stommel currents and pressure-projection wind; the eikon
 ## Open
 
 - The Paris 2023 paper itself (equations, metrics) — try the HAL PDF from a browser.
-- DeltaRCM's routing and deposition rules — read pyDeltaRCM before the delta mode.
+- ~~DeltaRCM's routing and deposition rules~~ — read in pyDeltaRCM's documentation on 2026-12-13; summary in `Hydrology_Module_Design.md` §7.
 - Kinoshita (1961) original.

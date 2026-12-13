@@ -36,6 +36,23 @@ NoiseLab pone los polos a ±8 anchos de vista del ecuador (`LatitudeSpan = 8`), 
 
 Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (mundo → país → celda; PL-7, la idea de después de la v6) o una vista propia de «acercarse a un tramo». Es la decisión D-H3-1.
 
+## 3b. El plan completo (Claudio, 2026-12-13: «agreguemos el zoom, los deltas y arena movida por las olas»)
+
+| Paso | Qué es | Necesita | Estado |
+| --- | --- | --- | --- |
+| H1 | Ríos, lagos, salares | — | Hecho (2026-12-12) |
+| H2a, H2b | Erosión con edad, sedimento | H1 | Hecho (2026-12-13) |
+| H2m (+ H2g, H2h) | La tierra que deja el río | H2b | **Siguiente** |
+| H2c | Nivel del mar: la costa se mueve | H2b | Planificado |
+| H2d | Levantamiento con las placas | H2c mejor antes | Planificado |
+| **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | **En el plan** |
+| H3 | Meandros | HZ | Planificado |
+| **H4** | **Deltas** (§7) | H2c; H4b, también HZ | **En el plan**, ampliado |
+| **H5** | **Arena movida por las olas** (§7b) | H2c, HZ; mejor con H4 | **En el plan**, nuevo |
+
+El orden respeta el que Claudio aceptó (H3 antes que H4). **Atajo posible:** el Guadalquivir (§5b) solo pide H2c → HZ → H4 → H5;
+H2d y H3 pueden ir después sin bloquear nada (D-H-2).
+
 ## 4. H1 — Ríos en NoiseLab (lluvia → caudal → ríos y lagos)
 
 **Estado (2026-12-12):** **H1 hecha**, en H1a (ríos) y H1b (lagos, salares, cuencas). Lo implementado y sus decisiones, en `../archive/NoiseLab_H1_Startup.md`.
@@ -95,7 +112,7 @@ abajo es **propuesta**, sin decidir. Fuentes y lectura de los artículos: `../..
 | --- | --- | --- | --- | --- |
 | **H2c** | **Nivel del mar durante la erosión** | Tallar con el mar bajo y subirlo: rías y valles inundados. Mar que baja: cañones y terrazas | Reabrir D-H2-6 (costa fija): el océano y el clima se recalculan con la costa nueva | Bajo |
 | **H2d** | **Levantamiento con las placas** (Schott 2023; Phase K) | Cordilleras que nacen del choque de placas, asimétricas, talladas mientras suben | Un mapa de levantamiento desde los bordes convergentes de PL-18; *Age* pasa a ser un equilibrio, no solo desgaste | Medio |
-| **H2e** | **Detalle en la vista** (idea de Schott 2024; o el filtro de surcos de Johansen 2026) | Barrancos y cárcavas que una celda de 39 km no puede mostrar | Va con el zoom (PL-7); uno o dos niveles guiados por los ríos gruesos | Medio |
+| **H2e** | **Detalle en la vista** (idea de Schott 2024; o el filtro de surcos de Johansen 2026) | Barrancos y cárcavas que una celda de 39 km no puede mostrar | Ahora es parte de **HZ** (§5c); uno o dos niveles guiados por los ríos gruesos | Medio |
 | H2f | Vegetación que protege el suelo (D-H2-4) | El monte talado se lava | `K · (1 − c · cobertura)` desde los biomas | Bajo |
 | H2g | Ríos que riegan su orilla (PL-16, punto 6) | Corredores verdes en el desierto, como el Nilo. Hoy ni los ríos ni los lagos cambian la humedad ni el bioma en NoiseLab: el valle es verde solo por ser más bajo y cálido. El paquete sí suma humedad, pero solo en la propia celda del río (`Stage_Biome2D`, `riverMoistureBonus`) | Sumar humedad cerca de ríos y lagos, también en la vista | Bajo |
 | H2h | Roca bajo el sedimento | Sedimento más blando que la roca (K_fs de Yuan 2019): los ríos vuelven a abrir sus llanuras | Un factor más en `Cut` | Bajo |
@@ -105,7 +122,7 @@ abajo es **propuesta**, sin decidir. Fuentes y lectura de los artículos: `../..
 | H2l | Lagos cerrados | Hoy se gastan como si rebosaran | Usar el balance de H1b dentro de la tanda | Medio |
 | **H2m** | **La tierra que deja el río** (2026-12-13, preguntas de Claudio al ver el lago relleno) | El sedimento como suelo: llanos fértiles, lechos de lago, arcilla y grava | Ver abajo | Bajo a medio |
 
-**Orden que recomiendo (2026-12-13):** H2m con H2g y H2h → H2c → H2d → H2e con PL-7. La tierra va primero porque usa datos
+**Orden que recomiendo (2026-12-13):** H2m con H2g y H2h → H2c → H2d → HZ; el plan completo, en §3b. La tierra va primero porque usa datos
 que ya existen y no mueve la costa. H4 (deltas) puede usar el sedimento que H2b entrega en cada desembocadura.
 
 ### H2m — La tierra que deja el río (propuesta)
@@ -131,11 +148,40 @@ https://cordis.europa.eu/project/id/798529/es ; suelo blando de México, https:/
 
 **Caso de prueba para H2c y H4, el Guadalquivir (2026-12-13):** en unos 6.500 años, una bahía que llegaba a Sevilla pasó a
 marisma: mar alto → llanos de marea → laguna tras una flecha de arena → marisma cerrada. Pide que la costa se mueva
-(H2c), sedimento en la desembocadura (H4) y arena arrastrada a lo largo de la costa, que hoy no está en el plan. Toda la
-marisma cabe en una celda de 39 km: va con la vista de detalle. Fuentes y fechas: `../../research/2026-12-capturas.md`.
+(H2c), sedimento en la desembocadura (H4) y arena arrastrada a lo largo de la costa (H5). Toda la
+marisma cabe en una celda de 39 km: pide el zoom (HZ). Fuentes y fechas: `../../research/2026-12-capturas.md`.
 
 **Decisiones abiertas:** D-H2-8, ¿H2m antes que H2c? (recomiendo sí). D-H2-9, ¿la fertilidad entra como humedad del bioma o
 como campo propio? (recomiendo humedad en NoiseLab: se ve enseguida; el campo propio, al pasar al motor).
+
+## 5c. HZ — Zoom: acercarse a una región (propuesta, 2026-12-13)
+
+**Objetivo:** tocar un punto y ver ese trozo del **mismo** mundo más de cerca, con detalle que de lejos no cabe: barrancos,
+meandros, un delta, una flecha de arena. Es la «vista de detalle propia» de D-H3-1, en NoiseLab, y un primer paso de PL-7.
+
+**Medidas** (una vista mide 1.250 km; a 256²):
+
+| Zoom | Ancho | Celda | Para qué |
+| --- | --- | --- | --- |
+| ×1 | 1.250 km | 4,9 km | La vista de hoy |
+| ×4 | 313 km | 1,2 km | Valles, deltas grandes |
+| ×16 | 78 km | 0,3 km | El estuario del Guadalquivir (~60 km), meandros |
+
+Ojo con los nombres: en NoiseLab, *World ×4/×16/×32* ya significa **alejarse**. El zoom necesita otro nombre en pantalla.
+
+**Regla de oro:** acercarse añade detalle, **no cambia el mundo**. La costa, los ríos grandes y el clima de lejos siguen ahí.
+1. La región toma de la rejilla del planeta lo que ya está decidido: proporción de roca que queda, sedimento, clima, nivel del mar.
+2. El agua que entra por el borde (caudal y sedimento) la pone la rejilla gruesa; dentro, relleno y D8 en la rejilla fina.
+3. Detalle de la erosión: unos pocos pasos finos, guiados por los ríos gruesos (era H2e; idea de Schott 2024).
+4. Sobre esa rejilla trabajan H3, H4b y H5. Cada proceso, con su semilla por región: no depende de por dónde se entró.
+
+**El obstáculo conocido (PL-7, 2026-08-19):** lo que se mide en celdas (distancia a la costa, umbral de río) cambia de
+significado al acercarse. Antes de programar, una tabla: qué mando va en km, cuál en celdas y cuál no depende de la escala.
+
+**Hecho cuando:** promediar la vista ×4 da la vista ×1 dentro de una tolerancia fijada antes; los ríos gruesos entran y
+salen por el mismo sitio; mover la ventana no cambia lo que se solapa; Burst = C#; tiempo medido en el S22.
+
+**Partes:** HZa, la ventana y la tabla de escalas, sin erosión fina · HZb, erosión fina guiada. H3, H4b y H5 solo piden HZa.
 
 ## 6. H3 — Meandros (el lab web, portado)
 
@@ -171,7 +217,27 @@ como campo propio? (recomiendo humedad en NoiseLab: se ve enseguida; el campo pr
 
 **Objetivo:** en las desembocaduras con poca energía de olas y corrientes, el río deposita su sedimento y forma un delta con canales que se bifurcan y lóbulos que cambian.
 
-**Algoritmo:** DeltaRCM (Liang, Voller y Paola 2015): paquetes de agua y sedimento que caminan al azar por la rejilla, con pesos por profundidad y dirección, y depositan donde el flujo se frena. Canales, bifurcaciones y cambios de lóbulo **emergen**. Hay port en Python (pyDeltaRCM, MIT). Es de rejilla, como Islands. **Antes de diseñar: leer las reglas de pyDeltaRCM** (pendiente en la nota de investigación).
+**Algoritmo:** DeltaRCM (Liang, Voller y Paola 2015): paquetes de agua y sedimento que caminan al azar por la rejilla, con pesos por profundidad y dirección, y depositan donde el flujo se frena. Canales, bifurcaciones y cambios de lóbulo **emergen**. Hay port en Python (pyDeltaRCM, MIT). Es de rejilla, como Islands. Las reglas de pyDeltaRCM, leídas en su documentación el 2026-12-13 (resumen abajo).
+
+**En dos partes (2026-12-13):**
+- **H4a, en la rejilla del planeta:** el sedimento que hoy se pierde en el mar (96–99 % de lo arrancado) se posa frente a la
+  desembocadura, en mar poco profundo, y la costa avanza si llega a la superficie. Pide H2c. Solo lo notarán los ríos
+  grandes: una celda son 1.500 km².
+- **H4b, en el zoom (HZa):** el delta con sus canales, con una versión mínima de DeltaRCM.
+
+**Reglas de DeltaRCM para la versión mínima:** en cada paso, primero el agua y después el sedimento.
+1. Cada paquete de agua elige entre sus 8 vecinos con peso `h^θ · max(0, F·d) / Δ` (h, profundidad; F, dirección del flujo y de
+   la pendiente; Δ, 1 o √2). Con los paquetes se calculan el nivel del agua y la velocidad.
+2. La **arena** se posa donde lleva más de lo que la corriente puede mover (capacidad ∝ velocidad³). El **barro** viaja
+   suspendido y se posa solo donde el agua casi se para.
+3. Cada paquete cambia el fondo como mucho 1/4 de la profundidad local.
+- Por defecto: celdas de 50 m, unas 100 × 200 (deducido), 2.000 paquetes de agua y 2.000 de sedimento por paso. Admite subida
+  del mar; no trae olas ni mareas. Los de sedimento van **en serie**: en Burst, un solo hilo por delta. Coste sin medir.
+- Sin leer en el código: los umbrales exactos de erosión.
+
+**¿Delta, o costa lisa?** Cociente `R = sedimento del río ÷ arena que mueven las olas` (Nienhuis et al. 2015). Mayor que 1: manda el río
+y el delta se ramifica. Cerca de 0: las olas lo reparten y queda una costa lisa. Enlaza con H5 y completa la idea de
+abajo, que solo contaba con las corrientes.
 
 **Acoplamiento:** caudal y sedimento de H1 / H2 en la desembocadura; las corrientes de la v6 deciden si hay delta (corriente débil) o estuario (corriente fuerte que se lleva el sedimento). Aleatorio, pero con semilla por desembocadura: determinista.
 
@@ -179,13 +245,42 @@ como campo propio? (recomiendo humedad en NoiseLab: se ve enseguida; el campo pr
 
 **Después de H4 (sin orden):** inundaciones y lagos que se llenan con tuberías virtuales (Mei, Decaudin y Hu 2007; Šťava et al. 2008), en Burst como el viento; ríos trenzados (Murray y Paola 1994); redes de ríos como grafo que crece desde la costa (Génevaux et al. 2013) como alternativa a la rejilla.
 
+## 7b. H5 — Arena movida por las olas (propuesta, 2026-12-13)
+
+**Objetivo:** que la costa tenga playas, flechas de arena, barras y lagunas cerradas, como Doñana. Hoy la costa sale del ruido y del
+nivel del mar; nada la trabaja.
+
+**Cómo funciona:** las olas llegan torcidas y empujan la arena **a lo largo** de la orilla. Donde llega más de la que sale, la
+costa crece; donde sale más, retrocede. Si las olas llegan muy de lado, una punta pequeña crece sola y se vuelve flecha.
+
+**Algoritmo:** el modelo de una sola línea de costa de Ashton y Murray (2001, 2006; CEM), que va en rejilla:
+1. Arena que pasa por cada tramo de costa: `Q = K · T^(1/5) · H^(12/5) · cos^(6/5)(φ−θ) · sin(φ−θ)`, con H y T la altura y el periodo de la ola
+   y φ−θ el ángulo con la costa. Es máxima a unos **42°**; más de lado, la costa se vuelve inestable y nacen las flechas.
+2. Cada celda de costa gana o pierde lo que entra menos lo que sale, repartido en la profundidad de la playa.
+3. **Sombra:** un tramo tapado de las olas por otro no recibe. Así se curvan las flechas.
+4. **Rotura:** si la barra queda más fina que un ancho mínimo, las olas pasan por encima y la ensanchan hacia dentro. Detrás
+   queda la laguna, que después rellena el río (H4b).
+
+**De dónde salen los datos:** la dirección y la fuerza de las olas, del viento de la v5 sobre el tramo de mar abierto que tiene
+delante; la arena, de H4 y de los acantilados que retroceden. El viento de NoiseLab es uno por sitio, y el modelo pide un **reparto**
+de direcciones: un abanico alrededor, con un mando.
+
+**Mandos:** *Waves* (fuerza; 0 = la costa de hoy, los mismos bits) y *Wave spread* (abanico de direcciones).
+
+**Dónde:** en el zoom (HZa), porque la flecha de Doñana mide unos 30 km (medido sobre el mapa), menos que una celda del planeta. En la rejilla del planeta, como mucho el cociente R de §7.
+
+**Hecho cuando:** la arena se conserva (lo que gana un tramo lo pierde otro); una costa recta con olas de frente se queda recta;
+una con olas muy de lado forma flechas; Burst = C#; y el caso del Guadalquivir cierra su laguna.
+
+**Fuera:** mareas (los llanos de marea del Guadalquivir las piden: apuntado, sin paso) y dunas que mueve el viento.
+
 ## 8. Cómo se conecta con lo demás
 
 - **Módulo de fluidos (`Fluids_Module_Design.md`):** H1 lee la humedad y la temperatura que deja la 2c (evaporación según la temperatura). Por eso va después de la v6.
 - **2b, Humboldt:** costa fría y seca → ríos que no llegan al mar y cuencas endorreicas (el Loa, que sí llega, es el caso que hay que poder reproducir).
 - **Caso de prueba a escala de continente, el Sistema Pebas** (captura del 2026-11-17, `../../research/2026-11-capturas.md`): cordillera que sube + cuenca hundida a su lado + un arco que corta el desagüe = megahumedal en vez de río. H1 debería poder producirlo, y una divisoria baja debería decidir si desagua al norte o al este.
 - **PL-3 (salares):** las cuencas endorreicas de H1 son su sitio natural.
-- **PL-7 (zoom continuo) y los tres niveles:** H3 los necesita para verse en el mapa.
+- **PL-7 (zoom continuo) y los tres niveles:** HZ (§5c) es su primer paso en NoiseLab; H3, H4b y H5 lo necesitan.
 - **PL-12, propuesta 4:** es H2. **Propuesta 2** (semilla por capa y coordenada): semillas de tramo y desembocadura.
 - **PL-13 (vistas del mismo mapa):** el relieve apilado con valles tallados es la demo natural de H2.
 - **Q2:** *Wetland*, desembocadura, vado y cascada salen de las capas de H1 y H3.
@@ -195,7 +290,7 @@ como campo propio? (recomiendo humedad en NoiseLab: se ve enseguida; el campo pr
 
 ## 9. Gobernanza
 
-- H1–H4 viven primero en **NoiseLab** (`Samples/`): no tocan `Runtime/` ni mueven goldens.
+- H1–H5 y HZ viven primero en **NoiseLab** (`Samples/`): no tocan `Runtime/` ni mueven goldens.
 - Lo que pase al paquete (H2 como etapa antes de L, el caudal ponderado en L, H3 como etapa) necesita su diseño de fase, interruptor bit a bit igual apagado y goldens nuevos.
 - El LLM no entra en el paquete (regla de LLM co-diseñador).
 - Cada paso con arranque propio (`NoiseLab_H1_Startup.md`…) cuando le toque, con prueba en el editor y en el S22, como las versiones de NoiseLab.
@@ -216,10 +311,14 @@ como campo propio? (recomiendo humedad en NoiseLab: se ve enseguida; el campo pr
 | D-H2-7 ✔ 2026-12-12 | ¿Con qué relieve se miden el nivel del mar y los cortes? | Con el original. |
 | D-H2-8 | ¿La tierra que deja el río (H2m) antes que el nivel del mar (H2c)? | Sí. |
 | D-H2-9 | ¿La fertilidad como humedad del bioma o como campo propio? | Humedad en NoiseLab; campo propio al pasar al motor. |
-| D-H3-1 | ¿Vista de detalle propia o esperar a PL-7? | Vista propia primero. |
+| D-H-2 | ¿Seguir el orden de §3b o el atajo del Guadalquivir (H2c → HZ → H4 → H5, y H2d y H3 después)? | Decidirlo al cerrar H2c. |
+| D-HZ-1 | ¿Zoom continuo o por niveles (×4, ×16)? | Por niveles: cada uno se guarda en caché. |
+| D-HZ-2 | ¿Qué mandos van en km y cuáles en celdas? | Tabla antes de programar HZa. |
+| D-H3-1 | ¿Vista de detalle propia o esperar a PL-7? | Vista propia primero: es HZ. |
 | D-H3-2 | ¿Confinamiento del cinturón por pendiente lateral? | Sí, tras leer Paris 2023. |
 | D-H2-4 | ¿Cobertura vegetal en la constante de erosión (`K_ef = K · (1 − c · cobertura)`)? | Sí, como dial apagado por defecto; después de la primera versión de H2. |
-| D-H4-1 | ¿DeltaRCM completo o una versión mínima? | Mínima, tras leer pyDeltaRCM. |
+| D-H4-1 | ¿DeltaRCM completo o una versión mínima? | Mínima; reglas leídas el 2026-12-13 (§7). |
+| D-H5-1 | ¿Las olas salen del viento de la v5 o de un mando propio? | Del viento, con un abanico de direcciones. |
 | D-H4-2 | ¿Campo de nutrientes en la costa a partir del sedimento? | Después de H4; solo si Phase N lo usa. |
 
 ## 11. Fuentes (estado de comprobación en la nota de investigación)
@@ -229,6 +328,9 @@ como campo propio? (recomiendo humedad en NoiseLab: se ve enseguida; el campo pr
 - Howard, A. D. y Knutson, T. R. (1984). Sufficient conditions for river meandering. *Water Resources Research* 20(11), 1659–1667.
 - Sylvester, Z. meanderpy (Apache-2.0), https://github.com/zsylvester/meanderpy.
 - Paris, A. et al. (2023). Authoring and Simulating Meandering Rivers. *ACM TOG* 42(6). Código MIT.
-- Liang, M., Voller, V. R. y Paola, C. (2015). A reduced-complexity model for river delta formation. *Earth Surface Dynamics* 3, 67–86. pyDeltaRCM (MIT).
+- Liang, M., Voller, V. R. y Paola, C. (2015). A reduced-complexity model for river delta formation. *Earth Surface Dynamics* 3, 67–86. pyDeltaRCM (MIT), reglas leídas en https://deltarcm.org/pyDeltaRCM/info/index.html (2026-12-13); el artículo, no.
+- Ashton, A., Murray, A. B. y Arnault, O. (2001). *Nature* 414, 296–300, https://www.nature.com/articles/35104541. Solo el resumen.
+- Ashton, A., Murray, A. B. y Littlewood, R. (2007). The response of spit shapes to wave-angle climates. https://www.whoi.edu/cms/files/Ashton_Murray_CS07spits_29344.pdf. Fórmula y reglas, leídas por partes (2026-12-13).
+- Nienhuis, J. H., Ashton, A. D. y Giosan, L. (2015). What makes a delta wave-dominated? *Geology* 43(6). ⚠ Sin leer; el cociente R, por Coastal Wiki, https://marinespecies.org/traits/wiki/Wave-dominated_river_deltas.
 - Leopold, L. B. y Maddock, T. (1953). The hydraulic geometry of stream channels. USGS Prof. Paper 252. ⚠ Sin leer.
 - Fisk, H. N. (1944). *Geological Investigation of the Alluvial Valley of the Lower Mississippi River.* Texto en `../../research/fisk-1944/`.

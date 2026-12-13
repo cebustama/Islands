@@ -32,7 +32,8 @@ la celda del río (`Stage_Biome2D`, `riverMoistureBonus`). Es el hueco que cubre
 **Hecho cuando:** con los diales nuevos a 0 las huellas son las mismas; Burst = C#; el ex lago y las orillas cambian de
 bioma a la vista; la suite sigue en 415/415; PASS de Claudio en el editor y el S22.
 
-**Fuera de alcance:** H2c (nivel del mar, lo siguiente), tamaño de grano, sal, H3, H4, `Runtime/`. **No rehacer:** H1, H2a, H2b.
+**Después de esto:** el plan completo está en el diseño, §3b: H2c → H2d → HZ (zoom) → H3 → H4 (deltas) → H5 (arena y olas).
+**Fuera de alcance:** H2c (nivel del mar, lo siguiente), tamaño de grano, sal, HZ, H3, H4, H5, `Runtime/`. **No rehacer:** H1, H2a, H2b.
 
 **Código de prueba** (el ex lago de las capturas del 13-dic: abrir ×4, *Worn*, y luego *Biomes*):
 `NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=2.231;y=-2.608;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;er=0.98,0.7,0.7,0.5,0,1;sh=1;ov=rivers:1;v=2:map,height`
