@@ -1,5 +1,7 @@
 # Arranque: NoiseLab H2 (erosión con edad)
 
+**Cerrada el 2026-12-13** (H2a y H2b, editor y S22). Ver `changelog-ssot.md`. Lo que sigue: `Hydrology_Module_Design.md` §5b.
+
 Escrito: 2026-12-12, al cerrar H1. Diseño general: `Hydrology_Module_Design.md` §5 y §10 (PL-14).
 **Propuesta del agente, sin decidir:** nada de esto es autoridad hasta que Claudio elija al empezar.
 

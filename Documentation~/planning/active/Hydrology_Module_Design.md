@@ -65,7 +65,7 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 
 ## 5. H2 — Erosión con edad (FastScape)
 
-**Arranque escrito (2026-12-12):** `NoiseLab_H2_Startup.md`, con la partición H2a / H2b y dos decisiones nuevas (D-H2-5, la rejilla; D-H2-6, la costa).
+**H2a y H2b hechas (2026-12-12 y 2026-12-13).** Arranque, ya archivado: `../archive/NoiseLab_H2_Startup.md`, con la partición H2a / H2b y dos decisiones nuevas (D-H2-5, la rejilla; D-H2-6, la costa).
 
 **Objetivo:** que el relieve tenga **edad**: valles tallados por los ríos de H1, montañas gastadas, llanuras donde se acumula sedimento. Un solo parámetro visible: la edad (número de pasos de tiempo).
 
@@ -85,6 +85,52 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 **Cobertura vegetal (propuesta, 2026-12-08, captura de las supermontañas):** la constante de erosión baja donde hay vegetación: `K_ef = K · (1 − c · cobertura)`, con `cobertura` ∈ [0, 1] sacada de los biomas (o de Phase M2 en el paquete) y `c` un dial (0 = apagado, bit a bit igual). Motivo: una ladera sin raíces se lava como un monte recién talado (la supermontaña transgondwánica era así: no había plantas en tierra). Da tres cosas gratis: un mundo «sin plantas» que se gasta deprisa, bosques que conservan el relieve y una isla talada (por el afuerino del videojuego) que pierde suelo. Como la lluvia ya entra por `A` y los cinturones de lluvia por latitud están hechos (PL-16), los trópicos sin bosque serán lo que más se gaste. Fuente: `../../research/2026-11-capturas.md`, «Supermountains» (nota del 2026-12-08). Decisión D-H2-4.
 
 **Decisiones:** D-H2-1, ¿difusión de ladera desde el principio o después? D-H2-2, ¿`n = 1` fijo (rápido y estable) o `n ≠ 1` con Newton (más fiel)? Recomendación: `n = 1` y sin difusión en la primera versión.
+
+## 5b. Lo que sigue en el relieve (registrado el 2026-12-12)
+
+H2a (erosión con edad) y H2b (sedimento) están en `NoiseLab.Erosion.cs`, probadas por Claudio en el editor y el S22. Todo lo de
+abajo es **propuesta**, sin decidir. Fuentes y lectura de los artículos: `../../research/2026-12-12-erosion-state-of-the-art.md`.
+
+| Id | Mejora | Qué da | Qué pide | Coste |
+| --- | --- | --- | --- | --- |
+| **H2c** | **Nivel del mar durante la erosión** | Tallar con el mar bajo y subirlo: rías y valles inundados. Mar que baja: cañones y terrazas | Reabrir D-H2-6 (costa fija): el océano y el clima se recalculan con la costa nueva | Bajo |
+| **H2d** | **Levantamiento con las placas** (Schott 2023; Phase K) | Cordilleras que nacen del choque de placas, asimétricas, talladas mientras suben | Un mapa de levantamiento desde los bordes convergentes de PL-18; *Age* pasa a ser un equilibrio, no solo desgaste | Medio |
+| **H2e** | **Detalle en la vista** (idea de Schott 2024; o el filtro de surcos de Johansen 2026) | Barrancos y cárcavas que una celda de 39 km no puede mostrar | Va con el zoom (PL-7); uno o dos niveles guiados por los ríos gruesos | Medio |
+| H2f | Vegetación que protege el suelo (D-H2-4) | El monte talado se lava | `K · (1 − c · cobertura)` desde los biomas | Bajo |
+| H2g | Ríos que riegan su orilla (PL-16, punto 6) | Corredores verdes en el desierto, como el Nilo. Hoy el valle es verde solo por ser más bajo y cálido | Sumar humedad cerca de ríos y lagos, también en la vista | Bajo |
+| H2h | Roca bajo el sedimento | Sedimento más blando que la roca (K_fs de Yuan 2019): los ríos vuelven a abrir sus llanuras | Un factor más en `Cut` | Bajo |
+| H2i | Agua repartida entre varios vecinos | Menos sesgo de la rejilla que con *Wander* solo, que se nota poco | Reparto con exponente 1,1 a 1,3 | Medio |
+| H2j | Velocidad | Tanda de ~2,5 s en el PC con sedimento; **S22 sin medir** | Recalcular las rutas cada k pasos, o la tanda en segundo plano | Medir antes |
+| H2k | Calibrar | *Age* en años, K y sedimento en unidades reales | Comparar con cuencas reales | Medio |
+| H2l | Lagos cerrados | Hoy se gastan como si rebosaran | Usar el balance de H1b dentro de la tanda | Medio |
+| **H2m** | **La tierra que deja el río** (2026-12-13, preguntas de Claudio al ver el lago relleno) | El sedimento como suelo: llanos fértiles, lechos de lago, arcilla y grava | Ver abajo | Bajo a medio |
+
+**Orden que recomiendo (2026-12-13):** H2m con H2g y H2h → H2c → H2d → H2e con PL-7. La tierra va primero porque usa datos
+que ya existen y no mueve la costa. H4 (deltas) puede usar el sedimento que H2b entrega en cada desembocadura.
+
+### H2m — La tierra que deja el río (propuesta)
+
+Hoy el sedimento solo cambia la **altura** y borra el relieve fino donde es grueso (`BuryDepth`). El bioma no sabe que
+el suelo es distinto. Y *Worn* compara con la altura original: el sedimento del fondo de un cañón no se ve en verde.
+
+| Rasgo real | Cómo entraría | Parte |
+| --- | --- | --- |
+| Llano y sin rocas | Ya está: el relieve fino se entierra | Hecho |
+| Se sabe dónde está y cuánto hay | Color *Sediment* en las vistas grandes (grosor, de `sedimentAt`) | a |
+| Suelo profundo que guarda agua: más fértil | El grosor suma humedad al bioma, con tope; un dial, 0 = los mismos bits. Junto con H2g | b |
+| Blando: el río lo vuelve a abrir | H2h: terrazas y barrancos en el llano | c |
+| Grueso cerca de la montaña, fino lejos | Tamaño de grano según la pendiente donde se posó: grava, arena, arcilla | d, después |
+| Lago cerrado: deja sal, no huerta | Cruzar con los salares de H1b (pide H2l) | d, después |
+| El río cambia de curso | H3, meandros, sobre estos llanos | H3 |
+
+Para el juego (idea): cultivo y arcilla en el llano, suelo que se hunde o se inunda, y restos antiguos enterrados.
+Ejemplos reales: el lago Agassiz (llanura del río Rojo), el lago de Texcoco (Ciudad de México) y el *lacus Ligustinus*
+(marismas del Guadalquivir). Enlaces: North Dakota Geological Survey, https://www.dmr.nd.gov/dmr/ndgs/agassiz ; CORDIS 798529,
+https://cordis.europa.eu/project/id/798529/es ; suelo blando de México, https://link.springer.com/article/10.1007/s10518-023-01812-w
+(leídos solo en el resumen del buscador).
+
+**Decisiones abiertas:** D-H2-8, ¿H2m antes que H2c? (recomiendo sí). D-H2-9, ¿la fertilidad entra como humedad del bioma o
+como campo propio? (recomiendo humedad en NoiseLab: se ve enseguida; el campo propio, al pasar al motor).
 
 ## 6. H3 — Meandros (el lab web, portado)
 
@@ -157,11 +203,14 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | D-H1-1 ✔ 2026-12-12: A | Borde de la vista: rejilla gruesa fija al mundo o margen. | Rejilla gruesa (A). |
 | D-H1-2 ✔ 2026-12-12: sí, en H1b | ¿Lagos endorreicos con balance lluvia − evaporación desde H1 o después? | Desde H1 (es poco código y da salares). |
 | D-H1-3 ✔ 2026-12-12: sí | ¿La tierra helada suelta menos agua? | Rampa lineal hasta 0,25 de temperatura. |
-| D-H2-1 | ¿Difusión de ladera? | Después. |
-| D-H2-2 | ¿`n = 1` o `n ≠ 1`? | `n = 1`. |
-| D-H2-3 | ¿H2 se calcula en vivo o se precalcula por semilla y receta? | Medir en el S22 y decidir. |
-| D-H2-5 | ¿Erosión en la rejilla de 39 km de H1 o en una más fina? | La de H1; la vista suma la diferencia interpolada. |
-| D-H2-6 | ¿La costa se queda fija al erosionar? | Sí en la primera versión. |
+| D-H2-1 ✔ 2026-12-12 | ¿Difusión de ladera? | Solo un desgaste pequeño de las crestas en H2a. |
+| D-H2-2 ✔ 2026-12-12 | ¿`n = 1` o `n ≠ 1`? | `n = 1`. |
+| D-H2-3 ✔ 2026-12-12 | ¿H2 se calcula en vivo o se precalcula por semilla y receta? | Una tanda en caché: *Age* en vivo, los demás mandos al soltar. |
+| D-H2-5 ✔ 2026-12-12 | ¿Erosión en la rejilla de 39 km de H1 o en una más fina? | La de H1; la vista multiplica por la proporción que queda y suma el sedimento. |
+| D-H2-6 ✔ 2026-12-12 | ¿La costa se queda fija al erosionar? | Sí en la primera versión; se reabre en H2c. |
+| D-H2-7 ✔ 2026-12-12 | ¿Con qué relieve se miden el nivel del mar y los cortes? | Con el original. |
+| D-H2-8 | ¿La tierra que deja el río (H2m) antes que el nivel del mar (H2c)? | Sí. |
+| D-H2-9 | ¿La fertilidad como humedad del bioma o como campo propio? | Humedad en NoiseLab; campo propio al pasar al motor. |
 | D-H3-1 | ¿Vista de detalle propia o esperar a PL-7? | Vista propia primero. |
 | D-H3-2 | ¿Confinamiento del cinturón por pendiente lateral? | Sí, tras leer Paris 2023. |
 | D-H2-4 | ¿Cobertura vegetal en la constante de erosión (`K_ef = K · (1 − c · cobertura)`)? | Sí, como dial apagado por defecto; después de la primera versión de H2. |

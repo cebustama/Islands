@@ -21,6 +21,10 @@ using static Islands.Noise;
 //   relief (D-H2-7): measured again, worn mountains would still be "the top 8 %".
 // - The rain that erodes is the one of the uneroded relief. What is shown (climate, biomes,
 //   rivers, lakes) is computed again on the eroded one, once: no loop between the two.
+// - H2b, sediment: what is worn upstream settles downstream (after Yuan et al. 2019), fills the
+//   lakes from where the rivers enter and buries the fine noise; what reaches the coast is lost to
+//   the sea. So the grid keeps two things: the rock (a share, as above) and the sediment on top
+//   (a height, 0 in the sea, so it cannot move the coast either).
 // - Age only picks a moment of one run: the run keeps a copy every ErosionKeyEvery steps and Age
 //   interpolates, so moving it costs no new erosion and the rivers do not jump with the step.
 public partial class NoiseLab
@@ -30,17 +34,21 @@ public partial class NoiseLab
     const float ErosionFlow = 1000f;          // m³/s at which the water term is 1 (whatever Canyons says)
     const float ErosionWeathering = 0.05f;    // per step: how much a cell above the mean of its neighbours comes down to it (no knife ridges)
 
-    const float WanderDefault = 0.7f, CanyonsDefault = 0.5f, RockDefault = 0.5f, LayersDefault = 0f;
+    const float WanderDefault = 0.7f, CanyonsDefault = 0.5f, RockDefault = 0.5f, LayersDefault = 0f, SedimentDefault = 0.5f;
     [SerializeField, Range(0f, 1f)] float erosionAge;                        // 0 = off: the same bits as before H2a
     [SerializeField, Range(0f, 1f)] float erosionWander = WanderDefault;     // 0 = always the steepest of 8 directions
     [SerializeField, Range(0f, 1f)] float erosionCanyons = CanyonsDefault;   // the exponent of the water, 0.125 to 1
     [SerializeField, Range(0f, 1f)] float erosionRock = RockDefault;         // contrast between hard and soft regions
     [SerializeField, Range(0f, 1f)] float erosionLayers = LayersDefault;     // hard and soft beds by height
 
+    [SerializeField, Range(0f, 1f)] float erosionSediment = SedimentDefault; // H2b: 0 = everything worn is carried away (H2a)
+
     float[] baseHeight, baseTemp, baseRain;   // per coarse cell, before the erosion
     string baseHeightKey, baseClimateKey, erosionRunKey, erosionKeepKey;
-    float[][] erosionFrames;                  // heights above the sea at each kept moment
-    float[] erosionKeep;                      // share of its height each coarse cell keeps at this Age
+    float[][] erosionFrames, sedimentFrames;  // rock above the sea and sediment on it, at each kept moment
+    float[] erosionKeep;                      // share of its rock each coarse cell keeps at this Age
+    float[] erosionRockAt, sedimentAt;        // rock and sediment at this Age (sea cells: 0)
+    double erosionWorn, erosionToSea, erosionSettled; // of the whole run, in cells × height
     float erosionMs, erosionApplyMs;
     int erosionState;
 
@@ -49,10 +57,10 @@ public partial class NoiseLab
     // Wander belongs to the erosion: at Age 0 the rivers are the ones of H1.
     float RiverWander => ErosionOn ? erosionWander : 0f;
 
-    string ErosionCode() => $"{F(erosionAge)},{F(erosionWander)},{F(erosionCanyons)},{F(erosionRock)},{F(erosionLayers)}";
+    string ErosionCode() => $"{F(erosionAge)},{F(erosionWander)},{F(erosionCanyons)},{F(erosionRock)},{F(erosionLayers)},{F(erosionSediment)}";
 
     bool ErosionIsDefault => erosionAge == 0f && erosionWander == WanderDefault && erosionCanyons == CanyonsDefault &&
-                             erosionRock == RockDefault && erosionLayers == LayersDefault;
+                             erosionRock == RockDefault && erosionLayers == LayersDefault && erosionSediment == SedimentDefault;
 
     void ResetErosion()
     {
@@ -61,6 +69,7 @@ public partial class NoiseLab
         erosionCanyons = CanyonsDefault;
         erosionRock = RockDefault;
         erosionLayers = LayersDefault;
+        erosionSediment = SedimentDefault;
         erosionHeld = false;
     }
 
@@ -93,10 +102,10 @@ public partial class NoiseLab
     void EnsureErosion()
     {
         EnsureBase();
-        string runKey = $"{baseClimateKey}|{F(evaporation)}|{F(erosionWander)}|{F(erosionCanyons)}|{F(erosionRock)}|{F(erosionLayers)}";
+        string runKey = $"{baseClimateKey}|{F(evaporation)}|{F(erosionWander)}|{F(erosionCanyons)}|{F(erosionRock)}|{F(erosionLayers)}|{F(erosionSediment)}";
         if (erosionFrames == null || erosionRunKey != runKey)
         {
-            erosionFrames = Erode(useBurst);
+            erosionFrames = Erode(useBurst, out sedimentFrames);
             erosionRunKey = runKey;
             erosionKeepKey = null;
         }
@@ -104,12 +113,25 @@ public partial class NoiseLab
         if (erosionKeep == null || erosionKeepKey != keepKey)
         {
             erosionKeep = KeepAt(erosionFrames, erosionAge);
+            erosionRockAt = FrameAt(erosionFrames, erosionAge);
+            sedimentAt = FrameAt(sedimentFrames, erosionAge);
             erosionKeepKey = keepKey;
         }
     }
 
-    // The whole run: the heights above the sea at each kept moment (0 = before).
-    float[][] Erode(bool burst)
+    static float[] FrameAt(float[][] frames, float age)
+    {
+        float t = Mathf.Clamp01(age) * (ErosionKeys - 1);
+        int k = Mathf.Min((int)t, ErosionKeys - 2);
+        float[] a = frames[k], b = frames[k + 1];
+        t -= k;
+        var result = new float[a.Length];
+        for (int i = 0; i < result.Length; i++) result[i] = a[i] + (b[i] - a[i]) * t;
+        return result;
+    }
+
+    // The whole run: the rock above the sea at each kept moment (0 = before), and the sediment.
+    float[][] Erode(bool burst, out float[][] sediment)
     {
         int cells = RiverW * RiverH, landCount = 0;
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -137,13 +159,21 @@ public partial class NoiseLab
         var order = new NativeArray<int>(Mathf.Max(landCount, 1), Allocator.TempJob);
         var next = new NativeArray<float>(cells, Allocator.TempJob);
         var frames = new NativeArray<float>(cells * ErosionKeys, Allocator.TempJob);
+        var sedimentKept = new NativeArray<float>(cells * ErosionKeys, Allocator.TempJob);
+        var totals = new NativeArray<double>(3, Allocator.TempJob);
+        var bed = new NativeArray<float>(cells, Allocator.TempJob);
+        var before = new NativeArray<float>(cells, Allocator.TempJob);
+        var level = new NativeArray<float>(cells, Allocator.TempJob);
+        var donor = new NativeArray<float>(cells, Allocator.TempJob);
+        var carried = new NativeArray<double>(cells, Allocator.TempJob);
         var probe = new NativeArray<int>(1, Allocator.TempJob);
         try
         {
             var job = new ErosionJob
             {
                 height = height, next = next, land = land, runoff = rain, rock = rock, soft = soft, filled = filled, flow = flow, dir = dir, order = order,
-                frames = frames, probe = probe, w = RiverW, h = RiverH, landCount = landCount, steps = ErosionSteps, every = ErosionKeyEvery,
+                frames = frames, sedimentFrames = sedimentKept, totals = totals, sediment = erosionSediment,
+                bed = bed, before = before, level = level, donor = donor, carried = carried, probe = probe, w = RiverW, h = RiverH, landCount = landCount, steps = ErosionSteps, every = ErosionKeyEvery,
                 epsilon = RiverEpsilon, wander = erosionWander, salt = (uint)seed, canyons = erosionCanyons, layers = erosionLayers,
                 weathering = ErosionWeathering, time = ErosionStrength / ErosionSteps, flowScale = CellFlow / ErosionFlow
             };
@@ -152,13 +182,19 @@ public partial class NoiseLab
                          : probe[0] != 0 ? GridNoiseJob<Simplex2D<Simplex>>.Managed : GridNoiseJob<Simplex2D<Simplex>>.Compiled;
             var result = new float[ErosionKeys][];
             for (int k = 0; k < ErosionKeys; k++) result[k] = frames.GetSubArray(k * cells, cells).ToArray();
+            sediment = new float[ErosionKeys][];
+            for (int k = 0; k < ErosionKeys; k++) sediment[k] = sedimentKept.GetSubArray(k * cells, cells).ToArray();
+            erosionWorn = totals[0];
+            erosionToSea = totals[1];
+            erosionSettled = totals[2];
             erosionMs = (float)watch.Elapsed.TotalMilliseconds;
             return result;
         }
         finally
         {
             height.Dispose(); next.Dispose(); land.Dispose(); rock.Dispose(); soft.Dispose(); rain.Dispose(); filled.Dispose();
-            flow.Dispose(); dir.Dispose(); order.Dispose(); frames.Dispose(); probe.Dispose();
+            flow.Dispose(); dir.Dispose(); order.Dispose(); frames.Dispose(); sedimentKept.Dispose(); totals.Dispose();
+            bed.Dispose(); before.Dispose(); level.Dispose(); donor.Dispose(); carried.Dispose(); probe.Dispose();
         }
     }
 
@@ -205,18 +241,20 @@ public partial class NoiseLab
         int rows = heights.Length / w;
         var data = new NativeArray<float>(heights, Allocator.TempJob);
         var keep = new NativeArray<float>(erosionKeep, Allocator.TempJob);
+        var rock = new NativeArray<float>(erosionRockAt, Allocator.TempJob);
+        var laid = new NativeArray<float>(sedimentAt, Allocator.TempJob);
         try
         {
             var job = new ErosionApplyJob
             {
-                heights = data, keep = keep, w = w, gridW = RiverW, gridH = RiverH, originX = x, originY = y, step = step,
+                heights = data, keep = keep, rock = rock, laid = laid, buries = erosionSediment > 0f, w = w, gridW = RiverW, gridH = RiverH, originX = x, originY = y, step = step,
                 perView = RiverPerView, period = PlanetPeriod, latitudeSpan = LatitudeSpan, sea = threshold
             };
             if (burst) job.ScheduleParallel(rows, 8, default).Complete();
             else for (int r = 0; r < rows; r++) job.Execute(r);
             data.CopyTo(heights);
         }
-        finally { data.Dispose(); keep.Dispose(); }
+        finally { data.Dispose(); keep.Dispose(); rock.Dispose(); laid.Dispose(); }
     }
 
     // The view and its climate margins, after Sample and once the sea level is known.
@@ -236,9 +274,9 @@ public partial class NoiseLab
     // Controls, summary and checks
     // ---------------------------------------------------------------------------------
 
-    // The four sliders that need a new run (over a second on a PC) wait for the finger to lift:
+    // The five sliders that need a new run (over a second on a PC) wait for the finger to lift:
     // meanwhile they only show where they will land. Age moves the map at once.
-    readonly float[] erosionWaiting = new float[4];
+    readonly float[] erosionWaiting = new float[5];
     bool erosionHeld;
 
     void ErosionSliders()
@@ -252,6 +290,7 @@ public partial class NoiseLab
             erosionWaiting[1] = erosionCanyons;
             erosionWaiting[2] = erosionRock;
             erosionWaiting[3] = erosionLayers;
+            erosionWaiting[4] = erosionSediment;
         }
         bool before = GUI.changed;
         GUI.changed = false;
@@ -263,6 +302,8 @@ public partial class NoiseLab
             "The difference between hard and soft rock, in large regions. 0 = the same everywhere. High = old massifs that last beside plains worn flat. Applied when you let go."));
         erosionWaiting[3] = R2(Slider("Layers", erosionWaiting[3], 0f, 1f, "0.00",
             "Hard beds between soft ones, by height, as in a cake: the land wears down in steps. 0 = none. Applied when you let go."));
+        erosionWaiting[4] = R2(Slider("Sediment", erosionWaiting[4], 0f, 1f, "0.00",
+            "How much of what the rivers tear off settles on the way. 0 = all of it goes to the sea. High = broad plains at the foot of the mountains, and lakes that fill up from where the rivers enter. Applied when you let go."));
         if (GUI.changed) erosionHeld = true;
         GUI.changed = before;
         if (erosionHeld && GUIUtility.hotControl == 0)
@@ -272,6 +313,7 @@ public partial class NoiseLab
             erosionCanyons = erosionWaiting[1];
             erosionRock = erosionWaiting[2];
             erosionLayers = erosionWaiting[3];
+            erosionSediment = erosionWaiting[4];
             GUI.changed = true;
         }
         GUI.enabled = true;
@@ -285,6 +327,7 @@ public partial class NoiseLab
     float[] bigRaw; // the heights of the big picture before the erosion (null = none)
 
     static readonly Color32[] ReliefRamp = { Hex("5F8F5B"), Hex("A9B878"), Hex("DCCB93"), Hex("B58B5E"), Hex("8A6A5A"), Hex("F2F0EE") };
+    static readonly Color32 LaidHalf = Hex("7FB8A4"), LaidMost = Hex("1D4E6B");
     static readonly Color32 WornNone = Hex("E9E4D6"), WornHalf = Hex("E08A4B"), WornMost = Hex("6E1423");
 
     static Color32 Ramp(Color32[] ramp, float t)
@@ -294,16 +337,20 @@ public partial class NoiseLab
         return Color32.Lerp(ramp[k], ramp[k + 1], t - k);
     }
 
-    // Relief: the height over the sea. Worn: the height lost since Age 0. Both with rivers.
+    // Relief: the height over the sea. Worn: the height lost since Age 0, and
+    // in greens and blues the height gained (sediment). Both with rivers.
     void BigRelief(Color32[] pixels, int n, int rows, float[] heights, bool worn)
     {
         for (int i = 0; i < pixels.Length; i++)
             pixels[i] = heights[i] < threshold ? PlainSea
-                      : worn ? Ramp3(WornNone, WornHalf, WornMost, bigRaw == null ? 0f : Mathf.Clamp01((bigRaw[i] - heights[i]) / 0.4f))
+                      : worn ? WornColour(bigRaw == null ? 0f : bigRaw[i] - heights[i])
                       : Ramp(ReliefRamp, (heights[i] - threshold) / 0.9f);
         BigShade(pixels, n, rows, heights, 1f);
         BigRivers(pixels, n, rows, heights);
     }
+
+    static Color32 WornColour(float lost) => lost >= 0f ? Ramp3(WornNone, WornHalf, WornMost, Mathf.Clamp01(lost / 0.4f))
+                                                        : Ramp3(WornNone, LaidHalf, LaidMost, Mathf.Clamp01(-lost / 0.2f));
 
     // The shading of the view (Shade), for a picture. From far away slopes are gentler, so
     // they are drawn steeper.
@@ -333,14 +380,16 @@ public partial class NoiseLab
         for (int i = 0; i < h0.Length; i++)
         {
             if (h0[i] <= 0f) continue;
-            float h1 = h0[i] * erosionKeep[i];
+            float h1 = erosionRockAt[i] + sedimentAt[i];
             land++;
             before += h0[i];
             after += h1;
             top0 = Mathf.Max(top0, h0[i]);
             top1 = Mathf.Max(top1, h1);
         }
-        return $"erosion at age {F(erosionAge)}: mean height over the sea {before / land:0.000} → {after / land:0.000}, highest {top0:0.000} → {top1:0.000}; " +
+        string carried = erosionSediment > 0f && erosionWorn > 0.0
+            ? $"; sediment by age 1: {100.0 * erosionSettled / erosionWorn:0}% of what is worn stays on land, {100.0 * erosionToSea / erosionWorn:0}% reaches the sea" : "";
+        return $"erosion at age {F(erosionAge)}: mean height over the sea {before / land:0.000} → {after / land:0.000}, highest {top0:0.000} → {top1:0.000}{carried}; " +
                $"{ErosionSteps} steps in {erosionMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(erosionState)}), applied to the view in {erosionApplyMs:0.0} ms";
     }
 
@@ -356,10 +405,13 @@ public partial class NoiseLab
             for (int k = 0; k < p.Length; k++) for (int i = 0; i < p[k].Length; i++) if (p[k][i] != q[k][i]) d++;
             return d;
         }
-        var a = Erode(false);
+        var a = Erode(false, out var sa);
         float managedMs = erosionMs;
-        var b = Erode(true);
-        var b2 = Erode(true);
+        var b = Erode(true, out var sb);
+        var b2 = Erode(true, out var sb2);
+        double balance = erosionWorn > 0.0 ? System.Math.Abs(erosionWorn - erosionToSea - erosionSettled) / erosionWorn : 0.0;
+        int thin = 0;
+        foreach (var layer in sb) foreach (float s in layer) if (s < 0f) thin++;
         int risen = 0, sunk = 0;
         var means = new System.Text.StringBuilder();
         double last = double.MaxValue;
@@ -390,7 +442,7 @@ public partial class NoiseLab
         for (int i = 0; i < raw.Length; i++)
         {
             if (raw[i] >= threshold != here[i] >= threshold) crossed++;
-            if (here[i] > raw[i]) up++;
+            if (here[i] > raw[i]) up++; // only where there is sediment
             if (here[i] != plain[i]) applyDiffer++;
         }
         for (int y = 0; y < n; y++)
@@ -400,8 +452,8 @@ public partial class NoiseLab
                 worst = Mathf.Max(worst, d);
                 if (d > 1e-4f) moved1++;
             }
-        return $"\nerosion: managed {managedMs:0} ms, Burst {erosionMs:0} ms ({erosionMs / ErosionSteps:0.0} per step); values that differ {Differ(a, b)} of {a.Length * a[0].Length}; Burst run twice: {Differ(b, b2)} differ; " +
-               $"cells that rise {risen}, below the sea {sunk}; mean height by age {means} ({(falling ? "always falling" : "NOT always falling")}); " +
+        return $"\nerosion: managed {managedMs:0} ms, Burst {erosionMs:0} ms ({erosionMs / ErosionSteps:0.0} per step); values that differ {Differ(a, b) + Differ(sa, sb)} of {2 * a.Length * a[0].Length}; Burst run twice: {Differ(b, b2) + Differ(sb, sb2)} differ; " +
+               $"worn = settled + sea but for {balance:G2}, sediment below zero {thin}; rock cells that rise {risen}, below the sea {sunk}; mean rock by age {means} ({(falling ? "always falling" : "NOT always falling")}); " +
                $"view: pixels that cross the coast {crossed}, that rise {up}, Burst against C# {applyDiffer} differ; moved a quarter: {moved1} change, max |Δ| {worst:G3}";
     }
 }
@@ -414,10 +466,11 @@ struct ErosionJob : IJob
     public NativeArray<float> height, next;              // above the sea; next: work space
     [ReadOnly] public NativeArray<byte> land;
     [ReadOnly] public NativeArray<float> runoff, rock, soft; // rock: noise that bends the beds; soft: how fast each cell wears (1 = normal)
-    public NativeArray<float> filled, flow, frames;
+    public NativeArray<float> filled, flow, frames, sedimentFrames;
+    public NativeArray<double> totals;                   // worn, gone to the sea, settled on land
     public NativeArray<int> dir, order, probe;
     public int w, h, landCount, steps, every;
-    public float epsilon, wander, canyons, layers, weathering, time, flowScale;
+    public float epsilon, wander, canyons, layers, weathering, time, flowScale, sediment;
     public uint salt;
 
     const double MinDrop = 1e-4; // per cell
@@ -426,6 +479,7 @@ struct ErosionJob : IJob
     public void Execute()
     {
         BurstProbe.Check(probe);
+        NativeArray<float>.Copy(height, bed);
         Keep(0);
         for (int s = 1; s <= steps; s++)
         {
@@ -434,13 +488,122 @@ struct ErosionJob : IJob
                 height = height, land = land, runoff = runoff, filled = filled, flow = flow, dir = dir, order = order, probe = probe,
                 w = w, h = h, landCount = landCount, wrap = true, epsilon = epsilon, wander = wander, salt = salt
             }.Execute();
+            if (sediment > 0f) NativeArray<float>.Copy(height, before);
             Cut();
+            if (sediment > 0f) Levels();
             Weather();
+            for (int i = 0; i < bed.Length; i++) bed[i] = math.min(bed[i], height[i]);
+            if (sediment > 0f)
+            {
+                Settle();
+                for (int pass = 0; pass < 3; pass++) Spread();
+            }
             if (s % every == 0) Keep(s / every);
         }
     }
 
-    void Keep(int k) => NativeArray<float>.Copy(height, 0, frames, k * height.Length, height.Length);
+    // Work space of the sediment.
+    public NativeArray<float> bed;      // the rock: height − bed is the sediment
+    public NativeArray<float> before;   // the height at the start of the step
+    public NativeArray<float> level;    // the water of the lakes after this step's cut; −1 = no lake
+    public NativeArray<float> donor;    // the lowest cell that drains into each one
+    public NativeArray<double> carried; // sediment on its way through each cell
+
+    void Keep(int k)
+    {
+        int n = height.Length;
+        NativeArray<float>.Copy(bed, 0, frames, k * n, n);
+        for (int i = 0; i < n; i++) sedimentFrames[k * n + i] = height[i] - bed[i];
+        if (k * every != steps) return;
+        double settled = 0.0;
+        for (int i = 0; i < n; i++) settled += (double)height[i] - bed[i];
+        // Sediment torn off again counts once more as worn when it moves; so worn is what is
+        // missing from the rock, and that is what must be on land or in the sea.
+        double worn = 0.0;
+        for (int i = 0; i < n; i++) worn += (double)frames[i] - bed[i];
+        totals[0] = worn;
+        totals[2] = settled;
+    }
+
+    // From the way out inward: the lake stands at the height its way out has after the cut.
+    void Levels()
+    {
+        for (int i = 0; i < level.Length; i++) level[i] = -1f;
+        for (int j = 0; j < landCount; j++)
+        {
+            int i = order[j], d = dir[i];
+            if (next[i] == 0f || d < 0) continue;
+            int k = RiverFlowJob.Neighbour(i % w, i / w, d, w, h, true);
+            level[i] = k < 0 || land[k] == 0 ? 0f : next[k] != 0f ? level[k] : height[k];
+        }
+    }
+
+    // Down the water, from the highest cell: what was worn this step travels with the river.
+    // - In a lake it stays until the cell is full to the water, then the next one: the river
+    //   builds its delta from where it enters.
+    // - On land a part settles in each cell, more the flatter the river runs: nothing much on a
+    //   mountain side, up to half of the load per cell on level ground (a transport length of
+    //   2 cells). Not above the lowest cell that drains here: it would dam it. Yuan et al. 2019 let
+    //   it settle by the water alone, G · sediment / water; tried first, at this scale and with 16
+    //   steps it stayed at the springs and only stopped the valleys from being cut.
+    void Settle()
+    {
+        const double Flat = 0.006; // slope (height per cell) at which half as much settles as on level ground
+        double most = 0.5 * sediment * sediment * sediment * sediment, trap = math.min(1.0, 2.0 * sediment), sea = 0.0; // to the fourth: a great river carries so much that 3 % already fills its canyon
+        for (int i = 0; i < donor.Length; i++)
+        {
+            donor[i] = -1f;
+            carried[i] = (double)before[i] - height[i];
+        }
+        for (int j = landCount - 1; j >= 0; j--)
+        {
+            int i = order[j], d = dir[i];
+            int k = d < 0 ? -1 : RiverFlowJob.Neighbour(i % w, i / w, d, w, h, true);
+            double load = carried[i], room = 0.0;
+            if (level[i] >= 0f) room = math.min(load * trap, math.max(0.0, (double)level[i] - height[i]));
+            else if (donor[i] >= 0f)
+            {
+                double slope = math.max(0.0, (double)height[i] - (k < 0 || land[k] == 0 ? 0f : height[k])) / Flat;
+                room = math.min(load * most / (1.0 + slope * slope), math.max(0.0, donor[i] - MinDrop - height[i]));
+            }
+            float risen = (float)(height[i] + math.min(load, room));
+            load -= (double)risen - height[i];
+            height[i] = risen;
+            if (k < 0 || land[k] == 0) { sea += load; continue; }
+            carried[k] += load;
+            donor[k] = donor[k] < 0f ? risen : math.min(donor[k], risen);
+        }
+        totals[1] += sea;
+    }
+
+    // Loose sediment slides to the lower land around it: one-cell ribbons become plains and fans.
+    void Spread()
+    {
+        const double Share = 0.08; // of each difference of height, to each of 8 neighbours
+        for (int i = 0; i < carried.Length; i++) carried[i] = 0.0;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int i = y * w + x;
+                double loose = (double)height[i] - bed[i];
+                if (land[i] == 0 || loose <= 0.0) continue;
+                double wants = 0.0;
+                for (int d = 0; d < 8; d++)
+                {
+                    int k = RiverFlowJob.Neighbour(x, y, d, w, h, true);
+                    if (k >= 0 && land[k] != 0 && height[k] < height[i]) wants += Share * ((double)height[i] - height[k]);
+                }
+                if (wants <= 0.0) continue;
+                double part = math.min(1.0, loose / wants);
+                for (int d = 0; d < 8; d++)
+                {
+                    int k = RiverFlowJob.Neighbour(x, y, d, w, h, true);
+                    if (k >= 0 && land[k] != 0 && height[k] < height[i]) carried[k] += part * Share * ((double)height[i] - height[k]);
+                }
+                carried[i] -= part * wants;
+            }
+        for (int i = 0; i < height.Length; i++) if (carried[i] != 0.0) height[i] = math.max(bed[i], (float)(height[i] + carried[i]));
+    }
 
     // From the lowest cell to the highest: what a cell drains to has already been lowered.
     void Cut()
@@ -506,20 +669,38 @@ struct ErosionJob : IJob
     }
 }
 
-// H2a: fine heights × the share the planet grid keeps, read with a cubic B-spline: it rounds the
-// coarse cells off, at the price of valleys a little shallower than on the grid. One row per index.
+// H2a: fine heights × the share of rock the planet grid keeps, read with a cubic B-spline: it rounds
+// the coarse cells off, at the price of valleys a little shallower than on the grid. H2b: plus the
+// sediment, which also buries the fine relief: where it is thick only the smooth coarse rock is left
+// under it, so a plain is flat. Both parts are ≥ 0: land stays land. One row per index.
 [BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
 struct ErosionApplyJob : IJobFor
 {
     [NativeDisableParallelForRestriction] public NativeArray<float> heights;
-    [ReadOnly] public NativeArray<float> keep;
+    [ReadOnly] public NativeArray<float> keep, rock, laid;
     public int w, gridW, gridH, perView;
     public float originX, originY, step, period, latitudeSpan, sea;
+    public bool buries;
+
+    const double BuryDepth = 0.015; // sediment that halves the fine relief
 
     static double4 Weights(double t)
     {
         double s = 1.0 - t;
         return new double4(s * s * s, (3.0 * t - 6.0) * t * t + 4.0, (3.0 * s - 6.0) * s * s + 4.0, t * t * t) / 6.0;
+    }
+
+    double Read(NativeArray<float> field, int x0, int y0, double4 wX, double4 wY)
+    {
+        double sum = 0.0;
+        for (int r = 0; r < 4; r++)
+        {
+            int row = math.clamp(y0 - 1 + r, 0, gridH - 1) * gridW;
+            double line = 0.0;
+            for (int c = 0; c < 4; c++) line += wX[c] * field[row + (x0 - 1 + c + gridW) % gridW];
+            sum += wY[r] * line;
+        }
+        return sum;
     }
 
     public void Execute(int y)
@@ -536,15 +717,14 @@ struct ErosionApplyJob : IJobFor
             double gx = (wx - period * math.floor(wx / period)) * perView - 0.5;
             int x0 = (int)math.floor(gx);
             double4 wX = Weights(gx - x0);
-            double k = 0.0;
-            for (int r = 0; r < 4; r++)
+            double left = above * math.saturate(Read(keep, x0, y0, wX, wy));
+            double on = buries ? Read(laid, x0, y0, wX, wy) : 0.0;
+            if (on > 0.0)
             {
-                int row = math.clamp(y0 - 1 + r, 0, gridH - 1) * gridW;
-                double line = 0.0;
-                for (int c = 0; c < 4; c++) line += wX[c] * keep[row + (x0 - 1 + c + gridW) % gridW];
-                k += wy[r] * line;
+                double fine = BuryDepth / (BuryDepth + on);
+                heights[i] = math.max(sea, (float)(sea + fine * left + (1.0 - fine) * Read(rock, x0, y0, wX, wy) + on));
             }
-            heights[i] = math.min(heights[i], (float)(sea + (double)above * math.saturate(k)));
+            else heights[i] = math.min(heights[i], (float)(sea + left));
         }
     }
 }

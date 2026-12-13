@@ -9,6 +9,26 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab H2b — sediment (sample only)
+Date: 2026-12-12 (code), 2026-12-13 (PASS). No runtime code changed. PL-14.
+
+**What.** `NoiseLab.Erosion.cs`, slider *Sediment* (sixth value of `er=`; a five-value code reads 0). The run now keeps
+the rock and the sediment on it. Each step, what was worn travels down the water: in a lake it fills cell after
+cell up to the water, from where the river enters; on land a part settles, more the flatter the river runs;
+the rest reaches the sea. Then it slides to lower land (three passes) and the fine noise is buried where it is thick.
+
+**Why not Yuan et al. 2019 as written.** Their settling depends only on the water (`G · sediment / water`). Tried first:
+with 39 km cells and 16 steps it stayed at the springs and only stopped the valleys from being cut. The slope decides
+here, with the fourth power of the slider, because a great river carries so much that 3 % already fills its canyon.
+
+**Evidence (headless, PC).** *Age* 0: 14 pictures as before; *Sediment* 0: the two H2a pictures compared hash the same. Three seeds:
+managed = Burst and twice, 0 of 9,437,184; worn = settled + sea to ~1e-7; rock never rises; the coast does not move;
+moved view 0 change. ~2.5 s a run. Suite 415/415.
+**PASS (Claudio, 2026-12-13):** editor and S22. *Run all tests* at *Age* 0.98, *Sediment* 1: Burst = C#, 0 of 9,437,184;
+worn = settled + sea to 1.8e-8; 0 pixels cross the coast. **Not recorded:** how long a run takes on the S22.
+**Known limits:** 1–4 % of what is worn stays on land; the sea swallows the rest (deltas: H4).
+*Worn* compares with the original height, so sediment at the bottom of a canyon does not show green (H2m). Next steps: `Hydrology_Module_Design.md` §5b.
+
 ## NoiseLab H2a — erosion with age (sample only)
 Date: 2026-12-12. No runtime code changed. PL-14.
 

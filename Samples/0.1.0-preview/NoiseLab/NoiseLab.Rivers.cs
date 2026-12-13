@@ -112,7 +112,7 @@ public partial class NoiseLab
             {
                 riverHeight = new float[RiverW * RiverH];
                 for (int i = 0; i < riverHeight.Length; i++)
-                    riverHeight[i] = baseHeight[i] < threshold ? baseHeight[i] : threshold + (baseHeight[i] - threshold) * erosionKeep[i];
+                    riverHeight[i] = baseHeight[i] < threshold ? baseHeight[i] : threshold + (baseHeight[i] - threshold) * erosionKeep[i] + sedimentAt[i];
                 riverTemp = riverRain = null; // not the arrays of the uneroded climate
                 RiverClimate(riverHeight, ref riverTemp, ref riverRain);
             }

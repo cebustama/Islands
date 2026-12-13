@@ -3158,7 +3158,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                 "Gyres: the stream function. The water flows along the lines, and between two neighbouring lines the same amount of water passes (close lines = fast water); a gyre is a closed loop. Red = high, blue = low: with every coast at 0 (Island rule off) red turns one way and blue the other; with the island rule each landmass has its own level, so the colour is the level (as in ocean atlases), not the turning. " +
                 "Sea temp: sea surface temperature, blue −2 °C to red 28 °C, a line every 2 °C (isotherms). Temp anomaly: how much warmer (red) or colder (blue) than its latitude, white = the same, full colour at ±6 °C, a line every 1 °C. Biomes: the land's biomes from the same climate as the view, coarser (always the sweep wind, no beach), the sea as in Temp anomaly. Plates (Planet only): the tectonic plates, as in the Plates layer. " +
                 "Landmasses (Planet only): the pieces of land the ocean sees (its coarse grid), each its own colour: the free ones of a view of land or more bright (each its own psi with the island rule), the pole walls grey-blue, the smaller ones (sea for the island rule) dark grey. " +
-                "Rivers (Planet only): the biomes with the larger rivers over them. River flow (Planet only): how much water passes through each cell of the rivers' grid, sand (none) to dark blue (100,000 m³/s). Basins (Planet only): the land that drains to the same place in one colour; greens and blues reach the sea, oranges and pinks end in a closed lake. Relief (Planet only): the height, green low to white high, with shading. Worn (Planet only): the height the rivers have taken since Age 0, pale (nothing) to dark red."),
+                "Rivers (Planet only): the biomes with the larger rivers over them. River flow (Planet only): how much water passes through each cell of the rivers' grid, sand (none) to dark blue (100,000 m³/s). Basins (Planet only): the land that drains to the same place in one colour; greens and blues reach the sea, oranges and pinks end in a closed lake. Relief (Planet only): the height, green low to white high, with shading. Worn (Planet only): the height the rivers have taken since Age 0, pale (nothing) to dark red, and the height their sediment has given, green to blue."),
                 GUILayout.Width(170f), GUILayout.Height(30f))) StepBigColour(+1);
         if (GUILayout.Button(">", GUILayout.Width(36f), GUILayout.Height(30f))) StepBigColour(+1);
     }
@@ -4531,7 +4531,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (colouring == Colouring.Biomes && ocean) code += $";oc={F(oceanWidth)},{F(heatMemory)},{F(upwelling)}"; // v6 (2a): currents; 2b: heat memory, upwelling
         if (riverFrom != RiverFromDefault || evaporation != EvaporationDefault || lakeDepth != LakeDepthDefault) // H1a; H1b: lake depth
             code += $";rv={F(riverFrom)},{F(evaporation)}" + (lakeDepth != LakeDepthDefault ? $",{F(lakeDepth)}" : "");
-        if (!ErosionIsDefault) code += $";er={ErosionCode()}"; // H2a: age, wander, canyons, rock, layers
+        if (!ErosionIsDefault) code += $";er={ErosionCode()}"; // H2a: age, wander, canyons, rock, layers, sediment
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
         if (overlays.Count > 0) code += ";ov=" + OverlayCode();
@@ -4740,7 +4740,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     if (rv.Length > 2 && TryF(rv[2], out float ld)) lakeDepth = Mathf.Clamp(ld, 0f, 0.1f);
                     break;
                 }
-                case "er": // H2a: er=<age>,<wander>,<canyons>,<rock>,<layers>
+                case "er": // H2a: er=<age>,<wander>,<canyons>,<rock>,<layers>; H2b: ,<sediment>
                 {
                     string[] er = val.Split(',');
                     if (TryF(er[0], out float age)) erosionAge = Mathf.Clamp01(age); else unread.Add(key);
@@ -4748,6 +4748,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     if (er.Length > 2 && TryF(er[2], out float ca)) erosionCanyons = Mathf.Clamp01(ca);
                     if (er.Length > 3 && TryF(er[3], out float ro)) erosionRock = Mathf.Clamp01(ro);
                     if (er.Length > 4 && TryF(er[4], out float la)) erosionLayers = Mathf.Clamp01(la);
+                    erosionSediment = er.Length > 5 && TryF(er[5], out float se) ? Mathf.Clamp01(se) : 0f; // a code of H2a: none
                     break;
                 }
                 case "v": ReadView(val); break;

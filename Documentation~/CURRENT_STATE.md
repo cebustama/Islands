@@ -71,7 +71,10 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   Detail in `changelog-ssot.md`. **PL-14 H1 DONE 2026-12-12** (`3770cbf` + closing commit): rivers fed by
   the rain on a grid fixed to the planet (same cells as `HeightFieldHydrologyOps2D` with uniform rain),
   lakes with a water balance (open or closed), salt flats and basins; S22 checks 0, ~230 ms per new
-  planet. Detail in `changelog-ssot.md`. Next on this track: PL-14 H2 (erosion with age).
+  planet. Detail in `changelog-ssot.md`. **PL-14 H2a DONE 2026-12-12** (`08bda30`): erosion
+  with age on the planet grid (*Age*, *Wander*, *Canyons*, *Rock*, *Layers*), *Relief* and *Worn* pictures;
+  Age 0 = same bits; editor and S22 PASS. **H2b DONE 2026-12-13**: *Sediment* (lakes fill, lowlands build
+  up, canyons fill); editor and S22 PASS. Next on this track: H2m (the soil the river leaves, proposal).
 - **Noise range — `PerlinOnSimplex` (A) + fBm amplitude sum (D). RESOLVED 2026-10-31,
   merged into `main` after a user-confirmed visual smoke test.**
   The default terrain noise, `Simplex2D<Perlin>`, peaked at 0.437 because `Perlin`'s
