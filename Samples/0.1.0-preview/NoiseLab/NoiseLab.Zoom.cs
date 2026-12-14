@@ -1,0 +1,79 @@
+using UnityEngine;
+
+// HZa (PL-14): the same world from closer than the view. Design: Documentation~/planning/active/Hydrology_Module_Design.md §5c.
+//
+// - It is one more scale of the big pictures (MakeBigPicture), under 1: 313 and 78 km across.
+// - Rule: coming closer does not change the world. The heights are the view's, read at more points; what
+//   the planet grid has already settled (share of rock left, sediment, sea level, rivers, lakes) is read from it.
+// - The climate is read from it too. Computed inside the picture, as the far ones do, a piece of land with no
+//   sea in it would be taken for the middle of a continent, and the wind would enter it loaded from any side.
+//   What changes from point to point is the height: higher than the smooth land of the grid, colder.
+// - No new detail yet: gullies and fine valleys are HZb. The finest noise is tens of km long, so the
+//   nearest picture is smooth on purpose.
+public partial class NoiseLab
+{
+    const float NearScale = 0.25f, NearestScale = 0.0625f; // of a view: 313 and 78 km
+
+    static string ScaleName(float scale) => scale < 1f ? $"{KmPerView * scale:0} km" : $"×{scale:0}";
+
+    // From closer smaller rivers show, down to what one wet cell of the grid gives.
+    float BigRiverFrom() => bigScale < 1f ? Mathf.Min(riverFrom, Mathf.Max(100f, riverFrom * bigScale)) : riverFrom * Mathf.Max(1f, 0.25f * bigScale);
+
+    // Width of a river from its water, w = 5 √Q (the exponent of Leopold & Maddock 1953, not read; 5 by eye).
+    static float RiverMetres(float flow) => 5f * Mathf.Sqrt(Mathf.Max(0f, flow));
+
+    // bigTemp and bigMoist of a near picture.
+    void NearClimate(float[] heights, int n, int rows)
+    {
+        EnsureRivers();
+        float step = bigScale / n, x = bigOrigin.x + 0.5f * step, y = bigOrigin.y + 0.5f * step;
+        float[] warm = ReadPlanet(riverTemp, n, rows, x, y, step, useBurst), rain = ReadPlanet(riverRain, n, rows, x, y, step, useBurst),
+                smooth = ReadPlanet(riverHeight, n, rows, x, y, step, useBurst);
+        float[] source = CutSource;
+        int below = LowerBound(source, carveLevel), land = Mathf.Max(1, source.Length - below);
+        float Rank(float h) => Mathf.Clamp01((float)(LowerBound(source, h) - below) / land);
+        for (int i = 0; i < heights.Length; i++)
+        {
+            float t = Mathf.Clamp01(warm[i] - lapseRate * (Rank(heights[i]) - Rank(smooth[i])));
+            bigTemp[i] = t;
+            bigMoist[i] = Mathf.Clamp01(rain[i] + (t >= AridityFrom ? aridity * (0.5f - t) : 0f)); // the grid's rain goes without Aridity
+        }
+    }
+
+    // Burst check, zoom: four near points averaged against the view's point they surround, and the
+    // same points read from a window moved a quarter.
+    string ZoomCheck()
+    {
+        if (!RiversAvailable) return "";
+        EnsureRivers();
+        int n = resolution, coast = 0, land = 0, moved1 = 0, shift = n / 4;
+        float fine = 1f / (4 * n), x = offset.x + 0.375f, y = offset.y + 0.375f; // the middle quarter of the view
+        float[] Near(float left)
+        {
+            float[] h = RiverHeights(left, y, n, n, fine);
+            ErodeHeights(h, n, left + 0.5f * fine, y + 0.5f * fine, fine);
+            return h;
+        }
+        float[] near = Near(x), there = Near(x + shift * fine);
+        int m = n / 4;
+        float[] view = RiverHeights(x, y, m, m, 1f / n);
+        ErodeHeights(view, m, x + 0.5f / n, y + 0.5f / n, 1f / n);
+        double sum = 0.0;
+        float worst = 0f;
+        for (int j = 0; j < m; j++)
+            for (int i = 0; i < m; i++)
+            {
+                float mean = 0f;
+                for (int k = 0; k < 16; k++) mean += near[(4 * j + k / 4) * n + 4 * i + k % 4];
+                mean /= 16f;
+                float v = view[j * m + i], d = Mathf.Abs(mean - v);
+                if (v >= threshold != mean >= threshold) coast++;
+                if (v >= threshold) land++;
+                sum += d;
+                worst = Mathf.Max(worst, d);
+            }
+        for (int i = 0; i < near.Length; i++)
+            if (i % n >= shift && Mathf.Abs(near[i] - there[i - shift]) > 1e-4f) moved1++;
+        return $"\nzoom: the {KmPerView * NearScale:0} km window averaged against the view: mean |Δ| {sum / (m * m):G3}, max {worst:G3}, {coast} of {m * m} points change between land and sea ({land} of land); moved a quarter: {moved1} change";
+    }
+}

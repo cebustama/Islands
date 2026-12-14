@@ -148,6 +148,15 @@ Con *Evaporation* 0,5, el de prueba pasa de 1,46 millones de km² con *Age* 0,12
 del mar, porque con *Sediment* 1 los ríos rellenan el valle nuevo. Es el primer **lago que dura**: su fondo hundido no se gasta.
 El sedimento que le llega cuenta como perdido en el mar, así que no se colmata; con relieve en el lecho, se podría cambiar.
 
+### H2c-b — El mar sube (programada, 2026-12-13; falta el PASS de Claudio)
+
+Código: `NoiseLab.Rise.cs`, mando *Sea rise* (`sr=`, 0 a 0,15; 0 = los mismos bits). Dos niveles: `carveLevel`, el de Flood, que leen la erosión,
+los cortes, el rango de altura y las placas; y `threshold`, donde está el agua, que lee todo lo demás. La base y la erosión corren dentro de
+un `CarveScope`, que devuelve `threshold` al original mientras dura. El océano lee el relieve gastado solo con el mar subido.
+**Hallazgo:** la rejilla gruesa inundaba valles de una celda que la vista, suavizada, deja secos: con +0,06 y *Age* 0,98, 140 de 291
+desembocaduras acababan en tierra. Ahora decide qué celda es mar la altura que enseña la vista en su centro: 0.
+Página: https://claude.ai/artifact/4DfPivanTZVJH3M6M2pXHx (fuente en `../../research/2026-12-13_nivel_del_mar_noiselab.html`).
+
 ### H2m — La tierra que deja el río
 
 **Estado (2026-12-13): partes a, b y c hechas, con PASS de Claudio.** Código: `NoiseLab.Soil.cs` (a y b) y `Cut` en
@@ -210,6 +219,19 @@ significado al acercarse. Antes de programar, una tabla: qué mando va en km, cu
 
 **Hecho cuando:** promediar la vista ×4 da la vista ×1 dentro de una tolerancia fijada antes; los ríos gruesos entran y
 salen por el mismo sitio; mover la ventana no cambia lo que se solapa; Burst = C#; tiempo medido en el S22.
+
+**HZa, programada (2026-12-13, noche; falta el PASS):** `NoiseLab.Zoom.cs`. Es una escala más de las vistas grandes: 313 y 78 km. En *Map > View*,
+*Open 313 km / 78 km*; un toque mueve la ventana. Medido: la ventana de 313 km promediada contra la vista da |Δ| medio de 0,00002 a 0,00006, y como
+mucho 13 de 4.096 puntos cambian entre tierra y mar; mover la ventana, 0 cambios. El terreno sale liso a propósito: el detalle es HZb.
+
+| Qué | Al acercarse |
+| --- | --- |
+| Alturas, nivel del mar, *Age*, *Sediment*, lagos | No dependen de la escala: se leen del planeta |
+| Temperatura y lluvia | Se leen del planeta; la altura local enfría. Calcularlas en la ventana tomaría por interior lo que no ve mar |
+| *River from* | En m³/s; de cerca se baja hasta 100 para ver ríos menores |
+| Ancho del río | En metros, 5·√Q (a ojo), cuando supera el del dibujo |
+| Distancia a la costa, viento | En km, en la rejilla del planeta; no se recalculan |
+| Erosión fina, barrancos (HZb) | Pendiente: en celdas de la ventana, con el agua que entra por el borde |
 
 **Partes:** HZa, la ventana y la tabla de escalas, sin erosión fina · HZb, erosión fina guiada. H3, H4b y H5 solo piden HZa.
 
@@ -346,11 +368,12 @@ una con olas muy de lado forma flechas; Burst = C#; y el caso del Guadalquivir c
 | D-H2-12 ✔ 2026-12-13 | H2c: ¿los cortes siguen midiéndose con el nivel original? | Sí. |
 | D-H2-13 ✔ 2026-12-13 | ¿Qué lluvia cae sobre un mar encerrado? | La media de su orilla. |
 | D-H2-14 ✔ 2026-12-13: sí | ¿El río que rebosa de un mar encerrado talla su salida en la erosión? | Primero se dejó como estaba; al verlo, Claudio pidió tallarla el mismo día. |
-| D-H2-15 | H2c-b: ¿la lluvia que talla es la del nivel original, y el clima que se ve, el del nuevo? | Sí, como en H2a. |
-| D-H2-16 | H2c-b: si el mar baja, ¿se talla la tierra que aparece? | Empezar solo por subir el mar; la bajada, después de verlo. |
-| D-H-2 | ¿Seguir el orden de §3b o el atajo del Guadalquivir (H2c → HZ → H4 → H5, y H2d y H3 después)? | Decidirlo al cerrar H2c. |
-| D-HZ-1 | ¿Zoom continuo o por niveles (×4, ×16)? | Por niveles: cada uno se guarda en caché. |
-| D-HZ-2 | ¿Qué mandos van en km y cuáles en celdas? | Tabla antes de programar HZa. |
+| D-H2-15 ✔ 2026-12-13: sí | H2c-b: ¿la lluvia que talla es la del nivel original, y el clima que se ve, el del nuevo? | Sí, como en H2a. |
+| D-H2-16 ✔ 2026-12-13: solo subir | H2c-b: si el mar baja, ¿se talla la tierra que aparece? | Empezar solo por subir el mar; la bajada, después de verlo. |
+| D-H2-17 ✔ 2026-12-13: 0 a 0,15 | H2c-b: ¿qué rango tiene *Sea rise*? | 0 a 0,15, en unidades de altura; se aplica al soltar. |
+| D-H-2 ✔ 2026-12-13: el atajo (HZ → H4 → H5; H2d y H3 después) | ¿Seguir el orden de §3b o el atajo del Guadalquivir (H2c → HZ → H4 → H5, y H2d y H3 después)? | Decidirlo al cerrar H2c. |
+| D-HZ-1 (aplicada la recomendación, sin confirmar) | ¿Zoom continuo o por niveles (×4, ×16)? | Por niveles: cada uno se guarda en caché. |
+| D-HZ-2 (tabla en §5c, sin confirmar) | ¿Qué mandos van en km y cuáles en celdas? | Tabla antes de programar HZa. |
 | D-H3-1 | ¿Vista de detalle propia o esperar a PL-7? | Vista propia primero: es HZ. |
 | D-H3-2 | ¿Confinamiento del cinturón por pendiente lateral? | Sí, tras leer Paris 2023. |
 | D-H2-4 | ¿Cobertura vegetal en la constante de erosión (`K_ef = K · (1 − c · cobertura)`)? | Sí, como dial apagado por defecto; después de la primera versión de H2. |

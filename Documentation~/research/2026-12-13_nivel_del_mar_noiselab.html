@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>El mar sube en NoiseLab</title>
+<meta name="claude:search" content="Página única en español que explica cómo cambia el nivel del mar en NoiseLab, un laboratorio de terreno procedural. Un deslizador sube el mar sobre un continente joven o gastado con imágenes reales del motor, y un corte esquemático muestra los dos niveles: el que talla y el del agua. Incluye qué se recalcula, cómo probarlo y los límites. Mapa físico, mar petróleo y arena.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ecd9a0,#1f2320);--ink:light-dark(#2a1a14,#f4e6c4);--deep:light-dark(#0f4c5c,#0c3a47);--on:#f3f7ee;--sand:light-dark(#f7ecc9,#2b302b);--wine:light-dark(#7a1526,#f0a08e);--sea:light-dark(#14708a,#6fcbe6);--line:light-dark(#b99d5f,#56605a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:23px}p{margin:.5em 0;max-width:68ch}a{color:inherit}
+.band{padding:clamp(24px,3.4vw,48px) max(16px,calc((100vw - 1200px)/2))}.deep{background:var(--deep);color:var(--on)}.sand{background:var(--sand)}
+.hero,.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px);align-items:center}.two{align-items:start}
+img{max-width:100%;display:block}.hero img,.pair img{width:100%;height:auto}
+.read{display:flex;gap:26px;margin:14px 0;flex-wrap:wrap}.n{font-size:40px;font-weight:700;display:block}
+input[type=range]{width:100%;height:44px;accent-color:#5ac8eb;margin:0}label{font-weight:600}
+.tog{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.tog button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--on);background:none;color:var(--on);cursor:pointer}.tog button[aria-pressed=true]{background:var(--on);color:#0f4c5c}
+:focus-visible{outline:3px solid #ff8a6b;outline-offset:2px}
+.scroll{overflow-x:auto}.cols{columns:2 340px;column-gap:44px}.cols li{break-inside:avoid;margin:0 0 .5em}svg{min-width:620px;width:100%;height:auto;display:block;margin-top:18px}svg text{font:600 15px Barlow,sans-serif}
+.two h3{border-top:6px solid var(--sea);padding-top:10px}.two .c h3{border-color:#a8653a}
+ul,ol{padding-left:20px;margin:.6em 0}li{margin:.35em 0;max-width:66ch}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}figure{margin:0}figcaption{font-size:15px;margin-top:6px}
+code{font:600 15px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.w{color:var(--wine);font-weight:600}
+@media(max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}.big{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band deep"><div class="hero">
+<div><h1>El mar sube y entra por los valles que abrieron los ríos</h1>
+<p>Los ríos tallan la tierra con un nivel del mar. Después, <b>Sea rise</b> sube el agua sobre esa tierra ya tallada. Muévelo y cambia entre un relieve joven y uno gastado.</p>
+<label for="r">Sea rise: <span id="rv"></span></label><input id="r" type="range" min="0" max="15" value="3">
+<div class="read"><div><span class="n" id="ld"></span>de la tierra del planeta, bajo el agua</div><div><span class="n" id="sj"></span>de 26 mares encerrados, unidos al océano</div></div>
+<div class="tog"><button id="b1" aria-pressed="true">Gastado (Age 0,98)</button><button id="b0" aria-pressed="false">Joven (Age 0)</button></div>
+<p id="cap" style="min-height:3em"></p></div>
+<img id="pic" src="old-3.jpg" width="512" height="512" alt="Mapa físico de una costa con montañas y ríos, según la subida del mar elegida">
+</div></header>
+
+<section class="band"><h2>La idea: dos niveles del mar en vez de uno</h2>
+<p>Antes un solo número servía para tallar y para dibujar. Ahora son dos. Si Sea rise es 0, los dos coinciden y el mapa es idéntico al de antes.</p>
+<div class="scroll"><svg viewBox="0 0 900 270" role="img" aria-label="Corte esquemático de una costa: el nivel con que se talló y, por encima, el nivel del agua ahora, que entra en el valle">
+<rect width="900" height="270" fill="var(--sand)"/><rect id="wat" x="0" width="900" height="270" fill="#5ac8eb"/><rect x="0" y="180" width="900" height="90" fill="#1d7f9c"/>
+<path d="M0 250C70 245 110 205 165 180C200 166 215 120 245 112C270 108 282 150 310 168C340 176 400 176 430 170C455 160 470 96 505 82C540 74 556 118 585 140C610 154 640 154 665 146C700 130 735 60 790 44C830 36 870 50 900 58V270H0Z" fill="#a8653a"/>
+<path d="M0 250C70 245 110 205 165 180C200 166 215 120 245 112C270 108 282 150 310 168C340 176 400 176 430 170C455 160 470 96 505 82C540 74 556 118 585 140C610 154 640 154 665 146C700 130 735 60 790 44C830 36 870 50 900 58" fill="none" stroke="#5d7f3f" stroke-width="5"/>
+<path d="M0 180H900" stroke="#fff" stroke-width="2" stroke-dasharray="8 7"/><path id="lin" stroke="#0f4c5c" stroke-width="3"/>
+<g fill="#fff"><text x="14" y="203">Nivel con que se talló</text><text x="470" y="228">Roca tallada: no se vuelve a tocar</text></g><text id="lt" x="14" fill="#0f3a47">Nivel del agua ahora</text>
+</svg></div><p style="font-size:15px">Corte esquemático; se mueve con el deslizador de arriba. El relieve está exagerado.</p></section>
+
+<section class="band sand"><h2>Quién mira cada nivel</h2>
+<div class="two" style="margin-top:18px"><div class="c"><h3>El nivel del tallado, fijo</h3><ul>
+<li><b>La erosión y su lluvia.</b> Por eso mover el mar no repite la tanda.</li>
+<li><b>Los cortes de las bandas</b> y la altura con que se calcula el frío de las montañas: una cumbre no cambia de clima solo porque el mar suba.</li>
+<li><b>Las placas</b> tectónicas, que no dependen del agua.</li></ul></div>
+<div><h3>El nivel del agua, el que mueves</h3><ul>
+<li><b>La costa y el océano:</b> las corrientes se calculan otra vez con los golfos y estrechos nuevos.</li>
+<li><b>El clima que ves:</b> la humedad entra con la costa, y cambian los biomas.</li>
+<li><b>Los ríos,</b> que ahora acaban antes, y <b>los lagos.</b></li>
+<li><b>Los mares encerrados:</b> si el agua llega a ellos, pasan a ser océano.</li></ul></div></div>
+<p>Orden de cálculo: relieve y nivel original → erosión → sube el agua → océano → clima → ríos y lagos → dibujo.</p></section>
+
+<section class="band"><h2>Subir el mar también cambia el clima y las corrientes</h2>
+<div class="pair"><figure><img loading="lazy" src="bio-0.jpg" width="512" height="512" alt="Biomas con el mar en su nivel: un lago interior y una llanura seca entre él y la costa"><figcaption><b>Sea rise 0.</b> Un lago de agua dulce desagua por un río que cruza una llanura.</figcaption></figure><figure><img loading="lazy" src="bio-6.jpg" width="512" height="512" alt="Biomas con el mar subido: el lago es un golfo rodeado de bosque"><figcaption><b>Sea rise 0,06.</b> La llanura es mar, el lago es el fondo de un golfo y el bosque ocupa la orilla nueva.</figcaption></figure></div>
+<div class="pair big"><figure><img loading="lazy" src="planet-0.jpg" width="512" height="256" alt="Planeta entero con el mar en su nivel original"><figcaption><b>El planeta con 0.</b> Rojo y azul: agua más cálida o más fría que la media de su latitud.</figcaption></figure><figure><img loading="lazy" src="planet-6.jpg" width="512" height="256" alt="Planeta entero con el mar subido: se abren estrechos y quedan islas"><figcaption><b>Con 0,06.</b> Istmos que eran tierra son estrechos, y las manchas de agua fría y cálida cambian de sitio.</figcaption></figure></div></section>
+
+<section class="band deep"><div class="two"><div><h2>Qué mirar al probarlo</h2><ol>
+<li>La app abre con el mapa de la prueba. Pulsa <b>×4</b> y elige <b>Relief</b> o <b>Rivers</b>.</li>
+<li>Mueve <b>Sea rise</b>, justo debajo de Age (también en <b>Map &gt; Time</b>). Se aplica al soltar.</li>
+<li>Con <b>0</b> vuelve el lago. Desde <b>0,02</b> es un golfo. Con <b>0,15</b> las lomas quedan como cabos.</li>
+<li>Baja <b>Age</b> a 0 con el mar subido: casi no hay rías, porque nadie abrió los valles.</li>
+<li>Sube <b>Sediment</b> a 1 con Sea rise en 0,03: el río ha rellenado la salida y el lago resiste.</li></ol></div>
+<div><h2>Lo que se parece en la Tierra</h2><ul>
+<li>En el último máximo glacial el mar estaba unos 134 m más bajo, según <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4217469">Lambeck y otros (2014)</a>. Al volver a subir, inundó valles costeros en todo el mundo.</li>
+<li>Las <b>rías gallegas</b> son el ejemplo clásico de valle inundado. Cuánto del valle lo hizo el río y cuánto el mar <a href="https://digital.csic.es/bitstream/10261/116183/1/Cap1_Que_son_rias.pdf">se sigue discutiendo</a>.</li>
+<li><b>Chiloé</b> se parece por fuera, una cordillera que asoma en islas, pero su mar interior lo ocuparon antes <a href="https://uchile.cl/noticias/234205/la-isla-de-chiloe-estaba-cubierta-de-hielo-hace-treinta-mil-anos">los glaciares</a>. NoiseLab aún no talla con hielo.</li></ul></div></div></section>
+
+<section class="band"><h2>Lo que no hace todavía</h2><ul class="cols">
+<li><b>Solo sube.</b> Si bajara, asomaría fondo marino que ningún río ha tallado. Se decidirá después de ver esto.</li>
+<li><b>El mar cambia una vez, al final.</b> No hay subidas y bajadas mientras los ríos tallan, así que no salen terrazas.</li>
+<li><b>Las rías son anchas.</b> La erosión trabaja en celdas de 39 km. Una ría estrecha pide el zoom.</li>
+<li><b>El mar no deja nada.</b> Ni deltas ni arena: vienen en pasos posteriores.</li>
+<li><b>Las unidades son del relieve, no metros.</b> La subida está exagerada a propósito para que se vea.</li></ul>
+<p class="w">Con el mar subido, mover Age tarda más, porque también recalcula el océano: de 0,4 a 0,7 segundos en el PC. Falta medirlo en el S22.</p></section>
+<footer class="band sand"><p>Estado del 13 de diciembre de 2026: H2c-b programado y comprobado en el PC; falta la prueba de Claudio en el editor y en el S22. Semilla 88775, Sediment 0,5, Evaporation 0,5; zona x −0,3, y −0,9. De los 26 mares encerrados, casi todos ocupan una o dos celdas. En el código NL1, <code>sr=0.03</code>; rango de 0 a 0,15. Las fuentes se consultaron en el resumen del buscador, no enteras. El resto del sistema está en <a href="https://claude.ai/artifact/M34Fs8P39hH5onmfJxp6wr">Relieve de NoiseLab</a>.</p></footer>
+<script>{
+const $=i=>document.getElementById(i),es=n=>String(n).replace('.',',');
+const L=[[0,1.4,2.8,4.2,5.6,7,8.4,9.8,11.2,12.6,13.9,15.2,16.6,17.9,19.2,20.5],[0,10.6,15.4,18.8,21.5,23.9,26.1,28.1,30,31.8,33.5,35.1,36.8,38.3,39.9,41.4]];
+const J=[[0,9,17,21,23,23,23,25,25,25,25,25,25,25,25,25],[0,19,21,25,25,25,26,26,26,26,26,26,26,26,26,26]];
+let old=1;
+const txt=(r,o)=>r==0?(o?'El mar donde estaba cuando los ríos tallaron. El lago desagua por un río hacia el norte.':'Recién hecho: costa sin valles y un lago enorme, porque su salida aún no está tallada.'):o?(r<2?'El agua cubre primero la llanura que dejó el río.':r<8?'El mar ha alcanzado el lago, que ahora es un golfo.':'Los valles son brazos de mar y las lomas, cabos.'):(r<8?'La costa retrocede casi igual por todas partes: no hay valles por donde entrar.':'Aun así el mar avanza poco: la tierra joven sube deprisa desde la orilla.');
+function draw(){const r=+$('r').value,y=180-r*5;$('pic').src=(old?'old-':'young-')+r+'.jpg';$('rv').textContent=es((r/100).toFixed(2));$('ld').textContent=es(L[old][r])+' %';$('sj').textContent=J[old][r];$('cap').textContent=txt(r,old);$('b1').setAttribute('aria-pressed',!!old);$('b0').setAttribute('aria-pressed',!old);
+$('wat').setAttribute('y',y);$('lin').setAttribute('d',`M0 ${y}H900`);$('lt').setAttribute('y',y-9)}
+$('r').oninput=draw;$('b1').onclick=()=>{old=1;draw()};$('b0').onclick=()=>{old=0;draw()};draw();
+for(let k=0;k<16;k++)for(const c of['old-','young-'])new Image().src=c+k+'.jpg';
+}</script></body></html>

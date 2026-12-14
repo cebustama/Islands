@@ -78,7 +78,7 @@ public partial class NoiseLab
         erosionHeld = false;
     }
 
-    string BaseClimateKey() => $"{HeightKey()}|{F(threshold)}|{ClimateKey(false)}|{islandRule}";
+    string BaseClimateKey() => $"{HeightKey()}|{F(carveLevel)}|{ClimateKey(false)}|{islandRule}";
 
     // What the eroded heights depend on besides HeightKey; "" when there is no erosion.
     string ErosionKey() => ErosionOn ? $"|er{ErosionCode()}|{F(evaporation)}|{BaseClimateKey()}" + (InlandOn ? "|is1" : "") : "";
@@ -86,6 +86,7 @@ public partial class NoiseLab
     // The uneroded planet: heights and climate on the coarse grid.
     void EnsureBase()
     {
+        using var carve = new CarveScope(this); // H2c-b
         string heightKey = HeightKey();
         if (baseHeight == null || baseHeightKey != heightKey)
         {
@@ -138,6 +139,7 @@ public partial class NoiseLab
     // The whole run: the rock above the sea at each kept moment (0 = before), and the sediment.
     float[][] Erode(bool burst, out float[][] sediment)
     {
+        using var carve = new CarveScope(this); // H2c-b
         int cells = RiverW * RiverH, landCount = 0;
         var watch = System.Diagnostics.Stopwatch.StartNew();
         float[] noise = new float[cells];
@@ -263,7 +265,7 @@ public partial class NoiseLab
             var job = new ErosionApplyJob
             {
                 heights = data, keep = keep, rock = rock, laid = laid, buries = erosionSediment > 0f, w = w, gridW = RiverW, gridH = RiverH, originX = x, originY = y, step = step,
-                perView = RiverPerView, period = PlanetPeriod, latitudeSpan = LatitudeSpan, sea = threshold
+                perView = RiverPerView, period = PlanetPeriod, latitudeSpan = LatitudeSpan, sea = carveLevel
             };
             if (burst) job.ScheduleParallel(rows, 8, default).Complete();
             else for (int r = 0; r < rows; r++) job.Execute(r);
@@ -276,6 +278,12 @@ public partial class NoiseLab
     void ErodeView()
     {
         viewRaw = ErosionOn ? (float[])values.Clone() : null;
+        WearView();
+        RiseView(); // H2c-b
+    }
+
+    void WearView()
+    {
         if (!ErosionOn) return;
         EnsureErosion();
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -399,7 +407,7 @@ public partial class NoiseLab
     // they are drawn steeper.
     void BigShade(Color32[] pixels, int n, int rows, float[] heights, float strength) => ShadeHeights(pixels, n, rows, heights, strength, bigScale);
 
-    void ShadeHeights(Color32[] pixels, int n, int rows, float[] heights, float strength, int scale)
+    void ShadeHeights(Color32[] pixels, int n, int rows, float[] heights, float strength, float scale)
     {
         float k = strength * 0.05f * n / scale * 0.5f * Mathf.Sqrt(scale);
         float3 light = math.normalize(new float3(-1f, 1f, 1.2f));
@@ -460,6 +468,8 @@ public partial class NoiseLab
         int risen = 0, sunk = 0;
         var means = new System.Text.StringBuilder();
         double last = double.MaxValue;
+        int land = 0; // at the level it was carved with
+        foreach (float v in baseHeight) if (v >= carveLevel) land++;
         bool falling = true;
         for (int k = 0; k < b.Length; k++)
         {
@@ -472,7 +482,7 @@ public partial class NoiseLab
             }
             falling &= sum < last;
             last = sum;
-            means.Append(k > 0 ? " " : "").Append((sum / Mathf.Max(1, rivers != null ? rivers.land : 1)).ToString("0.000", Inv));
+            means.Append(k > 0 ? " " : "").Append((sum / Mathf.Max(1, land)).ToString("0.000", Inv));
         }
 
         int n = resolution, shift = n / 4, crossed = 0, up = 0, moved1 = 0;
@@ -486,7 +496,7 @@ public partial class NoiseLab
         int applyDiffer = 0;
         for (int i = 0; i < raw.Length; i++)
         {
-            if (raw[i] >= threshold != here[i] >= threshold) crossed++;
+            if (raw[i] >= carveLevel != here[i] >= carveLevel) crossed++;
             if (here[i] > raw[i]) up++; // only where there is sediment
             if (here[i] != plain[i]) applyDiffer++;
         }

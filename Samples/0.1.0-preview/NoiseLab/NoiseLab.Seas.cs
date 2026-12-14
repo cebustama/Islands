@@ -50,7 +50,7 @@ public partial class NoiseLab
         string key = $"{heightKey}|{F(threshold)}"; // the erosion does not move the coast, but the key may carry it
         if (seaBody == null || seaBodyKey != key)
         {
-            LabelSeas();
+            seaBody = LabelSeas(riverHeight, threshold, out seaCells);
             seaBodyKey = key;
             lakeRainKey = null;
         }
@@ -104,14 +104,14 @@ public partial class NoiseLab
     }
 
     // Bodies of water, joined by any of the eight neighbours (as the water runs).
-    void LabelSeas()
+    static int[] LabelSeas(float[] height, float level, out int[] bodyCells)
     {
         int cells = RiverW * RiverH;
         var body = new int[cells];
         var stack = new int[cells];
         var size = new System.Collections.Generic.List<int>();
         var pole = new System.Collections.Generic.List<bool>();
-        for (int i = 0; i < cells; i++) body[i] = riverHeight[i] < threshold ? -2 : -1; // −2: not known yet
+        for (int i = 0; i < cells; i++) body[i] = height[i] < level ? -2 : -1; // −2: not known yet
         for (int s = 0; s < cells; s++)
         {
             if (body[s] != -2) continue;
@@ -146,8 +146,8 @@ public partial class NoiseLab
             kept.Add(size[b]);
         }
         for (int i = 0; i < cells; i++) if (body[i] >= 0) body[i] = name[body[i]];
-        seaBody = body;
-        seaCells = kept.ToArray();
+        bodyCells = kept.ToArray();
+        return body;
     }
 
     // The inland sea a point under the sea level belongs to, 0 = none: that of the nearest sea cell

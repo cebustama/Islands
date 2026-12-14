@@ -557,6 +557,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         {
             threshold = rawThreshold;
         }
+        carveLevel = threshold; // H2c-b: the cuts below are those of this level, whatever Sea rise says (D-H2-12)
 
         waterFraction = (float)LowerBound(sorted, threshold) / sorted.Length;
 
@@ -565,6 +566,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         CutGroup(source, waterShares, 0, below, threshold, 0);
         edges[WaterBands - 1] = threshold;
         CutGroup(source, landShares, below, count, source[count - 1] + 1e-6f, WaterBands);
+        SetSeaLevel(); // H2c-b
     }
 
     // v6 (continents): the world reference spans 16 views, or about four wavelengths of the
@@ -599,7 +601,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (!planet) return "";
         if (cutsFrom != CutsFrom.World || worldValues == null || worldValues.Length != worldW * worldH || worldW == worldH)
             return "planet check: needs the cuts from the world (Map page, Cuts: World)";
-        string key = $"{worldKey}|{F(threshold)}";
+        string key = $"{worldKey}|{F(carveLevel)}"; // H2c-b: the planet as it was carved
         if (key == planetKey) return planetText;
         planetKey = key;
 
@@ -610,7 +612,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         for (int r = 0; r < h; r++)
         {
             int row = 0;
-            for (int x = 0; x < w; x++) if (worldValues[r * w + x] >= threshold) row++;
+            for (int x = 0; x < w; x++) if (worldValues[r * w + x] >= carveLevel) row++;
             land += row;
             if (row == w) allLand.Add(r);
             if (row == 0) allSea.Add(r);
@@ -621,7 +623,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         int top = 0;
         bool poles = false;
         for (int x = 0; x < w; x++)
-            if (worldValues[x] >= threshold) { seen[x] = true; stack[top++] = x; }
+            if (worldValues[x] >= carveLevel) { seen[x] = true; stack[top++] = x; }
         while (top > 0 && !poles)
         {
             int i = stack[--top];
@@ -630,7 +632,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             int e = x + 1 < w ? i + 1 : i + 1 - w, wst = x > 0 ? i - 1 : i - 1 + w;
             int[] next = { e, wst, y > 0 ? i - w : -1, i + w };
             foreach (int j in next)
-                if (j >= 0 && !seen[j] && worldValues[j] >= threshold) { seen[j] = true; stack[top++] = j; }
+                if (j >= 0 && !seen[j] && worldValues[j] >= carveLevel) { seen[j] = true; stack[top++] = j; }
         }
 
         string Lat(int r)
@@ -704,7 +706,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     void EnsurePlates()
     {
         bool landKnown = cutsFrom == CutsFrom.World && worldValues != null && worldValues.Length == PlateW * PlateH;
-        string key = $"{seed}|{plateCount}|{plateShape}|{(landKnown ? HeightKey() + "|" + F(threshold) : "-")}";
+        string key = $"{seed}|{plateCount}|{plateShape}|{(landKnown ? HeightKey() + "|" + F(carveLevel) : "-")}";
         if (key == plateKey && plateGrid != null) return;
         plateKey = key;
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -746,7 +748,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             int k = plateGrid[i];
             if (k < 0) continue;
             size[k]++;
-            if (landKnown && worldValues[i] >= threshold) land[k]++;
+            if (landKnown && worldValues[i] >= carveLevel) land[k]++; // H2c-b: the plates do not change with the sea
         }
         int continental = 0, empty = 0;
         for (int k = 0; k < count; k++)
@@ -1274,7 +1276,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + ZoomCheck() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -1583,7 +1585,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         float toUnits = CoastUnits / n;
 
         float[] source = CutSource;
-        int below = LowerBound(source, threshold);
+        int below = LowerBound(source, carveLevel);
         int landCount = source.Length - below;
         float[] tn = viewField[FTemp], mn = viewField[FMoist];
 
@@ -1673,7 +1675,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         extRank = Ensure(extRank, extCount);
 
         float[] source = CutSource;
-        int below = LowerBound(source, threshold);
+        int below = LowerBound(source, carveLevel);
 
         var heights = new NativeArray<float>(extValues, Allocator.TempJob);
         var sorted = new NativeArray<float>(source, Allocator.TempJob);
@@ -2337,7 +2339,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     float oceanMs, oceanLastRegionMs;
     string oceanRegionsUsed = "";
 
-    string OceanKey(int index) => $"{HeightKey()}|{F(threshold)}|{F(oceanWidth)}|{index}" + (planet && !islandRule ? "|ir0" : ""); // v8
+    string OceanKey(int index) => $"{HeightKey()}|{F(threshold)}|{F(oceanWidth)}|{index}" + (planet && !islandRule ? "|ir0" : "") // v8
+        + (Drowned ? $"|sr{ErosionKey()}" : ""); // H2c-b: the sea goes into the valleys, so it depends on them
 
     OceanRegion GetOceanRegion(int index)
     {
@@ -2581,6 +2584,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         burstState = keepState; // the "last sampling" label is about the view
         var heights = new float[snx * sn];
         CombineHeight(heights, src, snx, y0 + 0.5f * step, step);
+        if (Drowned) ErodeHeights(heights, snx, x0 + 0.5f * step, y0 + 0.5f * step, step); // H2c-b
         var sea = new byte[cells];
         int seaCount = 0;
         for (int y = 0; y < n; y++)
@@ -3165,23 +3169,25 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
     // The scale: ×1 is the view itself, ×4 and ×16 pictures around it, ×32 the planet. Returns the
     // scale chosen (the same one when nothing is tapped). Beside the picture.
-    int ScaleSelector(int scale)
+    float ScaleSelector(float scale)
     {
-        int last = planet ? 3 : 2, k = Mathf.Max(0, System.Array.IndexOf(Scales, scale));
+        int first = RiversAvailable ? 0 : FirstFar - 1, last = planet ? Scales.Length - 1 : Scales.Length - 2; // HZa: the near ones read the planet grid
+        int k = Mathf.Clamp(System.Array.IndexOf(Scales, scale), first, last);
         bool enabled = GUI.enabled;
-        GUI.enabled = enabled && k > 0;
+        GUI.enabled = enabled && k > first;
         if (GUILayout.Button("<", GUILayout.Width(36f), GUILayout.Height(30f))) k--;
         GUI.enabled = enabled;
-        GUILayout.Label(new GUIContent($"×{Scales[k]}",
-            "How much of the world you see. ×1: the view. ×4: 4×4 view widths around it. ×16: the whole latitude range, pole to pole. ×32 (Planet only): the whole planet."),
-            CentredLabel(), GUILayout.Width(44f), GUILayout.Height(30f));
+        GUILayout.Label(new GUIContent(ScaleName(Scales[k]),
+            "How much of the world you see. 78 km and 313 km: closer than the view (tap the picture to move). ×1: the view. ×4: 4×4 view widths around it. ×16: the whole latitude range, pole to pole. ×32 (Planet only): the whole planet."),
+            CentredLabel(), GUILayout.Width(60f), GUILayout.Height(30f));
         GUI.enabled = enabled && k < last;
         if (GUILayout.Button(">", GUILayout.Width(36f), GUILayout.Height(30f))) k++;
         GUI.enabled = enabled;
         return Scales[k];
     }
 
-    static readonly int[] Scales = { 1, 4, WorldScale, PlanetScale };
+    static readonly float[] Scales = { NearestScale, NearScale, 1f, 4f, WorldScale, PlanetScale };
+    const int FirstFar = 3; // index of the first one farther than the view
     GUIStyle centredLabel;
     GUIStyle CentredLabel() => centredLabel ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
 
@@ -3200,12 +3206,20 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     void ViewTab()
     {
         GUILayout.Label("The world from higher up, full screen. The colour also changes the selected panel:");
-        int chosen = 1;
+        float chosen = 1f;
         GUILayout.BeginHorizontal(GUILayout.Height(30f));
-        foreach (int scale in Scales)
-            if (scale > 1 && (scale != PlanetScale || planet) &&
+        foreach (float scale in Scales)
+            if (scale > 1f && (scale != PlanetScale || planet) &&
                 GUILayout.Button($"Open ×{scale}", GUILayout.Width(100f), GUILayout.Height(30f))) chosen = scale;
         GUILayout.EndHorizontal();
+        if (RiversAvailable) // HZa
+        {
+            GUILayout.Label("Or closer than the view, around its centre:");
+            GUILayout.BeginHorizontal(GUILayout.Height(30f));
+            foreach (float scale in new[] { NearScale, NearestScale })
+                if (GUILayout.Button(new GUIContent($"Open {ScaleName(scale)}", "The same land from nearer: coast, rivers and climate stay where they are. Tap the picture to move."), GUILayout.Width(130f), GUILayout.Height(30f))) chosen = scale;
+            GUILayout.EndHorizontal();
+        }
         GUILayout.BeginHorizontal(GUILayout.Height(30f));
         BigColour before = bigColour;
         BigColourButton();
@@ -3216,7 +3230,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (same < 0) GUILayout.Label($"{BigColourNames[(int)bigColour]} is only in the pictures: the view stays as it was.");
         if (!planet) GUILayout.Label("×32, Plates, Landmasses, Rivers, River flow and Basins need Planet (Climate > Ocean).");
         else if (!RiversAvailable) GUILayout.Label("Rivers, River flow and Basins need Biomes (Climate).");
-        if (chosen > 1) MakeBigPicture(chosen);
+        if (chosen != 1f) MakeBigPicture(chosen);
     }
 
     // v6 (2a): the currents from four times higher up: 4 × 4 view widths centred on the view,
@@ -3226,8 +3240,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     // Continents step: a second size, the whole latitude range (pole to pole = 16 views).
     const int BigN = 512, WorldScale = 16;
     const int PlanetScale = 32; // v7: the whole planet, BigN × BigN / 2 (2:1)
-    int bigScale = 4;
-    int bigWanted = 4; // the scale to draw next (Update draws it, as when a slider moves)
+    float bigScale = 4f; // HZa: under 1 = closer than the view (NoiseLab.Zoom)
+    float bigWanted = 4f; // the scale to draw next (Update draws it, as when a slider moves)
     int bigW = BigN, bigH = BigN; // v7: pixels across and up
     // continents step: paint the stream function instead of the speed; 2b: or the sea temperature
     enum BigColour { Speed, Gyres, SeaTemp, Anomaly, Biomes, Plates, Landmasses, Rivers, Flow, Basins, Relief, Worn, Sediment } // H2m: Sediment; H2a: Relief, Worn; 2c: Biomes; v7: Plates, v8: Landmasses, H1: Rivers, Flow, Basins (planet only)
@@ -3249,11 +3263,13 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     bool bigPanelDrag;
     bool bigDirty, viewStale;
 
-    void MakeBigPicture(int scale)
+    void MakeBigPicture(float scale)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
+        if (scale < 1f && !RiversAvailable) scale = 4f;
         bigScale = scale;
         if (!BigAvailable(bigColour)) bigColour = BigColour.Speed;
+        SetSeaLevel(); // H2c-b: its slider is also beside the picture
         bigWanted = scale;
         int n = BigN, bh = bigScale == PlanetScale ? BigN / 2 : BigN, cells = n * bh;
         bigW = n;
@@ -3510,7 +3526,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             var watch = System.Diagnostics.Stopwatch.StartNew();
             bigTemp = Ensure(bigTemp, cells);
             bigMoist = Ensure(bigMoist, cells);
-            SweepClimate(bigBed ?? heights, seaAnom, n, rows, 0, bigOrigin.x, bigOrigin.y, bigScale, aridity, bigTemp, bigMoist);
+            if (bigScale < 1f) NearClimate(bigBed ?? heights, n, rows);
+            else SweepClimate(bigBed ?? heights, seaAnom, n, rows, 0, bigOrigin.x, bigOrigin.y, bigScale, aridity, bigTemp, bigMoist);
             bigClimateKey = key;
             bigClimateMs = (float)watch.Elapsed.TotalMilliseconds;
         }
@@ -3542,7 +3559,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         }
         burstState = keepState;
         float[] source = CutSource;
-        int below = LowerBound(source, threshold);
+        int below = LowerBound(source, carveLevel);
         float toUnits = CoastUnits * span / n;
         var nHeights = new NativeArray<float>(heights, Allocator.TempJob);
         var sorted = new NativeArray<float>(source, Allocator.TempJob);
@@ -3638,12 +3655,15 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         var view = new Rect(r.x + (offset.x - bigOrigin.x) * w,
                             r.yMax - (offset.y - bigOrigin.y + 1f) * w, w, w);
         var line = new Color(1f, 1f, 1f, 0.9f);
-        DrawRect(new Rect(view.x, view.y, view.width, 2f), line);
-        DrawRect(new Rect(view.x, view.yMax - 2f, view.width, 2f), line);
-        DrawRect(new Rect(view.x, view.y, 2f, view.height), line);
-        DrawRect(new Rect(view.xMax - 2f, view.y, 2f, view.height), line);
-        string name = $"{BigColourNames[(int)bigColour]} ×{bigScale}: lat {LatitudeName(bigOrigin.y)} – {LatitudeName(bigOrigin.y + bigScale * aspect)}, " +
-                      $"the view outlined; {bigMs:0} ms" + (BigLand ? $" (climate {bigClimateMs:0} ms)" : "");
+        if (bigScale > 1f) // HZa: from closer, the view is larger than the picture
+        {
+            DrawRect(new Rect(view.x, view.y, view.width, 2f), line);
+            DrawRect(new Rect(view.x, view.yMax - 2f, view.width, 2f), line);
+            DrawRect(new Rect(view.x, view.y, 2f, view.height), line);
+            DrawRect(new Rect(view.xMax - 2f, view.y, 2f, view.height), line);
+        }
+        string name = $"{BigColourNames[(int)bigColour]} {ScaleName(bigScale)}: lat {LatitudeName(bigOrigin.y)} – {LatitudeName(bigOrigin.y + bigScale * aspect)}, " +
+                      $"{(bigScale > 1f ? "the view outlined" : "tap to move")}; {bigMs:0} ms" + (BigLand ? $" (climate {bigClimateMs:0} ms)" : "");
         DrawRect(new Rect(r.x, r.y, Mathf.Min(8.5f * name.Length + 8f, r.width), 22f), new Color(0f, 0f, 0f, 0.5f));
         GUI.Label(new Rect(r.x + 4f, r.y + 1f, r.width - 4f, 22f), name);
         DrawScaleBar(r, r.y + 26f, KmPerView * bigScale);
@@ -3672,8 +3692,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         BigColourButton();
         GUILayout.EndHorizontal();
         GUILayout.BeginHorizontal();
-        int chosen = ScaleSelector(bigWanted);
-        if (chosen == 1) close = true;
+        float chosen = ScaleSelector(bigWanted);
+        if (chosen == 1f) close = true;
         else bigWanted = chosen;
         GUILayout.Space(12f);
         if (GUILayout.Button(new GUIContent("Back", "Back to the view where it was (or Esc). Tapping the picture takes the view to that point."), GUILayout.Width(80f), GUILayout.Height(30f)))
@@ -3689,7 +3709,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         // The colour and the scale only redraw the picture; a slider also leaves the view behind.
         if (GUI.changed && !close) bigDirty = true;
         GUI.changed = false;
-        if (RiversAvailable) { AgeSlider(); ErosionSliders(); } // H2a: every picture shows the relief
+        if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); ErosionSliders(); } // H2a: every picture shows the relief
         if (RiversAvailable && BigLand) FertileSlider(); // H2m: only the biomes read it
         if (BigWater) RiverSliders(); // H1: what the picture shows goes first
         if (BigLand || BigWater) RainSliders(); // PL-16: tune the belts on the whole planet
@@ -3722,7 +3742,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             if (planet) nx -= PlanetPeriod * Mathf.Floor((nx + 0.5f * PlanetPeriod) / PlanetPeriod);
             offset = new Vector2(Mathf.Round(nx * 1000f) / 1000f, Mathf.Round(ny * 1000f) / 1000f);
             viewStale = true;
-            close = true;
+            if (bigScale < 1f) bigDirty = true; // HZa: from closer, a tap moves the picture and stays in it
+            else close = true;
             e.Use();
         }
         else if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
@@ -4570,6 +4591,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (riverFrom != RiverFromDefault || evaporation != EvaporationDefault || lakeDepth != LakeDepthDefault || fertile != 0f || inlandSeas) // H1a; H1b: lake depth; H2m: fertile
             code += $";rv={F(riverFrom)},{F(evaporation)}" + (lakeDepth != LakeDepthDefault || fertile != 0f || inlandSeas ? $",{F(lakeDepth)}" : "") + (fertile != 0f || inlandSeas ? $",{F(fertile)}" : "") + (inlandSeas ? ",1" : ""); // H2c: inland seas
         if (!ErosionIsDefault) code += $";er={ErosionCode()}"; // H2a: age, wander, canyons, rock, layers, sediment; H2h: soft soil
+        if (seaRise > 0f) code += $";sr={F(seaRise)}"; // H2c-b
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
         if (overlays.Count > 0) code += ";ov=" + OverlayCode();
@@ -4633,6 +4655,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         fertile = 0f; // H2m
         inlandSeas = false; // H2c
         ResetErosion(); // H2a
+        seaRise = 0f; // H2c-b
+        seaRiseHeld = false;
         plateCount = 12;
         plateShape = PlateShape.Growth;
         heightSource = HeightSource.OneNoise;
@@ -4794,6 +4818,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     if (er.Length > 6 && TryF(er[6], out float so)) erosionSoft = Mathf.Clamp01(so);
                     break;
                 }
+                case "sr": // H2c-b: sr=<sea rise>
+                    if (TryF(val, out float sr)) seaRise = Mathf.Clamp(sr, 0f, SeaRiseMost); else unread.Add(key);
+                    break;
                 case "v": ReadView(val); break;
                 case "pt": // v7 (step 2): pt=<count>,<v|g>
                 {
@@ -5608,7 +5635,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             return;
         }
         AgeSlider();
+        SeaRiseSlider(); // H2c-b
         GUILayout.Label("How the land wears down is in Climate > Rivers.");
+        if (RiseOn) GUILayout.Label(RiseSummary());
         GUILayout.Label(ErosionSummary());
     }
 
@@ -6166,6 +6195,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (RiversAvailable) sb.AppendLine(RiverSummary());
         if (InlandOn) sb.AppendLine(InlandSummary()); // H2c
         if (ErosionOn) sb.AppendLine(ErosionSummary());
+        if (RiseOn) sb.AppendLine(RiseSummary()); // H2c-b
         if (FertileOn) sb.AppendLine(SoilSummary());
         sb.AppendLine(burstStatus);
         sb.AppendLine($"snapshot: {png ?? "not saved"} ({tiles})");

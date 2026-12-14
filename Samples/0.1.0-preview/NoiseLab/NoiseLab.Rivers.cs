@@ -97,7 +97,7 @@ public partial class NoiseLab
         if (!RiversAvailable) return;
         EnsureBase();
         string heightKey = baseHeightKey, climateKey = baseClimateKey;
-        if (!ErosionOn)
+        if (!ErosionOn && !RiseOn)
         {
             riverHeight = baseHeight;
             riverTemp = baseTemp;
@@ -105,15 +105,12 @@ public partial class NoiseLab
         }
         else
         {
-            // H2a: the worn relief, and the climate over it.
-            EnsureErosion();
-            heightKey += ErosionKey();
+            // H2a: the worn relief, and the climate over it. H2c-b: and with the sea where it is now.
+            heightKey += ErosionKey() + RiseKey();
             climateKey = heightKey;
             if (riverClimateKey != climateKey)
             {
-                riverHeight = new float[RiverW * RiverH];
-                for (int i = 0; i < riverHeight.Length; i++)
-                    riverHeight[i] = baseHeight[i] < threshold ? baseHeight[i] : threshold + (baseHeight[i] - threshold) * erosionKeep[i] + sedimentAt[i];
+                riverHeight = WornHeights();
                 riverTemp = riverRain = null; // not the arrays of the uneroded climate
                 RiverClimate(riverHeight, ref riverTemp, ref riverRain);
             }
@@ -509,6 +506,7 @@ public partial class NoiseLab
                     var pb = new Vector2((nodeX[kb] - x0) * pixels, (nodeY[kb] - y0) * pixels);
                     float q = rivers.flow[a] / minFlow;
                     float width = Mathf.Max(1f, 0.25f * Mathf.Sqrt(q) * (span <= 1f ? n / 256f : 1f));
+                    if (span < 1f) width = Mathf.Max(width, RiverMetres(rivers.flow[a] * CellFlow) * pixels / (KmPerView * 1000f)); // HZa: its own width, where it can be seen
                     float alpha = Mathf.Lerp(0.7f, 1f, Mathf.InverseLerp(1f, 6f, q));
                     var mid = 0.5f * (pa + pb);
                     if (!fed[ka]) Curve(cover, n, rows, pa, 0.5f * (pa + mid), mid, width, alpha);
@@ -625,12 +623,12 @@ public partial class NoiseLab
     void BigRivers(Color32[] pixels, int n, int rows, float[] heights)
     {
         EnsureRivers();
-        var cover = DrawRivers(null, n, rows, bigOrigin.x, bigOrigin.y, bigScale, riverFrom * Mathf.Max(1f, 0.25f * bigScale), bigScale < WorldScale);
+        var cover = DrawRivers(null, n, rows, bigOrigin.x, bigOrigin.y, bigScale, BigRiverFrom(), bigScale < WorldScale);
         for (int i = 0; i < pixels.Length; i++)
         {
             if (heights[i] < threshold) continue;
             float x = bigOrigin.x + (i % n + 0.5f) * bigScale / n, y = bigOrigin.y + (i / n + 0.5f) * bigScale / n;
-            byte lake = bigScale < WorldScale ? LakeIn((bigBed ?? heights)[i] - threshold, x, y, out _) : FarLakeAt(heights[i], x, y, bigScale / 2);
+            byte lake = bigScale < WorldScale ? LakeIn((bigBed ?? heights)[i] - threshold, x, y, out _) : FarLakeAt(heights[i], x, y, (int)bigScale / 2);
             pixels[i] = WithWater(pixels[i], lake, cover[i]);
         }
     }

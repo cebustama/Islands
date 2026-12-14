@@ -6,6 +6,11 @@ arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `p
 
 Escrito: 2026-12-13, con H2c-a (mares encerrados como lagos que tallan su salida) cerrada y subida.
 
+> **Estado al 2026-12-13, noche:** H2c-b está **programada y sin commit** (`NoiseLab.Rise.cs`, *Sea rise*, `sr=`). D-H2-15 y 16 decididas como se
+> recomienda abajo; rango 0 a 0,15 (D-H2-17). 43 huellas iguales con el mando a 0; Burst = C#; suite 415/415. Falta el PASS de Claudio en el editor
+> y el S22. **También programada y sin commit, HZa** (zoom de 313 y 78 km, `NoiseLab.Zoom.cs`, §5c): D-H-2 decidida, el atajo HZ → H4 → H5. Siguiente: HZb,
+> erosión fina guiada por los ríos gruesos. Al cerrar: changelog, `CURRENT_STATE.md` si toca, «Relieve de NoiseLab», commit y sustituir este archivo. No reprogramar.
+
 ---
 
 Proyecto Islands.PCG — PL-14 H2c-b: el nivel del mar se mueve, en NoiseLab: se talla con un nivel y se mira con otro.
