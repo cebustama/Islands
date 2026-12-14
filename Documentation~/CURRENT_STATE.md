@@ -77,7 +77,9 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   up, canyons fill); editor and S22 PASS. **H2m DONE 2026-12-13**
   (*Fertile*, *Soft soil*, *Sediment* picture) and **H2c-a DONE 2026-12-13** (*Inland seas*: water with no way to the ocean is a
   lake with a balance; the ones that overflow cut their outlet); editor and S22 PASS. The app opens with the
-  test map of the batch (`NoiseLab.TestMap.cs`). Next on this track: H2c-b, the sea level moves (proposal).
+  test map of the batch (`NoiseLab.TestMap.cs`). **H2c-b, HZa, the Burst pass and the play button DONE 2026-12-14**: *Sea rise* (the
+  carved land with the sea up), pictures of 313 and 78 km, most loops in Burst; editor and S22 PASS. Next on this track: HZb, fine
+  erosion in the zoom (proposal).
 - **Noise range — `PerlinOnSimplex` (A) + fBm amplitude sum (D). RESOLVED 2026-10-31,
   merged into `main` after a user-confirmed visual smoke test.**
   The default terrain noise, `Simplex2D<Perlin>`, peaked at 0.437 because `Perlin`'s

@@ -142,3 +142,4 @@ Un problema por batch, como siempre.
 | 2026-12-12 | FV1: H1a (ríos con caudal por la lluvia) y H1b (lagos, salares, cuencas) validadas en el editor y el S22. |
 | 2026-12-13 | H2 (erosión con edad y sedimento) validada en NoiseLab, en el editor y el S22. En el paquete sería una etapa nueva antes de `Stage_Hydrology2D` (`Hydrology_Module_Design.md` §5); fila propia cuando toque migrar. |
 | 2026-12-13 | H2m y H2c-a (tierra del río; mares encerrados como lagos que tallan su salida) validadas en NoiseLab, en el editor y el S22. Van con la etapa de erosión de la fila anterior. |
+| 2026-12-14 | H2c-b (el mar sube sobre la tierra tallada: dos niveles, el del tallado y el del agua) y HZa (vistas de 313 y 78 km leídas del planeta) validadas en NoiseLab, en el editor y el S22. HZa es el primer paso de PL-7. Al migrar, las fórmulas en doble con redondeo al guardar dan lo mismo en Mono, IL2CPP y Burst. |

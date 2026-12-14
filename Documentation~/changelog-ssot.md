@@ -9,6 +9,35 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab H2c-b, HZa, Burst pass and play button (sample only)
+Date: 2026-12-14. `3fa4499`, `13fbfb2`, `1cb47fd`. No runtime code changed. PL-14.
+
+**H2c-b, the sea comes up** (`NoiseLab.Rise.cs`, *Sea rise*, `sr=`, 0 to 0.15). Two levels: `carveLevel` (erosion, band cuts, height
+range, plates) and `threshold` (where the water is; everything else). Base and erosion run inside a `CarveScope`. The sea moves once,
+after the carving (D-H2-11, 12, 15, 16, 17). Only up: the sea going down is left for later.
+
+**HZa, the same world from closer** (`NoiseLab.Zoom.cs`): 313 and 78 km, two more scales of the big pictures. Heights, rock left,
+sediment, sea level, lakes and climate are read from the planet grid; nothing is decided again in the window. No new detail (that is HZb).
+The sea of *Biomes* and *Rivers* is painted with the map's blues there, not with its temperature anomaly: nearly all of it is at its
+latitude's temperature at that size, and it came out white (seen by Claudio).
+
+**Burst pass** (`NoiseLab.Jobs.cs`). The loops still in C# are jobs; wind and ocean are one job per solution, 4 cells at a time, instead of one
+schedule per pass; `DisableSafetyChecks` in the sample's jobs. The editor's C# (Mono) keeps `float` sums in double between one store and
+the next, and Burst and IL2CPP do not: new formulas are written in double and rounded when stored. Inventory, times and what is left:
+`research/2026-12-14_burst_noiselab.md`.
+
+**Play button** (`NoiseLab.Play.cs`) on the sliders drawn by `Slider()`: minimum to maximum in ~50 steps, each waiting for the last one to
+be drawn; stays at the maximum. The value changes in the `Layout` event, or IMGUI loses count of the controls.
+
+**Evidence.** Suite 415/415 (2026-12-14 14:00, open editor). 175 pictures against the code before the Burst pass: 128 identical, 47 with at most 13
+pixels changed, by 1 of 255 but for one arrow tip. *Sea rise* 0 = the same bits (checked before `3fa4499`). **PASS (Claudio, 2026-12-14):** editor and S22.
+S22 report of 14:15, with *Build And Run*: rivers, lakes, erosion, soil, wind and ocean at 0 between C# and Burst; climate at most 2.4E-07, 0 biomes
+changed; zoom 0 of 4,096 points change between land and sea. Ocean 42 ms (210 the day before), planet climate 148 (323), erosion 960 (1,004),
+*Run all tests* 7.9 s; the 313 km picture in 30 ms (Claudio's screenshot).
+**Trap:** *Patch And Run* leaves `lib_burst_generated.so` out of the APK. The report of 13:50 ran without Burst, and its 0 differences compared C# with C#.
+Check that a phone report says "(Burst)" before using it.
+**Known limits:** the near pictures are smooth; erosion is still one thread; *Frequency* and six hand-made sliders have no play button.
+
 ## NoiseLab — relief layers in the view, test map at startup, Age on its own tab (sample only)
 Date: 2026-12-13. `7c13a3b`. No runtime code changed. Asked by Claudio while testing H2c-a.
 

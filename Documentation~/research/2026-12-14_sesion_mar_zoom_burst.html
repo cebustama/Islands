@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>El mar sube, de cerca</title>
+<meta name="claude:search" content="Resumen de una página, en español, de una sesión de trabajo en NoiseLab, un laboratorio de terreno procedural: el mar que sube, el zoom, el botón play y los cálculos pasados a Burst. Un botón reproduce imágenes reales del motor en las que un valle con río se vuelve bahía. Compara tiempos de antes y ahora en el PC y en un móvil. Mapa de biomas, mar azul y arena.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7ecc9,#1f2320);--ink:light-dark(#2a1a14,#f4e6c4);--sand:light-dark(#ecd9a0,#2b302b);--sea:#12506b;--on:#f3f7ee;--old:light-dark(#b98a3c,#b98a3c);--new:light-dark(#1b6f9c,#5ab4e6);--line:light-dark(#b99d5f,#56605a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:23px}
+p{margin:.5em 0;max-width:68ch}a{color:inherit}img{display:block;width:100%;height:auto;aspect-ratio:1}
+.band{padding:clamp(24px,3.4vw,48px) max(16px,calc((100vw - 1200px)/2))}.deep{background:var(--sea);color:var(--on)}.sand{background:var(--sand)}
+.hero,.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px);align-items:center}.two{align-items:start}
+.ctl{display:flex;gap:14px;align-items:center;margin-top:18px}.ctl button{flex:none;width:56px;height:56px;border:2px solid var(--on);background:none;color:var(--on);cursor:pointer;padding:0;display:grid;place-items:center}.ctl button:hover{background:#ffffff26}
+input[type=range]{flex:1;height:44px;accent-color:#8fd3ff;margin:0}:focus-visible{outline:3px solid #ffd06b;outline-offset:2px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:20px}.four h3,.two h3{border-top:6px solid var(--new);padding-top:10px}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}figure{margin:0}figcaption{font-size:15px;margin-top:6px}
+.bars{display:grid;gap:12px;margin-top:18px}.bars>div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:14px;align-items:center}.bars i{display:block;height:15px;flex:none}.bars span{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.25}.bars .o i{background:var(--old)}.bars .w i{background:var(--new)}.bars .w{font-weight:600}
+ul{padding-left:20px;margin:.6em 0}li{margin:.35em 0;max-width:66ch}code{font:600 14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:860px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero,.two{grid-template-columns:minmax(0,1fr)}.bars>div{grid-template-columns:minmax(0,7em) minmax(0,1fr)}}
+@media(max-width:480px){.four,.trio{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band deep"><div class="hero"><div><h1>Un valle con río se vuelve bahía, y ya se puede mirar de cerca</h1>
+<p>Son 313 km del planeta de prueba de NoiseLab, dibujados por el motor. Dale al play: es el mismo botón que ahora tienen casi todos los mandos.</p>
+<div class="ctl"><button id="go" aria-label="Reproducir la subida del mar"><svg id="ic" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2v20l17-10z"/></svg></button><input id="r" type="range" min="0" max="15" value="15" aria-label="Sea rise"></div>
+<p><b>Sea rise <span id="v"></span>.</b> <span id="c"></span></p></div>
+<img id="pic" src="sea-15.jpg" width="512" height="512" alt="Mapa de biomas de 313 km: según sube el mar, un valle con un río pasa a ser una bahía"></div></header>
+
+<section class="band"><h2>Cuatro cosas nuevas, probadas en el editor y en el S22</h2><div class="four">
+<div><h3>El mar sube</h3><p><b>Sea rise</b> sube el agua sobre la tierra que los ríos ya tallaron. Inunda valles y cambia la costa, las corrientes y los biomas.</p></div>
+<div><h3>Zoom</h3><p>Vistas de <b>313 y 78 km</b> del mismo mundo. Alturas, clima y ríos se leen del planeta: acercarse no cambia el mundo.</p></div>
+<div><h3>Play</h3><p>Lleva un mando del mínimo al máximo y espera a que cada mapa esté dibujado. También dentro del zoom.</p></div>
+<div><h3>Más rápido</h3><p>Casi todo lo que se calculaba en C# normal pasa a <b>Burst</b>. Los mapas son los mismos, salvo píxeles sueltos.</p></div></div></section>
+
+<section class="band sand"><h2>El mismo punto a tres escalas</h2><div class="trio">
+<figure><img loading="lazy" src="scale-1250.jpg" width="512" height="512" alt="Vista de 1.250 km con la bahía en el centro, entre montañas"><figcaption><b>1.250 km, la vista.</b> La bahía entra por el valle.</figcaption></figure>
+<figure><img loading="lazy" src="sea-15.jpg" width="512" height="512" alt="Vista de 313 km de la misma bahía"><figcaption><b>313 km.</b> Costa y ríos en el mismo sitio, más grandes.</figcaption></figure>
+<figure><img loading="lazy" src="scale-78.jpg" width="512" height="512" alt="Vista de 78 km: casi todo mar, con una esquina de costa lisa"><figcaption><b>78 km.</b> Todo liso: aún no hay detalle nuevo que enseñar.</figcaption></figure></div>
+<p>Esa última imagen es el motivo de la próxima sesión.</p></section>
+
+<section class="band"><h2>El zoom era lento porque leía el mar punto por punto, sin Burst</h2>
+<p>De ahí salió la revisión de todo NoiseLab. Milisegundos: <b style="color:var(--old)">antes</b> y <b style="color:var(--new)">ahora</b>.</p>
+<div class="two"><div><h3>En el PC, dentro del editor</h3><div class="bars" id="pc"></div></div><div><h3>En el S22</h3><div class="bars" id="mo"></div><p style="font-size:15px">Informes del 13 y el 14 de diciembre, mismo planeta, con el mar a distinta altura. El zoom de 313 km tarda 30 ms en el móvil; no se midió antes.</p></div></div>
+<p>En el PC, parte de la mejora viene de quitar comprobaciones del editor que el móvil nunca hace.</p></section>
+
+<section class="band sand"><div class="two"><div><h2>Lo que aprendimos</h2><ul>
+<li><b>Repartir también cuesta.</b> El viento y el océano iban lentos por repartir entre hilos tareas de microsegundos. Un solo trabajo, con cuatro celdas a la vez, va mucho mejor.</li>
+<li><b>El C# del editor redondea distinto.</b> Hace cuentas con más precisión que Burst y el móvil. Hubo que escribir las fórmulas nuevas para que den lo mismo en los tres.</li>
+<li><b><i>Patch And Run</i> deja Burst fuera.</b> El primer informe del S22 salió lento por eso. Para probar, siempre <i>Build And Run</i>.</li>
+<li><b>Un color útil de lejos puede confundir de cerca.</b> El mar mostraba su diferencia de temperatura y en el zoom salía blanco. Lo viste tú; ahora usa los azules del mapa.</li></ul></div>
+<div><h2>Lo que falta</h2><ul>
+<li>El mar solo sube. La bajada, con cañones y terrazas, queda para después.</li>
+<li>De cerca no hay barrancos ni valles pequeños.</li>
+<li>La erosión sigue en un solo hilo: es lo más lento que queda, casi un segundo en el S22.</li>
+<li>Cambiar un mando de erosión con el play va a saltos, por lo mismo.</li></ul></div></div></section>
+
+<section class="band deep"><h2>Siguiente: erosión fina en el zoom (HZb)</h2>
+<p>Los ríos grandes, que ya están decididos, guiarán valles y barrancos que de lejos no caben. Después vienen los deltas y la arena: el camino corto hacia un Guadalquivir.</p>
+<p style="font-size:15px">Sesión del 13 y 14 de diciembre de 2026. Suite 415 de 415; en el S22, Burst y C# dan los mismos ríos, erosión, suelo y océano. Semilla 88775, x −1,207, y 0,169, Age 0,98. Más sobre el mar: <a href="https://claude.ai/artifact/4DfPivanTZVJH3M6M2pXHx">El mar sube en NoiseLab</a>. Todo el sistema: <a href="https://claude.ai/artifact/M34Fs8P39hH5onmfJxp6wr">Relieve de NoiseLab</a>.</p></section>
+<script>{
+const $=i=>document.getElementById(i),R=$('r'),say=a=>a<10?'Un río y su afluente cruzan el valle.':a<12?'El mar se acerca por el este y la orilla se vuelve más húmeda.':a<13?'El agua llena las partes más bajas del valle: dos lagos.':a<15?'El mar entra y los une: ya es un brazo de mar.':'El valle es una bahía y los dos ríos desembocan en ella.';
+for(let k=0;k<16;k++)new Image().src=`sea-${k}.jpg`;
+const draw=()=>{const a=+R.value;$('pic').src=`sea-${a}.jpg`;$('v').textContent=(a/100).toFixed(2).replace('.',',');$('c').textContent=say(a)};
+let t=0;const stop=()=>{clearInterval(t);t=0;$('ic').innerHTML='<path d="M5 2v20l17-10z"/>';$('go').setAttribute('aria-label','Reproducir la subida del mar')};
+$('go').onclick=()=>{if(t)return stop();R.value=0;draw();$('ic').innerHTML='<path d="M4 4h16v16H4z"/>';$('go').setAttribute('aria-label','Parar');t=setInterval(()=>{R.value=+R.value+1;draw();if(+R.value>=15)stop()},450)};
+R.oninput=()=>{if(t)stop();draw()};draw();
+const bars=(id,D)=>{const m=Math.max(...D.map(d=>d[1])),f=n=>n.toLocaleString('es-ES',{useGrouping:'always'});$(id).innerHTML=D.map(([n,a,b])=>`<div><b>${n}</b><div><span class="o"><i style="width:${a/m*78}%"></i>${f(a)}</span><span class="w"><i style="width:${b/m*78}%"></i>${f(b)}</span></div></div>`).join('')};
+bars('pc',[['Zoom de 313 km',398,60],['Zoom de 78 km',406,54],['Mover la vista',159,69],['Mover Age',696,250],['Mover Sea rise',429,195],['Erosión entera',2835,1202]]);
+bars('mo',[['Océano',210,42],['Clima del planeta',323,148],['Erosión entera',1004,960]]);
+}</script></body></html>

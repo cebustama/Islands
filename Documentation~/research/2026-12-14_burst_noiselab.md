@@ -1,6 +1,9 @@
 # Burst en NoiseLab: inventario y medidas (2026-12-14)
 
-Evidencia, no autoridad. PC de Claudio (i7-10870H), editor, mapa de prueba con `sr=0.03`. Mejor de 5 medidas, en ms. El S22 está sin medir.
+Evidencia, no autoridad. PC de Claudio (i7-10870H), editor, mapa de prueba con `sr=0.03`. Mejor de 5 medidas, en ms.
+
+**S22** (informes de *Run all tests*, mismo planeta; el 13-dic a `295e121`, el 14-dic con *Build And Run*): océano 210 → 42 ms, clima del planeta 323 → 148, viento 17,6 → 15,5,
+erosión 1.004 → 960. Zoom de 313 km: 30 ms, sin medida anterior. Son una medida por informe, no la mejor de 5.
 
 ## Resultado
 

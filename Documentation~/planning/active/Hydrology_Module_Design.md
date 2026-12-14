@@ -44,15 +44,15 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | H2a, H2b | Erosión con edad, sedimento | H1 | Hecho (2026-12-13) |
 | H2m (+ H2g, H2h) | La tierra que deja el río | H2b | Hecho (2026-12-13); la parte d, pendiente |
 | H2c-a | Mares encerrados como lagos | H2b | Hecho (2026-12-13) |
-| H2c-b | Nivel del mar: la costa se mueve | H2b | **Siguiente** |
+| H2c-b | Nivel del mar: la costa se mueve | H2b | Hecho (2026-12-14); solo sube |
 | H2d | Levantamiento con las placas | H2c mejor antes | Planificado |
-| **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | **En el plan** |
+| **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | HZa hecha (2026-12-14); **HZb, siguiente** |
 | H3 | Meandros | HZ | Planificado |
 | **H4** | **Deltas** (§7) | H2c; H4b, también HZ | **En el plan**, ampliado |
 | **H5** | **Arena movida por las olas** (§7b) | H2c, HZ; mejor con H4 | **En el plan**, nuevo |
 
-El orden respeta el que Claudio aceptó (H3 antes que H4). **Atajo posible:** el Guadalquivir (§5b) solo pide H2c → HZ → H4 → H5;
-H2d y H3 pueden ir después sin bloquear nada (D-H-2).
+El orden respeta el que Claudio aceptó (H3 antes que H4). **Elegido el atajo (D-H-2, 2026-12-13):** el Guadalquivir (§5b) solo pide H2c → HZ → H4 → H5;
+H2d y H3 van después.
 
 ## 4. H1 — Ríos en NoiseLab (lluvia → caudal → ríos y lagos)
 
@@ -148,7 +148,7 @@ Con *Evaporation* 0,5, el de prueba pasa de 1,46 millones de km² con *Age* 0,12
 del mar, porque con *Sediment* 1 los ríos rellenan el valle nuevo. Es el primer **lago que dura**: su fondo hundido no se gasta.
 El sedimento que le llega cuenta como perdido en el mar, así que no se colmata; con relieve en el lecho, se podría cambiar.
 
-### H2c-b — El mar sube (programada, 2026-12-13; falta el PASS de Claudio)
+### H2c-b — El mar sube (hecha, 2026-12-14)
 
 Código: `NoiseLab.Rise.cs`, mando *Sea rise* (`sr=`, 0 a 0,15; 0 = los mismos bits). Dos niveles: `carveLevel`, el de Flood, que leen la erosión,
 los cortes, el rango de altura y las placas; y `threshold`, donde está el agua, que lee todo lo demás. La base y la erosión corren dentro de
@@ -220,7 +220,7 @@ significado al acercarse. Antes de programar, una tabla: qué mando va en km, cu
 **Hecho cuando:** promediar la vista ×4 da la vista ×1 dentro de una tolerancia fijada antes; los ríos gruesos entran y
 salen por el mismo sitio; mover la ventana no cambia lo que se solapa; Burst = C#; tiempo medido en el S22.
 
-**HZa, programada (2026-12-13, noche; falta el PASS):** `NoiseLab.Zoom.cs`. Es una escala más de las vistas grandes: 313 y 78 km. En *Map > View*,
+**HZa, hecha (2026-12-14, editor y S22; 313 km en 30 ms en el móvil):** `NoiseLab.Zoom.cs`. Es una escala más de las vistas grandes: 313 y 78 km. En *Map > View*,
 *Open 313 km / 78 km*; un toque mueve la ventana. Medido: la ventana de 313 km promediada contra la vista da |Δ| medio de 0,00002 a 0,00006, y como
 mucho 13 de 4.096 puntos cambian entre tierra y mar; mover la ventana, 0 cambios. El terreno sale liso a propósito: el detalle es HZb.
 
@@ -372,8 +372,12 @@ una con olas muy de lado forma flechas; Burst = C#; y el caso del Guadalquivir c
 | D-H2-16 ✔ 2026-12-13: solo subir | H2c-b: si el mar baja, ¿se talla la tierra que aparece? | Empezar solo por subir el mar; la bajada, después de verlo. |
 | D-H2-17 ✔ 2026-12-13: 0 a 0,15 | H2c-b: ¿qué rango tiene *Sea rise*? | 0 a 0,15, en unidades de altura; se aplica al soltar. |
 | D-H-2 ✔ 2026-12-13: el atajo (HZ → H4 → H5; H2d y H3 después) | ¿Seguir el orden de §3b o el atajo del Guadalquivir (H2c → HZ → H4 → H5, y H2d y H3 después)? | Decidirlo al cerrar H2c. |
-| D-HZ-1 (aplicada la recomendación, sin confirmar) | ¿Zoom continuo o por niveles (×4, ×16)? | Por niveles: cada uno se guarda en caché. |
-| D-HZ-2 (tabla en §5c, sin confirmar) | ¿Qué mandos van en km y cuáles en celdas? | Tabla antes de programar HZa. |
+| D-HZ-1 ✔ 2026-12-14: por niveles (PASS de HZa, sin objeción) | ¿Zoom continuo o por niveles (×4, ×16)? | Por niveles: cada uno se guarda en caché. |
+| D-HZ-2 ✔ 2026-12-14: tabla de §5c (PASS de HZa, sin objeción) | ¿Qué mandos van en km y cuáles en celdas? | Tabla antes de programar HZa. |
+| D-HZ-3 | HZb: ¿puede la erosión fina mover los ríos grandes? | No: su cauce y su altura los pone la rejilla del planeta; lo fino talla entre ellos. |
+| D-HZ-4 | HZb: ¿de dónde sale el relieve fino que se talla? El ruido más fino mide decenas de km | Una capa de ruido nueva, fija al mundo, más fuerte donde hay pendiente y roca dura; un mando, 0 = los mismos bits. |
+| D-HZ-5 | HZb: ¿cómo se evita que el resultado dependa de la ventana? | Baldosas fijas al mundo con margen, guardadas en caché, no la ventana suelta. |
+| D-HZ-6 | HZb: ¿en qué escalas? | Primero 313 km; 78 km lee lo mismo y se decide al verlo. |
 | D-H3-1 | ¿Vista de detalle propia o esperar a PL-7? | Vista propia primero: es HZ. |
 | D-H3-2 | ¿Confinamiento del cinturón por pendiente lateral? | Sí, tras leer Paris 2023. |
 | D-H2-4 | ¿Cobertura vegetal en la constante de erosión (`K_ef = K · (1 − c · cobertura)`)? | Sí, como dial apagado por defecto; después de la primera versión de H2. |
