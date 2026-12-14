@@ -1278,7 +1278,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + ZoomCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + ZoomCheck() + FineCheck() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -3230,7 +3230,13 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         float step = (float)bigScale / n;
         bigOrigin = offset - 0.5f * (bigScale - 1) * Vector2.one;
         if (bigScale >= WorldScale) bigOrigin.y = -LatitudeSpan; // pole to pole
-        string heightsKey = $"{HeightKey()}|{F(bigOrigin.x)}|{F(bigOrigin.y)}|{bigScale}{ErosionKey()}";
+        bool fine = bigScale < 1f && FineOn; // HZb
+        if (fine)
+        {
+            EnsureRivers();
+            SnapFine();
+        }
+        string heightsKey = $"{HeightKey()}|{F(bigOrigin.x)}|{F(bigOrigin.y)}|{bigScale}{ErosionKey()}" + (fine ? $"|gu{FineKey()}" : "");
         if (bigHeights == null || bigHeightsKey != heightsKey)
         {
             var src = new float[FieldCount][];
@@ -3245,6 +3251,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             CombineHeight(bigHeights, src, n, bigOrigin.y + 0.5f * step, step);
             bigRaw = ErosionOn ? (float[])bigHeights.Clone() : null;
             ErodeHeights(bigHeights, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step); // H2a
+            if (fine) AddFine(bigHeights, bigRaw, n, bh);
             bigHeightsKey = heightsKey;
         }
         var heights = bigHeights;
@@ -3593,7 +3600,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             DrawRect(new Rect(view.xMax - 2f, view.y, 2f, view.height), line);
         }
         string name = $"{BigColourNames[(int)bigColour]} {ScaleName(bigScale)}: lat {LatitudeName(bigOrigin.y)} – {LatitudeName(bigOrigin.y + bigScale * aspect)}, " +
-                      $"{(bigScale > 1f ? "the view outlined" : "tap to move")}; {bigMs:0} ms" + (BigLand ? $" (climate {bigClimateMs:0} ms)" : "");
+                      $"{(bigScale > 1f ? "the view outlined" : "tap or arrow keys to move")}; {bigMs:0} ms" + (BigLand ? $" (climate {bigClimateMs:0} ms)" : "");
         DrawRect(new Rect(r.x, r.y, Mathf.Min(8.5f * name.Length + 8f, r.width), 22f), new Color(0f, 0f, 0f, 0.5f));
         GUI.Label(new Rect(r.x + 4f, r.y + 1f, r.width - 4f, 22f), name);
         DrawScaleBar(r, r.y + 26f, KmPerView * bigScale);
@@ -3639,7 +3646,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         // The colour and the scale only redraw the picture; a slider also leaves the view behind.
         if (GUI.changed && !close) bigDirty = true;
         GUI.changed = false;
-        if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); ErosionSliders(); } // H2a: every picture shows the relief
+        if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); if (bigScale < 1f) GulliesSlider(); ErosionSliders(); } // H2a: every picture shows the relief; HZb: the gullies, only the near ones
         if (RiversAvailable && BigLand) FertileSlider(); // H2m: only the biomes read it
         if (BigWater) RiverSliders(); // H1: what the picture shows goes first
         if (BigLand || BigWater) RainSliders(); // PL-16: tune the belts on the whole planet
@@ -3655,7 +3662,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (GUILayout.Button("Random", GUILayout.Width(90f), GUILayout.Height(30f))) seed = UnityEngine.Random.Range(0, 100000); // UI only
         GUILayout.EndHorizontal();
         if (GUI.changed && !close) { dirty = true; bigDirty = true; }
-        GUILayout.Label(BigWater ? RiverSummary() : OceanSummary());
+        GUILayout.Label((bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
         GUI.changed = before;
         GUILayout.EndScrollView();
         GUILayout.EndArea();
@@ -3675,6 +3682,11 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             if (bigScale < 1f) bigDirty = true; // HZa: from closer, a tap moves the picture and stays in it
             else close = true;
             e.Use();
+        }
+        else if (MoveByKey(e, bigScale))
+        {
+            viewStale = true;
+            bigDirty = true;
         }
         else if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
         {
@@ -4522,6 +4534,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             code += $";rv={F(riverFrom)},{F(evaporation)}" + (lakeDepth != LakeDepthDefault || fertile != 0f || inlandSeas ? $",{F(lakeDepth)}" : "") + (fertile != 0f || inlandSeas ? $",{F(fertile)}" : "") + (inlandSeas ? ",1" : ""); // H2c: inland seas
         if (!ErosionIsDefault) code += $";er={ErosionCode()}"; // H2a: age, wander, canyons, rock, layers, sediment; H2h: soft soil
         if (seaRise > 0f) code += $";sr={F(seaRise)}"; // H2c-b
+        if (gullies > 0f) code += $";gu={F(gullies)}"; // HZb
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
         if (overlays.Count > 0) code += ";ov=" + OverlayCode();
@@ -4587,6 +4600,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         ResetErosion(); // H2a
         seaRise = 0f; // H2c-b
         seaRiseHeld = false;
+        gullies = 0f; // HZb
+        gulliesHeld = false;
         plateCount = 12;
         plateShape = PlateShape.Growth;
         heightSource = HeightSource.OneNoise;
@@ -4750,6 +4765,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                 }
                 case "sr": // H2c-b: sr=<sea rise>
                     if (TryF(val, out float sr)) seaRise = Mathf.Clamp(sr, 0f, SeaRiseMost); else unread.Add(key);
+                    break;
+                case "gu": // HZb: gu=<gullies>
+                    if (TryF(val, out float gu)) gullies = Mathf.Clamp01(gu); else unread.Add(key);
                     break;
                 case "v": ReadView(val); break;
                 case "pt": // v7 (step 2): pt=<count>,<v|g>
@@ -5195,6 +5213,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                 dirty = true;
                 e.Use();
                 break;
+            case EventType.KeyDown:
+                if (MoveByKey(e, 1f)) dirty = true;
+                break;
         }
     }
 
@@ -5566,9 +5587,11 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         }
         AgeSlider();
         SeaRiseSlider(); // H2c-b
+        GulliesSlider(); // HZb
         GUILayout.Label("How the land wears down is in Climate > Rivers.");
         if (RiseOn) GUILayout.Label(RiseSummary());
         GUILayout.Label(ErosionSummary());
+        if (FineOn) GUILayout.Label(FineSummary());
     }
 
     void BandsTab()
@@ -6126,6 +6149,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (InlandOn) sb.AppendLine(InlandSummary()); // H2c
         if (ErosionOn) sb.AppendLine(ErosionSummary());
         if (RiseOn) sb.AppendLine(RiseSummary()); // H2c-b
+        if (FineOn) sb.AppendLine(FineSummary()); // HZb
         if (FertileOn) sb.AppendLine(SoilSummary());
         sb.AppendLine(burstStatus);
         sb.AppendLine($"snapshot: {png ?? "not saved"} ({tiles})");

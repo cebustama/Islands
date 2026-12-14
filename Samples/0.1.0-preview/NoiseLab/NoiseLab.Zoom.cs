@@ -17,6 +17,28 @@ public partial class NoiseLab
 
     static string ScaleName(float scale) => scale < 1f ? $"{KmPerView * scale:0} km" : $"×{scale:0}";
 
+    // The arrow keys move the map an eighth of what is on screen: the view, and any picture. Not while a text is being written, nor
+    // before the last step has been drawn.
+    bool MoveByKey(Event e, float span)
+    {
+        if (e.type != EventType.KeyDown || GUIUtility.keyboardControl != 0) return false;
+        Vector2 way = e.keyCode switch
+        {
+            KeyCode.LeftArrow => Vector2.left, KeyCode.RightArrow => Vector2.right, KeyCode.UpArrow => Vector2.up, KeyCode.DownArrow => Vector2.down, _ => Vector2.zero
+        };
+        if (way == Vector2.zero) return false;
+        e.Use();
+        if (dirty || bigDirty) return false;
+        Vector2 to = offset + 0.125f * span * way;
+        if (planet)
+        {
+            to.x -= PlanetPeriod * Mathf.Floor((to.x + 0.5f * PlanetPeriod) / PlanetPeriod);
+            to.y = Mathf.Clamp(to.y, -LatitudeSpan, LatitudeSpan - 1f);
+        }
+        offset = new Vector2(Mathf.Round(to.x * 1000f) / 1000f, Mathf.Round(to.y * 1000f) / 1000f);
+        return true;
+    }
+
     // From closer smaller rivers show, down to what one wet cell of the grid gives.
     float BigRiverFrom() => bigScale < 1f ? Mathf.Min(riverFrom, Mathf.Max(100f, riverFrom * bigScale)) : riverFrom * Mathf.Max(1f, 0.25f * bigScale);
 

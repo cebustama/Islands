@@ -8,20 +8,23 @@ using UnityEngine;
 // - The values of the component in the scene are only used if this code cannot be read.
 public partial class NoiseLab
 {
-    const string TestName = "H2c-b, the sea comes up";
+    const string TestName = "HZb, gullies from close";
     const string TestCode =
-        "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-0.3;y=-0.9;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;" +
+        "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-1.207;y=0.169;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;" +
         "n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;" +
         "c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;" +
         "k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;" +
-        "wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;sh=1;" +
+        "wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;gu=0.7;sh=1;" +
         "ov=rivers:1;v=2:map,relief";
+
+    const BigColour TestColour = BigColour.Relief; // what the pictures of other scales show at first: what this test is about
 
     const string DefaultKey = "NoiseLab.defaultCode";
     const string DefaultTestKey = "NoiseLab.defaultTest"; // the test there was when the default was set
 
     void OpenFirstMap()
     {
+        bigColour = TestColour;
         string own = PlayerPrefs.GetString(DefaultKey, "");
         if (own.Length > 0 && PlayerPrefs.GetString(DefaultTestKey, "") == TestCode)
         {
@@ -42,6 +45,7 @@ public partial class NoiseLab
 
     void OpenTestMap()
     {
+        bigColour = TestColour;
         string error = ApplyCode(TestCode);
         codeStatus = CodeStatus($"Test map: {TestName}.", error == null ? null : "Test map: " + error);
     }

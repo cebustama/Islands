@@ -581,6 +581,7 @@ public partial class NoiseLab
     {
         EnsureRivers();
         var cover = DrawRivers(null, n, rows, bigOrigin.x, bigOrigin.y, bigScale, BigRiverFrom(), bigScale < WorldScale);
+        if (bigScale < 1f && FineOn) FineStreams(cover, n, rows); // HZb
         byte[] lakes = null;
         if (bigScale < WorldScale)
         {
