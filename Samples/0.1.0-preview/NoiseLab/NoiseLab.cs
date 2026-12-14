@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
@@ -3113,7 +3113,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (GUILayout.Button(new GUIContent($"Colour: {BigColourNames[(int)bigColour]}",
                 "What the ×4, ×16 and ×32 pictures show (tap or use the arrows to change). Speed: dark = still, orange = four times the interior speed and more. " +
                 "Gyres: the stream function. The water flows along the lines, and between two neighbouring lines the same amount of water passes (close lines = fast water); a gyre is a closed loop. Red = high, blue = low: with every coast at 0 (Island rule off) red turns one way and blue the other; with the island rule each landmass has its own level, so the colour is the level (as in ocean atlases), not the turning. " +
-                "Sea temp: sea surface temperature, blue −2 °C to red 28 °C, a line every 2 °C (isotherms). Temp anomaly: how much warmer (red) or colder (blue) than its latitude, white = the same, full colour at ±6 °C, a line every 1 °C. Biomes: the land's biomes from the same climate as the view, coarser (always the sweep wind, no beach), the sea as in Temp anomaly. Plates (Planet only): the tectonic plates, as in the Plates layer. " +
+                "Sea temp: sea surface temperature, blue −2 °C to red 28 °C, a line every 2 °C (isotherms). Temp anomaly: how much warmer (red) or colder (blue) than its latitude, white = the same, full colour at ±6 °C, a line every 1 °C. Biomes: the land's biomes from the same climate as the view, coarser (always the sweep wind, no beach), the sea as in Temp anomaly; from closer than the view, the sea as in the map. Plates (Planet only): the tectonic plates, as in the Plates layer. " +
                 "Landmasses (Planet only): the pieces of land the ocean sees (its coarse grid), each its own colour: the free ones of a view of land or more bright (each its own psi with the island rule), the pole walls grey-blue, the smaller ones (sea for the island rule) dark grey. " +
                 "Rivers (Planet only): the biomes with the larger rivers over them. River flow (Planet only): how much water passes through each cell of the rivers' grid, sand (none) to dark blue (100,000 m³/s). Basins (Planet only): the land that drains to the same place in one colour; greens and blues reach the sea, oranges and pinks end in a closed lake. Relief (Planet only): the height, green low to white high, with shading. Worn (Planet only): the height the rivers have taken since Age 0, pale (nothing) to dark red, and the height their sediment has given, green to blue. Sediment (Planet only): how thick the land the rivers have left is, pale (none) to ochre and brown, also where they took more than they left. It needs Age and Sediment over 0."),
                 GUILayout.Width(170f), GUILayout.Height(30f))) StepBigColour(+1);
@@ -3258,10 +3258,12 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         }
 
         // v7 (step 2): the plates need no ocean, only the heights (for the coasts).
-        if (bigColour == BigColour.Plates || bigColour == BigColour.Flow || bigColour >= BigColour.Basins) // H1: nor the flow's and the basins' maps; H2a: nor the relief's
+        bool nearLand = BigLand && bigScale < 1f; // HZa: from close, the sea of the biomes is the map's
+        if (nearLand || bigColour == BigColour.Plates || bigColour == BigColour.Flow || bigColour >= BigColour.Basins) // H1: nor the flow's and the basins' maps; H2a: nor the relief's
         {
             var plates = new Color32[cells];
-            if (bigColour == BigColour.Flow) BigFlow(plates, n, heights, step);
+            if (nearLand) NearLand(plates, n, bh, heights);
+            else if (bigColour == BigColour.Flow) BigFlow(plates, n, heights, step);
             else if (bigColour == BigColour.Basins) BigBasins(plates, n, bh, heights, step);
             else if (bigColour == BigColour.Sediment) BigSediment(plates, n, bh, heights); // H2m
             else if (bigColour >= BigColour.Relief) BigRelief(plates, n, bh, heights, bigColour == BigColour.Worn); // H2a

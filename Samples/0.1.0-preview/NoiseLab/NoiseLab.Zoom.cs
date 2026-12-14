@@ -42,6 +42,18 @@ public partial class NoiseLab
         outM.CopyTo(bigMoist);
     }
 
+    // Biomes and Rivers of a near picture. The sea takes the map's blues, not its temperature anomaly as
+    // in the far pictures: at this size nearly all of it is at its latitude's temperature, so it came out white.
+    void NearLand(Color32[] pixels, int n, int rows, float[] heights)
+    {
+        var bands = Bands;
+        for (int i = 0; i < pixels.Length; i++)
+            if (heights[i] < threshold) pixels[i] = bands[Mathf.Min(BandOf(heights[i]), WaterBands - 1)];
+        BigBiomes(pixels, heights, null);
+        if (shade) BigShade(pixels, n, rows, heights, relief);
+        if (bigColour == BigColour.Rivers) BigRivers(pixels, n, rows, heights);
+    }
+
     // Burst check, zoom: four near points averaged against the view's point they surround, and the
     // same points read from a window moved a quarter.
     string ZoomCheck()
