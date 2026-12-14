@@ -12,10 +12,6 @@ Proyecto Islands.PCG — PL-14 H4: deltas en NoiseLab.
 
 El foco general sigue en `_comun/foco.md` (ALWTTT hasta el 18-dic; desde entonces, Carrera): recordárselo en **una línea**.
 
-**Primero, lo que quedó por mirar de HZb** (una pregunta corta, antes de H4). Claudio dio el PASS a la primera versión (editor y S22). Después se corrigió el
-cauce de los ríos grandes y se añadieron las flechas y el color inicial. Eso está medido, pero él no lo ha visto. Preguntar por: el peine de rayitas
-junto a los ríos grandes (ya no debe salir), las flechas en la vista y en las imágenes, *Relief* como color inicial y el informe del S22 con la última versión.
-
 **Material (leer primero):**
 - `Documentation~/planning/active/Hydrology_Module_Design.md` **§7** entera, §5c (HZb) y §7b; en §10, D-H4-1 y D-H4-2.
 - `changelog-ssot.md`, la entrada de HZb.
@@ -23,9 +19,9 @@ junto a los ríos grandes (ya no debe salir), las flechas en la vista y en las i
   `Spread`, `totals[1]`: lo que se va al mar) y `NoiseLab.Rise.cs` (dos niveles del mar).
 
 **Verificado (2026-12-14):** suite 415/415 (17:21). *Gullies* a 0, 175 vistas idénticas; encendido, la vista, ×4, ×16 y ×32 idénticas. C# = Burst. Tolerancia
-(media 0,005, máximo 0,03) cumplida a 1 en las ventanas peores: 0,00494 y 0,0231. PC: 9 baldosas en ~490 ms; S22, primera versión, 665 ms.
-Commit `2319277` y el de cierre. **Sin subir a GitHub** (pedir OK).
-**Sin verificar:** la última versión en el S22; el coste de DeltaRCM en Burst; los umbrales de erosión de DeltaRCM (§7, sin leer en su código).
+(media 0,005, máximo 0,03) cumplida a 1 en las ventanas peores: 0,00494 y 0,0231. PC: 9 baldosas en ~490 ms; S22, 749 ms. PASS de Claudio en el editor y el S22 (17:50).
+Commit `2319277` y el de cierre. Subidos a GitHub el 2026-12-14.
+**Sin verificar:** el coste de DeltaRCM en Burst; los umbrales de erosión de DeltaRCM (§7, sin leer en su código).
 
 **Trabajo propuesto:** decidir si se empieza por H4a (rejilla del planeta: el 96–99 % del sedimento que hoy se pierde en el mar se posa frente a la
 desembocadura y la costa avanza) o por H4b (zoom: canales y lóbulos con DeltaRCM mínimo sobre las baldosas de HZb). Recomiendo H4a primero: da la
@@ -40,7 +36,9 @@ el océano y el clima leen la costa nueva; mover la ventana no cambia nada; Burs
 
 **Fuera de alcance:** H5, H2d, H3, bajar el mar, nutrientes (D-H4-2), `Runtime/`. **No rehacer:** H1, H2, HZa, HZb, el repaso de Burst.
 
-**Mejora pequeña, si sobra tiempo:** ~190 ms de los 490 de *Gullies* son leer los datos de cada baldosa en el hilo principal, copiando cada vez la rejilla del planeta.
+**Mejora de tiempo de *Gullies*, si Claudio la pide** (lo preguntó el 14-dic): el cálculo ya está en Burst; lo que queda es preparar los datos. En el S22, 330 de
+los 749 ms; en el PC, ~190 de 490. Leer cada baldosa copia la rejilla del planeta entera y va de una en una. Haría falta: la rejilla en arrays nativos
+permanentes y la lectura de todas las baldosas en paralelo. Las 9 baldosas solo aprovechan ~2,5 núcleos del S22; el límite es el montículo del relleno. Medir antes.
 
 **Reglas aprendidas:**
 - **Elegir las ventanas de prueba por ser las peores del planeta** (más pendiente, ríos más hundidos) y con el mando a 1, no a ojo: así se escapó un fallo en HZb.
@@ -58,7 +56,7 @@ el océano y el clima leen la costa nueva; mover la ventana no cambia nada; Burs
 1. `git log --oneline -5` y `git status`.
 2. Suite: por el puente si el anfitrión está abierto (no arranca si Unity está en *Play*); si no, por línea de comandos. 415/415.
 3. Leer el material.
-4. En **un solo mensaje**: lo que quedó por mirar de HZb, explicar H4 en sencillo y pedir las decisiones.
+4. En **un solo mensaje**: explicar H4 en sencillo y pedir las decisiones.
 5. Huellas de las vistas **antes** de tocar el código, en un proyecto mínimo temporal (método en `../archive/NoiseLab_H2_Startup.md`,
    «Cómo probar sin molestar a Claudio»). No debe llamarse como el de Claudio (`ClaudioBustamante` / `SnakeCave`): compartiría sus `PlayerPrefs`.
    Puede quedar uno de una sesión anterior en `AppData/Local/Temp/claude/s/*/scratchpad/u`; copiarlo con `robocopy /MT` (con `cp` tarda minutos).

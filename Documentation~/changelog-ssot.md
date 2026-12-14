@@ -31,7 +31,8 @@ the pictures open with (`TestColour`).
 **Evidence.** Suite 415/415 (2026-12-14 17:21, open editor). 175 pictures with *Gullies* 0 identical to those before; view, ×4, ×16 and ×32 identical with
 it on. C# = Burst; moved a quarter, 0 points; land to water, 0. PC: 9 tiles in ~490 ms, 280 carving; again from the tiles, 72 ms. S22 (report of
 16:24, first version): one tile 117 ms with Burst and 226 without; 9 tiles in 665 ms, 312 carving.
-**Not seen yet by Claudio:** the corrected bed, the arrow keys and the first colour; the S22 has not run the last version.
+**PASS (Claudio, 2026-12-14), last version, editor and S22** (reports of 17:47 and 17:50): C# = Burst, 0 points moved, 0 from land to water; mean 0.0014
+and 0.00146, max 0.0112 and 0.0118 at *Gullies* 0.7. S22: one tile 112 ms with Burst, 211 without; 9 tiles in 749 ms, 419 carving.
 **Known limits:** a tile is one thread, and its time goes in the heap of the fill; about 190 ms of the PC's 490 are reading the tiles' input one by one
 on the main thread, with the planet grid copied each time. The slopes of the steepest land are straighter than in the first version.
 Explained in one page: https://claude.ai/artifact/1Mjw9dXXWgsAMVRQcrhQ44 (source `research/2026-12-14_gullies.html`).
