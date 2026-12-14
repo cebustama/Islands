@@ -21,7 +21,7 @@ El foco general sigue en `_comun/foco.md` (ALWTTT hasta el 18-dic; desde entonce
 
 **Verificado (2026-12-14):** suite 415/415 (14:00). PASS de Claudio en el editor y el S22 (informe de las 14:15, con Burst): 0 diferencias en ríos,
 lagos, erosión, suelo, viento y océano; zoom, 0 de 4.096 puntos cambian entre tierra y mar. Zoom de 313 km: 60 ms en el PC, 30 ms en el S22.
-Erosión entera: 1.202 y 960 ms. Commits `3fa4499`, `13fbfb2`, `1cb47fd` y el de cierre. **Subida a GitHub:** mirar `git status` (al escribir esto, pendiente del OK).
+Erosión entera: 1.202 y 960 ms. Commits `3fa4499`, `13fbfb2`, `1cb47fd` y el de cierre. Subidos a GitHub el 2026-12-14.
 **Comprobado en el código:** el zoom lee del planeta las alturas, la roca que queda, el sedimento, el clima, los lagos y los ríos. El ruido más fino de la
 altura mide decenas de km: a 78 km todo es liso, así que tallar sin añadir relieve fino daría poco.
 
