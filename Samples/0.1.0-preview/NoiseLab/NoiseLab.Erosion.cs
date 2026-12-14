@@ -118,22 +118,9 @@ public partial class NoiseLab
         string keepKey = $"{runKey}|{F(erosionAge)}";
         if (erosionKeep == null || erosionKeepKey != keepKey)
         {
-            erosionKeep = KeepAt(erosionFrames, erosionAge);
-            erosionRockAt = FrameAt(erosionFrames, erosionAge);
-            sedimentAt = FrameAt(sedimentFrames, erosionAge);
+            MixFrames(erosionAge); // NoiseLab.Jobs
             erosionKeepKey = keepKey;
         }
-    }
-
-    static float[] FrameAt(float[][] frames, float age)
-    {
-        float t = Mathf.Clamp01(age) * (ErosionKeys - 1);
-        int k = Mathf.Min((int)t, ErosionKeys - 2);
-        float[] a = frames[k], b = frames[k + 1];
-        t -= k;
-        var result = new float[a.Length];
-        for (int i = 0; i < result.Length; i++) result[i] = a[i] + (b[i] - a[i]) * t;
-        return result;
     }
 
     // The whole run: the rock above the sea at each kept moment (0 = before), and the sediment.
@@ -213,36 +200,6 @@ public partial class NoiseLab
             flow.Dispose(); dir.Dispose(); order.Dispose(); frames.Dispose(); sedimentKept.Dispose(); totals.Dispose();
             bed.Dispose(); before.Dispose(); level.Dispose(); donor.Dispose(); carried.Dispose(); probe.Dispose();
         }
-    }
-
-    // The share of its height above the sea each cell keeps at an age. A sea cell takes the mean
-    // of the land around it, so the land the fine height has there follows its neighbours.
-    static float[] KeepAt(float[][] frames, float age)
-    {
-        int cells = RiverW * RiverH;
-        float t = Mathf.Clamp01(age) * (ErosionKeys - 1);
-        int k = Mathf.Min((int)t, ErosionKeys - 2);
-        float[] before = frames[0], a = frames[k], b = frames[k + 1];
-        t -= k;
-        var keep = new float[cells];
-        for (int i = 0; i < cells; i++)
-            keep[i] = before[i] > 1e-6f ? Mathf.Clamp01((a[i] + (b[i] - a[i]) * t) / before[i]) : -1f;
-        for (int i = 0; i < cells; i++)
-        {
-            if (before[i] > 1e-6f) continue;
-            float sum = 0f;
-            int count = 0;
-            for (int d = 0; d < 8; d++)
-            {
-                int c = RiverFlowJob.Neighbour(i % RiverW, i / RiverW, d, RiverW, RiverH, true);
-                if (c < 0 || before[c] <= 1e-6f) continue;
-                sum += keep[c];
-                count++;
-            }
-            keep[i] = count > 0 ? -2f - sum / count : -1f; // marked, so it does not count as land for the next ones
-        }
-        for (int i = 0; i < cells; i++) if (keep[i] < 0f) keep[i] = keep[i] <= -2f ? -2f - keep[i] : 1f;
-        return keep;
     }
 
     // Wears a w-wide grid of fine heights whose first cell centre is (x, y). Nothing at Age 0.
@@ -410,22 +367,18 @@ public partial class NoiseLab
     void ShadeHeights(Color32[] pixels, int n, int rows, float[] heights, float strength, float scale)
     {
         float k = strength * 0.05f * n / scale * 0.5f * Mathf.Sqrt(scale);
-        float3 light = math.normalize(new float3(-1f, 1f, 1.2f));
-        for (int i = 0; i < pixels.Length; i++)
-        {
-            if (heights[i] < threshold) continue;
-            int x = i % n, y = i / n;
-            float At(int px, int py) => Mathf.Max(threshold, heights[Mathf.Clamp(py, 0, rows - 1) * n + Mathf.Clamp(px, 0, n - 1)]);
-            float3 normal = math.normalize(new float3(-(At(x + 1, y) - At(x - 1, y)) * k, -(At(x, y + 1) - At(x, y - 1)) * k, 1f));
-            float f = math.max(0.25f, math.dot(normal, light) / light.z);
-            Color32 c = pixels[i];
-            pixels[i] = new Color32((byte)math.min(255f, c.r * f), (byte)math.min(255f, c.g * f), (byte)math.min(255f, c.b * f), 255);
-        }
+        using var h = In(heights);
+        using var p = In(pixels);
+        Rows(new ShadeJob { heights = h, pixels = p, w = n, rows = rows, threshold = threshold, k = k }, rows, useBurst);
+        p.CopyTo(pixels);
     }
+
+    string erosionText = "", erosionTextKey;
 
     string ErosionSummary()
     {
         if (!ErosionOn || erosionFrames == null) return "";
+        if (erosionTextKey == erosionKeepKey) return erosionText + $"{erosionApplyMs:0.0} ms"; // the panel asks several times per frame, and this goes over the planet
         double before = 0.0, after = 0.0;
         float top0 = 0f, top1 = 0f;
         int land = 0;
@@ -442,8 +395,10 @@ public partial class NoiseLab
         }
         string carried = erosionSediment > 0f && erosionWorn > 0.0
             ? $"; sediment by age 1: {100.0 * erosionSettled / erosionWorn:0}% of what is worn stays on land, {100.0 * erosionToSea / erosionWorn:0}% reaches the sea" : "";
-        return $"erosion at age {F(erosionAge)}: mean height over the sea {before / land:0.000} → {after / land:0.000}, highest {top0:0.000} → {top1:0.000}{carried}; " +
-               $"{ErosionSteps} steps in {erosionMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(erosionState)}), applied to the view in {erosionApplyMs:0.0} ms";
+        erosionTextKey = erosionKeepKey;
+        erosionText = $"erosion at age {F(erosionAge)}: mean height over the sea {before / land:0.000} → {after / land:0.000}, highest {top0:0.000} → {top1:0.000}{carried}; " +
+               $"{ErosionSteps} steps in {erosionMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(erosionState)}), applied to the view in ";
+        return erosionText + $"{erosionApplyMs:0.0} ms";
     }
 
     // Burst check, erosion: plain C# against Burst, Burst twice; nothing rises or crosses the sea;
@@ -515,7 +470,7 @@ public partial class NoiseLab
 
 // H2a: the erosion run (see NoiseLab.Erosion). One thread, as RiverFlowJob. Only + − × ÷, √ and
 // floor, in double and rounded when stored, so that Burst and plain C# give the same bits.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct ErosionJob : IJob
 {
     public NativeArray<float> height, next;              // above the sea; next: work space
@@ -741,7 +696,7 @@ struct ErosionJob : IJob
 // the coarse cells off, at the price of valleys a little shallower than on the grid. H2b: plus the
 // sediment, which also buries the fine relief: where it is thick only the smooth coarse rock is left
 // under it, so a plain is flat. Both parts are ≥ 0: land stays land. One row per index.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct ErosionApplyJob : IJobFor
 {
     [NativeDisableParallelForRestriction] public NativeArray<float> heights;

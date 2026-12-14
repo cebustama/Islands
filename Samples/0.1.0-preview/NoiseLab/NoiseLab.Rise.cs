@@ -95,7 +95,7 @@ public partial class NoiseLab
         bool before = GUI.changed;
         GUI.changed = false;
         seaRiseWaiting = Mathf.Round(Slider("Sea rise", seaRiseWaiting, 0f, SeaRiseMost, "0.000",
-            "How much the sea has come up since the land was carved. 0 = the level the rivers worked with. Higher: it goes into the valleys and over the plains, hills are left as islands, and a lake near the coast may become a gulf. With Age there are valleys to fill. The land is not carved again. Applied when you let go.") * 200f) / 200f;
+            "How much the sea has come up since the land was carved. 0 = the level the rivers worked with. Higher: it goes into the valleys and over the plains, hills are left as islands, and a lake near the coast may become a gulf. With Age there are valleys to fill. The land is not carved again. Applied when you let go.", 0.005f) * 200f) / 200f;
         if (GUI.changed) seaRiseHeld = true;
         GUI.changed = before;
         if (!seaRiseHeld || GUIUtility.hotControl != 0) return;
@@ -124,7 +124,7 @@ public partial class NoiseLab
         string seas = "";
         if (InlandOn)
         {
-            int[] was = LabelSeas(worn, carveLevel, out var cellsWas), now = LabelSeas(worn, level, out _);
+            int[] was = LabelSeas(worn, carveLevel, out var cellsWas, useBurst), now = LabelSeas(worn, level, out _, useBurst);
             var open = new bool[cellsWas.Length];
             for (int i = 0; i < was.Length; i++)
                 if (was[i] > 0 && now[i] == 0 && !open[was[i]]) { open[was[i]] = true; joined++; }

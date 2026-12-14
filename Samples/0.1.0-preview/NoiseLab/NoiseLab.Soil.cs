@@ -37,22 +37,18 @@ public partial class NoiseLab
         EnsureRivers();
         if (soilWater != null && soilKey == riverFlowKey) return; // it has the heights, the climate and the erosion in it
         bool laid = ErosionOn && erosionSediment > 0f;
-        soilWater = new float[RiverW * RiverH];
-        for (int i = 0; i < soilWater.Length; i++)
+        var closedBytes = new byte[rivers.lakes];
+        for (int k = 0; k < closedBytes.Length; k++) closedBytes[k] = rivers.closed[k] ? (byte)1 : (byte)0;
+        using NativeArray<float> height = In(riverHeight), flow = In(rivers.flow), sediment = In(laid ? sedimentAt : System.Array.Empty<float>()), water = In(rivers.water), salt = In(rivers.salt);
+        using NativeArray<int> lake = In(rivers.lake), body = In(seaBody ?? System.Array.Empty<int>()), dir = In(rivers.dir);
+        using var closed = In(closedBytes);
+        using var soil = new NativeArray<float>(RiverW * RiverH, Allocator.TempJob);
+        Once(new SoilJob
         {
-            if (SeaCell(i)) continue;
-            int id = rivers.lake[i];
-            float above = riverHeight[i] - threshold;
-            if (id >= 0 && rivers.closed[id] && above < Mathf.Max(rivers.water[id], rivers.salt[id])) continue; // salt
-            float q = rivers.flow[i] * CellFlow / SoilRiver;
-            float water = id >= 0 && !rivers.closed[id] && above < rivers.water[id] ? 1f : q * q / (1f + q * q);
-            float soil = laid ? SoilOfSediment * sedimentAt[i] / (sedimentAt[i] + SoilDepth) : 0f;
-            soilWater[i] = 1f - (1f - water) * (1f - soil);
-            // The sea cell of a mouth takes the most of the rivers that reach it: without it the
-            // banks would fade before the coast.
-            int down = Downstream(rivers, i, true);
-            if (down >= 0 && SeaCell(down)) soilWater[down] = Mathf.Max(soilWater[down], soilWater[i]);
-        }
+            height = height, flow = flow, sediment = sediment, water = water, salt = salt, lake = lake, body = body, dir = dir, closed = closed, soil = soil,
+            w = RiverW, h = RiverH, threshold = threshold, cellFlow = CellFlow, river = SoilRiver, depth = SoilDepth, ofSediment = SoilOfSediment
+        }, useBurst);
+        soilWater = soil.ToArray();
         soilKey = riverFlowKey;
     }
 
@@ -164,7 +160,7 @@ public partial class NoiseLab
 
 // H2m: a field of the planet grid at the points of a finer one, with the cubic B-spline of the relief
 // (ErosionApplyJob), so that the soil and the valley it lies in have the same shape. One row per index.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct PlanetReadJob : IJobFor
 {
     [ReadOnly] public NativeArray<float> field;

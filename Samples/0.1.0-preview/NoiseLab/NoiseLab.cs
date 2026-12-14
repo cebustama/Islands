@@ -313,6 +313,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             paintedMs = paintMs;
         }
 
+        StopPlayOutOfSight(); // NoiseLab.Play
+
         // 2b: a slider inside the ×4 / ×16 picture moved: redraw it (once per frame at most).
         if (bigPicture != null && bigDirty)
         {
@@ -1370,14 +1372,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (heightSource == HeightSource.OneNoise)
             System.Array.Copy(src[FHeight], target, target.Length);
         else
-        {
-            var sc = ToSpline(curves[0]);
-            var se = ToSpline(curves[1]);
-            var sp = ToSpline(curves[2]);
-            float[] c = src[FCont], e = src[FEros], p = src[FPeaks];
-            for (int i = 0; i < target.Length; i++)
-                target[i] = sc.Evaluate(c[i]) + se.Evaluate(e[i]) * sp.Evaluate(p[i]);
-        }
+            CombineSplines(target, src[FCont], src[FEros], src[FPeaks], w); // NoiseLab.Jobs
         PolarSea(target, w, originY, step);
     }
 
@@ -1504,14 +1499,6 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     System.Collections.Generic.List<Vector2>[] curves = DefaultCurves();
 
     static System.Collections.Generic.List<Vector2> DefaultCurve(int i) => DefaultCurves()[i];
-
-    static ScalarSpline ToSpline(System.Collections.Generic.List<Vector2> points)
-    {
-        var xs = new float[points.Count];
-        var ys = new float[points.Count];
-        for (int i = 0; i < points.Count; i++) { xs[i] = points[i].x; ys[i] = points[i].y; }
-        return new ScalarSpline(xs, ys);
-    }
 
     static float Evaluate(System.Collections.Generic.List<Vector2> points, float x)
     {
@@ -1993,11 +1980,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             {
                 var handle = mask.ScheduleParallel(fh, 8, default);
                 handle = init.ScheduleParallel(fh + 1, 8, handle);
-                for (int k = 0; k < passes; k++)
-                {
-                    sor.parity = 0; handle = sor.ScheduleParallel(fh, 8, handle);
-                    sor.parity = 1; handle = sor.ScheduleParallel(fh, 8, handle);
-                }
+                handle = new FlowSolveJob { sor = sor, passes = passes }.Schedule(handle); // one job: a pass is shorter than handing it out
                 apply.ScheduleParallel(fh + 1, 8, handle).Complete();
                 airWatch = System.Diagnostics.Stopwatch.StartNew();
                 handle = setup.ScheduleParallel(fh, 8, default);
@@ -2619,7 +2602,11 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (wrap && islandRule)
             psi = SolveIslandRule(lab, force, beta, eps, h, burst, out residual, out omegaUsed, out state, out south, out rule);
         else
-            psi = SolveStommel(sea, force, beta, null, 0f, nx, n, wrap, eps, h, burst, out residual, out omegaUsed, out state);
+        {
+            var one = new[] { new StommelCase { force = force } };
+            SolveStommel(sea, beta, one, nx, n, wrap, eps, h, burst, out state);
+            (psi, residual, omegaUsed) = (one[0].psi, one[0].residual, one[0].omega);
+        }
 
         // Velocities at the cell centres (centred differences; land and outside: psi = 0)
         // and the fastest water.
@@ -2657,65 +2644,69 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         return region;
     }
 
-    // v6 (2a), from v8 a function of its own: one Stommel solve. solveSea: the cells solved
-    // (the rest keep their start value); init: the start (null = all 0); south: psi beyond
-    // the first row (the south pole's wall; 0 everywhere but the island rule).
-    static float[] SolveStommel(byte[] solveSea, float[] force, float[] beta, float[] init, float south,
-                                int nx, int n, bool wrap, float eps, float h, bool burst,
-                                out float residual, out float omegaUsed, out int state)
+    // One Stommel solve: its wind, its start (null = all 0) and psi beyond the first row (the
+    // south pole's wall; 0 everywhere but the island rule).
+    struct StommelCase
     {
-        int cells = nx * n;
-        var nSea = new NativeArray<byte>(solveSea, Allocator.TempJob);
-        var nForce = new NativeArray<float>(force, Allocator.TempJob);
-        var nBeta = new NativeArray<float>(beta, Allocator.TempJob);
-        var nPsi = new NativeArray<float>(cells, Allocator.TempJob);
-        var probe = new NativeArray<int>(1, Allocator.TempJob);
-        var psi = new float[cells];
+        public float[] force, init, psi;
+        public float south, residual, omega;
+    }
+
+    // v6 (2a), from v8 a function of its own: Stommel solves over the same sea, at the same time. solveSea:
+    // the cells solved (the rest keep their start value). Fills psi, residual and omega of each case.
+    static void SolveStommel(byte[] solveSea, float[] beta, StommelCase[] cases, int nx, int n, bool wrap, float eps, float h, bool burst, out int state)
+    {
+        // 2a fix: over-relaxation can blow up on this non-symmetric equation (ω 1.85 did,
+        // with a narrow west current and an irregular coast). ω 1.7 converged in every
+        // offline case; if a region still does not settle, it is solved again with a
+        // safe ω and twice the passes. Deterministic: same inputs, same attempts.
+        int cells = nx * n, count = cases.Length;
+        using var nSea = In(solveSea);
+        using var nBeta = In(beta);
+        var jobs = new OceanSolveJob[count];
+        var handles = new NativeArray<JobHandle>(count, Allocator.TempJob);
         state = GridNoiseJob<Simplex2D<Simplex>>.Off;
-        residual = 0f; omegaUsed = 0f;
         try
         {
-            // 2a fix: over-relaxation can blow up on this non-symmetric equation (ω 1.85 did,
-            // with a narrow west current and an irregular coast). ω 1.7 converged in every
-            // offline case; if a region still does not settle, it is solved again with a
-            // safe ω and twice the passes. Deterministic: same inputs, same attempts.
-            foreach (float omega in OceanOmegas)
+            for (int k = 0; k < count; k++)
             {
-                int passes = omega == OceanOmegas[0] ? OceanPasses : 2 * OceanPasses;
-                if (init == null) for (int i = 0; i < cells; i++) nPsi[i] = 0f;
-                else nPsi.CopyFrom(init);
-                var sor = new OceanSorJob { sea = nSea, force = nForce, beta = nBeta, psi = nPsi, probe = probe, n = n, nx = nx, wrap = wrap, eps = eps, h = h, omega = omega, south = south };
-                int rows = (n + 1) / 2;
-                if (burst)
+                jobs[k] = new OceanSolveJob
                 {
-                    JobHandle handle = default;
-                    for (int p = 0; p < passes; p++)
+                    sor = new OceanSorJob
                     {
-                        sor.parity = 0; handle = sor.ScheduleParallel(rows, 4, handle);
-                        sor.parity = 1; handle = sor.ScheduleParallel(rows, 4, handle);
-                    }
-                    handle.Complete();
-                    state = probe[0] != 0 ? GridNoiseJob<Simplex2D<Simplex>>.Managed : GridNoiseJob<Simplex2D<Simplex>>.Compiled;
-                }
-                else
-                {
-                    for (int p = 0; p < passes; p++)
-                    {
-                        sor.parity = 0; for (int r = 0; r < rows; r++) sor.Execute(r);
-                        sor.parity = 1; for (int r = 0; r < rows; r++) sor.Execute(r);
-                    }
-                }
-                nPsi.CopyTo(psi);
-                residual = OceanResidual(psi, solveSea, force, beta, nx, n, wrap, eps, h, south);
-                omegaUsed = omega;
-                if (residual < OceanTolerance) break;
+                        sea = nSea, force = In(cases[k].force), beta = nBeta, psi = new NativeArray<float>(cells, Allocator.TempJob),
+                        probe = new NativeArray<int>(1, Allocator.TempJob), n = n, nx = nx, wrap = wrap, eps = eps, h = h, south = cases[k].south
+                    },
+                    init = cases[k].init != null ? In(cases[k].init) : new NativeArray<float>(0, Allocator.TempJob),
+                    stats = new NativeArray<float>(2, Allocator.TempJob),
+                    omega = OceanOmegas[0], safeOmega = OceanOmegas[1], tolerance = OceanTolerance, passes = OceanPasses
+                };
+                if (burst) handles[k] = jobs[k].Schedule(); else jobs[k].Attempts(false);
             }
+            JobHandle.CompleteAll(handles);
+            bool managed = false;
+            for (int k = 0; k < count; k++)
+            {
+                cases[k].psi = jobs[k].sor.psi.ToArray();
+                cases[k].residual = jobs[k].stats[0];
+                cases[k].omega = jobs[k].stats[1];
+                managed |= jobs[k].sor.probe[0] != 0;
+            }
+            if (burst) state = managed ? GridNoiseJob<Simplex2D<Simplex>>.Managed : GridNoiseJob<Simplex2D<Simplex>>.Compiled;
         }
         finally
         {
-            nSea.Dispose(); nForce.Dispose(); nBeta.Dispose(); nPsi.Dispose(); probe.Dispose();
+            JobHandle.CompleteAll(handles);
+            handles.Dispose();
+            foreach (var j in jobs)
+            {
+                if (j.sor.force.IsCreated) j.sor.force.Dispose();
+                if (j.sor.psi.IsCreated) j.sor.psi.Dispose();
+                if (j.sor.probe.IsCreated) j.sor.probe.Dispose();
+                if (j.init.IsCreated) j.init.Dispose();
+                if (j.stats.IsCreated) j.stats.Dispose();
+            }
         }
-        return psi;
     }
 
     // ---------------------------------------------------------------------------------
@@ -2806,17 +2797,21 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             return sum;
         }
 
-        int solves = 1;
-        float[] psi0 = SolveStommel(solveSea, force, beta, null, 0f, nx, n, true, eps, h, burst, out residual, out omegaUsed, out state);
+        int solves = K + 1;
         var zero = new float[n];
-        var phi = new float[K][];
+        var cases = new StommelCase[solves]; // the nodes, and last the wind alone
         for (int k = 0; k < K; k++)
         {
             var init = new float[cells];
             for (int i = 0; i < cells; i++) if (member[i] == k) init[i] = 1f;
-            phi[k] = SolveStommel(solveSea, zero, beta, init, k == southIndex ? 1f : 0f, nx, n, true, eps, h, burst, out _, out _, out _);
-            solves++;
+            cases[k] = new StommelCase { force = zero, init = init, south = k == southIndex ? 1f : 0f };
         }
+        cases[K] = new StommelCase { force = force };
+        SolveStommel(solveSea, beta, cases, nx, n, true, eps, h, burst, out state);
+        float[] psi0 = cases[K].psi;
+        omegaUsed = cases[K].omega;
+        var phi = new float[K][];
+        for (int k = 0; k < K; k++) phi[k] = cases[k].psi;
         var M = new double[K, K + 1];
         for (int j = 0; j < K; j++)
         {
@@ -2889,50 +2884,6 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                 scale += Mathf.Abs(force[y]);
             }
         return scale > 0.0 ? (float)(res / scale) : 0f;
-    }
-
-    // Bilinear between the region's cell centres at world point (x, y), in view widths.
-    static void SampleRegion(OceanRegion r, float x, float y, out float u, out float v)
-    {
-        if (r.wrap) { u = SampleRegionField(r, r.u, x, y); v = SampleRegionField(r, r.v, x, y); return; }
-        int n = OceanN;
-        float gx = Mathf.Clamp((x - (OceanStride * r.index - 8f)) * OceanPerView - 0.5f, 0f, n - 1);
-        float gy = Mathf.Clamp((y + LatitudeSpan) * OceanPerView - 0.5f, 0f, n - 1);
-        int x0 = Mathf.Min((int)gx, n - 2), y0 = Mathf.Min((int)gy, n - 2);
-        float tx = gx - x0, ty = gy - y0;
-        int i = y0 * n + x0;
-        u = Mathf.Lerp(Mathf.Lerp(r.u[i], r.u[i + 1], tx), Mathf.Lerp(r.u[i + n], r.u[i + n + 1], tx), ty);
-        v = Mathf.Lerp(Mathf.Lerp(r.v[i], r.v[i + 1], tx), Mathf.Lerp(r.v[i + n], r.v[i + n + 1], tx), ty);
-    }
-
-    static float SampleRegionPsi(OceanRegion r, float x, float y) => SampleRegionField(r, r.psi, x, y);
-
-    // 2b: any per-cell field of a region (psi, temperature), bilinear as SampleRegion.
-    static float SampleRegionField(OceanRegion r, float[] f, float x, float y)
-    {
-        if (r.wrap) return SampleWrapped(f, r.nx, r.ny, x, y);
-        int n = OceanN;
-        float gx = Mathf.Clamp((x - (OceanStride * r.index - 8f)) * OceanPerView - 0.5f, 0f, n - 1);
-        float gy = Mathf.Clamp((y + LatitudeSpan) * OceanPerView - 0.5f, 0f, n - 1);
-        int x0 = Mathf.Min((int)gx, n - 2), y0 = Mathf.Min((int)gy, n - 2);
-        float tx = gx - x0, ty = gy - y0;
-        int i = y0 * n + x0;
-        return Mathf.Lerp(Mathf.Lerp(f[i], f[i + 1], tx), Mathf.Lerp(f[i + n], f[i + n + 1], tx), ty);
-    }
-
-    // v7: the planet's region at world point (x, y): x taken round the planet, bilinear with
-    // the last column next to the first (no clamp in x, so no seam).
-    static float SampleWrapped(float[] f, int nx, int ny, float x, float y)
-    {
-        float gx = (x - PlanetPeriod * Mathf.Floor(x / PlanetPeriod)) * OceanPerView - 0.5f;
-        float gy = Mathf.Clamp((y + LatitudeSpan) * OceanPerView - 0.5f, 0f, ny - 1);
-        int ix = Mathf.FloorToInt(gx);
-        float tx = gx - ix;
-        int xa = (ix + nx) % nx, xb = (ix + 1) % nx;
-        int y0 = Mathf.Min((int)gy, ny - 2);
-        float ty = gy - y0;
-        int ra = y0 * nx, rb = ra + nx;
-        return Mathf.Lerp(Mathf.Lerp(f[ra + xa], f[ra + xb], tx), Mathf.Lerp(f[rb + xa], f[rb + xb], tx), ty);
     }
 
     // The currents at every view cell: the two regions around each column, blended.
@@ -3062,14 +3013,16 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         seaCoastMoist = seaCoastLand > 0 ? (float)(moistSum / seaCoastLand) : 0f;
     }
 
+    string oceanText;
+
     string OceanSummary()
     {
         // v7: on a planet, the planet's region (a cache hit does not move it to the front, so
         // the first region can be an older one from the open strip).
         var r = planet ? oceanRegions.Find(x => x.key == OceanKey(0))
                        : oceanRegions.Count > 0 ? oceanRegions[0] : null;
-        if (r == null) return "ocean: not computed yet";
-        return (r.wrap ? $"ocean: the whole planet ({PlanetPeriod:0}×16 view widths, {r.nx}×{r.ny} cells, east joined to west, {OceanPasses} passes); "
+        if (r == null) return oceanText ?? "ocean: not computed yet"; // the one before, until the next frame has it
+        return oceanText = (r.wrap ? $"ocean: the whole planet ({PlanetPeriod:0}×16 view widths, {r.nx}×{r.ny} cells, east joined to west, {OceanPasses} passes); "
                        : $"ocean regions {oceanRegionsUsed} (16×16 view widths each, {OceanN}×{OceanN} cells, {OceanPasses} passes); ") +
                $"last new region {r.ms:0.0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(r.state)}), sea {100f * r.seaShare:0}%, " +
                $"ω {r.omega}{(r.omega != OceanOmegas[0] ? " (retried)" : "")}, residual {r.residual:0.0000}{(r.residual < OceanTolerance ? "" : " NOT CONVERGED")}, fastest {r.fastest:0.0}× the interior speed; " +
@@ -3327,40 +3280,14 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         int last = planet ? 0 : Mathf.FloorToInt((bigOrigin.x + bigScale) / OceanStride) + 1;
         var regions = new OceanRegion[last - first + 1];
         for (int k = 0; k < regions.Length; k++) regions[k] = GetOceanRegion(first + k);
-        var u = new float[cells];
-        var v = new float[cells];
-        var field = bigColour != BigColour.Speed ? new float[cells] : null; // psi or temperature
-        var seaAnom = BigLand && ocean ? new float[cells] : null; // 2c: T − T0 for the land's climate
+        float[] Read(System.Func<OceanRegion, float[]> pick) => ReadRegions(regions, pick, first, n, bh, bigOrigin, step); // NoiseLab.Jobs
+        float[] u = Read(r => r.u), v = Read(r => r.v);
+        // psi or temperature
+        float[] field = bigColour == BigColour.Gyres ? Read(r => r.psi)
+                      : bigColour == BigColour.SeaTemp || bigColour == BigColour.Anomaly || BigLand ? Read(r => r.temp) : null;
+        float[] seaAnom = BigLand && ocean ? Read(r => r.anom) : null; // 2c: T − T0 for the land's climate
         var pixels = new Color32[cells];
-        for (int x = 0; x < n; x++)
-        {
-            float wx = bigOrigin.x + (x + 0.5f) * step;
-            float t = wx / OceanStride;
-            int k0 = planet ? 0 : Mathf.FloorToInt(t);
-            float b = planet ? 0f : t - k0;
-            int k1 = planet ? 0 : k0 + 1; // planet: the one region twice, weight 0 on the second
-            for (int y = 0; y < bh; y++)
-            {
-                float wy = bigOrigin.y + (y + 0.5f) * step;
-                SampleRegion(regions[k0 - first], wx, wy, out float u0, out float v0);
-                SampleRegion(regions[k1 - first], wx, wy, out float u1, out float v1);
-                int i = y * n + x;
-                u[i] = Mathf.Lerp(u0, u1, b);
-                v[i] = Mathf.Lerp(v0, v1, b);
-                var r0 = regions[k0 - first];
-                var r1 = regions[k1 - first];
-                if (bigColour == BigColour.Gyres)
-                    field[i] = Mathf.Lerp(SampleRegionPsi(r0, wx, wy), SampleRegionPsi(r1, wx, wy), b);
-                else if (bigColour == BigColour.SeaTemp || bigColour == BigColour.Anomaly || BigLand)
-                {
-                    field[i] = Mathf.Lerp(SampleRegionField(r0, r0.temp, wx, wy), SampleRegionField(r1, r1.temp, wx, wy), b);
-                    if (seaAnom != null)
-                        seaAnom[i] = Mathf.Lerp(SampleRegionField(r0, r0.anom, wx, wy), SampleRegionField(r1, r1.anom, wx, wy), b);
-                }
-                else
-                    pixels[i] = CurrentColour(heights[i], u[i], v[i]);
-            }
-        }
+        if (field == null) for (int i = 0; i < cells; i++) pixels[i] = CurrentColour(heights[i], u[i], v[i]);
         if (bigColour == BigColour.Gyres) GyreColours(pixels, n, bh, heights, field);
         else if (bigColour == BigColour.Landmasses) LandmassColours(pixels, n, bh, heights, regions[0], step);
         else if (bigColour == BigColour.SeaTemp) SeaTempColours(pixels, n, bh, heights, field, 2f);
@@ -3532,12 +3459,13 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             bigClimateMs = (float)watch.Elapsed.TotalMilliseconds;
         }
         var soil = BigSoil(); // H2m
+        var lakes = BigInlandWater(heights);
         for (int i = 0; i < cells; i++)
         {
             if (heights[i] < threshold) continue;
             float m = bigInland != null && bigInland[i] > 0 ? BedMoisture(bigInland[i], bigTemp[i]) : bigMoist[i]; // H2c
             pixels[i] = BiomeColours[(int)BiomeTable.Lookup(bigTemp[i], soil == null ? m : Watered(m, bigTemp[i], soil[i]))];
-            pixels[i] = WithInland(pixels[i], i);
+            if (lakes != null) pixels[i] = WithWater(pixels[i], lakes[i], 0f);
         }
     }
 
@@ -6382,20 +6310,10 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         return f;
     }
 
-    static int IntSlider(string label, int value, int min, int max, string tip) =>
+    int IntSlider(string label, int value, int min, int max, string tip) =>
         Mathf.RoundToInt(Slider(label, value, min, max, "0", tip));
 
     // The tip shows over the name and over the number (the slider bar itself has none).
-    static float Slider(string label, float value, float min, float max, string format, string tip)
-    {
-        GUILayout.BeginHorizontal(GUILayout.Height(30f));
-        GUILayout.Label(new GUIContent(label, tip), GUILayout.Width(110f));
-        value = GUILayout.HorizontalSlider(value, min, max, GUILayout.ExpandWidth(true));
-        GUILayout.Label(new GUIContent(value.ToString(format), tip), GUILayout.Width(50f));
-        GUILayout.EndHorizontal();
-        return value;
-    }
-
     // Panels, histogram and numbers. Returns the y where they end.
     float DrawView(float left, float top, int cols, float side)
     {
@@ -6531,7 +6449,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 // with a concrete N in NoiseLab.SampleInto. If one ran without Burst anyway, the job says
 // so: MarkManaged is [BurstDiscard], so it only runs in the managed version.
 // ---------------------------------------------------------------------------------
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 public struct GridNoiseJob<N> : IJobFor where N : struct, INoise
 {
     public const int Off = 0, Compiled = 1, Managed = 2;
@@ -6619,7 +6537,7 @@ public struct GridNoiseJob<N> : IJobFor where N : struct, INoise
 // (cos[x], y, sin[x]), the cosine and sine already times the radius (NoiseLab.SampleCylinder);
 // row y is at originY + y · step. Same rows-in-parallel layout and probe as GridNoiseJob.
 // ---------------------------------------------------------------------------------
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 public struct CylinderNoiseJob<N> : IJobFor where N : struct, INoise
 {
     public Settings settings;
@@ -6700,7 +6618,7 @@ public struct CylinderNoiseJob<N> : IJobFor where N : struct, INoise
 // the second coordinate, one row of the CloudRes² texture per index. Same arithmetic as
 // the v4 loop; NoiseLab calls this Execute directly when Burst is off.
 // ---------------------------------------------------------------------------------
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 public struct CloudNoiseJob : IJobFor
 {
     public Settings settings;
@@ -6751,7 +6669,7 @@ static class BurstProbe
 
 // Land rank of each cell of the climate grid: its position among the land values of the
 // cut source (binary search), 0 at the coast, 1 at the top. One row per index.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct RankJob : IJobFor
 {
     [ReadOnly] public NativeArray<float> heights, sorted;
@@ -6810,7 +6728,7 @@ static class Edt
         ((f[q] + (double)q * q) - (f[p] + (double)p * p)) / (2.0 * q - 2.0 * p);
 }
 
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct CoastColumnsJob : IJobFor
 {
     [ReadOnly] public NativeArray<float> heights;
@@ -6833,7 +6751,7 @@ struct CoastColumnsJob : IJobFor
     }
 }
 
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct CoastRowsJob : IJobFor
 {
     [NativeDisableParallelForRestriction] public NativeArray<float> dist;
@@ -6856,7 +6774,7 @@ struct CoastRowsJob : IJobFor
 }
 
 // The wind sweep of NoiseLab.WindField, on one thread (each line needs the previous one).
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct WindJob : IJob
 {
     [ReadOnly] public NativeArray<float> heights, rank;
@@ -6913,7 +6831,7 @@ struct WindJob : IJob
 
 // Temperature and moisture of the view (and its crops of coast distance and air), one
 // view row per index.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct ViewClimateJob : IJobFor
 {
     [ReadOnly] public NativeArray<float> extCoast, extRank, extAir, tn, mn;
@@ -6975,7 +6893,7 @@ struct ViewClimateJob : IJobFor
 // The flow and the air at every climate cell: bilinear between the flow cell centres (the
 // velocity of a centre is the mean of its two faces per axis), and whether the cell lies in
 // a wall block. Index: climate row.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct FlowSampleJob : IJobFor
 {
     [ReadOnly] public NativeArray<float> u, v;
@@ -7016,7 +6934,7 @@ struct FlowSampleJob : IJobFor
 // What the air of each flow cell depends on, fixed for the whole solve (see NoiseLab, v6 1b.2):
 // the share of each face's inflow (left, right, below, above), the gain over the sea part and
 // the keep over the land part plus the climb. Index: flow row.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct FlowAirSetupJob : IJobFor
 {
     [ReadOnly] public NativeArray<float> u, v, rank, sea;
@@ -7062,7 +6980,7 @@ struct FlowAirSetupJob : IJobFor
 // The air's humidity on the flow grid, by fast sweeping until it settles. One thread: each
 // update reads neighbours the same sweep has just written. stats: largest and mean change of
 // a cell over the last round, cells that still moved more than 0.01, rounds used.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct FlowAirJob : IJob
 {
     [ReadOnly] public NativeArray<float4> weight;
@@ -7120,12 +7038,12 @@ struct FlowAirJob : IJob
 }
 
 // v6 (2c): one field of the ocean regions (currents, temperature or anomaly) read at every
-// cell of a grid, as NoiseLab.SampleRegionField and the blend of NoiseLab.Ocean: bilinear
+// cell of a grid: bilinear
 // between a region's cell centres, the two regions around each column weighted by how far
 // they are. field holds the regions first, first + 1, … one after the other (oceanN² each).
 // Grid cell (x, y) is the world point (originX + (x − shiftX + 0.5) / n, originY + (y − shiftY + 0.5) / n).
 // Index: grid row.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct RegionSampleJob : IJobFor
 {
     [ReadOnly] public NativeArray<float> field;
@@ -7136,7 +7054,8 @@ struct RegionSampleJob : IJobFor
     public int wrapW;    // v7: > 0 on a planet: one region wrapW × oceanN, read round the planet
     public float period; // v7: the planet's circumference in view widths
 
-    // v7: as NoiseLab.SampleWrapped.
+    // v7: the planet's region at world point (x, y): x taken round the planet, bilinear with
+    // the last column next to the first (no clamp in x, so no seam).
     float SampleWrapped(float x, float y)
     {
         int nx = wrapW;
@@ -7183,7 +7102,7 @@ struct RegionSampleJob : IJobFor
 // sweeping until it settles. One thread, as FlowAirJob. weight: share of the inflow through
 // the west, east, south and north faces; pull: the relaxation share times the base
 // temperature. stats: largest change of a cell in the last round, rounds used.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct SeaHeatJob : IJob
 {
     [ReadOnly] public NativeArray<float4> weight;
@@ -7239,7 +7158,7 @@ struct SeaHeatJob : IJob
 // v6 (2a): one colour of rows of the Stommel solve (see NoiseLab.ComputeOceanRegion). Row
 // y = 2r + parity, swept east to west; rows of one colour only read the other colour above
 // and below, so they run in parallel and the result does not depend on the threads.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct OceanSorJob : IJobFor
 {
     [ReadOnly] public NativeArray<byte> sea;
@@ -7273,7 +7192,7 @@ struct OceanSorJob : IJobFor
 }
 
 // Wall cells: mean land rank of the block × block climate cells above solidAbove.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct FlowMaskJob : IJobFor
 {
     [ReadOnly] public NativeArray<float> rank, heights;
@@ -7319,7 +7238,7 @@ struct FlowMaskJob : IJobFor
 // Background wind (bu, bv) on every face, 0 on the faces that touch a wall, and the
 // divergence this leaves in each open cell (computed from the walls alone, so no row
 // reads faces another row is writing). Index r = 0..fh: u row r (if r < fh), v row r.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct FlowInitJob : IJobFor
 {
     [ReadOnly] public NativeArray<byte> solid;
@@ -7349,7 +7268,7 @@ struct FlowInitJob : IJobFor
 // only cells of the other colour, so rows can run in parallel with no race and the
 // result does not depend on the order. Open neighbours count; outside the grid is open
 // with p = 0; walls are skipped (Neumann). p_new = (Σ p_open − div) / n_open.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct FlowSorJob : IJobFor
 {
     [ReadOnly] public NativeArray<byte> solid;
@@ -7380,7 +7299,7 @@ struct FlowSorJob : IJobFor
 }
 
 // Faces minus the pressure gradient (faces next to a wall stay 0). Index r as FlowInitJob.
-[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true)]
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
 struct FlowApplyJob : IJobFor
 {
     [ReadOnly] public NativeArray<byte> solid;

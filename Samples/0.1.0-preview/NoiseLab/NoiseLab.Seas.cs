@@ -1,3 +1,4 @@
+using Unity.Collections;
 using UnityEngine;
 
 // H2c-a (PL-14): seas with no way to the ocean are lakes. Design: Documentation~/planning/active/Hydrology_Module_Design.md §5b.
@@ -50,7 +51,7 @@ public partial class NoiseLab
         string key = $"{heightKey}|{F(threshold)}"; // the erosion does not move the coast, but the key may carry it
         if (seaBody == null || seaBodyKey != key)
         {
-            seaBody = LabelSeas(riverHeight, threshold, out seaCells);
+            seaBody = LabelSeas(riverHeight, threshold, out seaCells, useBurst);
             seaBodyKey = key;
             lakeRainKey = null;
         }
@@ -104,44 +105,22 @@ public partial class NoiseLab
     }
 
     // Bodies of water, joined by any of the eight neighbours (as the water runs).
-    static int[] LabelSeas(float[] height, float level, out int[] bodyCells)
+    static int[] LabelSeas(float[] height, float level, out int[] bodyCells, bool burst)
     {
         int cells = RiverW * RiverH;
-        var body = new int[cells];
-        var stack = new int[cells];
-        var size = new System.Collections.Generic.List<int>();
-        var pole = new System.Collections.Generic.List<bool>();
-        for (int i = 0; i < cells; i++) body[i] = height[i] < level ? -2 : -1; // −2: not known yet
-        for (int s = 0; s < cells; s++)
-        {
-            if (body[s] != -2) continue;
-            int id = size.Count, top = 0, n = 0;
-            bool atPole = false;
-            body[s] = id;
-            stack[top++] = s;
-            while (top > 0)
-            {
-                int c = stack[--top];
-                n++;
-                for (int d = 0; d < 8; d++)
-                {
-                    int k = RiverFlowJob.Neighbour(c % RiverW, c / RiverW, d, RiverW, RiverH, true);
-                    if (k < 0) { atPole = true; continue; }
-                    if (body[k] != -2) continue;
-                    body[k] = id;
-                    stack[top++] = k;
-                }
-            }
-            size.Add(n);
-            pole.Add(atPole);
-        }
+        using var h = In(height);
+        using var label = Out<int>(cells);
+        using var size = new NativeList<int>(64, Allocator.TempJob);
+        using var pole = new NativeList<byte>(64, Allocator.TempJob);
+        Once(new LabelJob { height = h, body = label, size = size, pole = pole, w = RiverW, h = RiverH, level = level }, burst);
+        var body = label.ToArray();
         int largest = 0;
-        for (int b = 0; b < size.Count; b++) largest = Mathf.Max(largest, size[b]);
-        var name = new int[size.Count];
+        for (int b = 0; b < size.Length; b++) largest = Mathf.Max(largest, size[b]);
+        var name = new int[size.Length];
         var kept = new System.Collections.Generic.List<int> { 0 };
-        for (int b = 0; b < size.Count; b++)
+        for (int b = 0; b < size.Length; b++)
         {
-            if (pole[b] || size[b] >= OceanFrom || size[b] == largest) { kept[0] += size[b]; continue; }
+            if (pole[b] != 0 || size[b] >= OceanFrom || size[b] == largest) { kept[0] += size[b]; continue; }
             name[b] = kept.Count;
             kept.Add(size[b]);
         }
@@ -150,52 +129,25 @@ public partial class NoiseLab
         return body;
     }
 
-    // The inland sea a point under the sea level belongs to, 0 = none: that of the nearest sea cell
+    // The inland sea a point under the sea level belongs to, 0 = none (RaiseInlandJob): that of the nearest sea cell
     // of the four around it. With none near (a bay the coarse grid does not see), the lake that covers them,
     // or the nearest sea cell a little farther.
-    int InlandAt(float x, float y)
-    {
-        float gx = (x - PlanetPeriod * Mathf.Floor(x / PlanetPeriod)) * RiverPerView - 0.5f;
-        float gy = (y + LatitudeSpan) * RiverPerView - 0.5f;
-        int x0 = Mathf.FloorToInt(gx), y0 = Mathf.FloorToInt(gy), found = -1, flooded = 0;
-        float nearest = float.MaxValue;
-        for (int k = 0; k < 4; k++)
-        {
-            int cx = x0 + (k & 1), cy = y0 + (k >> 1);
-            if (cy < 0 || cy >= RiverH) continue;
-            int c = cy * RiverW + (cx + RiverW) % RiverW;
-            int id = rivers.lake[c];
-            if (id >= 0) flooded = Mathf.Max(flooded, rivers.lakeSea[id]);
-            if (seaBody[c] < 0) continue;
-            float dx = gx - cx, dy = gy - cy, far = dx * dx + dy * dy;
-            if (far < nearest) { nearest = far; found = seaBody[c]; }
-        }
-        if (found >= 0) return found;
-        if (flooded > 0) return flooded;
-        // A thin bay a little farther from its sea: the nearest sea cell within two more cells.
-        for (int cy = Mathf.Max(0, y0 - 2); cy <= Mathf.Min(RiverH - 1, y0 + 3); cy++)
-            for (int cx = x0 - 2; cx <= x0 + 3; cx++)
-            {
-                int c = cy * RiverW + (cx + RiverW) % RiverW;
-                float dx = gx - cx, dy = gy - cy, far = dx * dx + dy * dy;
-                if (seaBody[c] >= 0 && far < nearest) { nearest = far; found = seaBody[c]; }
-            }
-        return Mathf.Max(0, found);
-    }
-
+    //
     // Raises the points of the inland seas in a w-wide grid whose first one is (x, y), and says
     // which sea each one was.
     int[] RaiseInland(float[] heights, int w, float x, float y, float step)
     {
         EnsureRivers();
-        var which = new int[heights.Length];
-        for (int i = 0; i < heights.Length; i++)
+        using var h = In(heights);
+        using var which = Out<int>(heights.Length);
+        using NativeArray<int> lake = In(rivers.lake), lakeSea = In(rivers.lakeSea), body = In(seaBody);
+        Rows(new RaiseInlandJob
         {
-            if (heights[i] >= threshold) continue;
-            which[i] = InlandAt(x + i % w * step, y + i / w * step);
-            if (which[i] > 0) heights[i] = threshold + InlandRise;
-        }
-        return which;
+            heights = h, which = which, lake = lake, lakeSea = lakeSea, body = body, w = w, gridW = RiverW, gridH = RiverH, perView = RiverPerView,
+            x0 = x, y0 = y, step = step, threshold = threshold, raised = threshold + InlandRise, period = PlanetPeriod, latitudeSpan = LatitudeSpan
+        }, heights.Length / w, useBurst);
+        h.CopyTo(heights);
+        return which.ToArray();
     }
 
     // The moisture of a dry bed: the rain of the shore, with Aridity as any other land (PL-16).
@@ -213,22 +165,27 @@ public partial class NoiseLab
         float step = 1f / sampleN, x = offset.x + 0.5f * step, y = offset.y + 0.5f * step;
         viewInland = RaiseInland(values, sampleN, x, y, step);
         viewInlandWater = new byte[values.Length];
+        var which = new int[values.Length];
+        ReadLakes(viewInlandWater, which, values, viewBed, sampleN, x, y, 0f, step);
         for (int i = 0; i < values.Length; i++)
         {
             if (values[i] < threshold) continue;
             if (viewInland[i] > 0) moist[i] = BedMoisture(viewInland[i], temp[i]);
-            byte lake = LakeIn(viewBed[i] - threshold, x + i % sampleN * step, y + i / sampleN * step, out int id);
-            if (id >= 0 && rivers.lakeSea[id] > 0) viewInlandWater[i] = lake;
+            if (which[i] < 0 || rivers.lakeSea[which[i]] == 0) viewInlandWater[i] = NoLake; // only the lakes that are inland seas
         }
     }
 
     // The big pictures of the land without the Rivers layer: the inland seas still show as water.
-    Color32 WithInland(Color32 c, int i)
+    // The water of each pixel, null = none.
+    byte[] BigInlandWater(float[] shown)
     {
-        if (bigInland == null) return c;
-        float step = (float)bigScale / bigW;
-        byte lake = LakeIn(bigBed[i] - threshold, bigOrigin.x + (i % bigW + 0.5f) * step, bigOrigin.y + (i / bigW + 0.5f) * step, out int id);
-        return id >= 0 && rivers.lakeSea[id] > 0 && (bigScale < WorldScale || bigInland[i] > 0) ? WithWater(c, lake, 0f) : c;
+        if (bigInland == null) return null;
+        var water = new byte[bigBed.Length];
+        var which = new int[bigBed.Length];
+        ReadLakes(water, which, shown, bigBed, bigW, bigOrigin.x, bigOrigin.y, 0.5f, bigScale / bigW);
+        for (int i = 0; i < water.Length; i++)
+            if (which[i] < 0 || rivers.lakeSea[which[i]] == 0 || (bigScale >= WorldScale && bigInland[i] == 0)) water[i] = NoLake;
+        return water;
     }
 
     string inlandText = "", inlandTextKey;

@@ -1,3 +1,4 @@
+using Unity.Collections;
 using UnityEngine;
 
 // HZa (PL-14): the same world from closer than the view. Design: Documentation~/planning/active/Hydrology_Module_Design.md §5c.
@@ -31,13 +32,14 @@ public partial class NoiseLab
                 smooth = ReadPlanet(riverHeight, n, rows, x, y, step, useBurst);
         float[] source = CutSource;
         int below = LowerBound(source, carveLevel), land = Mathf.Max(1, source.Length - below);
-        float Rank(float h) => Mathf.Clamp01((float)(LowerBound(source, h) - below) / land);
-        for (int i = 0; i < heights.Length; i++)
+        using NativeArray<float> h = In(heights), s = In(smooth), t = In(warm), r = In(rain), sorted = In(source), outT = Out<float>(heights.Length), outM = Out<float>(heights.Length);
+        Rows(new NearClimateJob
         {
-            float t = Mathf.Clamp01(warm[i] - lapseRate * (Rank(heights[i]) - Rank(smooth[i])));
-            bigTemp[i] = t;
-            bigMoist[i] = Mathf.Clamp01(rain[i] + (t >= AridityFrom ? aridity * (0.5f - t) : 0f)); // the grid's rain goes without Aridity
-        }
+            heights = h, smooth = s, warm = t, rain = r, sorted = sorted, temp = outT, moist = outM, w = n, below = below, land = land,
+            lapseRate = lapseRate, aridity = aridity, aridityFrom = AridityFrom // the grid's rain goes without Aridity
+        }, rows, useBurst);
+        outT.CopyTo(bigTemp);
+        outM.CopyTo(bigMoist);
     }
 
     // Burst check, zoom: four near points averaged against the view's point they surround, and the

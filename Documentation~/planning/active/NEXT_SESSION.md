@@ -6,10 +6,13 @@ arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `p
 
 Escrito: 2026-12-13, con H2c-a (mares encerrados como lagos que tallan su salida) cerrada y subida.
 
-> **Estado al 2026-12-13, noche:** H2c-b está **programada y sin commit** (`NoiseLab.Rise.cs`, *Sea rise*, `sr=`). D-H2-15 y 16 decididas como se
-> recomienda abajo; rango 0 a 0,15 (D-H2-17). 43 huellas iguales con el mando a 0; Burst = C#; suite 415/415. Falta el PASS de Claudio en el editor
-> y el S22. **También programada y sin commit, HZa** (zoom de 313 y 78 km, `NoiseLab.Zoom.cs`, §5c): D-H-2 decidida, el atajo HZ → H4 → H5. Siguiente: HZb,
-> erosión fina guiada por los ríos gruesos. Al cerrar: changelog, `CURRENT_STATE.md` si toca, «Relieve de NoiseLab», commit y sustituir este archivo. No reprogramar.
+> **Estado al 2026-12-14:** H2c-b (*Sea rise*, `sr=`), HZa (zoom de 313 y 78 km), los bucles que faltaban en Burst
+> (`NoiseLab.Jobs.cs`; medidas en `research/2026-12-14_burst_noiselab.md`) y el botón *Play* (`NoiseLab.Play.cs`) tienen el **PASS del editor**
+> y la suite en 415/415 (11:43). En commits locales, sin subir.
+> **S22:** el informe de las 13:50 **no vale para Burst**: se instaló con *Patch And Run*, que deja `lib_burst_generated.so` fuera del APK, y todo corrió en C#
+> («Burst NOT compiled»). Falta repetirlo con *Build And Run*. D-HZ-1 y D-HZ-2 siguen como se recomendó, sin confirmar.
+> Pendiente de decidir: en el zoom, el mar de *Biomes* sale blanco porque pinta la anomalía de temperatura; propuesta: los azules del mapa.
+> Siguiente: HZb. Al cerrar: changelog, `CURRENT_STATE.md` si toca, «Relieve de NoiseLab» y sustituir este archivo. No reprogramar.
 
 ---
 
