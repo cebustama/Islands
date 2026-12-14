@@ -46,7 +46,7 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | H2c-a | Mares encerrados como lagos | H2b | Hecho (2026-12-13) |
 | H2c-b | Nivel del mar: la costa se mueve | H2b | Hecho (2026-12-14); solo sube |
 | H2d | Levantamiento con las placas | H2c mejor antes | Planificado |
-| **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | HZa hecha (2026-12-14); **HZb, siguiente** |
+| **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | Hecho (2026-12-14): HZa y HZb |
 | H3 | Meandros | HZ | Planificado |
 | **H4** | **Deltas** (§7) | H2c; H4b, también HZ | **En el plan**, ampliado |
 | **H5** | **Arena movida por las olas** (§7b) | H2c, HZ; mejor con H4 | **En el plan**, nuevo |
@@ -231,9 +231,17 @@ mucho 13 de 4.096 puntos cambian entre tierra y mar; mover la ventana, 0 cambios
 | *River from* | En m³/s; de cerca se baja hasta 100 para ver ríos menores |
 | Ancho del río | En metros, 5·√Q (a ojo), cuando supera el del dibujo |
 | Distancia a la costa, viento | En km, en la rejilla del planeta; no se recalculan |
-| Erosión fina, barrancos (HZb) | Pendiente: en celdas de la ventana, con el agua que entra por el borde |
+| Erosión fina, barrancos (HZb) | En baldosas de 156 km fijas al mundo, celdas de 0,61 km (abajo) |
 
 **Partes:** HZa, la ventana y la tabla de escalas, sin erosión fina · HZb, erosión fina guiada. H3, H4b y H5 solo piden HZa.
+
+**HZb, hecha (2026-12-14):** `NoiseLab.Gullies.cs` y `NoiseLab.GulliesJob.cs`, mando *Gullies* (`gu=`). Relieve fino (ondas de 15 a 2 km) y 8 pasos de la misma ley
+que Age, con el mar, los lagos y los ríos desde 100 m³/s como datos. Tras cada paso el terreno recupera su altura media, así que los valles bajan y las
+crestas suben. Tolerancia fijada antes (media 0,005, máximo 0,03): se cumple con el mando a 1 también en las ventanas más abruptas (0,0049 y 0,023).
+Lecciones: sin relieve fino el agua baja en rayas paralelas; la altura de los ríos en la rejilla está hasta 0,18 por debajo de lo que enseñan los mapas, así
+que el cauce se hunde como mucho 0,04 · *Gullies*; y las ventanas de prueba se eligen por ser las peores del planeta, no a ojo.
+**Para H4b y H5:** las baldosas, su caché y `CutFine` sirven tal cual; de cada celda hay altura, caudal (m³/s) y dirección.
+Explicado en una página: https://claude.ai/artifact/1Mjw9dXXWgsAMVRQcrhQ44.
 
 ## 6. H3 — Meandros (el lab web, portado)
 
@@ -374,10 +382,11 @@ una con olas muy de lado forma flechas; Burst = C#; y el caso del Guadalquivir c
 | D-H-2 ✔ 2026-12-13: el atajo (HZ → H4 → H5; H2d y H3 después) | ¿Seguir el orden de §3b o el atajo del Guadalquivir (H2c → HZ → H4 → H5, y H2d y H3 después)? | Decidirlo al cerrar H2c. |
 | D-HZ-1 ✔ 2026-12-14: por niveles (PASS de HZa, sin objeción) | ¿Zoom continuo o por niveles (×4, ×16)? | Por niveles: cada uno se guarda en caché. |
 | D-HZ-2 ✔ 2026-12-14: tabla de §5c (PASS de HZa, sin objeción) | ¿Qué mandos van en km y cuáles en celdas? | Tabla antes de programar HZa. |
-| D-HZ-3 | HZb: ¿puede la erosión fina mover los ríos grandes? | No: su cauce y su altura los pone la rejilla del planeta; lo fino talla entre ellos. |
-| D-HZ-4 | HZb: ¿de dónde sale el relieve fino que se talla? El ruido más fino mide decenas de km | Una capa de ruido nueva, fija al mundo, más fuerte donde hay pendiente y roca dura; un mando, 0 = los mismos bits. |
-| D-HZ-5 | HZb: ¿cómo se evita que el resultado dependa de la ventana? | Baldosas fijas al mundo con margen, guardadas en caché, no la ventana suelta. |
-| D-HZ-6 | HZb: ¿en qué escalas? | Primero 313 km; 78 km lee lo mismo y se decide al verlo. |
+| D-HZ-3 ✔ 2026-12-14: la recomendación | HZb: ¿puede la erosión fina mover los ríos grandes? | No: su cauce y su altura los pone la rejilla del planeta; lo fino talla entre ellos. |
+| D-HZ-4 ✔ 2026-12-14: la recomendación | HZb: ¿de dónde sale el relieve fino que se talla? El ruido más fino mide decenas de km | Una capa de ruido nueva, fija al mundo, más fuerte donde hay pendiente y roca dura; un mando, 0 = los mismos bits. |
+| D-HZ-5 ✔ 2026-12-14: la recomendación | HZb: ¿cómo se evita que el resultado dependa de la ventana? | Baldosas fijas al mundo con margen, guardadas en caché, no la ventana suelta. |
+| D-HZ-6 ✔ 2026-12-14: la recomendación | HZb: ¿en qué escalas? | Primero 313 km; 78 km lee lo mismo y se decide al verlo. |
+| D-HZ-7 ✔ 2026-12-14: la recomendación | HZb: ¿se talla la tierra que no da agua (41 %)? | Sí, más suave (un cuarto del agua) y sin arroyo dibujado: barrancos de lluvias raras. |
 | D-H3-1 | ¿Vista de detalle propia o esperar a PL-7? | Vista propia primero: es HZ. |
 | D-H3-2 | ¿Confinamiento del cinturón por pendiente lateral? | Sí, tras leer Paris 2023. |
 | D-H2-4 | ¿Cobertura vegetal en la constante de erosión (`K_ef = K · (1 − c · cobertura)`)? | Sí, como dial apagado por defecto; después de la primera versión de H2. |

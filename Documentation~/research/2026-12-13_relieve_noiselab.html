@@ -43,7 +43,7 @@ code{font:600 15px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.two{d
 <li><h3>Tiempo</h3><p>En 16 pasos, cada río se acerca a la altura del punto al que entrega su agua, y deja parte de lo que arranca.</p><code>h = (h + F·h↓) / (1 + F)</code></li>
 <li><h3>Lo que ves</h3><p>Si <b>Sea rise</b> pasa de 0, el mar sube sobre la tierra ya tallada. Clima, biomas, ríos y lagos se calculan otra vez sobre el relieve gastado. Al final se suma la humedad que guarda la tierra del río.</p></li>
 </ol>
-<p>El agua y el tiempo trabajan sobre todo el planeta en celdas de unos 39 km. El detalle fino lo sigue poniendo el ruido: por eso los valles nunca son más estrechos que una celda.</p></section>
+<p>El agua y el tiempo trabajan sobre todo el planeta en celdas de unos 39 km. El detalle fino lo sigue poniendo el ruido: por eso, en la vista, los valles nunca son más estrechos que una celda. Para ver los pequeños hay que acercarse.</p></section>
 
 <section class="band sand"><h2>El tiempo: Climate &gt; Rivers</h2>
 <p>Todos van de 0 a 1 y solo actúan con <b>Age</b> por encima de 0. Age es la duración del trabajo: con poca edad, los demás apenas se notan. Las imágenes son la misma zona con Age 0,6.</p>
@@ -71,6 +71,10 @@ code{font:600 15px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.two{d
 <div class="trio"><figure><img loading="lazy" src="inland-age0.jpg" width="512" height="512" alt="Un lago enorme que cubre los valles de alrededor"><figcaption><b>Age 0,12:</b> 1,46 millones de km². La salida apenas está empezada.</figcaption></figure><figure><img loading="lazy" src="inland-age1.jpg" width="512" height="512" alt="El lago, algo más pequeño, con un río de salida al norte"><figcaption><b>0,5:</b> 990.000 km². El valle de salida ya llega al lago.</figcaption></figure><figure><img loading="lazy" src="inland-05.jpg" width="512" height="512" alt="El lago, mucho más pequeño, con un río largo hasta el océano"><figcaption><b>0,98:</b> 468.000 km². El valle es ya una llanura baja.</figcaption></figure></div>
 <p>No baja hasta el nivel del mar porque los ríos rellenan de sedimento el valle que abrieron.</p></section>
 
+<section class="band deep"><h2>De cerca, la lluvia abre barrancos</h2>
+<p>Al abrir 313 km, <b>Gullies</b> añade un relieve fino y lo talla con la misma ley que Age, en celdas de 610 m. Los ríos grandes, la costa y los lagos no se mueven: los barrancos desaguan en ellos. Por qué cambia así de 0 a 1, en <a style="color:inherit" href="https://claude.ai/artifact/1Mjw9dXXWgsAMVRQcrhQ44">«Qué son los gullies»</a>.</p>
+<div class="trio"><figure><img loading="lazy" src="gullies-0.jpg" width="512" height="512" alt="Relieve liso de 313 km con dos ríos grandes"><figcaption><b>Gullies 0:</b> solo lo que sabe la rejilla del planeta.</figcaption></figure><figure><img loading="lazy" src="gullies-05.jpg" width="512" height="512" alt="El mismo relieve con barrancos y arroyos"><figcaption><b>0,5:</b> valles con afluentes hasta los ríos grandes.</figcaption></figure><figure><img loading="lazy" src="gullies-1.jpg" width="512" height="512" alt="El mismo relieve con valles hondos y crestas afiladas"><figcaption><b>1:</b> valles hondos y crestas afiladas, con la misma altura media.</figcaption></figure></div></section>
+
 <section class="band sand"><h2>La forma: Noise y Shape</h2>
 <table class="stack"><thead><tr><th>Parámetro</th><th>Qué modela</th><th>Bajo</th><th>Alto</th></tr></thead><tbody id="t1"></tbody></table></section>
 
@@ -83,12 +87,12 @@ code{font:600 15px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.two{d
 <li><b>Para ver el relieve</b>, abre ×4 y elige Relief, Worn o Sediment. En Worn, del naranja al granate es tierra perdida; del verde al azul, altura ganada. Sediment enseña toda la tierra posada, aunque el río se llevara más de la que dejó.</li></ul></div>
 <div><h2>Lo que aún no modela</h2><ul>
 <li>El mar sube, pero no baja: no hay cañones hasta una costa nueva ni terrazas.</li>
-<li>El zoom (313 y 78 km) enseña el mismo relieve más grande, sin barrancos nuevos. Es lo siguiente.</li>
+<li>A 78 km se ven los mismos barrancos que a 313 km, más grandes: no hay detalle más fino.</li>
 <li>Las placas no levantan montañas ni hunden cuencas: el tiempo solo gasta.</li>
 <li>Los ríos no serpentean ni hacen crecer la costa con deltas.</li>
 <li>Suelo fértil y tierra lluviosa son lo mismo para el bioma. Se separarán cuando haga falta, por ejemplo para cultivos.</li>
 <li>La fuerza de la erosión está elegida a ojo. Age es un orden, no millones de años.</li></ul></div></div></section>
-<footer class="band"><p>Estado del 14 de diciembre de 2026. Erosión (H2a), sedimento (H2b), tierra del río (H2m), mares encerrados (H2c-a), mar que sube (H2c-b) y zoom (HZa), probados en el editor y en el S22. Semilla 88775; zona de Age y sus mandos: x 1,4, y −1,6; zona de Fertile y Soft soil: x 2,231, y −2,608; mar encerrado: x −0,296, y −1,528. En el código NL1, <code>er=age,wander,canyons,rock,layers,sediment,soft soil</code> y <code>rv=river from,evaporation,lake depth,fertile,inland seas</code> y <code>sr=sea rise</code>.</p></footer>
+<footer class="band"><p>Estado del 14 de diciembre de 2026. Erosión (H2a), sedimento (H2b), tierra del río (H2m), mares encerrados (H2c-a), mar que sube (H2c-b), zoom (HZa) y barrancos (HZb), probados en el editor y en el S22; de HZb, la primera versión. Semilla 88775; zona de Age y sus mandos: x 1,4, y −1,6; zona de Fertile y Soft soil: x 2,231, y −2,608; mar encerrado: x −0,296, y −1,528. En el código NL1, <code>er=age,wander,canyons,rock,layers,sediment,soft soil</code> y <code>rv=river from,evaporation,lake depth,fertile,inland seas</code> <code>sr=sea rise</code> y <code>gu=gullies</code>.</p></footer>
 <script>{
 const D=[[233, 0.406, 1.105], [44, 0.39, 1.097], [22, 0.372, 1.089], [14, 0.354, 1.082], [9, 0.337, 1.075], [5, 0.321, 1.068], [3, 0.307, 1.061], [2, 0.295, 1.055], [1, 0.283, 1.049], [0, 0.273, 1.043], [0, 0.263, 1.038]],$=i=>document.getElementById(i),es=n=>String(n).replace('.',',');let worn=0;
 const txt=a=>a==0?'Recién hecho: hoyos llenos de agua y ningún valle.':a<3?'Los lagos buscan salida y se abren los primeros valles desde la costa.':a<7?'Los valles llegan a las cumbres y las llanuras del norte se ensanchan.':'Queda el esqueleto: crestas entre valles anchos.';

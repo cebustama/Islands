@@ -9,6 +9,33 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab HZb, gullies: fine erosion in the near pictures (sample only)
+Date: 2026-12-14. `2319277`. No runtime code changed. PL-14.
+
+**What.** `NoiseLab.Gullies.cs` and `NoiseLab.GulliesJob.cs`, slider *Gullies* (`gu=`, 0 to 1, 0 = the same bits). In the 313 km picture, a fine relief
+(waves of 15 to 2 km) and 8 steps of erosion on cells of 0.61 km give side valleys and gullies that end in the rivers of the planet grid. The
+78 km picture reads the same detail. Decisions D-HZ-3 to D-HZ-7 accepted by Claudio. Nothing else in the app reads it.
+- Tiles of 256 cells (156 km) fixed to the world, margin 64, kept (48 at most). One Burst job per tile, all at once.
+- Given, never carved: sea, lakes and rivers from 100 m³/s (course of `DrawRivers`, height of the grid).
+- After each step the land gets back what it lacks on average (some 15 km), and at the end what the mean of 7 × 7 cells has over 0.012.
+- The fill and the directions run every two steps.
+
+**Tolerance** (agreed before: mean of a view cell 0.005, max 0.03). The first version passed Claudio's look in the editor and the S22, but his PC report
+gave max 0.0364 at 0.53: on the planet grid some rivers run 0.18 under what the maps show, and the bed was cut there as a one-cell slit, which
+also bristled with short gullies. Now a bed goes at most 0.04 × *Gullies* under the smooth relief, and `Hold` bounds the local mean. Measured at
+*Gullies* 1 in the steepest windows of the planet, those with the deepest rivers and six at random: 21 windows, worst mean 0.00494, worst max 0.0231.
+
+**Also, asked by Claudio:** the arrow keys move the view and the pictures an eighth of the screen (`MoveByKey`); the test of each batch says which colour
+the pictures open with (`TestColour`).
+
+**Evidence.** Suite 415/415 (2026-12-14 17:21, open editor). 175 pictures with *Gullies* 0 identical to those before; view, ×4, ×16 and ×32 identical with
+it on. C# = Burst; moved a quarter, 0 points; land to water, 0. PC: 9 tiles in ~490 ms, 280 carving; again from the tiles, 72 ms. S22 (report of
+16:24, first version): one tile 117 ms with Burst and 226 without; 9 tiles in 665 ms, 312 carving.
+**Not seen yet by Claudio:** the corrected bed, the arrow keys and the first colour; the S22 has not run the last version.
+**Known limits:** a tile is one thread, and its time goes in the heap of the fill; about 190 ms of the PC's 490 are reading the tiles' input one by one
+on the main thread, with the planet grid copied each time. The slopes of the steepest land are straighter than in the first version.
+Explained in one page: https://claude.ai/artifact/1Mjw9dXXWgsAMVRQcrhQ44 (source `research/2026-12-14_gullies.html`).
+
 ## NoiseLab H2c-b, HZa, Burst pass and play button (sample only)
 Date: 2026-12-14. `3fa4499`, `13fbfb2`, `1cb47fd`. No runtime code changed. PL-14.
 
