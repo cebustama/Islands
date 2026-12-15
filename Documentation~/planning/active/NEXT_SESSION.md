@@ -21,7 +21,7 @@ El foco general sigue en `_comun/foco.md` (ALWTTT hasta el 18-dic; desde entonce
 
 **Verificado (2026-12-15):** suite 415/415 (11:07). 207 imágenes de referencia idénticas byte a byte. C# = Burst en deltas y olas; planeta girado, 0.
 PASS de Claudio en el editor y el S22 (informes de 10:10, 11:15 y 11:18). Arreglo de la celda al nivel del mar (`LandHeight`) confirmado en el S22.
-Commit de cierre de H4a/H5a (local; **sin subir** hasta que Claudio dé el OK).
+Commits de cierre `d7d1b14` y `1719093`, subidos a GitHub el 2026-12-15.
 **Sin verificar:** las 19 Gt/año de sedimento de los ríos de la Tierra; vientos, 600/6.000 km y periodo `6·√H` (elegidos); el coste de DeltaRCM en Burst;
 los umbrales de erosión de DeltaRCM (no leídos en su código).
 
