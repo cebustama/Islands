@@ -36,10 +36,10 @@ public partial class NoiseLab
     {
         EnsureRivers();
         if (soilWater != null && soilKey == riverFlowKey) return; // it has the heights, the climate and the erosion in it
-        bool laid = ErosionOn && erosionSediment > 0f;
+        bool laid = LaidOn;
         var closedBytes = new byte[rivers.lakes];
         for (int k = 0; k < closedBytes.Length; k++) closedBytes[k] = rivers.closed[k] ? (byte)1 : (byte)0;
-        using NativeArray<float> height = In(riverHeight), flow = In(rivers.flow), sediment = In(laid ? sedimentAt : System.Array.Empty<float>()), water = In(rivers.water), salt = In(rivers.salt);
+        using NativeArray<float> height = In(riverHeight), flow = In(rivers.flow), sediment = In(laid ? LaidAt() : System.Array.Empty<float>()), water = In(rivers.water), salt = In(rivers.salt);
         using NativeArray<int> lake = In(rivers.lake), body = In(seaBody ?? System.Array.Empty<int>()), dir = In(rivers.dir);
         using var closed = In(closedBytes);
         using var soil = new NativeArray<float>(RiverW * RiverH, Allocator.TempJob);
@@ -114,9 +114,9 @@ public partial class NoiseLab
     void BigSediment(Color32[] pixels, int n, int rows, float[] heights)
     {
         float step = (float)bigScale / n;
-        bool laid = ErosionOn && erosionSediment > 0f;
+        bool laid = LaidOn;
         if (laid) EnsureErosion();
-        var thick = laid ? ReadPlanet(sedimentAt, n, rows, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step, useBurst) : null;
+        var thick = laid ? ReadPlanet(LaidAt(), n, rows, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step, useBurst) : null;
         for (int i = 0; i < pixels.Length; i++)
             pixels[i] = heights[i] < threshold ? PlainSea
                       : SedimentColour(thick == null ? 0f : thick[i]);

@@ -62,6 +62,7 @@ public partial class NoiseLab
         public int state, land;
         public float ms, dryShare, filledShare, deepest, imbalance, biggest;
         public int mouths, biggestCell;
+        public int atSea;             // land cells exactly at the sea level, set just over it (LandHeight)
         // H1b: the lakes. lake[cell] = its lake or −1; per lake, the heights above the sea of the
         // water and of the salt around it (RiverLakesJob.NoWater = none), and whether it has no way out.
         public int[] lake, basin;          // basin[cell] = the cell its water ends in (a mouth or a closed lake's bottom); −1 = sea
@@ -200,6 +201,18 @@ public partial class NoiseLab
         return result.ToArray();
     }
 
+    // The height of a land cell over the sea. One exactly at the sea level (riverHeight == threshold: it is land, as
+    // SeaCell asks for less) would have no neighbour lower than itself on the coast: no direction, and its water would be
+    // counted twice as reaching the sea. It goes just over it, as the fill raises a hollow. Seen on the S22 with Deltas
+    // (2026-12-15): the phone rounds a coast cell onto the level; on the PC none is.
+    float LandHeight(int i, ref int atSea)
+    {
+        float d = riverHeight[i] - threshold;
+        if (d != 0f) return d;
+        atSea++;
+        return RiverEpsilon;
+    }
+
     // Fill, D8 and accumulation over the planet grid. runoff: what each cell adds (0–1). The
     // heights go in minus the sea level: the package's D8 reads every sea cell as height 0.
     // lakeLoss: LakeLoss(), or null for no lakes (every hollow overflows, as in the package).
@@ -213,7 +226,7 @@ public partial class NoiseLab
         {
             if (SeaCell(i)) continue;
             land[i] = 1;
-            height[i] = riverHeight[i] - threshold;
+            height[i] = LandHeight(i, ref net.atSea);
             net.land++;
         }
         var rain = new NativeArray<float>(runoff, Allocator.TempJob);
@@ -671,6 +684,20 @@ public partial class NoiseLab
     // Burst check, rivers: plain C# against Burst, Burst twice, the package's operators with
     // the same rain everywhere (runoff 1, edges not joined: the package's grid does not wrap),
     // and the same rivers after moving the view a quarter of its width.
+    // Land cells that drain nowhere (not the bottom of a closed lake): their water is lost or counted twice. 0 is right.
+    string NoWayOut(RiverNet net)
+    {
+        int count = 0, first = -1;
+        for (int i = 0; i < net.dir.Length; i++)
+        {
+            if (SeaCell(i) || net.dir[i] != -1) continue;
+            if (count++ == 0) first = i;
+        }
+        if (count == 0) return "0";
+        float x = (first % RiverW + 0.5f) / RiverPerView, y = (first / RiverW + 0.5f) / RiverPerView - LatitudeSpan;
+        return $"{count}, the first at x {x.ToString("0.00", Inv)}, y {y.ToString("0.00", Inv)}, {(riverHeight[first] - threshold).ToString("G3", Inv)} over the sea, flow {net.flow[first] * CellFlow:0} m³/s";
+    }
+
     string RiverCheck()
     {
         if (!RiversAvailable) return "";
@@ -703,7 +730,8 @@ public partial class NoiseLab
         {
             for (int i = 0; i < cells; i++)
             {
-                height.Values[i] = riverHeight[i] - threshold;
+                int atSea = 0;
+                height.Values[i] = SeaCell(i) ? riverHeight[i] - threshold : LandHeight(i, ref atSea);
                 if (!SeaCell(i)) land.SetUnchecked(i % RiverW, i / RiverW, true);
             }
             HeightFieldHydrologyOps2D.FillDepressions(ref height, ref land, package.filled, RiverW, RiverH, RiverEpsilon);
@@ -728,6 +756,7 @@ public partial class NoiseLab
         nodeKey = null;
         return $"\nrivers: managed {a.ms:0.0} ms + lakes {a.lakeMs:0.0}, Burst {b.ms:0.0} ms + lakes {b.lakeMs:0.0} ({GridNoiseJob<Simplex2D<Simplex>>.StateName(b.state)}); cells that differ {Differ(a, b)} of {cells}; Burst run twice: {Differ(b, b2)} differ; " +
                $"against the package (rain 1 everywhere, no lakes, {packageMs:0} ms): {Differ(mine, package)} differ; water lost {b.imbalance:G2}; " +
+               $"land at the sea level, set just over it: {b.atSea}; land without a way out: {NoWayOut(b)}; " +
                $"view moved a quarter: {moved1} of {drawn} river pixels change";
     }
 }

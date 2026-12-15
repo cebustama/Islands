@@ -81,7 +81,7 @@ public partial class NoiseLab
     string BaseClimateKey() => $"{HeightKey()}|{F(carveLevel)}|{ClimateKey(false)}|{islandRule}";
 
     // What the eroded heights depend on besides HeightKey; "" when there is no erosion.
-    string ErosionKey() => ErosionOn ? $"|er{ErosionCode()}|{F(evaporation)}|{BaseClimateKey()}" + (InlandOn ? "|is1" : "") : "";
+    string ErosionKey() => ErosionOn ? $"|er{ErosionCode()}|{F(evaporation)}|{BaseClimateKey()}" + (InlandOn ? "|is1" : "") + DeltaKey() : "";
 
     // The uneroded planet: heights and climate on the coarse grid.
     void EnsureBase()
@@ -208,6 +208,7 @@ public partial class NoiseLab
         if (!ErosionOn) return;
         EnsureErosion();
         ApplyKeep(heights, w, x, y, step, useBurst);
+        AddDeltas(heights, w, x, y, step); // H4a
     }
 
     void ApplyKeep(float[] heights, int w, float x, float y, float step, bool burst)
@@ -243,11 +244,12 @@ public partial class NoiseLab
     {
         if (!ErosionOn) return;
         EnsureErosion();
+        if (DeltasOn) EnsureDeltas();
         var watch = System.Diagnostics.Stopwatch.StartNew();
         float step = 1f / sampleN;
-        ApplyKeep(values, sampleN, offset.x + 0.5f * step, offset.y + 0.5f * step, step, useBurst);
+        ErodeHeights(values, sampleN, offset.x + 0.5f * step, offset.y + 0.5f * step, step);
         if (extValues != null && extValues != values)
-            ApplyKeep(extValues, extW, offset.x + (0.5f - mL) * step, offset.y + (0.5f - mB) * step, step, useBurst);
+            ErodeHeights(extValues, extW, offset.x + (0.5f - mL) * step, offset.y + (0.5f - mB) * step, step);
         erosionApplyMs = (float)watch.Elapsed.TotalMilliseconds;
     }
 
@@ -345,8 +347,8 @@ public partial class NoiseLab
     void ViewRelief(Color32[] pixels, int n, Show show)
     {
         float step = 1f / n;
-        bool laid = show == Show.Sediment && ErosionOn && erosionSediment > 0f;
-        var thick = laid ? ReadPlanet(sedimentAt, n, n, offset.x + 0.5f * step, offset.y + 0.5f * step, step, useBurst) : null;
+        bool laid = show == Show.Sediment && LaidOn;
+        var thick = laid ? ReadPlanet(LaidAt(), n, n, offset.x + 0.5f * step, offset.y + 0.5f * step, step, useBurst) : null;
         for (int i = 0; i < pixels.Length; i++)
             pixels[i] = values[i] < threshold ? PlainSea
                       : show == Show.Relief ? Ramp(ReliefRamp, (values[i] - threshold) / 0.9f)

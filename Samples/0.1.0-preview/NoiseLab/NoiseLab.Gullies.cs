@@ -70,7 +70,7 @@ public partial class NoiseLab
         SampleInto(t.rock, new NoiseField(NoiseType.SimplexPerlinOnSimplex, 1f, 4, 2, 0.5f), seed + 9 * 7919, FineSide, FineSide, cx, cy, step); // the rock of Erode
         burstState = keepState;
         t.runoff = ReadPlanet(runoff, FineSide, FineSide, cx, cy, step, useBurst);
-        t.laid = ErosionOn && erosionSediment > 0f ? ReadPlanet(sedimentAt, FineSide, FineSide, cx, cy, step, useBurst) : new float[cells];
+        t.laid = LaidOn ? ReadPlanet(LaidAt(), FineSide, FineSide, cx, cy, step, useBurst) : new float[cells];
         t.floor = FineFloor(left, low);
         FineRivers(t, left, low);
         return t;

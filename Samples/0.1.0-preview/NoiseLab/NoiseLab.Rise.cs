@@ -58,6 +58,14 @@ public partial class NoiseLab
     // The planet grid as the rivers left it at this Age; with no erosion, the unworn one.
     float[] WornHeights()
     {
+        if (!DeltasOn) return WornLand();
+        EnsureDeltas(); // H4a
+        return deltaWorn;
+    }
+
+    // Before the deltas.
+    float[] WornLand()
+    {
         EnsureBase();
         if (!ErosionOn) return baseHeight;
         EnsureErosion();
@@ -79,7 +87,7 @@ public partial class NoiseLab
     // The view, once worn: the share of water is the one of the sea as it is now.
     void RiseView()
     {
-        if (!RiseOn) return;
+        if (!RiseOn && !DeltasOn) return;
         int under = 0;
         foreach (float v in values) if (v < threshold) under++;
         waterFraction = (float)under / values.Length;
@@ -112,7 +120,7 @@ public partial class NoiseLab
         if (!RiseOn) return "";
         string key = $"{BaseClimateKey()}{ErosionKey()}{RiseKey()}";
         if (riseTextKey == key) return riseText; // the panel asks several times per frame
-        float[] worn = WornHeights();
+        float[] worn = WornLand();
         float level = carveLevel + seaRise;
         int land = 0, under = 0, joined = 0;
         foreach (float h in worn)
@@ -154,7 +162,7 @@ public partial class NoiseLab
         EnsureRivers();
         for (int i = 0; i < riverHeight.Length; i++)
         {
-            if (baseHeight[i] < carveLevel && riverHeight[i] >= threshold) back++;
+            if (baseHeight[i] < carveLevel && riverHeight[i] >= threshold && !(DeltasOn && deltaFrom[i] < threshold)) back++; // but for the deltas
             if (riverHeight[i] < threshold && !SeaCell(i) && rivers.lake[i] < 0) dry++;
         }
         return $"\nsea rise: carving values that differ with the sea at its first level {differ}; cells of the first sea that are land {back}; cells under the level that are neither sea nor lake {dry}; {RiseSummary()}";
