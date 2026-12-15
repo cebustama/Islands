@@ -285,6 +285,21 @@ Explicado en una página: https://claude.ai/artifact/1Mjw9dXXWgsAMVRQcrhQ44.
   grandes: una celda son 1.500 km².
 - **H4b, en el zoom (HZa):** el delta con sus canales, con una versión mínima de DeltaRCM.
 
+**H4a, hecha (2026-12-14; PASS de Claudio en el editor y el S22 el 2026-12-15, con H5a):** `NoiseLab.Deltas.cs`, mando *Deltas* (`dl=`, 0 = los mismos bits).
+Decisiones de Claudio, 2026-12-14: H4a antes que H4b; la costa puede avanzar, con un mando; solo ríos desde 500 m³/s; DeltaRCM mínimo en H4b.
+- **Corrección de lo escrito arriba:** el sedimento que llega al mar no cabe frente a las costas. Se queda una parte, `1 % · Deltas²`; con 0,3
+  (0,09 %) el delta mayor se acerca al del Ganges. El resto va a mar abierto.
+- Va **después** de la erosión y con el mar donde está ahora, como *Sea rise*: no se vuelve a tallar, y una ría se rellena desde su río.
+- Las desembocaduras salen del relieve gastado con la lluvia que lo talló. Con la lluvia mostrada harían falta el océano y el clima dos veces.
+- Cada río rellena hacia fuera por el camino más corto y somero: una llanura casi a ras de agua y un frente. El tamaño sale de conservar la masa.
+- El océano, el clima, los ríos, el suelo fértil y *Gullies* leen la costa nueva. El cauce cruza el delta hasta el mar.
+- **Coste:** ~90 ms de ríos (en caché; mover *Deltas* no los repite) y ~13 ms de relleno, en el PC. Las vistas y baldosas sin deltas no copian nada.
+- **Arreglo del cierre (2026-12-15):** en el S22, con `dl=0.36;wv=1.38`, una celda de costa quedó justo al nivel del mar (el móvil redondea
+  distinto). Sin vecina más baja, no tenía dirección y su agua se contaba dos veces: se perdía el 0,9 % del agua. Ahora `LandHeight` la sube
+  `RiverEpsilon`, y *Run all tests* cuenta esas celdas y las de tierra sin salida. Confirmado en el S22: 1 celda subida, 2,6·10⁻⁸ de pérdida.
+- Explicado en una página, con las olas: https://claude.ai/artifact/Kiwi3m2Yc2dEbeusth2RMe (fuente `research/2026-12-15_deltas_oleaje.html`).
+- **Para H4b:** `deltaTop` (superficie), `deltaMouths` y `deltaLoad` (dónde entra cada río y cuánto trae) dicen dónde dibujar los canales.
+
 **Reglas de DeltaRCM para la versión mínima:** en cada paso, primero el agua y después el sedimento.
 1. Cada paquete de agua elige entre sus 8 vecinos con peso `h^θ · max(0, F·d) / Δ` (h, profundidad; F, dirección del flujo y de
    la pendiente; Δ, 1 o √2). Con los paquetes se calculan el nivel del agua y la velocidad.
@@ -324,6 +339,25 @@ costa crece; donde sale más, retrocede. Si las olas llegan muy de lado, una pun
 **De dónde salen los datos:** la dirección y la fuerza de las olas, del viento de la v5 sobre el tramo de mar abierto que tiene
 delante; la arena, de H4 y de los acantilados que retroceden. El viento de NoiseLab es uno por sitio, y el modelo pide un **reparto**
 de direcciones: un abanico alrededor, con un mando.
+
+**Cómo entraría, por pasos (propuesta, 2026-12-14, pregunta de Claudio):** no hace falta simular cada ola, solo su fuerza y dirección en cada costa.
+- **H5a, oleaje en la rejilla del planeta:** para 8 o 16 direcciones, cuánto mar abierto hay a barlovento (una pasada por dirección, en Burst). Con eso y el
+  viento por latitud que ya usa el océano salen altura, periodo y dirección. Primer uso: el cociente R de §7 sobre H4a, para que una costa batida
+  pierda su delta y una resguardada lo conserve.
+  **Hecha (2026-12-14; PASS de Claudio en el editor y el S22 el 2026-12-15):** `NoiseLab.Waves.cs`, mando *Waves* (`wv=`, 0–3; 1 = la Tierra; 0 = los
+  mismos bits) y capa *Waves* (altura, dirección y, en cada río grande, quién gana). Decisión de Claudio: antes que H4b.
+  - No se guarda la distancia de mar abierto, sino la **energía** que corre en cada una de 16 direcciones: el viento del cinturón la alimenta, se apaga
+    despacio como mar de fondo y la tierra la corta. Así el oleaje de los vientos del oeste llega a costas con poco viento.
+  - Una pasada por dirección, las 16 a la vez: ~13 ms en el PC, con cualquier mapa. Mover *Waves* no las repite: multiplica después.
+  - `R = sedimento del río ÷ arena que pueden mover las olas`. El delta se queda `R ÷ (1 + R)` de lo suyo. La constante, el ×3 y los
+    exponentes son los del código de los autores (`github.com/jhnienhuis/GlobalDeltaChange`, `get_Qwave.m`); el artículo no se pudo abrir.
+  - Elegido a mano, sin fuente: vientos de 9 y 12 m/s, 600 km para crecer, 6.000 km para apagarse, periodo `6·√altura`. **Por comprobar:** las 19 Gt
+    de sedimento al año de todos los ríos de la Tierra (de memoria), que pasan el sedimento de NoiseLab a kg/s.
+  - Las olas leen la costa **de antes** de los deltas: ellos las necesitan, y no al revés. Un delta que sobresale no recibe más ola por ello.
+  - Con 16 direcciones se ven rayos suaves detrás de las islas.
+  - **Para H5b:** `waveSwept` (lo que se llevan, hoy perdido) es la arena de las playas; `carried`, lo que cabe por cada costa.
+- **H5b, arena en el zoom:** el modelo de abajo, sobre las baldosas de HZb. Playas, flechas y lagunas.
+- **H5c, olas que se ven (opcional):** animación sobre el campo de H5a; no cambia el mundo.
 
 **Mandos:** *Waves* (fuerza; 0 = la costa de hoy, los mismos bits) y *Wave spread* (abanico de direcciones).
 

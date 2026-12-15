@@ -9,6 +9,31 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab H4a and H5a: deltas and waves on the planet grid (sample only)
+Date: 2026-12-15. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §7 (H4a) and §7b (H5a).
+
+**What.** Two sliders in Map > Time and in the big pictures, both 0 = the same bits as before.
+- *Deltas* (`dl=`, 0 to 1), `NoiseLab.Deltas.cs`: after the carving, with the sea where it is now, each mouth of at least 500 m³/s fills the sea
+  outward with `1 % · Deltas²` of the sediment that reaches it (the rest goes to the open sea): a plain just over the water and a front, the shallows first.
+  Ocean, climate, rivers, fertile soil and *Gullies* read the new coast. Decisions of Claudio (2026-12-14): H4a before H4b; the coast may advance;
+  only rivers from 500 m³/s; a minimal DeltaRCM in H4b.
+- *Waves* (`wv=`, 0 to 3, 1 = the Earth), `NoiseLab.Waves.cs`, and the layer and picture colour *Waves*: wave energy in 16 directions on the planet
+  grid, fed by the wind of each latitude, fading as swell, stopped by land (one Burst pass per direction, all at once). Each delta keeps `R / (1 + R)`,
+  `R = river sediment / what the waves carry along that coast` (Nienhuis; constant from the authors' `get_Qwave.m`). The rest is `waveSwept`, the sand of H5b.
+  Asked by Claudio before H4b.
+- **Fix found by the S22 test:** a land cell exactly at the sea level had no lower neighbour on the coast, no direction, and its water was counted twice
+  (0.9 % "water lost" on the S22 at `dl=0.36;wv=1.38`). `LandHeight` sets it `RiverEpsilon` over the sea, in the rivers and in the check against the
+  package; *Run all tests* now reports those cells and any land without a way out.
+
+**Evidence.** Suite 415/415 (2026-12-15 11:07, open editor). 207 reference pictures identical byte for byte after the fix; with both sliders at 0 the
+same as before. C# = Burst for deltas (0 of 524288) and waves (0 cells, 0 rivers); planet turned a quarter, 0. Forced on the PC, a coast cell at the
+sea level lost 3.4 % of the water before the fix and none after. PC: waves ~13 ms, delta fill ~22 ms; moving a slider ~0.25 s (ocean and climate redone).
+**PASS (Claudio, 2026-12-15), editor and S22** (reports of 10:10, 11:15 and 11:18): every Burst check 0 differ; S22 at `dl=0.36;wv=1.38`: 1 cell
+set over the sea, water lost 2.6E-08, 0 without a way out; waves 27 ms, fill 5–28 ms, all tests 9.5 s.
+**Unverified:** the 19 Gt a year of the Earth's rivers (from memory); winds of 9 and 12 m/s, 600 and 6000 km, period `6·√H` (chosen).
+**Known limits:** soft rays behind islands (16 directions); no tides; the swept sand is lost until H5b.
+Explained in one page: https://claude.ai/artifact/Kiwi3m2Yc2dEbeusth2RMe (source `research/2026-12-15_deltas_oleaje.html`).
+
 ## NoiseLab HZb, gullies: fine erosion in the near pictures (sample only)
 Date: 2026-12-14. `2319277`. No runtime code changed. PL-14.
 
