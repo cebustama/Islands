@@ -299,7 +299,7 @@ public partial class NoiseLab
         int all = most.Count;
         most.Sort((a, b) => SandOf(a) != SandOf(b) ? SandOf(b).CompareTo(SandOf(a)) : a.CompareTo(b));
         if (most.Count > 8) most.RemoveRange(8, most.Count - 8);
-        int differ = 0, totals = 0;
+        int differ = 0, totals = 0, loose = 0;
         double managedMs = 0.0, burstMs = 0.0, worst = 0.0, farthest = 0.0, cells = 0.0, lagoon = 0.0;
         var watch = new System.Diagnostics.Stopwatch();
         foreach (int river in most)
@@ -320,6 +320,7 @@ public partial class NoiseLab
                 farthest = System.Math.Max(farthest, b.totals[SandJob.TotalFarthest]);
                 cells += b.totals[SandJob.TotalCells];
                 lagoon += b.totals[SandJob.TotalLagoon];
+                loose += SandLoose(b);
             }
             finally { a.Dispose(); b.Dispose(); }
         }
@@ -349,8 +350,36 @@ public partial class NoiseLab
         }
         double km = (double)RiverCellKm / SandPer;
         return $"\nsand: the {most.Count} rivers with most of {all}: managed {managedMs:0} ms at most, Burst {burstMs:0} ms, {differ} cells and {totals} totals differ; neither laid nor left over {100.0 * worst:0.000}% (1% at most); " +
-               $"{cells * SandKm2:0} km² of sand, {lagoon * SandKm2:0} km² of lagoons, at most {farthest * km:0.0} km from the old coast (40 at most); {SandStraight()}; " +
+               $"{cells * SandKm2:0} km² of sand, {lagoon * SandKm2:0} km² of lagoons, at most {farthest * km:0.0} km from the old coast (40 at most), {loose} cells with no sand up to the land; {SandStraight()}; " +
                $"the 313 km window: points of old land that change {moved1}, points lowered {sunk}; moved a quarter, made again: {changed} change";
+    }
+
+    // Cells of sand from which one cannot get to the land over sand (a river's way out can be crossed).
+    static int SandLoose(SandJob job)
+    {
+        const int core = SandCore, n = SandSide, edge = (n - core) / 2;
+        var seen = new bool[core * core];
+        var next = new Stack<int>();
+        int all = 0, held = 0;
+        bool Is(int x, int y) => job.cover[y * core + x] >= 0.5f && job.heights[(y + edge) * n + x + edge] < 0f;
+        for (int y = 0; y < core; y++)
+            for (int x = 0; x < core; x++)
+            {
+                if (!Is(x, y)) continue;
+                all++;
+                bool beside = false;
+                for (int k = 0; k < 9; k++) beside |= job.heights[(y + edge + k / 3 - 1) * n + x + edge + k % 3 - 1] >= 0f;
+                if (beside) { seen[y * core + x] = true; next.Push(y * core + x); }
+            }
+        while (next.Count > 0)
+        {
+            int i = next.Pop(), x = i % core, y = i / core;
+            held++;
+            for (int Y = Mathf.Max(0, y - SandJob.Gap); Y <= Mathf.Min(core - 1, y + SandJob.Gap); Y++)
+                for (int X = Mathf.Max(0, x - SandJob.Gap); X <= Mathf.Min(core - 1, x + SandJob.Gap); X++)
+                    if (!seen[Y * core + X] && Is(X, Y)) { seen[Y * core + X] = true; next.Push(Y * core + X); }
+        }
+        return all - held;
     }
 
     // A straight coast, a river in the middle and the waves head on: the sand has to go as far to both sides, with an even edge.

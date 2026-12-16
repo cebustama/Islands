@@ -1278,7 +1278,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + FineCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + FineCheck() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -3651,7 +3651,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         // The colour and the scale only redraw the picture; a slider also leaves the view behind.
         if (GUI.changed && !close) bigDirty = true;
         GUI.changed = false;
-        if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); DeltasSlider(); WavesSlider(); if (bigScale < 1f) { ChannelsSlider(); SandSlider(); GulliesSlider(); } ErosionSliders(); } // H2a: every picture shows the relief; HZb: the gullies, only the near ones
+        if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); DeltasSlider(); WavesSlider(); if (bigScale < 1f) { ChannelsSlider(); SandSlider(); MeandersSlider(); GulliesSlider(); } ErosionSliders(); } // H2a: every picture shows the relief; HZb: the gullies, only the near ones
         if (RiversAvailable && BigLand) FertileSlider(); // H2m: only the biomes read it
         if (BigWater) RiverSliders(); // H1: what the picture shows goes first
         if (BigLand || BigWater) RainSliders(); // PL-16: tune the belts on the whole planet
@@ -3667,7 +3667,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (GUILayout.Button("Random", GUILayout.Width(90f), GUILayout.Height(30f))) seed = UnityEngine.Random.Range(0, 100000); // UI only
         GUILayout.EndHorizontal();
         if (GUI.changed && !close) { dirty = true; bigDirty = true; }
-        GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
+        GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
         GUI.changed = before;
         GUILayout.EndScrollView();
         GUILayout.EndArea();
@@ -4548,6 +4548,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (waves > 0f) code += $";wv={F(waves)}"; // H5a
         if (channels > 0f) code += $";ch={F(channels)}"; // H4b
         if (sand > 0f) code += $";sd={F(sand)}"; // H5b
+        if (meanders > 0f) code += $";me={F(meanders)}"; // H3
         if (gullies > 0f) code += $";gu={F(gullies)}"; // HZb
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
@@ -4622,6 +4623,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         channelsHeld = false;
         sand = 0f; // H5b
         sandHeld = false;
+        meanders = 0f; // H3
+        meandersHeld = false;
         gullies = 0f; // HZb
         gulliesHeld = false;
         plateCount = 12;
@@ -4799,6 +4802,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     break;
                 case "sd": // H5b: sd=<sand>
                     if (TryF(val, out float sd)) sand = Mathf.Clamp01(sd); else unread.Add(key);
+                    break;
+                case "me": // H3: me=<meanders>
+                    if (TryF(val, out float me)) meanders = Mathf.Clamp01(me); else unread.Add(key);
                     break;
                 case "gu": // HZb: gu=<gullies>
                     if (TryF(val, out float gu)) gullies = Mathf.Clamp01(gu); else unread.Add(key);
@@ -5127,6 +5133,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
         float scale = Screen.height / VirtualHeight;
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+        WatchTyping(); // NoiseLab.Play
         float width = Screen.width / scale, height = VirtualHeight;
         const float margin = 16f;
         if (bigPicture != null)
@@ -5469,7 +5476,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         shade = GUILayout.Toggle(shade, new GUIContent(" Shade", "Relief shading, lit from the upper left. The slider is its strength."), GUILayout.Width(110f));
         GUI.enabled = shade;
         relief = Mathf.Round(GUILayout.HorizontalSlider(relief, 0f, 3f, GUILayout.ExpandWidth(true)) * 10f) / 10f;
-        GUILayout.Label(relief.ToString("0.0", Inv), GUILayout.Width(50f));
+        if (ValueField("relief", "Shade", ref relief, 0f, 3f, relief.ToString("0.0", Inv), "Strength of the relief shading.", 50f)) relief = Mathf.Round(relief * 10f) / 10f;
         GUI.enabled = true;
         GUILayout.EndHorizontal();
 
@@ -5625,6 +5632,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         WavesSlider(); // H5a
         ChannelsSlider(); // H4b
         SandSlider(); // H5b
+        MeandersSlider(); // H3
         GulliesSlider(); // HZb
         GUILayout.Label("How the land wears down is in Climate > Rivers.");
         if (RiseOn) GUILayout.Label(RiseSummary());
@@ -5633,6 +5641,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUILayout.Label(ErosionSummary());
         if (ChannelsOn) GUILayout.Label(ChannelSummary());
         if (SandOn) GUILayout.Label(SandSummary());
+        if (MeandersOn) GUILayout.Label(MeanderSummary());
         if (FineOn) GUILayout.Label(FineSummary());
     }
 
@@ -5712,7 +5721,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             GUILayout.Label(new GUIContent(name, "A layer blended over the map, in list order. The slider is its opacity; − removes it."), GUILayout.Width(105f));
             if (GUILayout.Button(">", GUILayout.Width(30f), GUILayout.Height(30f))) o.layer = NextOverlay(o.layer, +1);
             o.opacity = R2(GUILayout.HorizontalSlider(o.opacity, 0f, 1f, GUILayout.ExpandWidth(true)));
-            GUILayout.Label(o.opacity.ToString("0.00", Inv), GUILayout.Width(40f));
+            if (ValueField("opacity " + k, "Opacity", ref o.opacity, 0f, 1f, o.opacity.ToString("0.00", Inv), "Opacity of this layer.", 40f)) o.opacity = R2(o.opacity);
             if (GUILayout.Button("−", GUILayout.Width(30f), GUILayout.Height(30f))) remove = k;
             GUILayout.EndHorizontal();
         }
@@ -5727,7 +5736,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         {
             GUILayout.Label(new GUIContent("Contour step", "Height between two contour lines."), GUILayout.Width(100f));
             contourStep = Mathf.Round(GUILayout.HorizontalSlider(contourStep, 0.01f, 0.2f, GUILayout.ExpandWidth(true)) * 100f) / 100f;
-            GUILayout.Label(contourStep.ToString("0.00", Inv), GUILayout.Width(40f));
+            if (ValueField("contours", "Contour step", ref contourStep, 0.01f, 0.2f, contourStep.ToString("0.00", Inv), "Height between two contour lines.", 40f)) contourStep = R2(contourStep);
         }
         GUILayout.EndHorizontal();
         PlatesControls(); // v7 (step 2)
@@ -5865,7 +5874,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         clouds = GUILayout.Toggle(clouds, new GUIContent(" Clouds", "Clouds on or off. The slider is their opacity."), GUILayout.Width(110f));
         GUI.enabled = clouds;
         cloudOpacity = R2(GUILayout.HorizontalSlider(cloudOpacity, 0f, 1f, GUILayout.ExpandWidth(true)));
-        GUILayout.Label(new GUIContent(cloudOpacity.ToString("0.00", Inv), "Cloud opacity."), GUILayout.Width(50f));
+        if (ValueField("clouds", "Cloud opacity", ref cloudOpacity, 0f, 1f, cloudOpacity.ToString("0.00", Inv), "Cloud opacity.", 50f)) cloudOpacity = R2(cloudOpacity);
         GUILayout.EndHorizontal();
         cloudCover = R2(Slider("Cover", cloudCover, 0f, 1f, "0.00", "How much of the sky is under cloud."));
         cloudSize = IntSlider("Size", cloudSize, 1, 8, "Cloud scale: 1 = large fronts, 8 = small scattered clouds.");
@@ -6195,6 +6204,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (WavesOn) sb.AppendLine(WaveSummary()); // H5a
         if (ChannelsOn) sb.AppendLine(ChannelSummary()); // H4b
         if (SandOn) sb.AppendLine(SandSummary()); // H5b
+        if (MeandersOn) sb.AppendLine(MeanderSummary()); // H3
         if (FineOn) sb.AppendLine(FineSummary()); // HZb
         if (FertileOn) sb.AppendLine(SoilSummary());
         sb.AppendLine(burstStatus);
@@ -6367,7 +6377,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     }
 
     // v6 (continents): logarithmic, so 0.05 … 1 gets as much room as 1 … 32.
-    static float FrequencySlider(float value)
+    float FrequencySlider(float value)
     {
         const string tip = "Features per view width. Higher = smaller, more numerous shapes. " +
                            "Below 1 a shape spans several views (0.1 ≈ continents of several views).";
@@ -6377,7 +6387,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         float t = GUILayout.HorizontalSlider(Mathf.Log(Mathf.Max(value, MinFrequency)), lo, hi, GUILayout.ExpandWidth(true));
         float f = SnapFrequency(Mathf.Exp(t));
         if (Mathf.Abs(t - Mathf.Log(Mathf.Max(value, MinFrequency))) < 1e-4f) f = value; // untouched: keep it
-        GUILayout.Label(new GUIContent(f.ToString(f < 1f ? "0.00" : "0", Inv), tip), GUILayout.Width(50f));
+        if (ValueField(tip, "Frequency", ref f, MinFrequency, MaxFrequency, f.ToString(f < 1f ? "0.00" : "0", Inv), tip, 50f)) f = SnapFrequency(f);
         GUILayout.EndHorizontal();
         return f;
     }

@@ -29,10 +29,11 @@ struct SandJob : IJob
     const int Farthest = 32;                                  // cells, 39 km: how far from the land sand can be
     const double Crest = 0.003;                               // height of the beach
     const double Against = 5.0;                               // effort to go against the waves
+    public const int Gap = 2;                                 // cells: how far sand holds on to other sand
     const double Touching = 3.2;                              // cells: closer than this to the land, the beach joins it
 
     const float All = 1000f;
-    const byte Done = 1, Sand = 2, Way = 4;                   // Way: a river's way out, always water
+    const byte Done = 1, Sand = 2, Way = 4, Loose = 8;        // Way: a river's way out, always water; Loose: passed by, with nothing to hold on to yet
 
     [NativeDisableContainerSafetyRestriction] NativeArray<int> toLand, toOpen, toBay, heapCell, column;
     [NativeDisableContainerSafetyRestriction] NativeArray<double> heapKey, reached;
@@ -89,7 +90,7 @@ struct SandJob : IJob
                 heapCount = 0;
                 for (int i = 0; i < cells; i++) reached[i] = 0.0;
                 for (int i = 0; i < cells; i++)
-                    if ((state[i] & Done) != 0) { state[i] = (byte)(state[i] & ~Done); Push(0.0, i); }
+                    if ((state[i] & Done) != 0) { state[i] = (byte)(state[i] & ~(Done | Loose)); Push(0.0, i); }
                 left = Lay(left, true, a, b, out _);
             }
         }
@@ -303,7 +304,8 @@ struct SandJob : IJob
                     lay = line < wide;
                     if (line < wide + Touching && toLand[i] < Touching * Touching) { lay = true; wide = All; } // next to the land: no strip of water between
                 }
-                if (lay)
+                if (lay && !Held(i)) state[i] |= Loose; // a bar grows from the land: never alone in the sea
+                else if (lay)
                 {
                     double need = Crest - heights[i];
                     if (need > left) { spent = true; return left; }
@@ -313,6 +315,15 @@ struct SandJob : IJob
                     totals[TotalLaid] += need;
                     totals[TotalCells] += 1.0;
                     totals[TotalFarthest] = math.max(totals[TotalFarthest], math.sqrt((double)toLand[i]));
+                    for (int dy = -Gap; dy <= Gap; dy++) // what had nothing to hold on to has it now
+                        for (int dx = -Gap; dx <= Gap; dx++)
+                        {
+                            int k = i + dy * n + dx;
+                            if ((state[k] & Loose) == 0) continue;
+                            state[k] = (byte)(state[k] & ~(Loose | Done));
+                            reached[k] = 0.0;
+                            Push(cost + math.sqrt((double)(dx * dx + dy * dy)), k);
+                        }
                 }
             }
             for (int d = 0; d < 8; d++)
@@ -326,6 +337,16 @@ struct SandJob : IJob
             }
         }
         return left;
+    }
+
+    // Beside the land, or near sand that is: over the way out of a river too, so that a bar goes on past it.
+    bool Held(int i)
+    {
+        if (toLand[i] <= 2) return true;
+        for (int dy = -Gap; dy <= Gap; dy++)
+            for (int dx = -Gap; dx <= Gap; dx++)
+                if ((state[i + dy * n + dx] & Sand) != 0) return true;
+        return false;
     }
 
     void Write(int a, int b)

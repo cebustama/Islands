@@ -452,6 +452,8 @@ public partial class NoiseLab
         if (cw <= 0 || ch <= 0) return cover;
         bool arms = span < 1f && ChannelsOn; // H4b
         if (arms) EnsureChannels(x0, y0, span, spanY);
+        bool wander = span < 1f && MeandersOn; // H3
+        if (wander) DrawMeanders(cover, n, rows, x0, y0, span, from);
         RiverNodes(cx0, cy0, cw, ch, low);
 
         int Cell(int cx, int cy) => cy * RiverW + ((cx % RiverW) + RiverW) % RiverW;
@@ -464,7 +466,7 @@ public partial class NoiseLab
                     int a = Cell(cx0 + i, cy0 + j);
                     int d = rivers.dir[a];
                     if (d < 0 || rivers.flow[a] < minFlow) continue;
-                    if (arms && UnderChannels(a)) continue;
+                    if (arms && UnderChannels(a) || wander && inReach[a]) continue;
                     int bi = i + RiverFlowJob.Dx(d), bj = j + RiverFlowJob.Dy(d);
                     if (bi < 0 || bj < 0 || bi >= cw || bj >= ch) continue;
                     int kb = bj * cw + bi;

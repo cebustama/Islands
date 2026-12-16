@@ -49,7 +49,7 @@ public partial class NoiseLab
     bool FineOn => gullies > 0f && RiversAvailable;
 
     // After EnsureRivers.
-    string FineKey() => $"{riverFlowKey}|{F(threshold)}|{F(gullies)}|{F(erosionRock)}{ChannelKey()}";
+    string FineKey() => $"{riverFlowKey}|{F(threshold)}|{F(gullies)}|{F(erosionRock)}{ChannelKey()}{MeanderKey()}";
 
     // What one tile needs, read on the main thread; the job does the rest.
     class FineInput
@@ -73,8 +73,10 @@ public partial class NoiseLab
         t.runoff = ReadPlanet(runoff, FineSide, FineSide, cx, cy, step, useBurst);
         t.laid = LaidOn ? ReadPlanet(LaidAt(), FineSide, FineSide, cx, cy, step, useBurst) : new float[cells];
         t.floor = FineFloor(left, low);
+        if (MeandersOn) ReachesNear(x, y, FineSide * step, FineSide * step); // H3: made first, they read the points of the cells too
         FineRivers(t, left, low);
-        if (ChannelsOn) FineChannels(t, left, low);
+        if (MeandersOn) FineMeanders(t, left, low);
+        if (ChannelsOn && !MeandersOn) FineChannels(t, left, low);
         return t;
     }
 
@@ -130,7 +132,7 @@ public partial class NoiseLab
                     if (!Inside(i, j)) continue;
                     int a = Cell(i, j), d = rivers.dir[a];
                     if (d < 0 || rivers.flow[a] < minFlow) continue;
-                    if (arms && UnderChannels(a)) continue; // H4b
+                    if (arms && UnderChannels(a) || MeandersOn && inReach[a]) continue; // H4b, H3
                     int bi = i + RiverFlowJob.Dx(d), bj = j + RiverFlowJob.Dy(d);
                     if (!Inside(bi, bj)) continue;
                     if (pass == 0) { fed[bj * side + bi] = true; continue; }
@@ -200,6 +202,8 @@ public partial class NoiseLab
         try
         {
             float[] runoff = RiverRunoff();
+            if (MeandersOn) // H3: the rivers of all these tiles at once, and not tile by tile
+                ReachesNear((x - FineCore - FineMargin) / (float)FinePerView, (y - FineCore - FineMargin) / (float)FinePerView - LatitudeSpan, (w + 2 * (FineCore + FineMargin)) / (float)FinePerView, (h + 2 * (FineCore + FineMargin)) / (float)FinePerView);
             foreach (int id in missing) jobs.Add(FineJob(ReadFine(id % FineAcross, id / FineAcross, runoff)));
             var jobWatch = System.Diagnostics.Stopwatch.StartNew();
             if (useBurst)
@@ -275,6 +279,16 @@ public partial class NoiseLab
         now.CopyTo(heights);
     }
 
+    // Where a stream passes inside its cell, in pixels of the picture: a place of its own, fixed to the world.
+    Vector2 StreamPoint(int i, int j, float pixels)
+    {
+        uint k = (uint)((FineX(bigOrigin.x) + i) % (FineAcross * FineCore) + FineAcross * FineCore) % (uint)(FineAcross * FineCore) * 0x9E3779B1u ^ (uint)(FineY(bigOrigin.y) + j) * 0x85EBCA77u;
+        k ^= k >> 15;
+        k *= 0x2C1B3C6Du;
+        k ^= k >> 13;
+        return new Vector2((i - FineEdge + 0.15f + 0.7f * (k & 1023) / 1023f) * pixels, (j - FineEdge + 0.15f + 0.7f * (k >> 10 & 1023) / 1023f) * pixels);
+    }
+
     // The streams the planet grid does not know, over the cover of the rivers: from a hundredth of the water of the smallest river drawn.
     void FineStreams(float[] cover, int n, int rows)
     {
@@ -283,15 +297,25 @@ public partial class NoiseLab
         var dir = new byte[w * h];
         CutFine(FineX(bigOrigin.x) - FineEdge, FineY(bigOrigin.y) - FineEdge, w, h, null, water, dir);
         float from = 0.01f * BigRiverFrom(), pixels = (float)n / cells;
+        var fedStream = new bool[w * h];
+        for (int k = 0; k < dir.Length; k++)
+        {
+            if (dir[k] > 7 || water[k] < from) continue;
+            int ni = k % w + RiverFlowJob.Dx(dir[k]), nj = k / w + RiverFlowJob.Dy(dir[k]);
+            if (ni >= 0 && nj >= 0 && ni < w && nj < h) fedStream[nj * w + ni] = true;
+        }
         for (int j = 0; j < h; j++)
             for (int i = 0; i < w; i++)
             {
                 int k = j * w + i, d = dir[k];
                 if (d > 7 || water[k] < from) continue;
-                var a = new Vector2((i - FineEdge + 0.5f) * pixels, (j - FineEdge + 0.5f) * pixels);
-                var b = a + pixels * new Vector2(RiverFlowJob.Dx(d), RiverFlowJob.Dy(d));
-                float more = Mathf.Clamp01(0.5f * Mathf.Log10(water[k] / from));
-                Curve(cover, n, rows, a, 0.5f * (a + b), b, Mathf.Lerp(0.8f, 1.4f, more) * Mathf.Sqrt(pixels), Mathf.Lerp(0.35f, 0.8f, more));
+                // Not from centre to centre of the cells, which from close is a staircase; with Meanders at 0 too, so that its slider only moves rivers.
+                float more = Mathf.Clamp01(0.5f * Mathf.Log10(water[k] / from)), wide = Mathf.Lerp(0.8f, 1.4f, more) * Mathf.Sqrt(pixels), alpha = Mathf.Lerp(0.35f, 0.8f, more);
+                int ni = i + RiverFlowJob.Dx(d), nj = j + RiverFlowJob.Dy(d), e = ni >= 0 && nj >= 0 && ni < w && nj < h ? dir[nj * w + ni] : 255;
+                Vector2 a = StreamPoint(i, j, pixels), b = StreamPoint(ni, nj, pixels), middle = 0.5f * (a + b);
+                Vector2 then = e > 7 ? b : 0.5f * (b + StreamPoint(ni + RiverFlowJob.Dx(e), nj + RiverFlowJob.Dy(e), pixels));
+                Curve(cover, n, rows, e > 7 ? 0.5f * (middle + b) : middle, b, then, wide, alpha);
+                Curve(cover, n, rows, a, 0.5f * (a + middle), middle, wide, fedStream[k] ? 0f : alpha);
             }
     }
 

@@ -72,6 +72,7 @@ public partial class NoiseLab
         for (int i = 0; i < pixels.Length; i++)
             if (heights[i] < threshold) pixels[i] = bands[Mathf.Min(BandOf(heights[i]), WaterBands - 1)];
         BigBiomes(pixels, heights, null);
+        PaintMeanders(pixels, n, rows, heights); // H3
         PaintSand(pixels); // H5b
         if (shade) BigShade(pixels, n, rows, heights, relief);
         if (bigColour == BigColour.Rivers) BigRivers(pixels, n, rows, heights);

@@ -59,14 +59,118 @@ public partial class NoiseLab
             if (mine) playing = null;
         }
         else if (mine) playSeen = Time.frameCount;
-        GUILayout.Label(new GUIContent((moved != shown ? value : shown).ToString(format), tip), GUILayout.Width(50f));
+        if (ValueField(tip, label, ref value, min, max, (moved != shown ? value : shown).ToString(format), tip, 50f)) playing = null;
         GUILayout.EndHorizontal();
         return value;
+    }
+
+    // ---------------------------------------------------------------------------------
+    // The number beside a slider: tap it and write the value. Enter or a tap anywhere else takes it, Escape leaves it as it was.
+    // Out of the range it is the nearest end. On the phone the value is written in its own keyboard.
+    // ---------------------------------------------------------------------------------
+
+    string typing, typed;             // the key of the number being written, null = none; and what is written
+    string leftKey, left;             // one that was being written when another was tapped: it is taken when it is next drawn
+    int typingSeen;                   // last frame it was drawn
+    Rect typingRect;                  // where it is on the screen
+    bool typingLeft;                  // there has been a click somewhere else
+    bool typingNew;                   // just opened: take the keyboard and select it all
+    TouchScreenKeyboard typingOn;     // the phone's
+    const string TypingName = "value";
+
+    // First of all in OnGUI, before any control takes the click.
+    void WatchTyping()
+    {
+        Event e = Event.current;
+        if (typing != null && !typingNew && e.type == EventType.MouseDown && !typingRect.Contains(GUIUtility.GUIToScreenPoint(e.mousePosition))) typingLeft = true;
+    }
+
+    // True, and GUI.changed, when a new value has been written: the same as moving the slider to it.
+    bool ValueField(string key, string label, ref float value, float min, float max, string text, string tip, float width)
+    {
+        bool before = GUI.changed;
+        if (typing != key)
+        {
+            if (leftKey == key)
+            {
+                leftKey = null;
+                before |= Written(left, text, ref value, min, max);
+            }
+            bool late = before && !GUI.changed;
+            if (GUILayout.Button(new GUIContent(text, tip + "\nTap the number to write it."), GUI.skin.textField, GUILayout.Width(width), GUILayout.Height(24f)))
+            {
+                if (typing != null) { leftKey = typing; left = typed; }
+                typing = key;
+                typed = text;
+                typingNew = true;
+                typingLeft = false;
+                typingSeen = Time.frameCount;
+                typingOn = TouchScreenKeyboard.isSupported ? TouchScreenKeyboard.Open(text, TouchScreenKeyboardType.NumbersAndPunctuation, false, false, false, false, label) : null;
+            }
+            GUI.changed = before; // opening it changes nothing
+            return late;
+        }
+        typingSeen = Time.frameCount;
+        Event e = Event.current;
+        bool take = false, leave = false;
+        if (typingOn != null)
+        {
+            GUILayout.Label(typingOn.text, GUI.skin.textField, GUILayout.Width(width), GUILayout.Height(24f));
+            typed = typingOn.text;
+            if (e.type == EventType.Layout)
+            {
+                take = typingOn.status == TouchScreenKeyboard.Status.Done || typingOn.status == TouchScreenKeyboard.Status.LostFocus;
+                leave = typingOn.status == TouchScreenKeyboard.Status.Canceled;
+            }
+        }
+        else
+        {
+            bool mine = GUI.GetNameOfFocusedControl() == TypingName;
+            if (e.type == EventType.KeyDown && mine)
+            {
+                take = e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.character == '\n';
+                leave = e.keyCode == KeyCode.Escape;
+                if (take || leave) e.Use(); // Escape would also close the big picture
+            }
+            GUI.SetNextControlName(TypingName);
+            typed = GUILayout.TextField(typed, 12, GUILayout.Width(width), GUILayout.Height(24f));
+            if (e.type == EventType.Repaint) typingRect = GUIUtility.GUIToScreenRect(GUILayoutUtility.GetLastRect());
+            // Once the button is up: a field that closed in the middle of a click would take that click from the control under it.
+            if (typingLeft && e.type == EventType.Layout && GUIUtility.hotControl == 0) take = true;
+            if (typingNew && e.type == EventType.Repaint)
+            {
+                if (!mine) GUI.FocusControl(TypingName);
+                else if (GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl) is TextEditor editor)
+                {
+                    editor.SelectAll();
+                    typingNew = false;
+                }
+            }
+        }
+        GUI.changed = before; // a half-written number does not count
+        if (!take && !leave) return false;
+        typing = null;
+        typingOn = null;
+        GUIUtility.keyboardControl = 0;
+        if (!take || !Written(typed, text, ref value, min, max)) return false;
+        GUI.changed = true;
+        return true;
+    }
+
+    // Takes a number as it was written, with a point or a comma. False = it is not one, or it is what was shown (the value keeps its other digits).
+    static bool Written(string typed, string text, ref float value, float min, float max)
+    {
+        if (typed == text || !TryF(typed.Trim().Replace(',', '.'), out float written) || float.IsNaN(written)) return false;
+        written = Mathf.Clamp(written, min, max);
+        if (written == value) return false;
+        value = written;
+        return true;
     }
 
     // Update: its slider is not on screen any more (another page).
     void StopPlayOutOfSight()
     {
+        if (typing != null && Time.frameCount - typingSeen > 5) { typing = leftKey = null; typingOn = null; }
         if (playing != null && Time.frameCount - playSeen > 5) playing = null;
     }
 

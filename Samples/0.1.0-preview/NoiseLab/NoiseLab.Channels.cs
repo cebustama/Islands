@@ -35,6 +35,7 @@ public partial class NoiseLab
         public float[] lift, x, y, water;                        // points in cells of the net; m³/s of each stretch
         public int[] a, b, first, then;                          // stretches; those that go on from each point
         public double[] totals;
+        public List<Reach> arms;                                 // H3: each from split to split
     }
 
     readonly List<ChannelNet> channelNets = new List<ChannelNet>();
@@ -340,6 +341,7 @@ public partial class NoiseLab
     // The arms over the cover of the rivers, as wide as a river with their water.
     void DrawChannels(float[] cover, int n, int rows, float x0, float y0, float span, float from)
     {
+        if (MeandersOn) return; // H3: DrawMeanders has drawn them
         float pixels = n / span, scale = pixels / ChannelPerView;
         foreach (var (net, shift) in EnsureChannels(x0, y0, span, span * rows / n))
         {
