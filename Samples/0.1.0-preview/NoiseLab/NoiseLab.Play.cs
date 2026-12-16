@@ -66,7 +66,7 @@ public partial class NoiseLab
 
     // ---------------------------------------------------------------------------------
     // The number beside a slider: tap it and write the value. Enter or a tap anywhere else takes it, Escape leaves it as it was.
-    // Out of the range it is the nearest end. On the phone the value is written in its own keyboard.
+    // Out of the range it is the nearest end. On the phone it is written with the keys of NoiseLab.Keypad.
     // ---------------------------------------------------------------------------------
 
     string typing, typed;             // the key of the number being written, null = none; and what is written
@@ -75,13 +75,13 @@ public partial class NoiseLab
     Rect typingRect;                  // where it is on the screen
     bool typingLeft;                  // there has been a click somewhere else
     bool typingNew;                   // just opened: take the keyboard and select it all
-    TouchScreenKeyboard typingOn;     // the phone's
     const string TypingName = "value";
 
     // First of all in OnGUI, before any control takes the click.
     void WatchTyping()
     {
         Event e = Event.current;
+        if (WatchPad(e)) return;
         if (typing != null && !typingNew && e.type == EventType.MouseDown && !typingRect.Contains(GUIUtility.GUIToScreenPoint(e.mousePosition))) typingLeft = true;
     }
 
@@ -105,7 +105,8 @@ public partial class NoiseLab
                 typingNew = true;
                 typingLeft = false;
                 typingSeen = Time.frameCount;
-                typingOn = TouchScreenKeyboard.isSupported ? TouchScreenKeyboard.Open(text, TouchScreenKeyboardType.NumbersAndPunctuation, false, false, false, false, label) : null;
+                padOn = false;
+                if (PadHere) { OpenPad(label, min, max); typingNew = false; }
             }
             GUI.changed = before; // opening it changes nothing
             return late;
@@ -113,14 +114,14 @@ public partial class NoiseLab
         typingSeen = Time.frameCount;
         Event e = Event.current;
         bool take = false, leave = false;
-        if (typingOn != null)
+        if (padOn)
         {
-            GUILayout.Label(typingOn.text, GUI.skin.textField, GUILayout.Width(width), GUILayout.Height(24f));
-            typed = typingOn.text;
+            GUILayout.Label(typed, GUI.skin.textField, GUILayout.Width(width), GUILayout.Height(24f));
+            if (e.type == EventType.Repaint) typingRect = GUIUtility.GUIToScreenRect(GUILayoutUtility.GetLastRect());
             if (e.type == EventType.Layout)
             {
-                take = typingOn.status == TouchScreenKeyboard.Status.Done || typingOn.status == TouchScreenKeyboard.Status.LostFocus;
-                leave = typingOn.status == TouchScreenKeyboard.Status.Canceled;
+                leave = padLeave;
+                take = !leave && (padTake || typingLeft && GUIUtility.hotControl == 0);
             }
         }
         else
@@ -150,7 +151,7 @@ public partial class NoiseLab
         GUI.changed = before; // a half-written number does not count
         if (!take && !leave) return false;
         typing = null;
-        typingOn = null;
+        padOn = false;
         GUIUtility.keyboardControl = 0;
         if (!take || !Written(typed, text, ref value, min, max)) return false;
         GUI.changed = true;
@@ -170,7 +171,7 @@ public partial class NoiseLab
     // Update: its slider is not on screen any more (another page).
     void StopPlayOutOfSight()
     {
-        if (typing != null && Time.frameCount - typingSeen > 5) { typing = leftKey = null; typingOn = null; }
+        if (typing != null && Time.frameCount - typingSeen > 5) { typing = leftKey = null; padOn = false; }
         if (playing != null && Time.frameCount - playSeen > 5) playing = null;
     }
 

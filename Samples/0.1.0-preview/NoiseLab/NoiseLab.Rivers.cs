@@ -608,6 +608,7 @@ public partial class NoiseLab
         var cover = DrawRivers(null, n, rows, bigOrigin.x, bigOrigin.y, bigScale, BigRiverFrom(), bigScale < WorldScale);
         if (bigScale < 1f && ChannelsOn) DrawChannels(cover, n, rows, bigOrigin.x, bigOrigin.y, bigScale, BigRiverFrom()); // H4b
         if (bigScale < 1f && FineOn) FineStreams(cover, n, rows); // HZb
+        float[] mud = bigScale < 1f ? WidenMouths(cover, n, rows, BigRiverFrom()) : null; // H5d
         byte[] lakes = null;
         if (bigScale < WorldScale)
         {
@@ -619,6 +620,7 @@ public partial class NoiseLab
             if (heights[i] < threshold) continue;
             byte lake = lakes != null ? lakes[i] : FarLakeAt(heights[i], bigOrigin.x + (i % n + 0.5f) * bigScale / n, bigOrigin.y + (i / n + 0.5f) * bigScale / n, (int)bigScale / 2);
             pixels[i] = WithWater(pixels[i], lake, cover[i]);
+            if (mud != null && mud[i] > 0f && lake != OpenLake && lake != ClosedLake) pixels[i] = Color32.Lerp(pixels[i], Muddy, mud[i] * cover[i]);
         }
     }
 

@@ -36,6 +36,7 @@ public partial class NoiseLab
         public int[] a, b, first, then;                          // stretches; those that go on from each point
         public double[] totals;
         public List<Reach> arms;                                 // H3: each from split to split
+        public List<Mouth> mouths;                               // H5d: of those that reach the sea
     }
 
     readonly List<ChannelNet> channelNets = new List<ChannelNet>();

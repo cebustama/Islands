@@ -78,7 +78,7 @@ public partial class NoiseLab
     {
         EnsureRivers();
         if (ChannelsOn) EnsureChannelNets();
-        string key = MeanderKey();
+        string key = MeandersOn ? MeanderKey() : $"|{riverFlowKey}|{F(threshold)}{ChannelKey()}"; // H5d reads them with Meanders at 0 too
         if (reachKey == key) return;
         reaches.Clear();
         if (ChannelsOn) foreach (var net in channelNets) net.arms = null; // the arms of the deltas wander too, and their nets are kept
@@ -157,11 +157,13 @@ public partial class NoiseLab
             var x = new List<double> { net.x[net.a[e]] };
             var y = new List<double> { net.y[net.a[e]] };
             var water = new List<float> { net.water[e] };
+            bool reachesSea;
             for (int at = e; ; at = net.first[net.b[at]])
             {
                 x.Add(net.x[net.b[at]]);
                 y.Add(net.y[net.b[at]]);
                 water.Add(net.water[at]);
+                reachesSea = net.first[net.b[at]] < 0;
                 if (!Goes(net.b[at])) break;
             }
             double x0 = double.MaxValue, x1 = double.MinValue, y0 = double.MaxValue, y1 = double.MinValue;
@@ -178,6 +180,7 @@ public partial class NoiseLab
             for (int k = 0; k < x.Count; k++) { x[k] -= r.x0; y[k] -= r.y0; }
             r.lineX = x.ToArray();
             r.lineY = y.ToArray();
+            r.open = reachesSea;
             found.Add(r);
         }
         return found;
@@ -204,11 +207,18 @@ public partial class NoiseLab
             return MeanderOf(r, r.lineX, r.lineY, along, heights, still, w, h);
         }
 
-        // The line of DrawRivers: from halfway to halfway, bent at the point of each cell.
-        RiverNodes(r.x0, r.y0, r.w, r.h, true);
         var px = new List<double>();
         var py = new List<double>();
         var pu = new List<double>();
+        PlanetLine(r, px, py, pu);
+        return MeanderOf(r, px.ToArray(), py.ToArray(), pu.ToArray(), heights, still, w, h);
+    }
+
+    // The line of DrawRivers: from halfway to halfway, bent at the point of each cell. With it, the water and the level of the stretch.
+    void PlanetLine(Reach r, List<double> px, List<double> py, List<double> pu)
+    {
+        float x = r.x0 * (1f / RiverPerView), y = r.y0 * (1f / RiverPerView) - LatitudeSpan;
+        RiverNodes(r.x0, r.y0, r.w, r.h, true);
         int count = r.cells.Length, cx = r.cells[0] % RiverW - r.x0;
         cx -= RiverW * Mathf.FloorToInt(cx / (float)RiverW);
         var nx = new List<double>();
@@ -257,7 +267,36 @@ public partial class NoiseLab
             r.level[k] = Mathf.Max(0f, rivers.filled[c]);
         }
         r.salt = (uint)r.cells[0];
-        return MeanderOf(r, px.ToArray(), py.ToArray(), pu.ToArray(), heights, still, w, h);
+    }
+
+    // The line of a stretch that has not wandered, as it is drawn: of a river, or of an arm (see ChannelCurves). From (x0, y0).
+    void ReachLine(Reach r, List<float> x, List<float> y)
+    {
+        if (r.lineX == null)
+        {
+            var px = new List<double>();
+            var py = new List<double>();
+            PlanetLine(r, px, py, new List<double>());
+            foreach (double v in px) x.Add((float)v);
+            foreach (double v in py) y.Add((float)v);
+            return;
+        }
+        Vector2 P(int i) => new Vector2((float)r.lineX[i], (float)r.lineY[i]);
+        Vector2 a = P(0);
+        x.Add(a.x);
+        y.Add(a.y);
+        for (int i = 1; i < r.lineX.Length; i++)
+        {
+            Vector2 b = P(i), c = i + 1 < r.lineX.Length ? 0.5f * (b + P(i + 1)) : b;
+            for (int s = 1; s <= 8; s++)
+            {
+                float t = s / 8f, q = 1f - t;
+                Vector2 p = q * q * a + 2f * q * t * b + t * t * c;
+                x.Add(p.x);
+                y.Add(p.y);
+            }
+            a = c;
+        }
     }
 
     MeanderJob MeanderOf(Reach r, double[] px, double[] py, double[] pu, float[] heights, byte[] still, int w, int h)

@@ -74,6 +74,7 @@ public partial class NoiseLab
         BigBiomes(pixels, heights, null);
         PaintMeanders(pixels, n, rows, heights); // H3
         PaintSand(pixels); // H5b
+        PaintMouths(pixels, n, rows, heights); // H5d
         if (shade) BigShade(pixels, n, rows, heights, relief);
         if (bigColour == BigColour.Rivers) BigRivers(pixels, n, rows, heights);
     }
