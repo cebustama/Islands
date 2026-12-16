@@ -31,6 +31,7 @@ public partial class NoiseLab
     class WaveField
     {
         public float[] height, u, v;  // per coarse cell, at Waves 1: metres, and where they go, as long as they agree
+        public float[] around;        // H5b: per river, the energy of each direction round it; only with Sand
         public double[] carried;      // per river of deltaMouths: kg/s the waves can carry along its coast
         public float[] shown;         // height, going on over the land next to the sea: the pictures read it smoothed, and no pale fringe is left
         public int state;
@@ -51,7 +52,7 @@ public partial class NoiseLab
         if (DeltasOn) EnsureDeltaRivers();
         else EnsureBase();
         if (ErosionOn) EnsureErosion();
-        string key = $"{(ErosionOn ? erosionKeepKey : baseHeightKey)}{RiseKey()}|{F(threshold)}" + (DeltasOn ? $"|{F(lakeDepth)}|m" : "");
+        string key = $"{(ErosionOn ? erosionKeepKey : baseHeightKey)}{RiseKey()}|{F(threshold)}" + (DeltasOn ? $"|{F(lakeDepth)}|m" : "") + (SandOn ? "|s" : "");
         if (waveField != null && waveKey == key) return;
         waveField = ComputeWaves(DeltasOn ? deltaFrom : WornLand(), DeltasOn ? deltaMouthSea : null, useBurst);
         waveKey = key;
@@ -115,6 +116,11 @@ public partial class NoiseLab
         f.u = u.ToArray();
         f.v = v.ToArray();
         if (mouths != null) f.carried = WavesCarry(mouths, sea, ways);
+        if (mouths != null && SandOn) // H5b
+        {
+            f.around = new float[mouths.Length * SandWaves * SandWaves * WavePassJob.Ways];
+            for (int m = 0; m < mouths.Length; m++) WavesAround(f.around, m, mouths[m], sea, ways);
+        }
         f.ms = (float)watch.Elapsed.TotalMilliseconds;
         return f;
     }

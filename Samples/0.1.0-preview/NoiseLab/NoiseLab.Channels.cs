@@ -380,7 +380,7 @@ public partial class NoiseLab
         GUI.changed = false;
         GUI.enabled = enabled && deltas > 0f && erosionAge > 0f;
         channelsWaiting = R2(Slider("Channels", channelsWaiting, 0f, 1f, "0.00",
-            "The rivers of the deltas open into arms, and the coast goes out before each arm and back between them. 0 = one line across the plain, as from afar. High = many arms; where the waves win (Waves), few, and a smooth coast. The land keeps its area. Only in the pictures closer than the view, 313 and 78 km; nothing else changes. Needs Deltas. Applied when you let go."));
+            "The rivers of the deltas open into arms, and the coast goes out before each arm and back between them. 0 = one line across the plain, as from afar. High = many arms; where the waves win (Waves), few, and a smooth coast. The land keeps its area. Only in the pictures closer than the view; nothing else changes. Needs Deltas. Applied when you let go."));
         GUI.enabled = enabled;
         if (GUI.changed) channelsHeld = true;
         GUI.changed = before;
@@ -397,7 +397,7 @@ public partial class NoiseLab
         int ready = 0, mouths = 0;
         foreach (var net in channelNets)
             if (net.ready && !net.lost) { ready++; mouths += (int)net.totals[ChannelJob.TotalMouths]; }
-        return ready == 0 ? $"channels {F(channels)}: shown in the 313 and 78 km pictures, where there is a delta"
+        return ready == 0 ? $"channels {F(channels)}: shown in the pictures closer than the view, where there is a delta"
             : $"channels {F(channels)}: {ready} of {channelNets.Count} deltas opened, {mouths} mouths; the last {channelMade} new in {channelMs:0} ms, {channelJobMs:0} of them opening ({GridNoiseJob<Simplex2D<Simplex>>.StateName(channelState)})";
     }
 

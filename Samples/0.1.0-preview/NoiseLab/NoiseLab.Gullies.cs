@@ -308,7 +308,7 @@ public partial class NoiseLab
         bool before = GUI.changed;
         GUI.changed = false;
         gulliesWaiting = R2(Slider("Gullies", gulliesWaiting, 0f, 1f, "0.00",
-            "Fine relief carved by the rain: side valleys and gullies that end in the rivers you see from afar. Only in the pictures closer than the view, 313 and 78 km; nothing else changes. 0 = smooth land. Where no water runs the gullies are shallower and have no stream. Applied when you let go."));
+            "Fine relief carved by the rain: side valleys and gullies that end in the rivers you see from afar. Only in the pictures closer than the view; nothing else changes. 0 = smooth land. Where no water runs the gullies are shallower and have no stream. Applied when you let go."));
         if (GUI.changed) gulliesHeld = true;
         GUI.changed = before;
         if (!gulliesHeld || GUIUtility.hotControl != 0) return;
@@ -318,7 +318,7 @@ public partial class NoiseLab
         GUI.changed = true;
     }
 
-    string FineSummary() => !FineOn ? "" : fineTiles.Count == 0 ? $"gullies {F(gullies)}: shown in the 313 and 78 km pictures"
+    string FineSummary() => !FineOn ? "" : fineTiles.Count == 0 ? $"gullies {F(gullies)}: shown in the pictures closer than the view"
         : $"gullies {F(gullies)}: {fineTiles.Count} tiles of {KmPerView * FineCore / FinePerView:0} km kept; the last {fineMade} new in {fineMs:0} ms, {fineJobMs:0} of them carving ({GridNoiseJob<Simplex2D<Simplex>>.StateName(fineState)})";
 
     // Burst check, gullies: one tile in plain C# and with Burst; a window against the same one moved a quarter, with the tiles made

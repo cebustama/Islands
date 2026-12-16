@@ -3,7 +3,7 @@ using UnityEngine;
 
 // HZa (PL-14): the same world from closer than the view. Design: Documentation~/planning/active/Hydrology_Module_Design.md §5c.
 //
-// - It is one more scale of the big pictures (MakeBigPicture), under 1: 313 and 78 km across.
+// - It is one more scale of the big pictures (MakeBigPicture), under 1: 313, 78 and 20 km across.
 // - Rule: coming closer does not change the world. The heights are the view's, read at more points; what
 //   the planet grid has already settled (share of rock left, sediment, sea level, rivers, lakes) is read from it.
 // - The climate is read from it too. Computed inside the picture, as the far ones do, a piece of land with no
@@ -13,7 +13,7 @@ using UnityEngine;
 //   nearest picture is smooth on purpose.
 public partial class NoiseLab
 {
-    const float NearScale = 0.25f, NearestScale = 0.0625f; // of a view: 313 and 78 km
+    const float NearScale = 0.25f, NearestScale = 0.0625f, ClosestScale = 0.015625f; // of a view: 313, 78 and 19.5 km; four times closer each
 
     static string ScaleName(float scale) => scale < 1f ? $"{KmPerView * scale:0} km" : $"×{scale:0}";
 
@@ -72,6 +72,7 @@ public partial class NoiseLab
         for (int i = 0; i < pixels.Length; i++)
             if (heights[i] < threshold) pixels[i] = bands[Mathf.Min(BandOf(heights[i]), WaterBands - 1)];
         BigBiomes(pixels, heights, null);
+        PaintSand(pixels); // H5b
         if (shade) BigShade(pixels, n, rows, heights, relief);
         if (bigColour == BigColour.Rivers) BigRivers(pixels, n, rows, heights);
     }
