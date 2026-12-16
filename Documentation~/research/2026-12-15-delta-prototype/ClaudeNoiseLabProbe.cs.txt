@@ -1,0 +1,254 @@
+using System; using System.IO; using System.Reflection; using System.Linq; using UnityEngine; using UnityEditor;
+public static class ClaudeNoiseLabProbe
+{
+    const BindingFlags B = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static;
+    static object Call(object o, string m, params object[] a) => typeof(NoiseLab).GetMethods(B).First(x => x.Name == m && x.GetParameters().Length == a.Length).Invoke(o, a);
+    static object Get(object o, string f) => typeof(NoiseLab).GetField(f, B).GetValue(o);
+    static void Set(object o, string f, object v) => typeof(NoiseLab).GetField(f, B).SetValue(o, v);
+    static string Hash(Texture2D t) { uint h = 2166136261; foreach (var b in t.GetRawTextureData()) h = (h ^ b) * 16777619; return h.ToString("x8"); }
+    // jobs file: lines "name|view|code", "name|big|scale|colour|code", "name|check|code"
+    public static void Run()
+    {
+        string dir = Environment.GetEnvironmentVariable("NLP_DIR"), log = "";
+        foreach (var line in File.ReadAllLines(Path.Combine(dir, "jobs.txt")))
+        {
+            if (line.Length == 0) continue;
+            var p = line.Split('|');
+            try
+            {
+                var go = new GameObject("p"); var nl = go.AddComponent<NoiseLab>();
+                string code = p[p.Length - 1];
+                object err = Call(nl, "ApplyCode", code);
+                log += $"## {p[0]} {p[1]} err={err} unread={Get(nl, "codeUnread")}\n";
+                Call(nl, "RefreshView");
+                if (p[1] == "view")
+                {
+                    var t = ((Texture2D[])Get(nl, "textures"));
+                    int vc = (int)Get(nl, "viewCount");
+                    for (int k = 0; k < vc; k++) { File.WriteAllBytes(Path.Combine(dir, $"{p[0]}-{k}.png"), t[k].EncodeToPNG()); log += $"hash {k} {Hash(t[k])}\n"; }
+                }
+                else if (p[1] == "big")
+                {
+                    var f = typeof(NoiseLab).GetField("bigColour", B); f.SetValue(nl, Enum.Parse(f.FieldType, p[3]));
+                    Call(nl, "MakeBigPicture", float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture));
+                    var t = (Texture2D)Get(nl, "bigPicture"); File.WriteAllBytes(Path.Combine(dir, p[0] + ".png"), t.EncodeToPNG());
+                    log += $"hash {Hash(t)} ms {Get(nl, "bigMs")}\n";
+                }
+                else if (p[1] == "vdump") { Call(nl, "EnsureRivers"); foreach (var q in p[2].Split(' ')) { var z = q.Split(','); float cx = int.Parse(z[1]) / 32f, cy = int.Parse(z[2]) / 32f - 8f, s0 = 1f / 640; var h = (float[])Call(nl, "RiverHeights", cx, cy, 640, 640, s0); Call(nl, "ErodeHeights", h, 640, cx + .5f * s0, cy + .5f * s0, s0); W(Path.Combine(dir, z[0] + "_v.bin"), h);
+                    W(Path.Combine(dir, z[0] + "_rc.bin"), (float[])Call(nl, "DrawRivers", null, 640, 640, cx, cy, 1f, 500f, true)); } }
+                else if (p[1] == "ddump") { Call(nl, "EnsureRivers"); foreach (var f in new[] { "deltaTop", "deltaFrom", "deltaWorn", "deltaMouths", "deltaLoad", "deltaMouthsAt", "riverHeight" }) W(Path.Combine(dir, p[0] + "_" + f + ".bin"), (Array)Get(nl, f)); log += $"threshold {Get(nl, "threshold")}\n"; }
+                else if (p[1] == "dtime") log += DTime(nl);
+                else if (p[1] == "mdump") { Call(nl, "EnsureRivers"); // name|mdump|per|id,x0,y0,w,h ...|code : heights per planet cell, before and after the deltas
+                    int per = int.Parse(p[2]); float ms = 1f / (32 * per); foreach (var q in p[3].Split(' ')) { var z = q.Split(','); int cx = int.Parse(z[1]), cy = int.Parse(z[2]), cw = int.Parse(z[3]) * per, ch = int.Parse(z[4]) * per; float x = cx / 32f, y = cy / 32f - 8f;
+                        var h = (float[])Call(nl, "RiverHeights", x, y, cw, ch, ms); Call(nl, "ApplyKeep", h, cw, x + .5f * ms, y + .5f * ms, ms, true); W(Path.Combine(dir, p[0] + z[0] + "_from.bin"), h);
+                        Call(nl, "RaiseDeltas", h, cw, x + .5f * ms, y + .5f * ms, ms, true); W(Path.Combine(dir, p[0] + z[0] + "_worn.bin"), h); }
+                    var rn = Get(nl, "rivers"); foreach (var f in new[] { "flow", "filled", "dir" }) W(Path.Combine(dir, p[0] + "_" + f + ".bin"), (Array)rn.GetType().GetField(f).GetValue(rn));
+                    foreach (var f in new[] { "deltaMouths", "deltaMouthSea", "deltaLoad", "deltaLeft", "deltaTop", "deltaFrom", "deltaWorn" }) W(Path.Combine(dir, p[0] + "_" + f + ".bin"), (Array)Get(nl, f)); log += "cellflow " + typeof(NoiseLab).GetField("CellFlow", B).GetValue(null) + " threshold " + Get(nl, "threshold") + "\n"; }
+                else if (p[1] == "wdump") { var f0=Get(nl,"waveField"); foreach (var q in new[]{"height","u","v","carried"}) W(Path.Combine(dir,p[0]+"_"+q+".bin"),(Array)f0.GetType().GetField(q).GetValue(f0)); foreach (var f in new[] { "deltaTop", "deltaFrom", "deltaWorn", "deltaMouths", "deltaLoad", "waveShare" }) W(Path.Combine(dir, p[0] + "_" + f + ".bin"), (Array)Get(nl, f)); log += "all "+Get(nl,"deltaAll")+" thr "+Get(nl,"threshold")+"\n"+Call(nl,"WaveSummary")+"\n"+Call(nl,"DeltaSummary")+"\n"; }
+                else if (p[1] == "wtime") log += WTime(nl);
+                else if (p[1] == "force") { Call(nl, "EnsureRivers"); var rn = Get(nl, "rivers"); int bc = (int)rn.GetType().GetField("biggestCell").GetValue(rn); var rh = (float[])Get(nl, "riverHeight"); float th = (float)Get(nl, "threshold"); int W0 = 1024, k = -1;
+                    for (int dy = -1; dy <= 1 && k < 0; dy++) for (int dx = -1; dx <= 1 && k < 0; dx++) { int q = bc + dy * W0 + dx; if (q != bc && rh[q] < th) k = q; }
+                    if (p[2] == "1") rh[k] = th; log += $"mouth {bc} sea {k}\n" + Call(nl, "RiverCheck") + "\n"; }
+                else if (p[1] == "seq") { foreach (var st in p[2].Split(' ')) { foreach (var kv in st.Split(',')) { var z = kv.Split('='); var fi = typeof(NoiseLab).GetField(z[0], B); float v = float.Parse(z[1], System.Globalization.CultureInfo.InvariantCulture); if (fi.FieldType == typeof(Vector2)) { var o = (Vector2)fi.GetValue(nl); fi.SetValue(nl, new Vector2(v, float.Parse(z[2], System.Globalization.CultureInfo.InvariantCulture))); } else fi.SetValue(nl, v); } Call(nl, "RefreshView"); var rs = (string)Call(nl, "RiverSummary"); int a = rs.IndexOf("water lost"); log += st + ": " + rs.Substring(a, 22) + " | " + rs.Substring(rs.IndexOf("% give no water") + 17, 12) + "\n"; } }
+                else if (p[1] == "pdump") log += PDump(nl, dir, p[0]);
+                else if (p[1] == "dump") log += Dump(nl, dir, p[0]);
+                else if (p[1] == "fdump") log += FDump(nl, dir, p[0]);
+                else if (p[1] == "keys") log += Keys(nl);
+                else if (p[1] == "sum") log += Call(nl,"RiseSummary")+"\n";
+                else if (p[1] == "prof") log += Prof(nl);
+                else if (p[1] == "ui") log += Ui(nl);
+                else if (p[1] == "rise") log += Rise(nl, dir, p[0]);
+                else if (p[1] == "start") log += Start(nl);
+                else if (p[1] == "seas") log += Seas(nl);
+                else if (p[1] == "path") log += PathOut(nl);
+                else { Call(nl, "BurstCheck"); log += Get(nl, "burstStatus") + "\n"; }
+                if (typeof(NoiseLab).GetMethod("RiverSummary", B) != null) log += Call(nl, "RiverSummary") + "\n" + (typeof(NoiseLab).GetMethod("InlandSummary", B) != null ? Call(nl, "InlandSummary") + "\n" : "") + (typeof(NoiseLab).GetMethod("ErosionSummary", B) != null ? Call(nl, "ErosionSummary") : "") + "\ncode " + Call(nl, "BuildCode") + "\n";
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+            catch (Exception e) { log += "EXC " + e + "\n"; }
+            File.WriteAllText(Path.Combine(dir, "out.txt"), log);
+        }
+    }
+
+    static int[] Label(bool[] sea, int w, int h, bool eight, out System.Collections.Generic.List<int> size)
+    {
+        var lab = new int[w*h]; for (int i=0;i<lab.Length;i++) lab[i]=-1;
+        size = new System.Collections.Generic.List<int>(); var st = new int[w*h];
+        for (int s0=0;s0<lab.Length;s0++)
+        {
+            if (!sea[s0]||lab[s0]>=0) continue;
+            int id=size.Count, top=0, n=0; st[top++]=s0; lab[s0]=id;
+            while(top>0){ int c=st[--top]; n++; int x=c%w,y=c/w;
+                for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){ if(dx==0&&dy==0||!eight&&dx!=0&&dy!=0)continue; int yy=y+dy; if(yy<0||yy>=h)continue; int k=yy*w+(x+dx+w)%w; if(sea[k]&&lab[k]<0){lab[k]=id;st[top++]=k;} } }
+            size.Add(n);
+        }
+        return lab;
+    }
+    static string Start(NoiseLab nl)
+    {
+        string o="", test=(string)Get(nl,"TestCode");
+        if (Application.productName != "NoiseProbe") throw new Exception("wrong prefs"); PlayerPrefs.DeleteAll();
+        Call(nl,"OpenFirstMap"); o+=$"none: is test {(string)Call(nl,"BuildCode")==test} | {Get(nl,"codeStatus")}\n{Call(nl,"BuildCode")}\n";
+        PlayerPrefs.SetString("NoiseLab.defaultCode","NL1;s=5"); Call(nl,"OpenFirstMap");
+        o+=$"old default: is test {(string)Call(nl,"BuildCode")==test}, key left {PlayerPrefs.HasKey("NoiseLab.defaultCode")}, saved [{PlayerPrefs.GetString("NoiseLab.savedCodes")}]\n";
+        Call(nl,"ApplyCode","NL1;s=7"); Call(nl,"SetDefault"); Call(nl,"ApplyCode",test); Call(nl,"OpenFirstMap");
+        o+=$"own default of this test: seed {Get(nl,"seed")}\n"; PlayerPrefs.SetString("NoiseLab.defaultCode","bad"); Call(nl,"OpenFirstMap");
+        o+=$"bad: is test {(string)Call(nl,"BuildCode")==test}, key {PlayerPrefs.HasKey("NoiseLab.defaultCode")}\n";
+        if (Application.productName != "NoiseProbe") throw new Exception("wrong prefs"); PlayerPrefs.DeleteAll(); return o;
+    }
+    static string Seas(NoiseLab nl)
+    {
+        Call(nl,"EnsureRivers");
+        const int W=1024,H=512; float t=(float)Get(nl,"threshold");
+        var hh=(float[])Get(nl,"baseHeight"); var sea=hh.Select(v=>v<t).ToArray();
+        var lab=Label(sea,W,H,true,out var size); Label(sea,W,H,false,out var size4);
+        int ocean=size.IndexOf(size.Max());
+        var net=Get(nl,"rivers"); var nt=net.GetType(); var flow=(float[])nt.GetField("flow").GetValue(net); var dir=(int[])nt.GetField("dir").GetValue(net);
+        var loss=(float[])Call(nl,"LakeLoss");
+        var inflow=new double[size.Count]; var lose=new double[size.Count]; var deep=new float[size.Count]; var cell=new int[size.Count];
+        for(int i=0;i<W*H;i++){ if(sea[i]){int id=lab[i]; lose[id]+=loss[i]; if(t-hh[i]>deep[id]){deep[id]=t-hh[i];cell[id]=i;}}
+            else { int d=(int)Call(nl,"Downstream",net,i,true); if(d>=0&&dir[d]==-1&&sea[d]) inflow[lab[d]]+=flow[i]; } }
+        var o=$"evap {Get(nl,"evaporation")}\n"; var rain=(float[])Get(nl,"riverRain"); var temp=(float[])Get(nl,"riverTemp"); float ev=(float)Get(nl,"evaporation");
+        foreach(int id in Enumerable.Range(0,size.Count).Where(k=>k!=ocean).OrderByDescending(k=>size[k]).Take(5))
+        {
+            // minimax flood from the body until the ocean is reached: the sill, and the cells under it
+            var done=new bool[W*H]; var pq=new System.Collections.Generic.SortedSet<(float,int)>(); for(int i=0;i<W*H;i++) if(lab[i]==id){done[i]=true;pq.Add((0f,i));}
+            float sill=0; int under=0; double landRain=0; int shore=0; bool ok=false; double dry=0, rainSea=0, T=0;
+            for(int i=0;i<W*H;i++) if(lab[i]==id){rainSea+=rain[i];T+=temp[i];}
+            while(pq.Count>0){ var m=pq.Min; pq.Remove(m); int c=m.Item2; if(lab[c]==ocean){ok=true;break;} sill=Math.Max(sill,m.Item1); under++;
+                int x=c%W,y=c/W; for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){int yy=y+dy;if(yy<0||yy>=H)continue;int k=yy*W+(x+dx+W)%W;if(done[k])continue;done[k]=true; if(lab[c]==id){landRain+=rain[k];shore++;} pq.Add((Math.Max(0,hh[k]-t),k));}}
+            double lr=landRain/Math.Max(1,shore); dry=size[id]*(2*ev*T/size[id]-lr);
+            o+=$"  size {size[id]} at x {(cell[id]%W+0.5f)/32:0.00} y {(cell[id]/W+0.5f)/32-8:0.00}: temp {T/size[id]:0.00} rainOver {rainSea/size[id]:0.00} rainShore {lr:0.00}; in {inflow[id]:0}, loss as coded {lose[id]:0}, loss with the shore's rain {dry:0}; sill {sill:0.000} above sea (ok {ok}), cells popped below the sill {under}\n";
+        }
+        return o;
+    }
+
+    static string PathOut(NoiseLab nl)
+    {
+        Call(nl,"EnsureRivers"); var net=Get(nl,"rivers"); var T=net.GetType(); object F(string n)=>T.GetField(n).GetValue(net);
+        var flow=(float[])F("flow"); var dir=(int[])F("dir"); var lake=(int[])F("lake"); var filled=(float[])F("filled"); float t=(float)Get(nl,"threshold");
+        var rh=(float[])Get(nl,"riverHeight"); var bh=(float[])Get(nl,"baseHeight"); var sed=(float[])Get(nl,"sedimentAt"); var body=(int[])Get(nl,"seaBody"); var sc=(int[])Get(nl,"seaCells");
+        int b=1; for(int k=1;k<sc.Length;k++) if(sc[k]>sc[b]) b=k; int c=Array.IndexOf(body,b), id=lake[c]; var o="";
+        for(int n=0;n<400;n++){ bool inl=lake[c]==id; int nx=(int)Call(nl,"Downstream",net,c,true); if(!inl||(nx>=0&&lake[nx]!=id)) o+=$"  x {c%1024} y {c/1024} base {bh[c]-t:0.000} now {rh[c]-t:0.000} filled {filled[c]:0.000} sed {(sed==null?0:sed[c]):0.000} flow {flow[c]*96.7:0} lake {lake[c]} body {body[c]}\n"; if(nx<0||dir[nx]==-1)break; c=nx; }
+        return o;
+    }
+
+    static string Rise(NoiseLab nl, string dir, string name)
+    {
+        Call(nl,"EnsureRivers"); float t=(float)Get(nl,"threshold"); var rh=(float[])Get(nl,"riverHeight"); var bh=(float[])Get(nl,"baseHeight");
+        var o=$"threshold {t}\n"; int land=rh.Count(h=>h>=t); foreach(var r in new[]{0.01f,0.02f,0.04f,0.06f,0.1f,0.15f,0.2f}) o+=$"rise {r}: land lost {100f*rh.Count(h=>h>=t&&h<t+r)/land:0.0} % (uneroded {100f*bh.Count(h=>h>=t&&h<t+r)/land:0.0} %)\n";
+        foreach(int z in new[]{4,32}){ var f=typeof(NoiseLab).GetField("bigColour",B); f.SetValue(nl,Enum.Parse(f.FieldType,"Relief")); Call(nl,"MakeBigPicture",(float)z);
+        var tex=(Texture2D)Get(nl,"bigPicture"); var px=tex.GetPixels32(); var h2=(float[])Get(nl,"bigHeights"); var inl=(int[])Get(nl,"bigInland"); var w=tex.width;
+        foreach(var r in new[]{0f,0.03f,0.06f,0.1f}){ var q=(Color32[])px.Clone(); for(int i=0;i<q.Length;i++) if(h2[i]>=t&&h2[i]<t+r) q[i]=new Color32(90,200,235,255);
+            var x=new Texture2D(tex.width,tex.height,TextureFormat.RGBA32,false); x.SetPixels32(q); x.Apply(); File.WriteAllBytes(Path.Combine(dir,$"{name}_z{z}_r{r}.png"),x.EncodeToPNG()); } }
+        return o;
+    }
+
+    static string Ui(NoiseLab nl)
+    {
+        var o=""; string V(){ return string.Join(" ",((Texture2D[])Get(nl,"textures")).Where(x=>x!=null).Select(Hash)); }
+        var bc=typeof(NoiseLab).GetField("bigColour",B); bc.SetValue(nl,Enum.Parse(bc.FieldType,"Rivers"));
+        string Big(){ Call(nl,"MakeBigPicture",4f); return Hash((Texture2D)Get(nl,"bigPicture")); }
+        double Ms(Action a){ var w=System.Diagnostics.Stopwatch.StartNew(); a(); return w.Elapsed.TotalMilliseconds; }
+        Set(nl,"seaRise",0f); Call(nl,"RefreshView"); o+=$"zero view {V()} big {Big()}\n";
+        Set(nl,"seaRise",0.03f); o+=$"picture first, big {Big()}\n"; Call(nl,"RefreshView"); o+=$"view {V()} big {Big()}\n";
+        Call(nl,"Sample",256); Call(nl,"ErodeView"); Call(nl,"Climate"); Call(nl,"Paint"); o+=$"drag path {V()}\n";
+        Set(nl,"seaRise",0f); o+=$"back, big {Big()}\n"; Call(nl,"RefreshView"); o+=$"back view {V()}\n";
+        foreach(var r in new[]{0f,0.03f}){ Set(nl,"seaRise",r); Set(nl,"erosionAge",0.9f); Call(nl,"RefreshView"); Set(nl,"erosionAge",0.7f); o+=$"rise {r}: age move {Ms(()=>Call(nl,"RefreshView")):0} ms, again {Ms(()=>Call(nl,"RefreshView")):0}\n"; }
+        Set(nl,"seaRise",0.05f); o+=$"rise move {Ms(()=>Call(nl,"RefreshView")):0} ms; region {Get(nl,"oceanLastRegionMs")} ms; resolution {Get(nl,"resolution")}\n";
+        foreach(var bad in new[]{"NL1;s=5;sr=9","NL1;s=5;sr=x","NL1;s=5;sr=-1","NL1;s=5"}) { Call(nl,"ApplyCode",bad); o+=$"{bad}: rise {Get(nl,"seaRise")} unread [{Get(nl,"codeUnread")}]\n"; }
+        return o;
+    }
+
+
+    static string Prof(NoiseLab nl)
+    {
+        var T=Type.GetType("ClaudeT, "+typeof(NoiseLab).Assembly.GetName().Name); var on=T?.GetField("On"); var dump=T?.GetMethod("Dump"); string o="";
+        var bc=typeof(NoiseLab).GetField("bigColour",B); void Col(string c)=>bc.SetValue(nl,Enum.Parse(bc.FieldType,c));
+        var off=(Vector2)Get(nl,"offset"); float at=0; void Pan(){ at+=.01f; Set(nl,"offset",off+new Vector2(at,0)); }
+        // set: changes something; a: what is timed. 5 times, the best and the middle one
+        void M(string name, Action set, Action a){ var t=new double[6]; for(int k=0;k<6;k++){ set(); GC.Collect(); bool last=k==5&&on!=null; if(last){ dump.Invoke(null,new object[]{1.0}); on.SetValue(null,true);} var w=System.Diagnostics.Stopwatch.StartNew(); a(); t[k]=w.Elapsed.TotalMilliseconds; on?.SetValue(null,false); }
+            var q=t.Skip(1).OrderBy(x=>x).ToArray(); o+=$"== {name}: best {q[0]:0} middle {q[2]:0} ms\n"; if(on!=null) o+=dump.Invoke(null,new object[]{1.0}); }
+        void Moved(){ Call(nl,"Sample",Get(nl,"resolution")); Call(nl,"ErodeView"); Call(nl,"Climate"); Call(nl,"Paint"); }
+        Action R=()=>Call(nl,"RefreshView"); float age=.3f, sea=.01f; void Age(){ age+=.02f; Set(nl,"erosionAge",age); } void Sea(){ sea=sea>.1f?.01f:sea+.005f; Set(nl,"seaRise",sea); }
+        M("view same",()=>{},R); M("view pan",Pan,Moved); M("view age",Age,R); M("view sea",Sea,R); 
+        if(Environment.GetEnvironmentVariable("NLP_SHORT")==null) foreach(var c in new[]{"Biomes","Rivers","Relief"}) foreach(var z in new[]{32f,16f,4f,0.25f,0.0625f}) { Col(c); M($"big {z} {c} tap",Pan,()=>Call(nl,"MakeBigPicture",z)); }
+        age=.3f; Col("Biomes"); foreach(var z in new[]{32f,4f,0.25f}) { M($"big {z} age",Age,()=>Call(nl,"MakeBigPicture",z)); M($"big {z} sea",Sea,()=>Call(nl,"MakeBigPicture",z)); }
+        float can=.5f; M("erosion run",()=>{can+=.01f;Set(nl,"erosionCanyons",can);},()=>Call(nl,"EnsureErosion"));
+        int seed=5; M("seed",()=>Set(nl,"seed",seed++),R);
+        return o;
+    }
+
+    static void W(string f, Array a) { var b = new byte[Buffer.ByteLength(a)]; Buffer.BlockCopy(a, 0, b, 0, b.Length); File.WriteAllBytes(f, b); }
+    static string Dump(NoiseLab nl, string dir, string name)
+    {
+        Call(nl, "EnsureRivers"); var off = (Vector2)Get(nl, "offset"); const int C = 16; const float st = 1f / 2048;
+        int cx = Mathf.FloorToInt((off.x + 0.5f) * 32) - C / 2, cy = Mathf.FloorToInt((off.y + 0.5f + 8f) * 32) - C / 2; float x = cx / 32f, y = cy / 32f - 8f;
+        string P(string f) => Path.Combine(dir, name + "_" + f + ".bin");
+        var h = (float[])Call(nl, "RiverHeights", x, y, 1024, 1024, st); W(P("raw"), h); Call(nl, "ErodeHeights", h, 1024, x + .5f * st, y + .5f * st, st); W(P("fine"), h);
+        var net = Get(nl, "rivers"); var T = net.GetType(); foreach (var f in new[] { "flow", "filled", "dir", "lake" }) W(P(f), (Array)T.GetField(f).GetValue(net));
+        W(P("rh"), (float[])Get(nl, "riverHeight")); W(P("rain"), (float[])Get(nl, "riverRain")); W(P("run"), (float[])Call(nl, "RiverRunoff")); W(P("temp"), (float[])Get(nl, "riverTemp"));
+        W(P("sed"), (float[])Get(nl, "sedimentAt")); W(P("keep"), (float[])Get(nl, "erosionKeep"));
+        Call(nl, "RiverNodes", cx - 3, cy - 3, C + 6, C + 6, true); W(P("nx"), (float[])Get(nl, "nodeX")); W(P("ny"), (float[])Get(nl, "nodeY"));
+        return $"dump cx {cx} cy {cy} x {x} y {y} threshold {Get(nl, "threshold")} carve {Get(nl, "carveLevel")} offset {off.x} {off.y}\n";
+    }
+
+    // the whole planet: grid arrays, and the worn heights at 1/128 of a view
+    static string PDump(NoiseLab nl, string dir, string name)
+    {
+        Call(nl, "EnsureRivers"); string P(string f) => Path.Combine(dir, name + "_" + f + ".bin");
+        var net = Get(nl, "rivers"); var T = net.GetType(); foreach (var f in new[] { "flow", "filled", "dir", "lake", "basin" }) W(P(f), (Array)T.GetField(f).GetValue(net));
+        foreach (var f in new[] { "baseHeight", "riverHeight", "riverRain", "riverTemp", "erosionKeep", "erosionRockAt", "sedimentAt", "seaBody" }) { var a = Get(nl, f) as Array; if (a != null) W(P(f), a); }
+        var fr = (float[][])Get(nl, "erosionFrames"); W(P("rock0"), fr[0]);
+        const float st = 1f / 128; var h = (float[])Call(nl, "RiverHeights", 0f, -8f, 4096, 2048, st); Call(nl, "ErodeHeights", h, 4096, .5f * st, -8f + .5f * st, st); W(P("fine"), h);
+        return $"pdump threshold {Get(nl, "threshold")} carve {Get(nl, "carveLevel")} worn {Get(nl, "erosionWorn")} sea {Get(nl, "erosionToSea")} settled {Get(nl, "erosionSettled")}\n";
+    }
+
+    static string DTime(NoiseLab nl)
+    {
+        var o = ""; double Ms(Action a){ var w=System.Diagnostics.Stopwatch.StartNew(); a(); return w.Elapsed.TotalMilliseconds; }
+        Action R=()=>Call(nl,"RefreshView"); string Med(Action<int> set){ var t=new double[7]; for(int k=0;k<7;k++){ set(k); t[k]=Ms(R);} Array.Sort(t); return $"{t[0]:0}/{t[3]:0}"; }
+        foreach (var dl in new[]{0f,.3f,1f}) { Set(nl,"deltas",dl); Set(nl,"erosionAge",.5f); Set(nl,"seaRise",.03f); R();
+            o+=$"deltas {dl}: best/median ms: nothing {Med(k=>{})}; age {Med(k=>Set(nl,"erosionAge",.5f+.02f*k))}; sea {Med(k=>Set(nl,"seaRise",.03f+.005f*k))}"; if(dl>0) { float d0=dl*.9f; o+=$"; deltas {Med(k=>Set(nl,"deltas",d0+.005f*k))}"; } o+="\n"; }
+        // the map must come back the same
+        string V()=>string.Join(" ",((Texture2D[])Get(nl,"textures")).Where(x=>x!=null).Select(Hash));
+        Set(nl,"erosionAge",.98f); Set(nl,"seaRise",.03f); Set(nl,"deltas",0f); R(); var a1=V(); Set(nl,"deltas",.3f); R(); var b1=V(); Set(nl,"seaRise",0f); R(); var c1=V(); Set(nl,"seaRise",.03f); R(); var b2=V(); Set(nl,"deltas",0f); R(); var a2=V();
+        o+=$"0 again same {a1==a2}; 0.3 again same {b1==b2}; 0 vs 0.3 differ {a1!=b1}; sea 0 differs {c1!=b1}\n";
+        foreach(var bad in new[]{"NL1;s=5;dl=9","NL1;s=5;dl=x","NL1;s=5;dl=-1","NL1;s=5"}) { Call(nl,"ApplyCode",bad); o+=$"{bad}: {Get(nl,"deltas")} unread [{Get(nl,"codeUnread")}]\n"; }
+        return o;
+    }
+
+    static string WTime(NoiseLab nl)
+    {
+        var o = ""; double Ms(Action a){ var w=System.Diagnostics.Stopwatch.StartNew(); a(); return w.Elapsed.TotalMilliseconds; }
+        Action R=()=>Call(nl,"RefreshView"); string Med(Action<int> set){ var t=new double[7]; for(int k=0;k<7;k++){ set(k); t[k]=Ms(R);} Array.Sort(t); return $"{t[0]:0}/{t[3]:0}"; }
+        foreach (var wv in new[]{0f,1f}) { Set(nl,"waves",wv); Set(nl,"erosionAge",.5f); Set(nl,"seaRise",.03f); R();
+            o+=$"waves {wv}: best/median ms: nothing {Med(k=>{})}; age {Med(k=>Set(nl,"erosionAge",.5f+.02f*k))}; sea {Med(k=>Set(nl,"seaRise",.03f+.005f*k))}; deltas {Med(k=>Set(nl,"deltas",.2f+.01f*k))}"; if(wv>0) o+=$"; waves {Med(k=>Set(nl,"waves",1f+.05f*k))}; field {Call(nl,"WaveSummary")}"; o+="\n"; }
+        string V()=>string.Join(" ",((Texture2D[])Get(nl,"textures")).Where(x=>x!=null).Select(Hash));
+        Set(nl,"erosionAge",.98f); Set(nl,"seaRise",.03f); Set(nl,"deltas",1f); Set(nl,"waves",0f); R(); var a1=V(); Set(nl,"waves",3f); R(); var b1=V(); Set(nl,"deltas",0f); R(); var c1=V(); Set(nl,"waves",0f); R(); var c2=V(); Set(nl,"deltas",1f); R(); var a2=V(); Set(nl,"waves",3f); R(); var b2=V();
+        o+=$"0 again same {a1==a2}; 3 again same {b1==b2}; 0 vs 3 differ {a1!=b1}; without deltas the waves change nothing {c1==c2}\n";
+        foreach(var bad in new[]{"NL1;s=5;wv=9","NL1;s=5;wv=x","NL1;s=5;wv=-1","NL1;s=5"}) { Call(nl,"ApplyCode",bad); o+=$"{bad}: {Get(nl,"waves")} unread [{Get(nl,"codeUnread")}]\n"; }
+        return o;
+    }
+
+    static string FDump(NoiseLab nl, string dir, string name)
+    {
+        Call(nl,"EnsureRivers"); var off=(Vector2)Get(nl,"offset"); int x=Mathf.RoundToInt((off.x+.375f)*2048), y=Mathf.RoundToInt((off.y+.375f+8f)*2048); const float st=1f/2048; float fx=x*st, fy=y*st-8f;
+        var d=new float[512*512]; var w=new float[512*512]; Call(nl,"CutFine",x,y,512,512,d,w,null); var h=(float[])Call(nl,"RiverHeights",fx,fy,512,512,st); Call(nl,"ErodeHeights",h,512,fx+.5f*st,fy+.5f*st,st);
+        float t=(float)Get(nl,"threshold"); for(int i=0;i<h.Length;i++) h[i]-=t; W(Path.Combine(dir,name+"_d.bin"),d); W(Path.Combine(dir,name+"_w.bin"),w); W(Path.Combine(dir,name+"_h.bin"),h); return "";
+    }
+
+    static string Keys(NoiseLab nl)
+    {
+        var o=""; Call(nl,"OpenFirstMap"); o+="colour "+Get(nl,"bigColour")+"\n"; Set(nl,"dirty",false);
+        foreach(var k in new[]{KeyCode.LeftArrow,KeyCode.RightArrow,KeyCode.UpArrow,KeyCode.DownArrow,KeyCode.A}) foreach(var sp in new[]{1f,.25f,.0625f}){ var b=(Vector2)Get(nl,"offset"); var r=Call(nl,"MoveByKey",new Event{type=EventType.KeyDown,keyCode=k},sp); o+=$"{k} {sp}: {r} {b} -> {((Vector2)Get(nl,"offset")).ToString("F3")}\n"; }
+        Set(nl,"offset",new Vector2(15.95f,6.95f)); Call(nl,"MoveByKey",new Event{type=EventType.KeyDown,keyCode=KeyCode.RightArrow},1f); Call(nl,"MoveByKey",new Event{type=EventType.KeyDown,keyCode=KeyCode.UpArrow},1f); o+="edge "+Get(nl,"offset")+"\n";
+        // what the near picture spends, part by part
+        Call(nl,"ApplyCode",Get(nl,"TestCode")); Call(nl,"RefreshView"); double Ms(Action a){ var w=System.Diagnostics.Stopwatch.StartNew(); a(); return w.Elapsed.TotalMilliseconds; }
+        var run=(float[])Call(nl,"RiverRunoff"); const float st=1f/2048; int S=384; float x=(-1.207f+.375f+32f), y=.169f+.375f; float[] hh=null;
+        for(int k=0;k<2;k++) o+=$"part ms: ReadFine {Ms(()=>Call(nl,"ReadFine",250,66,run)):0.0}, of it heights {Ms(()=>hh=(float[])Call(nl,"RiverHeights",x,y,S,S,st)):0.0}, erode {Ms(()=>Call(nl,"ErodeHeights",hh,S,x,y,st)):0.0}, floor {Ms(()=>Call(nl,"FineFloor",64000,16832)):0.0}, runoff {Ms(()=>Call(nl,"RiverRunoff")):0.0}, read {Ms(()=>Call(nl,"ReadPlanet",run,S,S,x,y,st,true)):0.0}\n";
+        for(int k=0;k<3;k++){ if(k<2) ((System.Collections.IDictionary)Get(nl,"fineTiles")).Clear(); Set(nl,"bigHeightsKey",null); o+=$"picture {Ms(()=>Call(nl,"MakeBigPicture",.25f)):0} ms; {Call(nl,"FineSummary")}\n"; }
+        Set(nl,"offset",(Vector2)Get(nl,"offset")+new Vector2(.031f,0)); o+=$"moved {Ms(()=>Call(nl,"MakeBigPicture",.25f)):0} ms; {Call(nl,"FineSummary")}\n";
+        return o;
+    }
+}

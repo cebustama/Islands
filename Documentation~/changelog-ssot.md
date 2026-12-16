@@ -9,6 +9,29 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab H4b: the arms of the deltas in the near pictures (sample only)
+Date: 2026-12-16. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §7.
+
+**What.** `NoiseLab.Channels.cs` and `NoiseLab.ChannelsJob.cs`, slider *Channels* (`ch=`, 0 to 1, 0 = the same bits). In the 313 and 78 km pictures the rivers of each
+delta of H4a open into arms and the coast grows a lobe before each one. The view, the far pictures and the planet grid do not see it; *Gullies* reads the
+new coast and takes the arms as rivers. One net per delta, cells of 4.9 km fixed to the world, one Burst job each, kept.
+- Water level by Laplace's equation between rivers and sea (Ke et al. 2019); each cell shares its water among its lower neighbours by slope × depth, and the bed
+  deepens where much passes; 40 rounds, no randomness. The crests of that traffic, from each mouth up, are the arms. One offset per delta keeps its area.
+- *Waves* decide the shape too: full branching while they move under 10 % of the sediment (Broaddus et al. 2022), the least from 50 % (our choice).
+- **Changes D-H4-1** (Claudio, 2026-12-15): direct sharing of the water in place of a minimal DeltaRCM, after the research he asked for
+  (`research/2026-12-15-delta-simulation-state-of-the-art.md`, prototypes beside it).
+
+**Evidence.** Suite 415/415 (2026-12-16, open editor). 207 reference pictures with *Channels* 0 identical; view, ×4, ×16 and ×32 with it at 1 identical. 10 seeds on the PC: C# = Burst, water
+lost ~1e-16, coast moved 18.3 km at most (20 agreed), area 0.27 % at worst (2 % agreed), splits of 55–75° on average (real deltas 70–74°).
+**PASS (Claudio, 2026-12-16), editor (09:36, `wv=3`) and S22 (09:52, `wv=1`):** 0 heights, points and stretches differ; 125 deltas, 493 mouths, 67°, coast 16.3 km; S22: the slowest
+delta 66 ms with Burst and 139 without, all of them 859 ms, all tests 12.5 s.
+**Measured on closing:** mouths on the planet at *Channels* 0.02 / 0.5 / 1: 417 / 444 / 490; at *Waves* 0 / 1 / 3: 559 / 490 / 269. So the slider mostly lengthens the lobes.
+The S22 and the PC both report 323007 points at the *planet seam* (max 3.1E-05) at `x=-10.922`, with any *Channels*, and 0 at other x: probably `x + 32` rounding in
+`float` (not checked further).
+**Known limits:** no sediment is moved; the arms do not meander (H3); some lobe ends in a straight stretch of ~16 km; ~1 s per step of the slider on the PC, most of it
+*Gullies* tiles made again; a delta without a way to the sea keeps the planet's line (1 of 129 in one seed). At 78 km the ground looks flat: HZc proposed (§5c).
+Explained in one page: https://claude.ai/artifact/78SdHHviF3zq2AVWssZwS5 (source `research/2026-12-16_brazos_delta.html`).
+
 ## NoiseLab H4a and H5a: deltas and waves on the planet grid (sample only)
 Date: 2026-12-15. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §7 (H4a) and §7b (H5a).
 

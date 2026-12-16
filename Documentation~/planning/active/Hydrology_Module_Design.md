@@ -48,8 +48,8 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | H2d | Levantamiento con las placas | H2c mejor antes | Planificado |
 | **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | Hecho (2026-12-14): HZa y HZb |
 | H3 | Meandros | HZ | Planificado |
-| **H4** | **Deltas** (§7) | H2c; H4b, también HZ | **En el plan**, ampliado |
-| **H5** | **Arena movida por las olas** (§7b) | H2c, HZ; mejor con H4 | **En el plan**, nuevo |
+| **H4** | **Deltas** (§7) | H2c; H4b, también HZ | Hecho: H4a (2026-12-15) y H4b (2026-12-16) |
+| **H5** | **Arena movida por las olas** (§7b) | H2c, HZ; mejor con H4 | H5a hecho (2026-12-15); **H5b, siguiente** |
 
 El orden respeta el que Claudio aceptó (H3 antes que H4). **Elegido el atajo (D-H-2, 2026-12-13):** el Guadalquivir (§5b) solo pide H2c → HZ → H4 → H5;
 H2d y H3 van después.
@@ -243,6 +243,13 @@ que el cauce se hunde como mucho 0,04 · *Gullies*; y las ventanas de prueba se 
 **Para H4b y H5:** las baldosas, su caché y `CutFine` sirven tal cual; de cada celda hay altura, caudal (m³/s) y dirección.
 Explicado en una página: https://claude.ai/artifact/1Mjw9dXXWgsAMVRQcrhQ44.
 
+**HZc, propuesta (2026-12-16, pregunta de Claudio: ¿por qué el verde se ve plano a 78 km?). Sin decidir ni fecha.** Causas, en el código: (1) la imagen de 78 km
+amplía las celdas de 0,61 km de HZb y su onda más corta es de 2 km, así que no hay nada más pequeño; (2) el relieve fino crece con la pendiente: sin ella queda en 0,004, frente a un
+máximo de 0,11; (3) la tierra del río entierra hasta la mitad, y cerca del agua se apaga; un delta es casi llano también en la realidad. Posibles partes:
+- Baldosas más finas solo para 78 km (celdas de ~0,15 km) con ondas por debajo de 2 km: más barrancos en las laderas. Medir antes el coste.
+- Lo que sí tiene una llanura: diques naturales junto a los brazos, cursos abandonados (H3), humedales, y vegetación en el color.
+- Barato, para probar primero: más fuerza en el sombreado a 78 km.
+
 ## 6. H3 — Meandros (el lab web, portado)
 
 **Objetivo:** donde un río de H1 / H2 llega a una llanura, que serpentee, corte cuellos y deje lagos en herradura y cursos fósiles, como en las láminas de Fisk. Deja el **campo de edad del terreno**.
@@ -299,6 +306,28 @@ Decisiones de Claudio, 2026-12-14: H4a antes que H4b; la costa puede avanzar, co
   `RiverEpsilon`, y *Run all tests* cuenta esas celdas y las de tierra sin salida. Confirmado en el S22: 1 celda subida, 2,6·10⁻⁸ de pérdida.
 - Explicado en una página, con las olas: https://claude.ai/artifact/Kiwi3m2Yc2dEbeusth2RMe (fuente `research/2026-12-15_deltas_oleaje.html`).
 - **Para H4b:** `deltaTop` (superficie), `deltaMouths` y `deltaLoad` (dónde entra cada río y cuánto trae) dicen dónde dibujar los canales.
+
+**H4b, hecha (PASS de Claudio en el editor y el S22 el 2026-12-16):** `NoiseLab.Channels.cs` y `NoiseLab.ChannelsJob.cs`, mando *Channels* (`ch=`,
+0 = los mismos bits). Decisiones de Claudio, 2026-12-15: el reparto directo del agua en lugar de DeltaRCM (cambia D-H4-1), en 313 y 78 km, el oleaje decide también la
+forma, un mando propio y una tolerancia de 2 % de área y 20 km de costa. Investigación: `research/2026-12-15-delta-simulation-state-of-the-art.md`.
+- **Una red por delta**, en celdas de 4,9 km fijas al mundo; los que se tocan son uno. Incluye las celdas por las que sus ríos siguen hasta el mar.
+- **El agua:** su nivel es una lámina entre los ríos y el mar (ecuación de Laplace, Ke et al. 2019). Cada celda reparte la suya entre las vecinas más bajas, según
+  la pendiente y la hondura del canal, y el canal se ahonda donde pasa mucha. Sin azar. 40 pasadas; la llanura se abre desde los ríos hacia fuera.
+- **Los brazos** son las crestas de ese tráfico, de cada boca hacia arriba. Llevan toda el agua de los ríos de más de 100 m³/s que entran.
+- **La costa** avanza ante cada brazo y retrocede entre ellos; un solo número por delta conserva el área.
+- **El oleaje:** muchos brazos mientras las olas mueven menos del 10 % del sedimento (Broaddus et al. 2022) y pocos desde el 50 %, que es elección nuestra.
+- *Gullies* lee la costa nueva y toma los brazos como ríos. La vista, las imágenes lejanas y la rejilla del planeta no lo ven.
+- **Medido en el PC:** 15 configuraciones, 10 semillas (9 con la versión final): C# = Burst; agua perdida, 0; costa, 18,3 km como mucho; ángulo medio de las bifurcaciones, 55–75° (en deltas
+  reales, 70–74°). El delta más lento, ~80–110 ms en Burst; una imagen nueva de 313 km cuesta ~120–140 ms más, y mover la ventana, nada.
+- **Medido el 2026-12-16** (S22, informe de 09:52, y PC): 0 diferencias entre C# y Burst; en el S22, el delta más lento 66 ms y los 125 del planeta 859 ms.
+  *Channels* no es gradual en el número de brazos: 417 bocas en el planeta a 0,02, 444 a 0,5 y 490 a 1 (a 0, el río de la rejilla sin abrir). Lo que crece es el
+  lóbulo: la costa se mueve 2,4 km como mucho a 0,02 y 16,3 desde 0,5. Con *Waves* 0 / 1 / 3: 559 / 490 / 269 bocas.
+- **Coste al mover el mando:** ~1 s por paso en el PC, casi todo por rehacer las baldosas de *Gullies* (12 baldosas, 807 ms). Posible mejora: rehacer solo las que
+  tocan un delta que ha cambiado.
+- **Detalle visto, menor:** algún lóbulo acaba en un tramo recto de unos 16 km (`x=-10.922;y=-6.65`, cerca de x = −10,97). No es el límite entre celdas
+  de cada delta: con permiso en todas, la imagen sale idéntica. Sospecha sin comprobar: las celdas de 4,9 km.
+- Explicado en una página: https://claude.ai/artifact/78SdHHviF3zq2AVWssZwS5 (fuente `research/2026-12-16_brazos_delta.html`).
+- **Límites:** no simula sedimento; los brazos no serpentean (H3); un delta sin salida al mar se queda con la línea del planeta (1 de 129 en una semilla).
 
 **Reglas de DeltaRCM para la versión mínima:** en cada paso, primero el agua y después el sedimento.
 1. Cada paquete de agua elige entre sus 8 vecinos con peso `h^θ · max(0, F·d) / Δ` (h, profundidad; F, dirección del flujo y de
@@ -424,7 +453,8 @@ una con olas muy de lado forma flechas; Burst = C#; y el caso del Guadalquivir c
 | D-H3-1 | ¿Vista de detalle propia o esperar a PL-7? | Vista propia primero: es HZ. |
 | D-H3-2 | ¿Confinamiento del cinturón por pendiente lateral? | Sí, tras leer Paris 2023. |
 | D-H2-4 | ¿Cobertura vegetal en la constante de erosión (`K_ef = K · (1 − c · cobertura)`)? | Sí, como dial apagado por defecto; después de la primera versión de H2. |
-| D-H4-1 | ¿DeltaRCM completo o una versión mínima? | Mínima; reglas leídas el 2026-12-13 (§7). |
+| D-H4-1 ✔ 2026-12-15: ninguno; reparto directo del agua | ¿DeltaRCM completo o una versión mínima? | Cambiada tras la investigación y los prototipos (§7, H4b). |
+| D-HZ-8 | HZc: ¿más detalle a 78 km, y cuándo (antes o después de H5b)? | Probar el sombreado al empezar H5b; el resto, con H3, que da los cursos abandonados. |
 | D-H5-1 | ¿Las olas salen del viento de la v5 o de un mando propio? | Del viento, con un abanico de direcciones. |
 | D-H4-2 | ¿Campo de nutrientes en la costa a partir del sedimento? | Después de H4; solo si Phase N lo usa. |
 
