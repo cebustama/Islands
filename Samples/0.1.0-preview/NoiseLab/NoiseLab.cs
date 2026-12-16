@@ -1278,7 +1278,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + FineCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + FineCheck() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -3236,7 +3236,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             EnsureRivers();
             SnapFine();
         }
-        string heightsKey = $"{HeightKey()}|{F(bigOrigin.x)}|{F(bigOrigin.y)}|{bigScale}{ErosionKey()}" + (fine ? $"|gu{FineKey()}" : "");
+        if (bigScale < 1f && ChannelsOn) EnsureChannelNets(); // H4b: its key needs the rivers
+        string heightsKey = $"{HeightKey()}|{F(bigOrigin.x)}|{F(bigOrigin.y)}|{bigScale}{ErosionKey()}" + (bigScale < 1f ? ChannelKey() : "") + (fine ? $"|gu{FineKey()}" : "");
         if (bigHeights == null || bigHeightsKey != heightsKey)
         {
             var src = new float[FieldCount][];
@@ -3251,6 +3252,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             CombineHeight(bigHeights, src, n, bigOrigin.y + 0.5f * step, step);
             bigRaw = ErosionOn ? (float[])bigHeights.Clone() : null;
             ErodeHeights(bigHeights, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step); // H2a
+            if (bigScale < 1f) AddChannels(bigHeights, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step); // H4b
             if (fine) AddFine(bigHeights, bigRaw, n, bh);
             bigHeightsKey = heightsKey;
         }
@@ -3647,7 +3649,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         // The colour and the scale only redraw the picture; a slider also leaves the view behind.
         if (GUI.changed && !close) bigDirty = true;
         GUI.changed = false;
-        if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); DeltasSlider(); WavesSlider(); if (bigScale < 1f) GulliesSlider(); ErosionSliders(); } // H2a: every picture shows the relief; HZb: the gullies, only the near ones
+        if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); DeltasSlider(); WavesSlider(); if (bigScale < 1f) { ChannelsSlider(); GulliesSlider(); } ErosionSliders(); } // H2a: every picture shows the relief; HZb: the gullies, only the near ones
         if (RiversAvailable && BigLand) FertileSlider(); // H2m: only the biomes read it
         if (BigWater) RiverSliders(); // H1: what the picture shows goes first
         if (BigLand || BigWater) RainSliders(); // PL-16: tune the belts on the whole planet
@@ -3663,7 +3665,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (GUILayout.Button("Random", GUILayout.Width(90f), GUILayout.Height(30f))) seed = UnityEngine.Random.Range(0, 100000); // UI only
         GUILayout.EndHorizontal();
         if (GUI.changed && !close) { dirty = true; bigDirty = true; }
-        GUILayout.Label((bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
+        GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
         GUI.changed = before;
         GUILayout.EndScrollView();
         GUILayout.EndArea();
@@ -4542,6 +4544,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (seaRise > 0f) code += $";sr={F(seaRise)}"; // H2c-b
         if (deltas > 0f) code += $";dl={F(deltas)}"; // H4a
         if (waves > 0f) code += $";wv={F(waves)}"; // H5a
+        if (channels > 0f) code += $";ch={F(channels)}"; // H4b
         if (gullies > 0f) code += $";gu={F(gullies)}"; // HZb
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
@@ -4612,6 +4615,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         deltasHeld = false;
         waves = 0f; // H5a
         wavesHeld = false;
+        channels = 0f; // H4b
+        channelsHeld = false;
         gullies = 0f; // HZb
         gulliesHeld = false;
         plateCount = 12;
@@ -4783,6 +4788,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     break;
                 case "wv": // H5a: wv=<waves>
                     if (TryF(val, out float wv)) waves = Mathf.Clamp(wv, 0f, WavesMost); else unread.Add(key);
+                    break;
+                case "ch": // H4b: ch=<channels>
+                    if (TryF(val, out float ch)) channels = Mathf.Clamp01(ch); else unread.Add(key);
                     break;
                 case "gu": // HZb: gu=<gullies>
                     if (TryF(val, out float gu)) gullies = Mathf.Clamp01(gu); else unread.Add(key);
@@ -5607,12 +5615,14 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         SeaRiseSlider(); // H2c-b
         DeltasSlider(); // H4a
         WavesSlider(); // H5a
+        ChannelsSlider(); // H4b
         GulliesSlider(); // HZb
         GUILayout.Label("How the land wears down is in Climate > Rivers.");
         if (RiseOn) GUILayout.Label(RiseSummary());
         if (DeltasOn) GUILayout.Label(DeltaSummary());
         if (WavesOn) GUILayout.Label(WaveSummary());
         GUILayout.Label(ErosionSummary());
+        if (ChannelsOn) GUILayout.Label(ChannelSummary());
         if (FineOn) GUILayout.Label(FineSummary());
     }
 
@@ -6173,6 +6183,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (RiseOn) sb.AppendLine(RiseSummary()); // H2c-b
         if (DeltasOn) sb.AppendLine(DeltaSummary()); // H4a
         if (WavesOn) sb.AppendLine(WaveSummary()); // H5a
+        if (ChannelsOn) sb.AppendLine(ChannelSummary()); // H4b
         if (FineOn) sb.AppendLine(FineSummary()); // HZb
         if (FertileOn) sb.AppendLine(SoilSummary());
         sb.AppendLine(burstStatus);

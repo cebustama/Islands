@@ -450,6 +450,8 @@ public partial class NoiseLab
         int cy1 = Mathf.Min(RiverH, Mathf.CeilToInt((y0 + spanY + LatitudeSpan) * RiverPerView) + 3);
         int cw = cx1 - cx0, ch = cy1 - cy0;
         if (cw <= 0 || ch <= 0) return cover;
+        bool arms = span < 1f && ChannelsOn; // H4b
+        if (arms) EnsureChannels(x0, y0, span, spanY);
         RiverNodes(cx0, cy0, cw, ch, low);
 
         int Cell(int cx, int cy) => cy * RiverW + ((cx % RiverW) + RiverW) % RiverW;
@@ -462,6 +464,7 @@ public partial class NoiseLab
                     int a = Cell(cx0 + i, cy0 + j);
                     int d = rivers.dir[a];
                     if (d < 0 || rivers.flow[a] < minFlow) continue;
+                    if (arms && UnderChannels(a)) continue;
                     int bi = i + RiverFlowJob.Dx(d), bj = j + RiverFlowJob.Dy(d);
                     if (bi < 0 || bj < 0 || bi >= cw || bj >= ch) continue;
                     int kb = bj * cw + bi;
@@ -477,9 +480,10 @@ public partial class NoiseLab
                     float q = rivers.flow[a] / minFlow;
                     float width = Mathf.Max(1f, 0.25f * Mathf.Sqrt(q) * (span <= 1f ? n / 256f : 1f));
                     if (span < 1f) width = Mathf.Max(width, RiverMetres(rivers.flow[a] * CellFlow) * pixels / (KmPerView * 1000f)); // HZa: its own width, where it can be seen
-                    float alpha = Mathf.Lerp(0.7f, 1f, Mathf.InverseLerp(1f, 6f, q));
+                    float alpha = RiverAlpha(q);
                     var mid = 0.5f * (pa + pb);
                     if (!fed[ka]) Curve(cover, n, rows, pa, 0.5f * (pa + mid), mid, width, alpha);
+                    if (arms && UnderChannels(Cell(cx0 + bi, cy0 + bj))) continue; // from halfway on, the arms of the delta
                     int e = rivers.dir[Cell(cx0 + bi, cy0 + bj)];
                     int ci = e < 0 ? -1 : bi + RiverFlowJob.Dx(e), cj = e < 0 ? -1 : bj + RiverFlowJob.Dy(e);
                     if (ci < 0 || cj < 0 || ci >= cw || cj >= ch) // the sea (or the edge of the patch)
@@ -493,6 +497,12 @@ public partial class NoiseLab
                 }
         return cover;
     }
+
+    static float RiverAlpha(float q) => Mathf.Lerp(0.7f, 1f, Mathf.InverseLerp(1f, 6f, q));
+
+    // Width in a near picture of a river with this much water, as DrawRivers.
+    static float RiverPixels(float water, float from, int n, float span) =>
+        Mathf.Max(1f, 0.25f * Mathf.Sqrt(water / from) * (n / 256f), RiverMetres(water) * n / span / (KmPerView * 1000f));
 
     // Where the river passes inside each cell of the patch, in world units.
     void RiverNodes(int cx0, int cy0, int cw, int ch, bool low)
@@ -594,6 +604,7 @@ public partial class NoiseLab
     {
         EnsureRivers();
         var cover = DrawRivers(null, n, rows, bigOrigin.x, bigOrigin.y, bigScale, BigRiverFrom(), bigScale < WorldScale);
+        if (bigScale < 1f && ChannelsOn) DrawChannels(cover, n, rows, bigOrigin.x, bigOrigin.y, bigScale, BigRiverFrom()); // H4b
         if (bigScale < 1f && FineOn) FineStreams(cover, n, rows); // HZb
         byte[] lakes = null;
         if (bigScale < WorldScale)

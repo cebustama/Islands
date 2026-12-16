@@ -49,7 +49,7 @@ public partial class NoiseLab
     bool FineOn => gullies > 0f && RiversAvailable;
 
     // After EnsureRivers.
-    string FineKey() => $"{riverFlowKey}|{F(threshold)}|{F(gullies)}|{F(erosionRock)}";
+    string FineKey() => $"{riverFlowKey}|{F(threshold)}|{F(gullies)}|{F(erosionRock)}{ChannelKey()}";
 
     // What one tile needs, read on the main thread; the job does the rest.
     class FineInput
@@ -65,6 +65,7 @@ public partial class NoiseLab
         const int cells = FineSide * FineSide;
         var t = new FineInput { heights = RiverHeights(x, y, FineSide, FineSide, step), detail = new float[cells], rock = new float[cells] };
         ErodeHeights(t.heights, FineSide, cx, cy, step);
+        AddChannels(t.heights, FineSide, cx, cy, step); // H4b
         int keepState = burstState;
         SampleInto(t.detail, new NoiseField(NoiseType.SimplexPerlinOnSimplex, FineFrequency, 4, 2, 0.5f), seed + 10 * 7919, FineSide, FineSide, cx, cy, step);
         SampleInto(t.rock, new NoiseField(NoiseType.SimplexPerlinOnSimplex, 1f, 4, 2, 0.5f), seed + 9 * 7919, FineSide, FineSide, cx, cy, step); // the rock of Erode
@@ -73,6 +74,7 @@ public partial class NoiseLab
         t.laid = LaidOn ? ReadPlanet(LaidAt(), FineSide, FineSide, cx, cy, step, useBurst) : new float[cells];
         t.floor = FineFloor(left, low);
         FineRivers(t, left, low);
+        if (ChannelsOn) FineChannels(t, left, low);
         return t;
     }
 
@@ -120,6 +122,7 @@ public partial class NoiseLab
         double H(int i, int j) => System.Math.Max(0.0, rivers.filled[Cell(i, j)]);
         float minFlow = FineRiverFrom / CellFlow;
         var fed = new bool[side * side];
+        bool arms = ChannelsOn; // made already: AddChannels came first
         for (int pass = 0; pass < 2; pass++)
             for (int j = 0; j < side; j++)
                 for (int i = 0; i < side; i++)
@@ -127,6 +130,7 @@ public partial class NoiseLab
                     if (!Inside(i, j)) continue;
                     int a = Cell(i, j), d = rivers.dir[a];
                     if (d < 0 || rivers.flow[a] < minFlow) continue;
+                    if (arms && UnderChannels(a)) continue; // H4b
                     int bi = i + RiverFlowJob.Dx(d), bj = j + RiverFlowJob.Dy(d);
                     if (!Inside(bi, bj)) continue;
                     if (pass == 0) { fed[bj * side + bi] = true; continue; }
@@ -134,6 +138,7 @@ public partial class NoiseLab
                     double ax = X(i, j), ay = Y(i, j), ah = H(i, j), bx = X(bi, bj), by = Y(bi, bj), bh = H(bi, bj);
                     double mx = 0.5 * (ax + bx), my = 0.5 * (ay + by), mh = 0.5 * (ah + bh);
                     if (!fed[j * side + i]) FineCurve(t, q, ax, ay, ah, 0.5 * (ax + mx), 0.5 * (ay + my), 0.5 * (ah + mh), mx, my, mh);
+                    if (arms && UnderChannels(Cell(bi, bj))) continue; // from halfway on, the arms
                     int e = rivers.dir[Cell(bi, bj)], ci = bi, cj = bj;
                     if (e >= 0) { ci += RiverFlowJob.Dx(e); cj += RiverFlowJob.Dy(e); }
                     if (e < 0 || !Inside(ci, cj)) FineCurve(t, q, mx, my, mh, 0.5 * (mx + bx), 0.5 * (my + by), 0.5 * (mh + bh), bx, by, bh);
@@ -355,6 +360,7 @@ public partial class NoiseLab
         float fx = x * step, fy = y * step - LatitudeSpan;
         float[] smooth = RiverHeights(fx, fy, size, size, step);
         ErodeHeights(smooth, size, fx + 0.5f * step, fy + 0.5f * step, step);
+        AddChannels(smooth, size, fx + 0.5f * step, fy + 0.5f * step, step);
         var fine = new float[smooth.Length];
         for (int i = 0; i < fine.Length; i++) fine[i] = smooth[i] >= threshold ? Mathf.Max(threshold, smooth[i] + here[i]) : smooth[i];
         byte[] lakesWere = new byte[fine.Length], lakesAre = new byte[fine.Length];
