@@ -9,6 +9,29 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab H5b, H3 and H5d: sand, meanders and river mouths in the near pictures (sample only)
+Date: 2026-12-16. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §7b (H5b), §6 (H3) and §7c (H5d). Commits `8090d76`, `42ae1c8`, `3f0ecf8`.
+
+**What.** Three sliders that only the pictures closer than the view read, all 0 = the same bits; a third near picture, of 20 km; and numbers that can be typed.
+- *Sand* (`sd=`), `NoiseLab.Sand*.cs`: the sand that the waves take from the deltas (`waveSwept`) is laid along the edge of the sea where a disk of 78 km fits: beaches, bars
+  and lagoons. One solution per river, cells of 1.2 km fixed to the world; sand grows only from land.
+- *Meanders* (`me=`), `NoiseLab.Meanders*.cs`: the model of meanderpy on each stretch of river and each arm of a delta. The value is how much longer the river gets
+  (about 1 + 2 × the value), not a time. Cutoffs leave oxbows. Streams of *Gullies* are always curved.
+- *Mouths* (`mo=`, 0.5 = the Earth), `NoiseLab.Mouths*.cs`: the mouth widens, muddy water goes out round the capes and is carried by the waves, and a bank stays under the
+  water. One pass per mouth (first time the water can reach each cell), on its own grid of 128 × 128.
+- The number beside a slider can be written (`ValueField`, `NoiseLab.Play.cs`). On the phone, with keys of its own over the foot of the panel (`NoiseLab.Keypad.cs`):
+  Android's keyboard covered half of the screen. Rows of buttons that did not fit on the phone now do.
+- Asked by Claudio: a research phase before each new technique is now a rule (`project_instructions.md`).
+
+**Evidence.** Suite 415/415 (2026-12-16 22:30, open editor, all the code). With the sliders at 0, 260 reference pictures identical before and after H5d; before and after H3, 257 of 260, and the
+other three change on purpose (curved streams). Ten seeds on the PC: C# = Burst in the three. Moving the map, or any slider, gives 0 pixels different from a fresh start (H5d).
+**PASS (Claudio, 2026-12-16), editor (22:11) and S22 (17:43 and 22:21):** 0 differ in sand, meanders and mouths; S22: sand 36 ms, a stretch of meanders 45 ms, a mouth 3 ms at most with
+Burst; all tests 25.9 s. The keys of the phone: PASS by Claudio after the report; on the PC, every key checked with synthetic taps at the size of the S22.
+**Measured on the PC, a step of the map without and with *Mouths*:** 79 → 96 ms at 20 km, 108 → 139 at 78 km, 170 → 174 at 313 km.
+**Known limits:** no tides, no dunes, no spits born on a straight coast; the bank is a shape, not counted sand; two rivers do not see each other; a new course does not erase the
+oxbows it crosses; each new river or mouth reads its ground in the main thread. Some numbers of the mouths come from search summaries (marked in the note).
+Explained in two pages: https://claude.ai/artifact/9EknEgsUR3TZKqBEDqbvx4 (source `research/2026-12-16_arena_olas.html`) and https://claude.ai/artifact/8VgFciKSeFws9zwtGMDvf2 (source `research/2026-12-16_meandros_bocas.html`).
+
 ## NoiseLab H4b: the arms of the deltas in the near pictures (sample only)
 Date: 2026-12-16. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §7.
 

@@ -41,7 +41,7 @@ Not found: a law of area against water for the mud of small rivers. Two searches
 - The area made is at most 0.85 to 1.10 times the one asked for: the land takes part of it. At *Mouths* 0.1 / 0.25 / 0.5 / 1 a river of 14,592 m³/s gets 418 / 1,040 / 2,099 / some 4,000 km².
 - A step of the map, medians of eight, without and with: 79 and 96 ms at 20 km, 108 and 139 at 78 km, 170 and 174 at 313 km.
 - With the slider at 0, 260 of 260 reference pictures are the same bits. Moving the map, or any slider, gives 0 pixels different from a fresh start.
-- **Not measured yet:** the S22.
+- S22 (report of 22:21, 2026-12-16): 3 ms with Burst for the slowest of 36 mouths, 4 without, 0 cells differ; one new mouth, 43 ms with its ground.
 
 ## Limits
 

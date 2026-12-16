@@ -1,0 +1,45 @@
+using System; using System.IO; using System.Reflection; using UnityEngine; using UnityEditor;
+public class ClaudeGuiWindow : EditorWindow {
+ const BindingFlags B = BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static;
+ public NoiseLab nl; public string err="";
+ public void OnGUI(){ if(nl==null) return; var s=GUI.skin; GUI.skin=EditorGUIUtility.GetBuiltinSkin(EditorSkin.Game); if(Event.current.type==EventType.Repaint) EditorGUI.DrawRect(new Rect(0,0,position.width,position.height),new Color(.13f,.15f,.18f));
+  try{ typeof(NoiseLab).GetMethod("OnGUI",B).Invoke(nl,null); }catch(TargetInvocationException e){ if(e.InnerException is ExitGUIException) throw e.InnerException; err+=e.InnerException+"\n"; } GUI.skin=s; }
+}
+public static class ClaudeGuiProbe {
+ const BindingFlags B = BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static;
+ static string log="", dir; static ClaudeGuiWindow w;
+ static object G(string f)=>typeof(NoiseLab).GetField(f,B).GetValue(w.nl);
+ static void S(string f,object v)=>typeof(NoiseLab).GetField(f,B).SetValue(w.nl,v);
+ static object Call(string m,params object[] a){ foreach(var x in typeof(NoiseLab).GetMethods(B)) if(x.Name==m&&x.GetParameters().Length==a.Length) return x.Invoke(w.nl,a); throw new Exception(m); }
+ static void Ev(EventType t,Vector2 p){ w.SendEvent(new Event{type=t,mousePosition=p,button=0,clickCount=1}); }
+ static void Paint(){ for(int i=0;i<3;i++) w.SendEvent(new Event{type=EventType.Repaint}); }
+ static void Tap(Vector2 p){ Ev(EventType.MouseDown,p); Ev(EventType.MouseUp,p); Paint(); }
+ static void Back(){ w.SendEvent(new Event{type=EventType.KeyDown,keyCode=KeyCode.Escape}); Paint(); }
+ static Vector2 KeyAt(string k){ var keys=(string[])G("PadKeys"); return ((Rect)Call("PadKeyRect",Call("PadRect"),Array.IndexOf(keys,k))).center; }
+ static void Keys(string s){ foreach(var k in s.Split(' ')) Tap(KeyAt(k)); }
+ static void Say(string n,string want){ log+=$"{n}: mouths {G("mouths")} sand {G("sand")} typing {(G("typing")==null?"no":"yes")} typed '{G("typed")}' offset {((Vector2)G("offset")).ToString("F3")} big {(G("bigPicture") as Texture2D!=null)} scroll {G("bigPanelScroll")}  [want {want}]\n"; }
+ static void Grab(string f){ Paint(); var parent=typeof(EditorWindow).GetField("m_Parent",B).GetValue(w); int W=(int)w.position.width,H=(int)w.position.height; var rt=new RenderTexture(W,H,0,RenderTextureFormat.ARGB32); MethodInfo gp=null; for(var t0=parent.GetType();t0!=null&&gp==null;t0=t0.BaseType) gp=t0.GetMethod("GrabPixels",B); gp.Invoke(parent,new object[]{rt,new Rect(0,0,W,H)}); RenderTexture.active=rt; var t=new Texture2D(W,H,TextureFormat.RGBA32,false); t.ReadPixels(new Rect(0,0,W,H),0,0); var q=t.GetPixels(); var o=new Color[q.Length]; for(int j=0;j<H;j++) Array.Copy(q,j*W,o,(H-1-j)*W,W); t.SetPixels(o); t.Apply(); RenderTexture.active=null; File.WriteAllBytes(Path.Combine(dir,f+".png"),t.EncodeToPNG()); }
+ static bool Open(string label,float x){ var pan=(Rect)G("padPanel"); for(float y=pan.y+12;y<pan.yMax-4;y+=8){ Tap(new Vector2(x,y)); if(G("typing")!=null){ if((string)G("padLabel")==label) return true; Back(); } } log+="  not found: "+label+"\n"; return false; }
+ public static void Run(){ dir=Environment.GetEnvironmentVariable("NLP_DIR");
+  try{ w=ScriptableObject.CreateInstance<ClaudeGuiWindow>(); w.ShowPopup(); w.minSize=new Vector2(50,50); w.position=new Rect(20,20,373,800); w.nl=new GameObject("p").AddComponent<NoiseLab>(); Call("ApplyCode",File.ReadAllText(Path.Combine(dir,"code.txt"))); Call("RefreshView"); typeof(NoiseLab).GetField("padAlways",B).SetValue(null,true);
+   var f=typeof(NoiseLab).GetField("bigColour",B); f.SetValue(w.nl,Enum.Parse(f.FieldType,"Rivers")); w.Focus(); Paint(); log+=$"window {w.position} screen {Screen.width}x{Screen.height}\n";
+   var pg=typeof(NoiseLab).GetField("page",B); pg.SetValue(w.nl,Enum.Parse(pg.FieldType,"Map"));
+   foreach(var fi in typeof(NoiseLab).GetFields(B)) if(fi.Name.ToLower().StartsWith("maptab")&&!fi.IsStatic) { fi.SetValue(w.nl, fi.FieldType==typeof(int)?(object)2:Enum.ToObject(fi.FieldType,2)); log+="tab "+fi.Name+"\n"; }
+   Grab("view");
+   Call("MakeBigPicture",0.0625f); S("bigPanelScroll",Vector2.zero); Grab("big"); S("bigPanelScroll",new Vector2(0,150)); Paint();
+   var pan=(Rect)G("padPanel"); float x=pan.xMax-45; log+=$"panel {pan} pad {Call("PadRect")}\n";
+   bool ok=Open("Mouths",x); Say("open "+ok,"mouths 0.5 typing yes '0.50'"); Grab("pad1");
+   Keys("0 . 2 5"); Say("0.25","0.5 yes '0.25'"); Grab("pad2"); Keys("OK"); Say("OK","0.25 no");
+   Open("Mouths",x); Keys("7 Cancel"); Say("cancel","0.25 no");
+   Open("Mouths",x); Keys("9 OK"); Say("9","1 no");
+   Open("Mouths",x); Keys("Del OK"); Say("empty","1 no");
+   Open("Mouths",x); Keys("− 0 . 6 OK"); Say("no minus here: 0.6","0.6 no");
+   Open("Mouths",x); Keys(". 4 . 4 Del OK"); Say(".4","0.4 no");
+   Open("Mouths",x); Keys("0 . 7"); Tap(new Vector2(pan.center.x,pan.y+2)); Say("0.7 and tap outside","0.7 no");
+   Open("Mouths",x); Keys("0 . 3"); var p=KeyAt("5"); Ev(EventType.MouseDown,p); for(int i=1;i<9;i++) Ev(EventType.MouseDrag,p-new Vector2(0,20*i)); Ev(EventType.MouseUp,p-new Vector2(0,250)); Paint(); Say("drag from a key up to the picture","0.7 yes '0.35', same offset and scroll");
+   Back(); Say("back","0.7 no, big True");
+   S("bigPicture",null); pg.SetValue(w.nl,Enum.Parse(pg.FieldType,"Climate")); Paint(); pan=(Rect)G("padPanel"); bool any=false;
+   for(int tab=0;tab<6&&!any;tab++){ S("climateTab",tab); Paint(); for(float y=pan.y+90;y<pan.yMax-6&&!any;y+=8){ Tap(new Vector2(pan.xMax-35,y)); any=G("typing")!=null; } }
+   log+=$"page: {any} label {G("padLabel")} {G("padMin")} {G("padMax")}\n"; Grab("page");
+   w.position=new Rect(20,20,1500,800); Call("MakeBigPicture",0.0625f); S("bigPanelScroll",new Vector2(0,9999)); Grab("land"); w.position=new Rect(20,20,373,800); S("bigPanelScroll",new Vector2(0,520)); Grab("seed");
+   log+="errors: "+w.err+"\n"; w.Close(); }catch(Exception e){ log+=e+"\n"; } File.WriteAllText(Path.Combine(dir,"out.txt"),log); EditorApplication.Exit(0); } }

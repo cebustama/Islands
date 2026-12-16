@@ -30,6 +30,16 @@ When a skill's method and this project's governed docs disagree: governed SSoTs 
 - Do not redesign accepted contracts without clear evidence. Respect implemented map-slice contracts unless asked to revisit.
 - Keep current implementation, future planning, and historical/reference material clearly separated.
 
+## Research before a new technique
+Asked by Claudio (2026-12-16) as a fixed step: before programming any new technique or effect, a short research phase, in this order.
+1. **What already exists:** papers, published code and games that do it. Look first for a closed formula or a solution in one pass; a simulation step by step is the last choice.
+2. **Real numbers** (sizes, exponents, distances) to set the defaults, so that a slider at its middle value is the Earth. Say which were read in the source, which come from a search summary and which are ours.
+3. **Cost, as part of the choice:** which work is parallel and how it is split (one Burst job per independent solution, rows for the pictures), what is kept and by which key, what is copied, what stays in the main thread, and the milliseconds expected on the PC and the S22.
+4. **Two or three ways compared** in a small table, with the reason for the one chosen; a prototype when the look decides.
+5. **The note** in `research/<date>-<topic>.md`, with sources, limits and, at the end, what was measured. The design document links to it.
+
+Keep it short: it ends when the choice is clear. It is not a reason to delay a small change to something that exists.
+
 ## Evidence discipline
 - Only report work as done when you can point to evidence from this session (tool output, test result, file content, user confirmation). Anything else is reported explicitly as unverified or proposed.
 - If a check or test fails, say so with the output; do not soften or omit it.

@@ -47,9 +47,10 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | H2c-b | Nivel del mar: la costa se mueve | H2b | Hecho (2026-12-14); solo sube |
 | H2d | Levantamiento con las placas | H2c mejor antes | Planificado |
 | **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | Hecho (2026-12-14): HZa y HZb |
-| H3 | Meandros | HZ | Planificado |
+| H3 | Meandros (§6) | HZ | Hecho en NoiseLab (2026-12-16) |
 | **H4** | **Deltas** (§7) | H2c; H4b, también HZ | Hecho: H4a (2026-12-15) y H4b (2026-12-16) |
-| **H5** | **Arena movida por las olas** (§7b) | H2c, HZ; mejor con H4 | H5a hecho (2026-12-15); **H5b, siguiente** |
+| **H5d** | **Bocas de los ríos** (§7c) | H4b, H5a, HZ | Hecho (2026-12-16) |
+| **H5** | **Arena movida por las olas** (§7b) | H2c, HZ; mejor con H4 | Hecho: H5a (2026-12-15) y H5b (2026-12-16). H5c, opcional |
 
 El orden respeta el que Claudio aceptó (H3 antes que H4). **Elegido el atajo (D-H-2, 2026-12-13):** el Guadalquivir (§5b) solo pide H2c → HZ → H4 → H5;
 H2d y H3 van después.
@@ -256,6 +257,20 @@ máximo de 0,11; (3) la tierra del río entierra hasta la mitad, y cerca del agu
 
 **Lo que ya existe:** `meander.js` (web), que sigue a meanderpy paso a paso: curvatura con diferencias centrales, tasa nominal `R0 = kl·W·curv`, convolución aguas arriba `R1 = ω·R0 + γ·ΣR0·G/ΣG` con `G = exp(−α·s)`, `α = 2Cf/D`, ω = −1, γ = 2,5, corte a 1e-4 y precálculo de `decay`; `R1 · sinuosidad^(−2/3)`; desplazamiento por la normal con tope 0,5Δs; corte del cuello con `crdist` y banda diagonal; remuestreo Catmull-Rom a Δs. Búsqueda de cortes por **hash espacial** (misma respuesta que la fuerza bruta). Semilla con `SmallXXHash`. Huella FNV-1a con redondeo al mm. Medido: 12 curvas y 3.000 pasos → 521 → 1.086 puntos, **0,31 ms por paso** en Node, 29 cortes, sinuosidad 1,00 → 2,09.
 
+**Hecha (2026-12-16; PASS de Claudio en el editor y el S22 el mismo día):** `NoiseLab.Meanders.cs` y `NoiseLab.MeandersJob.cs`, mando *Meanders* (`me=`, 0 = los mismos bits; cuánto
+han serpenteado: 0,5 es el mismo río que 1, más joven). Pedida por Claudio para tenerla antes de seguir con el zoom. Solo en 313, 78 y 20 km. Lo que cambia frente al plan de abajo:
+- **Tramos:** de nacimiento o confluencia a la siguiente, al mar, a un lago o a un delta, con un máximo de 160 km; extremos fijos y semilla propia. Los brazos de H4b también, de bifurcación a bifurcación.
+- **Sin `exp` ni `pow`:** los puntos van a distancia fija, así que lo que llega de aguas arriba es una suma que se arrastra con un factor fijo. Mismos bits en C# y Burst, y un coste
+  que no depende del alcance. Por eso **no** hay paridad con las huellas del lab web: es el mismo modelo con otros números.
+- **Dónde:** libre con pendiente menor de 0,0008 por 1,2 km y quieto desde 0,003; quieto en la orilla y en los lagos (valores elegidos). Cinturón de 8 anchos a cada lado, y nada a partir de 16.
+- **Ancho:** 5·√Q; los de menos de 150 m usan las curvas de uno de 150, o no se verían.
+- **Salidas:** cauce, lagos en herradura (agua durante 110 pasos, después humedal) y cauces viejos, pintados desde 78 km. *Gullies* toma el cauce nuevo como río. `TerrainAge` y `Wetland` siguen sin hacer.
+- **Límites:** dos ríos vecinos no se ven entre sí; un cauce nuevo no borra las herraduras que pisa; los cauces viejos son solo color, no relieve.
+- **Después de la primera prueba de Claudio:** los arroyos de *Gullies* son siempre curvos, también con *Meanders* a 0 (antes pasaban de zigzag a curvas en 0,01, y el mando parecía saltar).
+  Ríos y cauces viejos se pintan tramo a tramo, por distancia, y no con una brocha cada 0,4 píxeles: un paso a 20 km baja de ~1.150 a ~240 ms en el PC.
+- **Segunda prueba:** los brazos de los deltas no se rehacían al mover *Meanders* (se quedaban con el primer valor; visto por Claudio). Corregido, y *Run all tests* lo vigila. El valor ya no es el
+  tiempo sino **cuánto más largo es el río**: ~1 + 2 × *Meanders* veces, de media. Con el tiempo como valor no pasaba casi nada hasta 0,25 ni desde 0,7. Los códigos de antes dan otro río con el mismo número.
+
 **Port a C#:**
 - Funciones estáticas puras sobre arrays planos, como `HeightFieldHydrologyOps2D`. Gestionado primero; Burst solo si hace falta.
 - **`double`, no `float`:** el JS usa `double`, y el modelo es **caótico**: el orden de las operaciones en coma flotante cambia el resultado (pasó con la semilla 2 al optimizar la convolución). Para la paridad, el mismo orden de operaciones y `double`.
@@ -386,6 +401,14 @@ de direcciones: un abanico alrededor, con un mando.
   - Con 16 direcciones se ven rayos suaves detrás de las islas.
   - **Para H5b:** `waveSwept` (lo que se llevan, hoy perdido) es la arena de las playas; `carried`, lo que cabe por cada costa.
 - **H5b, arena en el zoom:** el modelo de abajo, sobre las baldosas de HZb. Playas, flechas y lagunas.
+  **Hecha (2026-12-16; PASS de Claudio en el editor y el S22 el mismo día):** `NoiseLab.Sand.cs` y `NoiseLab.SandJob.cs`, mando *Sand* (`sd=`, 0 = los mismos bits).
+  - **Cambia el algoritmo de abajo** (decisión de Claudio): la playa se tiende por el borde del mar donde cabe un disco de 78 km, y cada río la rellena desde su boca, con más esfuerzo contra las
+    olas. Lo que sobra rellena las esquinas de las bahías. Comparación con CEM: `research/2026-12-16-sand-along-the-coast.md`.
+  - Una solución por río, celdas de 1,2 km fijas al mundo; cada tramo de costa es de un solo río. Las bocas quedan abiertas. Va después de *Gullies*, así que moverlo no rehace baldosas.
+  - **No hay** flechas que nazcan solas en una costa recta, ni *Wave spread*. La arena no pasa de 39 km de la costa vieja.
+  - **La arena crece desde tierra** (tras la primera prueba de Claudio): una celda solo se llena si toca tierra o está a 2 celdas o menos de otra arena, así que cruza la salida de un río pero no nace
+    en mar abierto. Antes había bancos sueltos en 120 de 275 ríos con *Sand* 0,12 y en 43 con 0,6; ahora en 0. *Run all tests* lo cuenta.
+  - Vista nueva de 20 km, la primera hacia una vista jugable (Claudio): en ×4, tres pasos más dan 1,2 m por celda.
 - **H5c, olas que se ven (opcional):** animación sobre el campo de H5a; no cambia el mundo.
 
 **Mandos:** *Waves* (fuerza; 0 = la costa de hoy, los mismos bits) y *Wave spread* (abanico de direcciones).
@@ -396,6 +419,26 @@ de direcciones: un abanico alrededor, con un mando.
 una con olas muy de lado forma flechas; Burst = C#; y el caso del Guadalquivir cierra su laguna.
 
 **Fuera:** mareas (los llanos de marea del Guadalquivir las piden: apuntado, sin paso) y dunas que mueve el viento.
+
+## 7c. H5d — Las bocas de los ríos (2026-12-16)
+
+**Objetivo (pregunta de Claudio):** que el río no acabe en seco en la costa. Tres efectos: la boca se ensancha, el agua turbia sale al mar y se tuerce con las olas, y delante crece un banco de arena.
+
+**Hecha (2026-12-16; PASS de Claudio en el editor y el S22 el mismo día):** `NoiseLab.Mouths.cs` y `NoiseLab.MouthsJob.cs`, mando *Mouths* (`mo=`, 0 = los mismos bits). Solo en 313, 78 y 20 km. Fuentes y
+alternativas: `research/2026-12-16-river-mouths.md`.
+- **Qué significa el valor:** 0,5 es la Tierra. La superficie del agua turbia crece en proporción (1 = el doble) y la boca mide `1 + 2 × Mouths` veces el ancho del río, menos donde ganan las olas.
+- **Agua turbia:** `km² = 4,3 × caudal^0,65` (exponente de Warrick y Fong, 2004; el número, por el Misisipi). Se calcula en cuánto tiempo puede llegar el agua a cada punto, rodeando cabos y pasando por los
+  huecos de las barras, mientras el mar de H5a la arrastra. Cuanto más tarda, menos barro le queda.
+- **Banco:** media luna a 5,2 anchos de la boca, donde el chorro frena; hasta un 35 % más cerca con olas, y ladeada por ellas. Sube el fondo pero nunca sale del agua. Está en las alturas, no solo en el color.
+- **Ensanchamiento:** es dibujo, como el ancho de los ríos. Cae en siete anchos hacia dentro.
+- **Dónde está la boca:** el último punto del cauce con tierra, ya con *Channels*, *Meanders* y *Sand*; si hay playa delante, al otro lado de ella.
+- **Una solución por boca**, en su propia rejilla de 128 × 128 atada a la boca: cuesta lo mismo un río grande que uno pequeño, y todas van a la vez. Con *Meanders* o *Channels* a 0 también funciona.
+- **No hay** mareas, así que tampoco grandes estuarios; ni crecidas. El banco es una forma, no arena contada. Las corrientes del océano no empujan el barro: solo las olas y su viento.
+
+**Medido en el S22 (informe de 22:21):** 36 bocas con 0 celdas distintas entre C# y Burst; la más lenta, 3 ms con Burst; una boca nueva, 43 ms con su terreno. En una página: https://claude.ai/artifact/8VgFciKSeFws9zwtGMDvf2
+
+**Por qué así y no de otra forma:** la fórmula publicada más barata atraviesa la tierra y las barras, y simular el agua paso a paso cuesta cientos de vueltas para llegar al mismo dibujo. Si la rejilla no
+estuviera atada a la boca, el barro cambiaría al mover el mapa.
 
 ## 8. Cómo se conecta con lo demás
 
