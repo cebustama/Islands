@@ -38,6 +38,7 @@ public partial class NoiseLab
         public float[] delta;  // height over the smooth relief
         public float[] water;  // m³/s through each cell; 0 in the sea and in the lakes
         public byte[] dir;     // where it goes, as RiverFlowJob; 255 = nowhere
+        public float[] drain;  // PL-14 cells: the height of the water it drains to (its own, where it is water or a stream)
         public int used;
     }
 
@@ -168,11 +169,11 @@ public partial class NoiseLab
     FineErosionJob FineJob(FineInput t) => new FineErosionJob
     {
         heights = In(t.heights), detail = In(t.detail), rock = In(t.rock), runoff = In(t.runoff), laid = In(t.laid), floor = In(t.floor), bed = In(t.bed), inflow = In(t.inflow),
-        delta = Out<float>(FineCore * FineCore), water = Out<float>(FineCore * FineCore), dir = Out<byte>(FineCore * FineCore), probe = new NativeArray<int>(1, Allocator.TempJob),
+        delta = Out<float>(FineCore * FineCore), water = Out<float>(FineCore * FineCore), dir = Out<byte>(FineCore * FineCore), drain = Out<float>(FineCore * FineCore), probe = new NativeArray<int>(1, Allocator.TempJob),
         side = FineSide, margin = FineMargin, core = FineCore, sea = threshold, strength = gullies, contrast = erosionRock, cellFlow = CellFlow / (FineCell * FineCell)
     };
 
-    static FineTile TakeFine(FineErosionJob job) => new FineTile { delta = job.delta.ToArray(), water = job.water.ToArray(), dir = job.dir.ToArray() };
+    static FineTile TakeFine(FineErosionJob job) => new FineTile { delta = job.delta.ToArray(), water = job.water.ToArray(), dir = job.dir.ToArray(), drain = job.drain.ToArray() };
 
     static int FloorDiv(int a, int b) => a >= 0 ? a / b : -((b - 1 - a) / b);
     static int FineId(int tx, int ty) => ty * FineAcross + (tx % FineAcross + FineAcross) % FineAcross;
@@ -259,6 +260,25 @@ public partial class NoiseLab
         }
     }
 
+    // PL-14 cells: the level of the water each fine cell drains to, over a rectangle of them. Where there is no tile, far below.
+    float[] CutDrain(int x, int y, int w, int h)
+    {
+        EnsureFine(x, y, w, h);
+        var patch = new float[w * h];
+        for (int j = 0; j < h; j++)
+        {
+            int ty = FloorDiv(y + j, FineCore), row = (y + j - ty * FineCore) * FineCore;
+            for (int i = 0, run; i < w; i += run)
+            {
+                int tx = FloorDiv(x + i, FineCore), col = x + i - tx * FineCore;
+                run = Mathf.Min(FineCore - col, w - i);
+                if (fineTiles.TryGetValue(FineId(tx, ty), out var tile)) System.Array.Copy(tile.drain, row + col, patch, j * w + i, run);
+                else for (int k = 0; k < run; k++) patch[j * w + i + k] = -1e9f;
+            }
+        }
+        return patch;
+    }
+
     static int FineX(float x) => Mathf.RoundToInt(x * FinePerView);
     static int FineY(float y) => Mathf.RoundToInt((y + LatitudeSpan) * FinePerView);
 
@@ -292,11 +312,12 @@ public partial class NoiseLab
     // The streams the planet grid does not know, over the cover of the rivers: from a hundredth of the water of the smallest river drawn.
     void FineStreams(float[] cover, int n, int rows)
     {
-        int cells = Mathf.RoundToInt(bigScale * FinePerView), spare = CloseOn ? 1 : 0, w = cells + 2 * FineEdge + spare, h = cells * rows / n + 2 * FineEdge + spare; // HZc: a close picture begins inside a cell
+        float across = bigScale * FinePerView; // PL-14 cells: not always a whole number of cells (the margin around a picture)
+        int cells = Mathf.CeilToInt(across - 1e-4f), spare = CloseOn ? 1 : 0, w = cells + 2 * FineEdge + spare, h = Mathf.CeilToInt(across * rows / n - 1e-4f) + 2 * FineEdge + spare; // HZc: a close picture begins inside a cell
         var water = new float[w * h];
         var dir = new byte[w * h];
         CutFine(FineLeft() - FineEdge, FineLow() - FineEdge, w, h, null, water, dir);
-        float from = 0.01f * BigRiverFrom(), pixels = (float)n / cells;
+        float from = 0.01f * BigRiverFrom(), pixels = n / across;
         var fedStream = new bool[w * h];
         for (int k = 0; k < dir.Length; k++)
         {

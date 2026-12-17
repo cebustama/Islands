@@ -537,23 +537,50 @@ public partial class NoiseLab
     }
 
     // A quadratic curve a → c bent by b, stamped with a soft round brush.
+    // Each stamp visits only what it can change (2026-12-17): on each row, the pixels inside the brush, and not those the stamp
+    // before left full, which are all within the brush less the step and half a pixel. The same bits as visiting the whole square.
     static void Curve(float[] cover, int n, int rows, Vector2 a, Vector2 b, Vector2 c, float width, float alpha)
     {
         int steps = Mathf.Max(1, Mathf.CeilToInt(2f * ((b - a).magnitude + (c - b).magnitude)));
-        float radius = 0.5f * width;
+        float radius = 0.5f * width, reach = radius + 0.5f;
+        Vector2 before = default;
         for (int s = 0; s <= steps; s++)
         {
             float t = (float)s / steps, r = 1f - t;
             Vector2 p = r * r * a + 2f * r * t * b + t * t * c;
             int px0 = Mathf.Max(0, Mathf.FloorToInt(p.x - radius - 1f)), px1 = Mathf.Min(n - 1, Mathf.CeilToInt(p.x + radius));
             int py0 = Mathf.Max(0, Mathf.FloorToInt(p.y - radius - 1f)), py1 = Mathf.Min(rows - 1, Mathf.CeilToInt(p.y + radius));
+            float inner = s > 0 ? radius - 0.51f - (p - before).magnitude : 0f;
+            before = p;
             for (int y = py0; y <= py1; y++)
-                for (int x = px0; x <= px1; x++)
+            {
+                float dy = y + 0.5f - p.y, away = dy < 0f ? -dy : dy;
+                if (away >= reach + 0.01f) continue;
+                float half = Mathf.Sqrt(Mathf.Max(0f, reach * reach - dy * dy)) + 1f;
+                int first = Mathf.Max(px0, Mathf.FloorToInt(p.x - half - 0.5f)), last = Mathf.Min(px1, Mathf.CeilToInt(p.x + half - 0.5f));
+                int skipFrom = last + 1, skipTo = last;
+                if (inner > 0f)
                 {
-                    float dx = x + 0.5f - p.x, dy = y + 0.5f - p.y;
+                    float chord2 = inner * inner - dy * dy;
+                    if (chord2 > 0f)
+                    {
+                        float chord = Mathf.Sqrt(chord2);
+                        int s0 = Mathf.CeilToInt(p.x - chord - 0.49f), s1 = Mathf.FloorToInt(p.x + chord - 0.51f);
+                        if (s1 >= s0) { skipFrom = s0; skipTo = s1; }
+                    }
+                }
+                for (int x = first; x <= last; x++)
+                {
+                    if (x == skipFrom || (x == first && x > skipFrom && x <= skipTo))
+                    {
+                        x = skipTo;
+                        continue;
+                    }
+                    float dx = x + 0.5f - p.x;
                     float k = alpha * Mathf.Clamp01(radius + 0.5f - Mathf.Sqrt(dx * dx + dy * dy));
                     if (k > cover[y * n + x]) cover[y * n + x] = k;
                 }
+            }
         }
     }
 

@@ -110,7 +110,7 @@ struct GroundDetailJob : IJobFor
     static double Ease(double t) => t * t * t * (t * (6.0 * t - 15.0) + 10.0);
 
     // Between −1 and 1. Dividing by a power of two loses nothing.
-    static double Wave(double px, double py, int shift, uint seed)
+    public static double Wave(double px, double py, int shift, uint seed)
     {
         double size = 1 << shift, gx = px / size, gy = py / size, fx = math.floor(gx), fy = math.floor(gy), tx = gx - fx, ty = gy - fy;
         int round = (1 << (Around - shift)) - 1, x0 = (int)fx & round, x1 = (x0 + 1) & round, y0 = (int)fy;

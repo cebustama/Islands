@@ -410,25 +410,74 @@ public partial class NoiseLab
 
     // A round brush along a line of points, with what it leaves kept where it is more. Each stretch between two points at once, from the
     // distance to it: stamping the brush every 0.4 pixels painted the wide bands of 20 km some twenty times over.
-    static void Trace(float[] cover, int n, int rows, float[] x, float[] y, int from, int to, Vector2 origin, float scale, System.Func<int, Vector2> brush)
+    //
+    // Only the pixels that can change are visited (2026-12-17; a wide band took 70 to 145 ms of a picture). On each row, those the
+    // brush reaches; and not those the stretch before left at full strength, which are all within its reach less one pixel of the
+    // point where it ended and this one begins. What is left is a crescent: the work goes with the width of the brush and not with
+    // its square. The same bits as visiting them all.
+    // widest: no brush of this line is wider, in pixels. A course is thousands of points and most are off the picture: with it they
+    // are passed over before anything is asked of them (129,000 points of old courses took 60 ms of a picture that showed a few hundred).
+    // backwards: from the last stretch to the first. What is kept is the most, so the order changes nothing; where the brush grows
+    // stronger along the line, going back lets each stretch find the pixels around its end done.
+    static void Trace(float[] cover, int n, int rows, float[] x, float[] y, int from, int to, Vector2 origin, float scale, System.Func<int, Vector2> brush, float widest = float.PositiveInfinity, bool backwards = false)
     {
-        Vector2 before = default;
-        for (int i = from; i < to; i++)
+        float doneReach = 0f, doneStrength = -1f; // of the stretch drawn before this one
+        float far = 0.5f * widest + 2f, ox = origin.x, oy = origin.y;
+        for (int step = 0; step < to - from; step++)
         {
-            var p = new Vector2(origin.x + scale * x[i], origin.y + scale * y[i]);
-            if (i == from) before = p;
-            float ax = before.x, ay = before.y, ex = p.x - ax, ey = p.y - ay;
-            before = p;
+            int i = backwards ? to - 1 - step : from + step, j = i > from ? i - 1 : i;
             if (i == from && to - from > 1) continue;
+            float pX = ox + scale * x[i], pY = oy + scale * y[i], ax = ox + scale * x[j], ay = oy + scale * y[j], ex = pX - ax, ey = pY - ay;
+            if ((ax < -far && pX < -far) || (ax > n + far && pX > n + far) || (ay < -far && pY < -far) || (ay > rows + far && pY > rows + far)) { doneStrength = -1f; continue; }
+            float sharedX = backwards ? pX : ax, sharedY = backwards ? pY : ay; // the point this stretch has in common with the one before
+            var p = new Vector2(pX, pY);
             Vector2 b = brush(i); // width in pixels, strength
             float radius = 0.5f * b.x, long2 = ex * ex + ey * ey, per = long2 > 0f ? 1f / long2 : 0f, reach = radius + 0.5f;
-            int px0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(ax, p.x) - radius - 1f)), px1 = Mathf.Min(n - 1, Mathf.CeilToInt(Mathf.Max(ax, p.x) + radius));
-            int py0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(ay, p.y) - radius - 1f)), py1 = Mathf.Min(rows - 1, Mathf.CeilToInt(Mathf.Max(ay, p.y) + radius));
+            float lowX = Mathf.Min(ax, p.x), highX = Mathf.Max(ax, p.x), lowY = Mathf.Min(ay, p.y), highY = Mathf.Max(ay, p.y);
+            int px0 = Mathf.Max(0, Mathf.FloorToInt(lowX - radius - 1f)), px1 = Mathf.Min(n - 1, Mathf.CeilToInt(highX + radius));
+            int py0 = Mathf.Max(0, Mathf.FloorToInt(lowY - radius - 1f)), py1 = Mathf.Min(rows - 1, Mathf.CeilToInt(highY + radius));
+            float inner = doneStrength >= b.y ? doneReach - 1.01f : 0f; // around the shared point, already at this strength or more
+            doneReach = reach;
+            doneStrength = b.y;
+            if (px0 > px1 || py0 > py1) { doneStrength = -1f; continue; } // off the picture: nothing left around its end
             for (int yy = py0; yy <= py1; yy++)
-                for (int xx = px0, at = yy * n + px0; xx <= px1; xx++, at++)
+            {
+                // The part of the stretch this row can be near: where it is no more than the reach above or below.
+                float cy = yy + 0.5f, fromX = lowX, toX = highX, most = reach + 0.01f;
+                if (cy < lowY - most || cy > highY + most) continue;
+                if (ey > 1e-6f || ey < -1e-6f)
                 {
+                    float t0 = (cy - most - ay) / ey, t1 = (cy + most - ay) / ey;
+                    if (t0 > t1) { float swap = t0; t0 = t1; t1 = swap; }
+                    t0 = t0 < 0f ? 0f : t0;
+                    t1 = t1 > 1f ? 1f : t1;
+                    if (t0 > t1) continue;
+                    float x0 = ax + t0 * ex, x1 = ax + t1 * ex;
+                    fromX = (x0 < x1 ? x0 : x1) - 1f;
+                    toX = (x0 < x1 ? x1 : x0) + 1f;
+                }
+                int first = Mathf.Max(px0, Mathf.FloorToInt(fromX - reach - 1.5f)), last = Mathf.Min(px1, Mathf.CeilToInt(toX + reach + 0.5f));
+                int skipFrom = last + 1, skipTo = last;
+                if (inner > 0f)
+                {
+                    float away = cy - sharedY, chord2 = inner * inner - away * away;
+                    if (chord2 > 0f)
+                    {
+                        float chord = (float)System.Math.Sqrt(chord2);
+                        int s0 = Mathf.CeilToInt(sharedX - chord - 0.49f), s1 = Mathf.FloorToInt(sharedX + chord - 0.51f);
+                        if (s1 >= s0) { skipFrom = s0; skipTo = s1; }
+                    }
+                }
+                for (int xx = first, at = yy * n + first; xx <= last; xx++, at++)
+                {
+                    if (xx == skipFrom || (xx == first && xx > skipFrom && xx <= skipTo))
+                    {
+                        at += skipTo - xx;
+                        xx = skipTo;
+                        continue;
+                    }
                     if (cover[at] >= b.y) continue; // it cannot leave more
-                    float dx = xx + 0.5f - ax, dy = yy + 0.5f - ay, t = (dx * ex + dy * ey) * per;
+                    float dx = xx + 0.5f - ax, dy = cy - ay, t = (dx * ex + dy * ey) * per;
                     t = t < 0f ? 0f : t > 1f ? 1f : t;
                     dx -= t * ex;
                     dy -= t * ey;
@@ -438,6 +487,7 @@ public partial class NoiseLab
                     k = k < 1f ? b.y * k : b.y;
                     if (k > cover[at]) cover[at] = k;
                 }
+            }
         }
     }
 
@@ -446,11 +496,15 @@ public partial class NoiseLab
     {
         float pixels = n / span, scale = pixels / RiverPerView;
         foreach (var (r, shift) in ReachesNear(x0, y0, span, span * rows / n))
+        {
+            float most = 0f;
+            foreach (float q in r.water) most = Mathf.Max(most, q);
             Trace(cover, n, rows, r.x, r.y, 0, r.x.Length, new Vector2((r.x0 / (float)RiverPerView + shift - x0) * pixels, (r.y0 / (float)RiverPerView - LatitudeSpan - y0) * pixels), scale, i =>
             {
                 float water = At(r.water, r.u[i]);
                 return new Vector2(RiverPixels(water, from, n, span), water < from ? 0f : RiverAlpha(water / from));
-            });
+            }, RiverPixels(most, from, n, span));
+        }
     }
 
     // For the gullies: the new course is the river, with the height of the planet's.
@@ -492,16 +546,17 @@ public partial class NoiseLab
             float widest = 0f;
             foreach (float q in r.water) widest = Mathf.Max(widest, q);
             float wide = RiverPixels(widest, BigRiverFrom(), n, bigScale);
-            for (int k = 0, from = 0; k < r.oldEnd.Length; from = r.oldEnd[k++])
+            for (int k = r.oldEnd.Length - 1; k >= 0; k--) // the newest first: it is the strongest, and what is kept is the most, so the older ones find most of their pixels done
             {
+                int from = k > 0 ? r.oldEnd[k - 1] : 0;
                 float strength = Mathf.Lerp(0.12f, 0.5f, (k + 1f) * MeanderJob.Every / now);
-                Trace(bands, n, rows, r.oldX, r.oldY, from, r.oldEnd[k], origin, scale, _ => new Vector2(1.3f * wide, strength));
+                Trace(bands, n, rows, r.oldX, r.oldY, from, r.oldEnd[k], origin, scale, _ => new Vector2(1.3f * wide, strength), 1.3f * wide);
             }
             for (int k = 0, from = 0; k < r.loopEnd.Length; from = r.loopEnd[k++])
             {
                 float age = (now - r.loopStep[k]) / (float)OxbowLasts;
                 int plug = Mathf.Min(5, (r.loopEnd[k] - from) / 4); // its two ends fill first: an oxbow does not touch the river
-                Trace(age < 1f ? ponds : wet, n, rows, r.loopX, r.loopY, from + plug, r.loopEnd[k] - plug, origin, scale, _ => new Vector2((age < 1f ? 0.75f : 0.6f) * wide, age < 1f ? 1f : Mathf.Max(0.12f, 0.6f - 0.1f * age)));
+                Trace(age < 1f ? ponds : wet, n, rows, r.loopX, r.loopY, from + plug, r.loopEnd[k] - plug, origin, scale, _ => new Vector2((age < 1f ? 0.75f : 0.6f) * wide, age < 1f ? 1f : Mathf.Max(0.12f, 0.6f - 0.1f * age)), 0.75f * wide);
             }
         }
         for (int i = 0; i < pixels.Length; i++)

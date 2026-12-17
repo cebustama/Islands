@@ -13,6 +13,7 @@ struct FineErosionJob : IJob
     [ReadOnly] public NativeArray<float> floor;       // above the sea: under this a point is water
     [ReadOnly] public NativeArray<float> bed, inflow; // the planet's rivers: their height above the sea and their m³/s (0 = none)
     [WriteOnly] public NativeArray<float> delta, water;
+    [WriteOnly] public NativeArray<float> drain;      // PL-14 cells: the height of the water each cell drains to
     [WriteOnly] public NativeArray<byte> dir;
     public NativeArray<int> probe;
     public int side, margin, core;
@@ -35,6 +36,7 @@ struct FineErosionJob : IJob
     const double Shore = 0.01;           // height over the water from which the fine relief is whole
     const double Least = 1e-4;           // dry land stays this much over the water beside it
     const float Epsilon = 1e-6f;
+    const double StreamFrom = 1.0;       // m³/s: from here on a cell is water for the land that drains to it (PL-14 cells; 85 cells of rain at runoff 1)
 
     const byte Land = 0, Water = 1, River = 2;
 
@@ -49,7 +51,7 @@ struct FineErosionJob : IJob
     public void Dispose()
     {
         heights.Dispose(); detail.Dispose(); rock.Dispose(); runoff.Dispose(); laid.Dispose(); floor.Dispose();
-        bed.Dispose(); inflow.Dispose(); delta.Dispose(); water.Dispose(); dir.Dispose(); probe.Dispose();
+        bed.Dispose(); inflow.Dispose(); delta.Dispose(); water.Dispose(); dir.Dispose(); drain.Dispose(); probe.Dispose();
     }
 
     public void Execute()
@@ -95,6 +97,18 @@ struct FineErosionJob : IJob
                 water[o] = wet ? 0f : (float)(kind[i] == River ? math.max((double)inflow[i], flow[i]) : flow[i]);
                 dir[o] = wet || down[i] < 0 ? (byte)255 : (byte)down[i];
             }
+        // PL-14 cells: the level of the water each cell drains to (the height above the nearest drainage of Rennó et al. 2008 is the
+        // land's height minus this). Water, the rivers, any stream and the edge of the tile are their own level; the rest take
+        // that of the cell they drain to, which comes before them in the order of the filling.
+        for (int i = 0; i < n; i++) work[i] = kind[i] == Water ? h[i] : smooth[i] + (h[i] - smooth[i]) * fade;
+        for (int j = 0; j < count; j++)
+        {
+            int i = order[j];
+            if (down[i] >= 0 && flow[i] < StreamFrom) work[i] = work[i + Step(down[i])];
+        }
+        for (int y = 0; y < core; y++)
+            for (int x = 0; x < core; x++)
+                drain[y * core + x] = (float)(work[(y + margin) * side + x + margin] + sea);
     }
 
     // The relief the water will carve: the smooth one, the fine noise over it, and the rivers in their beds.

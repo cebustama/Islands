@@ -214,7 +214,7 @@ public partial class NoiseLab
     // ---------------------------------------------------------------------------------
 
     // The heights of a close picture n × rows whose corner is (x, y), in units, and the layers that go with them.
-    float[] CloseRead(long x, long y, int pixel, int n, int rows, bool burst, out float[] smooth, out float[] raw, out float[] sand, out float[] bar)
+    float[] CloseRead(long x, long y, int pixel, int n, int rows, bool burst, out float[] smooth, out float[] raw, out float[] sand, out float[] bar, bool bare = false)
     {
         const int cell2 = 2 * GroundUnits;
         // One pixel more on each side, for the slope; and the curve reads one cell before and two after.
@@ -244,11 +244,12 @@ public partial class NoiseLab
         for (int i = 0; i < wide.Length; i++)
             if (side[i] > 0f) wide[i] = Mathf.Max(wide[i], above);
             else if (wide[i] >= threshold) wide[i] = under;
-        raw = Read(t => t.raw, 0);
-        sand = Read(t => t.sand, 0);
-        bar = Read(t => t.bar, 0);
+        raw = bare ? null : Read(t => t.raw, 0); // bare (PL-14 cells): only the smooth ground, which is all that is read around a picture
+        sand = bare ? null : Read(t => t.sand, 0);
+        bar = bare ? null : Read(t => t.bar, 0);
         smooth = new float[n * rows];
         for (int j = 0; j < rows; j++) System.Array.Copy(wide, (j + 1) * (n + 2) + 1, smooth, j * n, n);
+        if (bare) return smooth;
         if (!GroundOn)
         {
             groundReadMs = (float)watch.Elapsed.TotalMilliseconds;

@@ -1,0 +1,166 @@
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
+using UnityEngine;
+
+// PL-14, step 1: what each cell of a close picture is (see NoiseLab.Cells). One row per index. Only + − × ÷ and √, in double,
+// so that Burst and plain C# give the same bits.
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
+struct CellJob : IJobFor
+{
+    [ReadOnly] public NativeArray<float> smooth;                // the ground before the relief of Ground: `wide` across, `margin` pixels more on each side
+    [ReadOnly] public NativeArray<float> height, temp, moist;   // of the picture, n across
+    [ReadOnly] public NativeArray<float> near, shore, inside;   // pixels to the nearest water, to the sea, and from water to land
+    [ReadOnly] public NativeArray<float> sand;                  // from 0.5 on there is sand; one value = none
+    [ReadOnly] public NativeArray<float> drain;                 // the level of the water each cell of the gullies drains to; one value = unknown
+    [ReadOnly] public NativeArray<byte> kind;                   // Land, Sea, River or Lake
+    [ReadOnly] public NativeArray<byte> table, cover;           // the biome of each band of temperature and moisture; the type each biome is covered with
+    [ReadOnly] public NativeArray<float> density;               // how much of a biome is covered
+    [ReadOnly] public NativeArray<Color32> biomeColour, typeColour;
+    [ReadOnly] public NativeArray<float> typeShare;             // how much of its own colour a type takes; the rest is its biome's
+    [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<byte> types;
+    [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<Color32> pixels;
+    [NativeDisableParallelForRestriction] public NativeArray<int> probe;
+    public int n, wide, margin, pixel;       // pixel: units in one
+    public int drainW, drainX, drainY;       // the patch of the gullies: cells across; units from the middle of its first cell to the corner of the picture
+    public double originX, originY;          // the corner of the picture, in units
+    public double metres, tall;              // metres in a unit, and in one unit of height
+    public float sea;
+    public uint seed;
+
+    public const byte Land = 0, Sea = 1, River = 2, Lake = 3;
+    public const byte Deep = 0, Shallow = 1, Sand = 2, Gravel = 3, Mud = 4, Marsh = 5, Bare = 6, Grass = 7, Scrub = 8, Forest = 9, Rock = 10, Snow = 11;
+    public const int Types = 12;
+
+    const int FineUnits = 1024;              // units in a cell of the gullies
+    // All of these are ours, set on the prototype (research/2026-12-17-detail-at-walking-scale.md); slopes are rise over run.
+    const double DeepFrom = 2.0;             // metres of water
+    const double BedSlope = 0.15;            // of a river or a lake from its shore, until step 2 gives them a bed
+    const double WetTop = 15.0;              // metres over the water it drains to at which the land is no wetter than its climate (Rennó's upper class)
+    const double WetGain = 0.3;              // of the moisture a cell lacks, at the level of the water
+    const double MoistNoise = 0.10, TempNoise = 0.04;
+    const double MarshTop = 2.0, MarshSlope = 0.0105, MarshMoist = 0.5, MarshTemp = 0.25; // 0.6°
+    const double MudNear = 8.0, MudWander = 6.0, MudTop = 3.0, MudMoist = 0.3;            // metres from the water
+    const double GravelSlope = 0.0875, RockSlope = 0.1228, SlopeWander = 0.0175;          // 5°, 7° and 1°: the land is gentle (99 % of a mountain under 11°)
+    const double DryBank = 10.0;             // metres of stones beside the water of dry land
+    const double Beach = 25.0, BeachWander = 15.0, BeachTop = 2.0, BeachTemp = 0.25;      // metres from the sea, and over it
+    const double Thin = 0.25, Thinner = 0.55, Thinnest = 0.78;                            // over the density of a biome: forest to scrub, to grass, to bare
+    const double Tone = 0.07;                // of the colour, by the noise
+
+    public void Execute(int y)
+    {
+        if (y == 0) BurstProbe.Check(probe);
+        double py = originY + pixel * (y + 0.5), size = pixel * metres, perRun = tall / (2.0 * size);
+        for (int x = 0; x < n; x++)
+        {
+            int i = y * n + x;
+            double px = originX + pixel * (x + 0.5), h = height[i];
+            // The noise that moves the edges: waves of 610, 153 and 76 m, fixed to the world. None shorter: at 4.9 km a pixel is 9.5 m.
+            double wander = 0.5 * GroundDetailJob.Wave(px, py, 10, seed) + 0.3 * GroundDetailJob.Wave(px, py, 8, seed + 1u) + 0.2 * GroundDetailJob.Wave(px, py, 7, seed + 2u);
+            byte k = kind[i], type;
+            int biome = 0;
+            if (k != Land)
+            {
+                double deep = k == Sea ? ((double)sea - h) * tall : inside[i] * size * BedSlope;
+                type = deep > DeepFrom ? Deep : Shallow;
+            }
+            else
+            {
+                int e = (y + margin) * wide + x + margin;
+                double gx = ((double)smooth[e + 1] - smooth[e - 1]) * perRun, gy = ((double)smooth[e + wide] - smooth[e - wide]) * perRun;
+                double slope = math.sqrt(gx * gx + gy * gy), over = Over(x, y, h), toWater = near[i] * size, dry = moist[i];
+                double wet = math.clamp(1.0 - over / WetTop, 0.0, 1.0);
+                double m = math.clamp(dry + WetGain * wet * (1.0 - dry) + MoistNoise * wander, 0.0, 0.999);
+                double t = math.clamp(temp[i] + TempNoise * GroundDetailJob.Wave(px, py, 11, seed + 3u), 0.0, 0.999);
+                biome = table[(int)(t * 4.0) * 4 + (int)(m * 4.0)];
+                type = cover[biome];
+                // Clearings: the less a biome is covered, the more of it is open.
+                double open = 0.5 + 0.5 * (0.6 * GroundDetailJob.Wave(px, py, 9, seed + 4u) + 0.4 * GroundDetailJob.Wave(px, py, 7, seed + 5u)) - density[biome];
+                if (type == Forest && open > Thin) type = Scrub;
+                if (type == Scrub && open > Thinner) type = Grass;
+                if (type == Grass && open > Thinnest) type = Bare;
+                if (over < MarshTop && slope < MarshSlope && dry >= MarshMoist && t >= MarshTemp && wander > -0.2) type = Marsh;
+                if (toWater < MudNear + MudWander * wander && over < MudTop && dry >= MudMoist) type = Mud;
+                if (slope > GravelSlope + SlopeWander * wander) type = t < 0.25 && m >= 0.5 ? Snow : Gravel; // under the snow line the scree is white too
+                if (slope > RockSlope + SlopeWander * wander) type = Rock;
+                if (toWater < DryBank + MudWander * wander && dry < MudMoist) type = Gravel;
+                if (sand.Length > 1 && sand[i] >= 0.5f) type = Sand;
+                if (shore[i] * size < Beach + BeachWander * wander && (h - sea) * tall < BeachTop && temp[i] >= BeachTemp) type = Sand;
+            }
+            types[i] = type;
+            Color32 own = typeColour[type], of = biomeColour[biome];
+            double share = k != Land ? 1.0 : typeShare[type], tone = k != Land ? 1.0 : 1.0 + Tone * wander;
+            pixels[i] = new Color32(Mix(of.r, own.r, share, tone), Mix(of.g, own.g, share, tone), Mix(of.b, own.b, share, tone), 255);
+        }
+    }
+
+    static byte Mix(byte from, byte to, double share, double tone) => (byte)math.clamp((from + (to - (double)from) * share) * tone + 0.5, 0.0, 255.0);
+
+    // Metres over the water this point drains to: its level is read between the middles of four cells of the gullies.
+    double Over(int x, int y, double h)
+    {
+        if (drain.Length <= 1) return 1e9;
+        int u = 2 * drainX + pixel * (2 * x + 1), v = 2 * drainY + pixel * (2 * y + 1); // half units from the middle of the first cell
+        int x0 = u / (2 * FineUnits), y0 = v / (2 * FineUnits), at = y0 * drainW + x0;
+        double fx = (u - x0 * 2 * FineUnits) / (2.0 * FineUnits), fy = (v - y0 * 2 * FineUnits) / (2.0 * FineUnits);
+        double low = drain[at] + fx * ((double)drain[at + 1] - drain[at]), high = drain[at + drainW] + fx * ((double)drain[at + drainW + 1] - drain[at + drainW]);
+        return math.max(0.0, (h - (low + fy * (high - low))) * tall);
+    }
+}
+
+// How far each pixel is from the nearest one of a kind, in pixels, exactly (Felzenszwalb and Huttenlocher 2012, as CoastDistance):
+// first down each column (one per index, squared distances), then along each row (one per index, their root). A line is worked
+// out in the job's own memory, so that the lines run side by side.
+[BurstCompile(FloatPrecision.Standard, FloatMode.Strict, CompileSynchronously = true, DisableSafetyChecks = true)]
+struct DistanceJob : IJobFor
+{
+    [ReadOnly] public NativeArray<byte> kind;   // as CellJob
+    [NativeDisableParallelForRestriction] public NativeArray<float> grid;                // w × h: the squares, after the columns
+    [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> result;   // n × rows, the middle: `margin` pixels in from each side, and no farther than that
+    public int w, h, n, rows, margin;
+    public byte to;
+    public bool along;                          // false: the columns, first; true: the rows
+
+    public const byte ToWater = 0, ToSea = 1, ToLand = 2;
+    const double Far = 1e20;
+
+    bool There(byte k) => to == ToWater ? k != CellJob.Land : to == ToSea ? k == CellJob.Sea : k == CellJob.Land;
+
+    public void Execute(int line)
+    {
+        if (along && (line < margin || line >= margin + rows)) return;
+        int n = along ? w : h, stride = along ? 1 : w, start = along ? line * w : line;
+        var f = new NativeArray<double>(n, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
+        var z = new NativeArray<double>(n + 1, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
+        var v = new NativeArray<int>(n, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
+        for (int q = 0; q < n; q++) f[q] = along ? grid[start + q] : There(kind[start + q * stride]) ? 0.0 : Far;
+        int k = 0;
+        v[0] = 0;
+        z[0] = double.NegativeInfinity;
+        z[1] = double.PositiveInfinity;
+        for (int q = 1; q < n; q++)
+        {
+            double s = Cross(f, q, v[k]);
+            while (s <= z[k]) { k--; s = Cross(f, q, v[k]); }
+            k++;
+            v[k] = q;
+            z[k] = s;
+            z[k + 1] = double.PositiveInfinity;
+        }
+        k = 0;
+        for (int q = 0; q < n; q++)
+        {
+            while (z[k + 1] < q) k++;
+            double d = q - v[k], square = d * d + f[v[k]];
+            if (!along) grid[start + q * stride] = (float)square;
+            else if (q >= margin && q < margin + this.n) result[(line - margin) * this.n + q - margin] = (float)math.min((double)margin, math.sqrt(square));
+        }
+        f.Dispose();
+        z.Dispose();
+        v.Dispose();
+    }
+
+    // Where the parabolas rooted at q and p cross.
+    static double Cross(NativeArray<double> f, int q, int p) => ((f[q] + (double)q * q) - (f[p] + (double)p * p)) / (2.0 * q - 2.0 * p);
+}

@@ -8,7 +8,7 @@ using UnityEngine;
 // - The values of the component in the scene are only used if this code cannot be read.
 public partial class NoiseLab
 {
-    const string TestName = "HZc, the 4.9 km and 1.2 km pictures (Map > View > Open 4.9 km, Open 1.2 km): relief and banks of Ground";
+    const string TestName = "PL-14 cells, Colour: Ground in the 4.9 km and 1.2 km pictures (Map > View > Open 4.9 km, Open 1.2 km): what each cell is";
     const string TestCode =
         "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=5.078;y=0.172;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;" +
         "n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;" +
@@ -17,7 +17,7 @@ public partial class NoiseLab
         "wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;sh=1;" +
         "ov=rivers:1;v=2:relief,waves";
 
-    const BigColour TestColour = BigColour.Rivers; // what the pictures of other scales show at first: what this test is about
+    const BigColour TestColour = BigColour.Ground; // what the pictures of other scales show at first: what this test is about
 
     const string DefaultKey = "NoiseLab.defaultCode";
     const string DefaultTestKey = "NoiseLab.defaultTest"; // the test there was when the default was set

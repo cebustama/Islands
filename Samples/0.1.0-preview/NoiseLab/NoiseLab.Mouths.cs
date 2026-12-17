@@ -507,10 +507,12 @@ public partial class NoiseLab
                 Rows(new PlumeReadJob { mud = mud, from = from, w = n, n = PlumeN, row = y0, left = x0, right = x1, originX = (0.5 - left) * step, originY = (0.5 - low) * step, step = step }, y1 - y0, useBurst);
             }
             float shown = Mathf.Min(1f, 4f * mouths); // the first quarter of the slider also fades it in
+            float[] muddy = mud.IsCreated ? mud.ToArray() : null; // read from here: one by one from the native array it took 10 ms
+            if (muddy == null && bigBar == null) return;
             for (int i = 0; i < pixels.Length; i++)
             {
                 if (heights[i] >= threshold) continue;
-                float s = mud.IsCreated ? mud[i] : 0f;
+                float s = muddy != null ? muddy[i] : 0f;
                 if (s > 0f) pixels[i] = Color32.Lerp(pixels[i], Color32.Lerp(MuddyThin, Muddy, 1.4f * s - 0.1f), shown * Mathf.Min(0.92f, 1.6f * s));
                 if (bigBar != null && bigBar[i] > 0f) pixels[i] = Color32.Lerp(pixels[i], UnderSand, 0.5f * bigBar[i]);
             }
@@ -537,8 +539,8 @@ public partial class NoiseLab
                 float s = Mathf.Max(0f, m.along[i] * scale) / fall;
                 return Mathf.Max(0f, Mathf.Exp(-s) - 0.0498f * Mathf.Min(1f, s / 3f));
             }
-            Trace(cover, n, rows, m.lineX, m.lineY, first, m.lineX.Length, origin, scale, i => new Vector2(river * (1f + more * Near(i)), alpha));
-            Trace(mud, n, rows, m.lineX, m.lineY, first, m.lineX.Length, origin, scale, i => new Vector2(river * (1f + more * Near(i)) + 1f, Mathf.Min(1f, 4f * mouths) * m.mud * Near(i)));
+            Trace(cover, n, rows, m.lineX, m.lineY, first, m.lineX.Length, origin, scale, i => new Vector2(river * (1f + more * Near(i)), alpha), river * (1f + Mathf.Max(0f, more)));
+            Trace(mud, n, rows, m.lineX, m.lineY, first, m.lineX.Length, origin, scale, i => new Vector2(river * (1f + more * Near(i)) + 1f, Mathf.Min(1f, 4f * mouths) * m.mud * Near(i)), river * (1f + Mathf.Max(0f, more)) + 1f, true); // from the shore inland: the mud is thickest there
         }
         return mud;
     }

@@ -77,14 +77,21 @@ public partial class NoiseLab
         var bands = Bands;
         for (int i = 0; i < pixels.Length; i++)
             if (heights[i] < threshold) pixels[i] = bands[Mathf.Min(BandOf(heights[i]), WaterBands - 1)];
-        BigBiomes(pixels, heights, null);
+        BigBiomes(pixels, heights, null, CellsShown); // the cells only read its climate
+        if (CellsShown) // PL-14: what each cell is, in place of the biomes and of the water drawn over them
+        {
+            float[] water = PaintCells(pixels, n, rows, heights);
+            if (cellGlyphs > 0) PaintGlyphs(pixels, n, rows); // step 1b: flat, without shading
+            else if (shade) BigShade(pixels, n, rows, Banked(heights, water), relief);
+            return;
+        }
         PaintMeanders(pixels, n, rows, heights); // H3
         PaintSand(pixels); // H5b
         PaintMouths(pixels, n, rows, heights); // H5d
-        float[] cover = CloseOn && GroundOn && bigColour == BigColour.Rivers ? RiverCover(n, rows) : null; // HZc: the banks
+        float[] cover = CloseOn && GroundOn && BigRiversShown ? RiverCover(n, rows) : null; // HZc: the banks
         float[] mud = cover != null ? WidenMouths(cover, n, rows, BigRiverFrom()) : null; // before the shading: the wide mouths are water too
         if (shade) BigShade(pixels, n, rows, cover != null ? Banked(heights, cover) : heights, relief);
-        if (bigColour == BigColour.Rivers) BigRivers(pixels, n, rows, heights, cover, mud);
+        if (BigRiversShown) BigRivers(pixels, n, rows, heights, cover, mud);
     }
 
     // Burst check, zoom: four near points averaged against the view's point they surround, and the

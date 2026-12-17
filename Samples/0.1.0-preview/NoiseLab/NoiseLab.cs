@@ -1278,7 +1278,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -3098,7 +3098,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             "How much the sea's temperature sets the moisture of the air over it and of the coast: air over a cold sea holds less water (about 7 % less per °C below the usual of its latitude, Clausius–Clapeyron), so the wind brings dry air and a cold coast turns to desert (Atacama, Namib, Baja California); a warm sea gives a wetter coast. 1 = the physical rate; above 1 it also stands in for the sinking dry air of the subtropics, which the model does not simulate (default 1.5, with the rain belts by latitude doing the rest; 3 before them); 0 = the air ignores the sea's temperature."));
     }
 
-    static readonly string[] BigColourNames = { "Speed", "Gyres", "Sea temp", "Temp anomaly", "Biomes", "Plates", "Landmasses", "Rivers", "River flow", "Basins", "Relief", "Worn", "Sediment", "Waves" };
+    static readonly string[] BigColourNames = { "Speed", "Gyres", "Sea temp", "Temp anomaly", "Biomes", "Plates", "Landmasses", "Rivers", "River flow", "Basins", "Relief", "Worn", "Sediment", "Waves", "Ground" };
 
     void StepBigColour(int direction)
     {
@@ -3115,7 +3115,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                 "Gyres: the stream function. The water flows along the lines, and between two neighbouring lines the same amount of water passes (close lines = fast water); a gyre is a closed loop. Red = high, blue = low: with every coast at 0 (Island rule off) red turns one way and blue the other; with the island rule each landmass has its own level, so the colour is the level (as in ocean atlases), not the turning. " +
                 "Sea temp: sea surface temperature, blue −2 °C to red 28 °C, a line every 2 °C (isotherms). Temp anomaly: how much warmer (red) or colder (blue) than its latitude, white = the same, full colour at ±6 °C, a line every 1 °C. Biomes: the land's biomes from the same climate as the view, coarser (always the sweep wind, no beach), the sea as in Temp anomaly; from closer than the view, the sea as in the map. Plates (Planet only): the tectonic plates, as in the Plates layer. " +
                 "Landmasses (Planet only): the pieces of land the ocean sees (its coarse grid), each its own colour: the free ones of a view of land or more bright (each its own psi with the island rule), the pole walls grey-blue, the smaller ones (sea for the island rule) dark grey. " +
-                "Rivers (Planet only): the biomes with the larger rivers over them. River flow (Planet only): how much water passes through each cell of the rivers' grid, sand (none) to dark blue (100,000 m³/s). Basins (Planet only): the land that drains to the same place in one colour; greens and blues reach the sea, oranges and pinks end in a closed lake. Relief (Planet only): the height, green low to white high, with shading. Worn (Planet only): the height the rivers have taken since Age 0, pale (nothing) to dark red, and the height their sediment has given, green to blue. Sediment (Planet only): how thick the land the rivers have left is, pale (none) to ochre and brown, also where they took more than they left. It needs Age and Sediment over 0. Waves (Planet only): how tall the waves are, pale (still) to dark (4 m), and where they go; it needs Waves over 0. With Deltas, a dot at each great river: green = it wins and builds land, red = the waves sweep it away."),
+                "Ground (Planet only): in the pictures closer than 20 km, what each cell of ground is (deep and shallow water, sand, gravel, mud, marsh, bare soil, grass, scrub, forest, rock, snow), from its slope, its height over the water it drains to, how far the water is and its climate; farther, as Rivers. Rivers (Planet only): the biomes with the larger rivers over them. River flow (Planet only): how much water passes through each cell of the rivers' grid, sand (none) to dark blue (100,000 m³/s). Basins (Planet only): the land that drains to the same place in one colour; greens and blues reach the sea, oranges and pinks end in a closed lake. Relief (Planet only): the height, green low to white high, with shading. Worn (Planet only): the height the rivers have taken since Age 0, pale (nothing) to dark red, and the height their sediment has given, green to blue. Sediment (Planet only): how thick the land the rivers have left is, pale (none) to ochre and brown, also where they took more than they left. It needs Age and Sediment over 0. Waves (Planet only): how tall the waves are, pale (still) to dark (4 m), and where they go; it needs Waves over 0. With Deltas, a dot at each great river: green = it wins and builds land, red = the waves sweep it away."),
                 GUILayout.Width(170f), GUILayout.Height(30f))) StepBigColour(+1);
         if (GUILayout.Button(">", GUILayout.Width(36f), GUILayout.Height(30f))) StepBigColour(+1);
     }
@@ -3151,6 +3151,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         BigColour.SeaTemp => Show.SeaTemp,
         BigColour.Biomes => Show.Map,
         BigColour.Plates => Show.Plates,
+        BigColour.Ground => (Show)(-1), // PL-14 cells: only in the pictures
         >= BigColour.Rivers => Show.Rivers + (c - BigColour.Rivers), // the same order in both
         _ => (Show)(-1)
     };
@@ -3201,11 +3202,12 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     float bigWanted = 4f; // the scale to draw next (Update draws it, as when a slider moves)
     int bigW = BigN, bigH = BigN; // v7: pixels across and up
     // continents step: paint the stream function instead of the speed; 2b: or the sea temperature
-    enum BigColour { Speed, Gyres, SeaTemp, Anomaly, Biomes, Plates, Landmasses, Rivers, Flow, Basins, Relief, Worn, Sediment, Waves } // H5a: Waves; H2m: Sediment; H2a: Relief, Worn; 2c: Biomes; v7: Plates, v8: Landmasses, H1: Rivers, Flow, Basins (planet only)
+    enum BigColour { Speed, Gyres, SeaTemp, Anomaly, Biomes, Plates, Landmasses, Rivers, Flow, Basins, Relief, Worn, Sediment, Waves, Ground } // PL-14 cells: Ground (what each cell is, in the pictures closer than 20 km; farther, as Rivers); H5a: Waves; H2m: Sediment; H2a: Relief, Worn; 2c: Biomes; v7: Plates, v8: Landmasses, H1: Rivers, Flow, Basins (planet only)
     bool BigWater => bigColour >= BigColour.Rivers;
     // Plates and Landmasses need the planet; the water ones, the planet and the biomes' climate.
     bool BigAvailable(BigColour c) => c >= BigColour.Rivers ? RiversAvailable : c < BigColour.Plates || planet;
-    bool BigLand => bigColour == BigColour.Biomes || bigColour == BigColour.Rivers; // paints the land's biomes
+    bool BigLand => bigColour == BigColour.Biomes || BigRiversShown; // paints the land's biomes
+    bool BigRiversShown => bigColour == BigColour.Rivers || bigColour == BigColour.Ground; // PL-14 cells: Ground is Rivers where it has no cells
     BigColour bigColour;
     BigColour bigSeaColour; // v7: what the Plates button goes back to
     Texture2D bigPicture;
@@ -3262,7 +3264,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
         // v7 (step 2): the plates need no ocean, only the heights (for the coasts).
         bool nearLand = BigLand && bigScale < 1f; // HZa: from close, the sea of the biomes is the map's
-        if (nearLand || bigColour == BigColour.Plates || bigColour == BigColour.Flow || bigColour >= BigColour.Basins) // H1: nor the flow's and the basins' maps; H2a: nor the relief's
+        if (nearLand || bigColour == BigColour.Plates || bigColour == BigColour.Flow || (bigColour >= BigColour.Basins && bigColour != BigColour.Ground)) // H1: nor the flow's and the basins' maps; H2a: nor the relief's
         {
             var plates = new Color32[cells];
             if (nearLand) NearLand(plates, n, bh, heights);
@@ -3275,6 +3277,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             if (bigPicture != null && (bigPicture.width != n || bigPicture.height != bh)) { Destroy(bigPicture); bigPicture = null; }
             if (bigPicture == null)
                 bigPicture = new Texture2D(n, bh, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            bigPicture.filterMode = nearLand && CellsShown && cellGlyphs > 0 ? FilterMode.Point : FilterMode.Bilinear; // PL-14 cells: the signs, sharp
             bigPicture.SetPixels32(plates);
             bigPicture.Apply();
             bigMs = (float)watch.Elapsed.TotalMilliseconds;
@@ -3303,7 +3306,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             AnomalyColours(pixels, n, bh, heights, field, bigOrigin.y, step); // the sea as in Temp anomaly
             BigBiomes(pixels, heights, seaAnom);
             if (shade) BigShade(pixels, n, bh, heights, relief); // H2a: Shading of the map (Map > Layers), as in the view
-            if (bigColour == BigColour.Rivers) BigRivers(pixels, n, bh, heights);
+            if (BigRiversShown) BigRivers(pixels, n, bh, heights);
         }
         CurrentArrows(pixels, n, bh, n / 32, heights, u, v);
         if (bigPicture != null && (bigPicture.width != n || bigPicture.height != bh)) { Destroy(bigPicture); bigPicture = null; }
@@ -3472,7 +3475,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         $"{wind}|{F(windAngle)}|{F(windStrength)}|{F(windLift)}|{F(windDry)}|{F(windEvaporation)}|" +
         $"{ocean}|{F(oceanWidth)}|{HeatKey()}|{F(seaTempWeight)}|{F(seaReach)}|{F(seaMoistWeight)}|{F(latitudeRain)}|{(withAridity ? F(aridity) : "")}"; // 2c: the sea reaches the land; PL-16
 
-    void BigBiomes(Color32[] pixels, float[] heights, float[] seaAnom)
+    // climateOnly (PL-14 cells): bigTemp and bigMoist, and nothing painted.
+    void BigBiomes(Color32[] pixels, float[] heights, float[] seaAnom, bool climateOnly = false)
     {
         int n = bigW, rows = bigH, cells = n * rows; // v7: ×32 is 2:1 (rows = n / 2)
         string key = BigClimateKey();
@@ -3486,13 +3490,22 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             bigClimateKey = key;
             bigClimateMs = (float)watch.Elapsed.TotalMilliseconds;
         }
+        if (climateOnly) return;
         var soil = BigSoil(); // H2m
         var lakes = BigInlandWater(heights);
+        // The colour of each band of the package's table, looked up once: BiomeTable.Lookup pixel by pixel was most of 25 ms.
+        int tBands = BiomeTable.TemperatureBands, mBands = BiomeTable.MoistureBands;
+        var byBand = new Color32[tBands * mBands];
+        for (int k = 0; k < byBand.Length; k++) byBand[k] = BiomeColours[(int)BiomeTable.WhittakerTable[k]];
         for (int i = 0; i < cells; i++)
         {
             if (heights[i] < threshold) continue;
             float m = bigInland != null && bigInland[i] > 0 ? BedMoisture(bigInland[i], bigTemp[i]) : bigMoist[i]; // H2c
-            pixels[i] = BiomeColours[(int)BiomeTable.Lookup(bigTemp[i], soil == null ? m : Watered(m, bigTemp[i], soil[i]))];
+            if (soil != null) m = Watered(m, bigTemp[i], soil[i]);
+            int t = (int)(bigTemp[i] * tBands), w = (int)(m * mBands); // as BiomeTable.Lookup
+            t = t < 0 ? 0 : t >= tBands ? tBands - 1 : t;
+            w = w < 0 ? 0 : w >= mBands ? mBands - 1 : w;
+            pixels[i] = byBand[t * mBands + w];
             if (lakes != null) pixels[i] = WithWater(pixels[i], lakes[i], 0f);
         }
     }
@@ -3649,6 +3662,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         BigColourButton();
         GUILayout.EndHorizontal();
         GUILayout.BeginHorizontal();
+        GlyphsButton(); // PL-14 cells, step 1b
+        GUILayout.EndHorizontal();
+        GUILayout.BeginHorizontal();
         float chosen = ScaleSelector(bigWanted);
         if (chosen == 1f) close = true;
         else bigWanted = chosen;
@@ -3666,6 +3682,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         // The colour and the scale only redraw the picture; a slider also leaves the view behind.
         if (GUI.changed && !close) bigDirty = true;
         GUI.changed = false;
+        if (bigScale < 1f) PlaceSliders(); // where the view is, to write it
         if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); DeltasSlider(); WavesSlider(); if (bigScale < 1f) { ChannelsSlider(); SandSlider(); MouthsSlider(); MeandersSlider(); GulliesSlider(); if (CloseOn) GroundSlider(); } ErosionSliders(); } // H2a: every picture shows the relief; HZb: the gullies, only the near ones
         if (RiversAvailable && BigLand) FertileSlider(); // H2m: only the biomes read it
         if (BigWater) RiverSliders(); // H1: what the picture shows goes first
@@ -3682,7 +3699,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (GUILayout.Button("Random", GUILayout.MinWidth(60f), GUILayout.MaxWidth(90f), GUILayout.Height(30f))) seed = UnityEngine.Random.Range(0, 100000); // UI only
         GUILayout.EndHorizontal();
         if (GUI.changed && !close) { dirty = true; bigDirty = true; }
-        GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MouthsOn ? MouthSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (CloseOn ? GroundSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
+        GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MouthsOn ? MouthSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (CloseOn ? GroundSummary() + "\n" : "") + (CellsShown ? CellSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
         GUI.changed = before;
         GUILayout.EndScrollView();
         GUILayout.EndArea();
@@ -6257,6 +6274,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (MeandersOn) sb.AppendLine(MeanderSummary()); // H3
         if (FineOn) sb.AppendLine(FineSummary()); // HZb
         if (GroundOn) sb.AppendLine(GroundSummary()); // HZc
+        if (cellMs > 0f) sb.AppendLine(CellSummary()); // PL-14 cells
         if (FertileOn) sb.AppendLine(SoilSummary());
         sb.AppendLine(burstStatus);
         sb.AppendLine($"snapshot: {png ?? "not saved"} ({tiles})");
