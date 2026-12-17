@@ -9,6 +9,27 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab HZc: whole-unit coordinates and the pictures of 4.9 and 1.2 km (sample only)
+Date: 2026-12-17. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c. Research: `research/2026-12-16-closer-than-20-km.md`.
+
+**What.** The first step of the zoom towards a view to walk in.
+- Positions: a unit is 2⁻²¹ of a view (0.596 m). The place of a view is the `float` offset of before plus a whole remainder (`xf=dx,dy` in the code). Old codes carry no
+  remainder and give the same bits. Arrow keys and taps move whole units in the near pictures.
+- `NoiseLab.Ground.cs`, `NoiseLab.GroundJob.cs`: the whole chain of heights of the 20 km picture, moved to `NearHeights`, is computed on cells of 38 m in tiles of 256 + 16
+  fixed to the world (16 kept); the close pictures read them with a cubic B-spline at whole half-units. The side of each pixel (land or water) is read apart, so the coast is no staircase.
+- *Ground* (`gd=`, applied on release): gradient noise on the whole lattice of the world, waves from 1.2 km down to 8 pixels, taller on slopes, none under water; and the banks of
+  the rivers, in the shading only. 0 = the smooth ground.
+- Two more scales in *Map > View*: 4.9 km (pixels of 9.5 m) and 1.2 km (2.4 m). The same slope gives the same shade in both. The scale bar reads metres under 1 km.
+- Not open: 305 m. There a pixel is one unit and its middle does not fit a `float`; rivers, meanders, mouths and climate must read whole units first.
+
+**Evidence.** 31 reference pictures of the views of before (6 windows × view, 313, 78 and 20 km, and one Relief): identical before and after, also after the last two fixes
+(scale bar, flat water at the mouths). *Run all tests*, line `ground:`: C# = Burst in 262,144 points, moved a quarter with tiles made again 0 change, no step at the edge of a tile.
+Moving 128 pixels: 0 pixels differ, at 4.9 and at 1.2 km. A code written and read back: 0 pixels differ.
+**PASS (Claudio, 2026-12-17), editor (08:22) and S22 (08:29, Burst):** S22: a tile 19–23 ms, reading the picture 12–14 ms, all tests 21.2 s. PC: a tile 15–30 ms, reading 10 ms;
+a step with the arrows at 1.2 km beside a wide river 140–200 ms (not broken down). The two last fixes were made after his PASS and were checked with the probe only.
+**Research for what follows (nothing built):** `research/2026-12-17-detail-at-walking-scale.md`, how ten games, three industry talks and the landscape sciences make the detail
+one walks on, with a proposal in six steps; explained in https://claude.ai/artifact/VC1DozRgd2jmw2ioWZyDax.
+
 ## NoiseLab H5b, H3 and H5d: sand, meanders and river mouths in the near pictures (sample only)
 Date: 2026-12-16. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §7b (H5b), §6 (H3) and §7c (H5d). Commits `8090d76`, `42ae1c8`, `3f0ecf8`.
 

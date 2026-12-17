@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del mapa al suelo que se pisa</title>
+<meta name="claude:search" content="Wrapped de investigación en tarjetas: cómo RimWorld, Dwarf Fortress, Cataclysm: Dark Days Ahead, Caves of Qud y Tangledeep pasan del mapa del mundo al mapa caminable, y qué añaden Veloren, Brogue, Factorio, Far Cry 5, Horizon Zero Dawn y la ciencia del paisaje para que el detalle sea expresivo. Compara en tablas y propone una implementación por pasos para el zoom de roguelike de un generador de planetas. Se avanza con flechas, botones o deslizando.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<!-- Fuente del wrapped del 2026-12-17 (Islands, PL-14): del mapa del mundo a la celda que se pisa.
+     Informes de partida: research/Games Worldgen/*.md; contraste en la web el mismo día.
+     Imágenes en img/: capturas de NoiseLab de Claudio (17-dic). -->
+<style>
+/* IDEA: una hoja de levantamiento topográfico que termina en una pantalla de roguelike.
+   COLOR: papel azul grisáceo y tinta marina; acento magenta de cartografía; verde de «esto ya lo tenemos».
+   TIPO: IBM Plex Sans Condensed para titulares, Plex Sans para leer, Plex Mono para celdas y números.
+   LAYOUT: baraja horizontal, una idea por tarjeta; tablas que comparan en el sitio. */
+:root{
+  --bg:#dfe6ec; --surface:#f6f8fa; --surface-2:#e6ecf1; --line:#b4c1cc;
+  --fg:#14222e; --muted:#51626f; --acc:#a8195e; --acc-ink:#fff4f9; --have:#12684f; --warn:#8f4a10;
+  --water:#1f62b3; --deep:#123f7a; --sand:#8a6a12; --grass:#3d7a34; --tree:#165c33; --rock:#5d6770;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1820; --surface:#15222c; --surface-2:#1d2e3a; --line:#324856;
+  --fg:#e4ecf2; --muted:#9bb0bd; --acc:#ff7db5; --acc-ink:#2a0015; --have:#74d6b3; --warn:#eba566;
+  --water:#6fb0f5; --deep:#3f7fd0; --sand:#e2c56a; --grass:#8fcf7f; --tree:#4fb277; --rock:#a6b2bb;
+  color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0e1820; --surface:#15222c; --surface-2:#1d2e3a; --line:#324856;
+  --fg:#e4ecf2; --muted:#9bb0bd; --acc:#ff7db5; --acc-ink:#2a0015; --have:#74d6b3; --warn:#eba566;
+  --water:#6fb0f5; --deep:#3f7fd0; --sand:#e2c56a; --grass:#8fcf7f; --tree:#4fb277; --rock:#a6b2bb;
+  color-scheme:dark; }
+
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-size:14px;color:var(--muted);flex:1 1 240px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 16px var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;min-width:44px;min-height:44px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--acc)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible,.deck:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:8px;padding:clamp(18px,4vw,34px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font:600 13px var(--mono);color:var(--acc);display:flex;gap:12px;flex-wrap:wrap;letter-spacing:.02em}
+.eyebrow span{color:var(--muted);font-weight:400}
+h1,h2{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,7.4vw,58px)}
+h2{font-size:clamp(27px,5vw,38px)}
+h3{font:600 15px var(--body);margin:0;color:var(--have)}
+p{margin:0;max-width:66ch}
+.lead{font-size:1.1em}
+ul,ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;max-width:68ch}
+.note{font-size:14.5px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media (max-width:680px){.two{grid-template-columns:1fr}}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure img{width:100%;height:auto;display:block;border-radius:4px;border:1px solid var(--line);background:var(--surface-2)}
+figcaption{font-size:13.5px;color:var(--muted)}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12.5px var(--mono);color:var(--muted)}
+td:first-child{font-weight:600;white-space:nowrap}
+tr.us td{background:var(--surface-2)}
+td.num,th.num{font-variant-numeric:tabular-nums}
+.tag{font:600 11.5px var(--mono);border-radius:3px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.take{background:var(--have);color:var(--surface)}
+.tag.skip{border:1px solid var(--warn);color:var(--warn)}
+.tag.ours{background:var(--acc);color:var(--acc-ink)}
+.tag.q{border:1px solid var(--muted);color:var(--muted)}
+.box{border-top:1px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.steps{list-style:none;padding:0;counter-reset:s;gap:12px;max-width:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font:700 24px var(--display);color:var(--acc);line-height:1.1;font-variant-numeric:tabular-nums}
+.steps b{display:block}
+.steps .from{font-size:13.5px;color:var(--muted)}
+.pipe{display:flex;flex-direction:column;gap:6px}
+.pipe div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:8px 10px;background:var(--surface-2);border-left:3px solid var(--have);font-size:15px}
+.pipe div.new{border-left-color:var(--acc)}
+.pipe div b{font:600 13px var(--mono)}
+@media (max-width:520px){.pipe div{grid-template-columns:1fr;gap:2px}}
+pre.cells{font:600 15px/1.12 var(--mono);margin:0;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;overflow-x:auto;letter-spacing:.06em}
+.c-w{color:var(--water)}.c-d{color:var(--deep)}.c-s{color:var(--sand)}.c-g{color:var(--grass)}.c-t{color:var(--tree)}.c-r{color:var(--rock)}.c-m{color:var(--warn)}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font:400 13px var(--mono);color:var(--muted)}
+.key b{font-weight:600}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:2px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--acc)}
+a{color:var(--have)}
+.srcs{font-size:14px;gap:6px}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Islands · investigación del 17-dic-2026 · dos rondas: diez juegos, tres charlas de la industria y ciencia del paisaje</div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 13</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del wrapped">
+
+    <!-- 1 -->
+    <section class="card">
+      <div class="eyebrow">Wrapped de investigación <span>17-dic-2026</span></div>
+      <h1>Ellos inventan el suelo. Islands ya lo tiene, pero vacío.</h1>
+      <p class="lead">Los cinco juegos de la primera ronda pasan una etiqueta desde el mapa del mundo (bioma, «aquí hay río») y con ella inventan el terreno local. Islands hace lo contrario: tiene la forma real hasta 1,2 m y le falta lo que ellos hacen bien, que es decir <strong>qué hay en cada celda</strong>.</p>
+      <pre class="cells" id="cells" aria-label="Boceto: un tramo de río con sus celdas clasificadas"></pre>
+      <div class="key"><span><b class="c-d">≈</b> agua honda</span><span><b class="c-w">~</b> agua somera</span><span><b class="c-s">:</b> barra de arena</span><span><b class="c-m">,</b> barro</span><span><b class="c-g">.</b> pasto</span><span><b class="c-g">"</b> matorral</span><span><b class="c-t">♣</b> árbol</span><span><b class="c-r">o</b> roca</span></div>
+      <p class="note">Boceto dibujado en esta página con las reglas de la propuesta, a 1,19 m por celda. No es salida de NoiseLab.</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="card">
+      <div class="eyebrow">El problema</div>
+      <h2>El zoom llega; no hay nada nuevo que mostrar</h2>
+      <div class="two">
+        <figure><img src="img/vacio-20km.jpg" alt="Vista de 20 km de NoiseLab: un río con meandros sobre un verde plano y manchas oliva lisas" width="582" height="556"><figcaption>20 km. Verde plano, río de ancho constante y manchas lisas donde hubo cauces.</figcaption></figure>
+        <figure><img src="img/vacio-1km.jpg" alt="Vista de 1,2 km de NoiseLab: río azul liso y tierra verde con arrugas" width="440" height="440"><figcaption>1,2 km (píxeles de 2,4 m). Lo mismo, más grande.</figcaption></figure>
+      </div>
+      <p>Desde 20 km hacia abajo, cada píxel sabe tres cosas: <strong>altura</strong>, si lo tapa el <strong>pincel del río</strong> y el <strong>bioma</strong>, que se calcula en celdas de 39 km. <em>Ground</em> añade arrugas al relieve, no contenido.</p>
+      <p>La pregunta para los cinco juegos: ¿de dónde sacan el detalle que se pisa?</p>
+    </section>
+
+    <!-- 3 -->
+    <section class="card">
+      <div class="eyebrow">Caso 1 <span>mapa de 250 × 250 celdas de ≈ 1 m</span></div>
+      <h2>RimWorld: una muestra del lugar, no un zoom</h2>
+      <p class="lead">Una tesela del mundo (unos 40 km, cálculo nuestro) se convierte en un mapa de 250 m. La tesela entrega una ficha y el mapa se inventa con ella.</p>
+      <ul>
+        <li><strong>La ficha:</strong> bioma, relieve en 5 niveles, enlaces de río y camino, lado de la costa, 2–3 tipos de piedra, cuevas sí o no, semilla. La altura real de la tesela no se usa.</li>
+        <li><strong>Pasos en orden</strong> (<code>GenStep</code>), cada uno con su parte de semilla: dos rejillas de ruido (elevación y fertilidad), roca por umbral (&gt; 0,70), cuevas, terreno, caminos, vetas, géiseres, ruinas, plantas, animales.</li>
+        <li><strong>Terreno por cascada de prioridades:</strong> bajo roca → mar → río → playa → parches del bioma (un ruido propio, pantano si ≥ 0,7) → franja de grava (0,55–0,61) → suelo según fertilidad (rico desde 0,87).</li>
+        <li><strong>Plantas por objetivo de densidad:</strong> fertilidad × densidad del bioma (pradera 1; bosque templado 0,65; desierto extremo 0,002, cifras vistas solo en un resultado de búsqueda). Las especies se agrupan por radio, y los árboles piden hierba cerca.</li>
+        <li><strong>Río:</strong> se dibuja con el rumbo hacia la tesela vecina y el ancho de su clase; la posición y las curvas se inventan.</li>
+      </ul>
+      <div class="box">
+        <p><span class="tag take">Tomar</span>La cascada de prioridades, los pasos con semilla propia y la densidad como fertilidad × bioma.</p>
+        <p><span class="tag skip">No copiar</span>Mapas que no casan con el vecino; un solo bioma por mapa (hasta Odyssey, que mezcla dos con una línea).</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="card">
+      <div class="eyebrow">Caso 2 <span>casillas de ≈ 2,4 m, bloques de 48 × 48</span></div>
+      <h2>Dwarf Fortress: tres escalas cosidas por los bordes</h2>
+      <p class="lead">Cada casilla del mundo (unos 1,9 km) se divide en 16 × 16 bloques de 48 × 48 casillas. Es el único de los cinco con un nivel intermedio de verdad.</p>
+      <ul>
+        <li><strong>Mundo:</strong> elevación, lluvia, temperatura, drenaje, vulcanismo, salvajismo, salinidad y columna geológica por casilla.</li>
+        <li><strong>Nivel intermedio:</strong> una rejilla de alturas de 17 × 17 <em>esquinas compartidas</em> y, por bloque, una semilla y una referencia de bioma: «heredo de mí o de uno de mis 8 vecinos».</li>
+        <li><strong>Semillas por arista.</strong> Lo que cruza un borde se decide con la semilla del borde, así los dos lados coinciden sin mirarse.</li>
+        <li><strong>Ríos como contrato de arista:</strong> por cada borde de bloque se guarda por dónde cruza el río y a qué cota. Los arroyos (3–4 casillas de ancho) solo existen a esta escala; no salen en el mapa del mundo.</li>
+        <li><strong>Playa como tabla:</strong> frecuencias de suelo, guijarros, roca, peñascos y madera a la deriva por casilla de mundo.</li>
+      </ul>
+      <div class="box">
+        <p><span class="tag take">Tomar</span>El bioma por referencia al vecino con prioridades (el agua cede ante la roca), los arroyos que nacen al acercarse y las frecuencias de superficie como dato.</p>
+        <p><span class="tag skip">No copiar</span>Los bordes rectos de bioma y de acantilado, un defecto conocido desde 2010.</p>
+        <p class="note">La wiki del juego bloqueó la lectura: metros y anchos vienen de resúmenes de búsqueda. Las estructuras sí se leyeron en el código de DFHack. El algoritmo que reparte la altura dentro del bloque no apareció.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="card">
+      <div class="eyebrow">Caso 3 <span>bloques de 24 × 24 celdas de ≈ 1 m</span></div>
+      <h2>Cataclysm DDA: una etiqueta por bloque y tablas ricas</h2>
+      <p class="lead">El mapa del mundo decide un solo dato por bloque: su tipo (bosque, bosque denso, pantano, campo, río, casa). Todo el detalle sale de tablas de datos por región.</p>
+      <div class="tblwrap"><table style="min-width:480px">
+        <thead><tr><th>Por celda, en orden</th><th class="num">Bosque</th><th class="num">Bosque denso</th><th class="num">Pantano</th></tr></thead>
+        <tbody>
+          <tr><td>Árbol</td><td class="num">1 de 12</td><td class="num">1 de 5</td><td class="num">1 de 45</td></tr>
+          <tr><td>Arbusto o flor</td><td class="num">1 de 10</td><td class="num">1 de 5</td><td class="num">1 de 15</td></tr>
+          <tr><td>Restos (troncos, piedras)</td><td class="num">1 de 80</td><td class="num">1 de 64</td><td class="num">1 de 75</td></tr>
+          <tr><td>Agua</td><td class="num">1 de 512</td><td class="num">1 de 512</td><td class="num">1 de 2</td></tr>
+        </tbody></table></div>
+      <ul>
+        <li><strong>La primera tirada que acierta gana;</strong> si ninguna, queda la cubierta del suelo (pasto 12 000, pasto seco 2 000, tierra 1 000).</li>
+        <li><strong>Borde entre bloques:</strong> cada esquina recibe una profundidad de borde (media 5 celdas) con un hash de su posición, y cada celda elige de qué bioma saca su objeto: el suyo (peso 3), un vecino o «vacío». El bosque ralea hacia el campo.</li>
+        <li><strong>Capas:</strong> primero el terreno natural, luego se estampa encima lo hecho a mano (<code>predecessor_mapgen</code>).</li>
+        <li><strong>Orilla:</strong> ribera seca de 1–3 celdas, agua somera hasta la 4–6, luego honda.</li>
+      </ul>
+      <div class="box">
+        <p><span class="tag take">Tomar</span>Las tablas «1 de N + lista con pesos», el borde por esquinas con hash y el perfil de orilla.</p>
+        <p><span class="tag skip">No copiar</span>Ríos como bandas de bloques con esquinas de 90°, superficie sin alturas y tiradas con el azar en marcha: el mundo se genera una vez y se guarda.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="card">
+      <div class="eyebrow">Caso 4 <span>zonas de 80 × 25 celdas</span></div>
+      <h2>Caves of Qud: una lista de constructores por terreno</h2>
+      <p class="lead">Cada casilla del mapa del mundo es una parasanga de 3 × 3 zonas, y cada zona es una pantalla de 80 × 25. Lo que decide el terreno del mundo es <strong>qué lista de constructores</strong> se ejecuta.</p>
+      <ul>
+        <li><strong>Constructores en sucesión,</strong> definidos como datos en <code>Worlds.xml</code>: primero la geometría gruesa, después el detalle y, al final, los de posproceso. La lista cambia con el terreno, la posición dentro de la parasanga y la profundidad.</li>
+        <li><strong>Técnicas:</strong> ruido para los estratos, ríos por búsqueda de camino sobre pesos de ruido, lagos y grupos de árboles con ruido suavizado, y colapso de función de onda (WFC) desde plantillas para ruinas y aldeas.</li>
+        <li><strong>Coordenadas globales:</strong> un ejemplo de la wiki muestrea el ruido en la celda absoluta del mundo, lo que haría casar zonas vecinas sin memoria de bordes (deducción nuestra).</li>
+        <li><strong>Tablas de población</strong> anidadas, con el nivel de la zona dentro del nombre de la tabla.</li>
+        <li><strong>Reparación al final:</strong> un paso asegura que todos los huecos queden conectados.</li>
+      </ul>
+      <div class="box">
+        <p><span class="tag take">Tomar</span>La lista de pasos como dato por bioma y el muestreo en coordenadas del mundo.</p>
+        <p><span class="tag q">Sin verificar</span>Si una zona es función pura de la semilla, cómo funciona su caché de conexiones y cuándo se guarda. Las dos charlas de Brian Bucklew (GDC 2019) no se pudieron leer.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="card">
+      <div class="eyebrow">Caso 5 <span>pisos de 30 a 42 de lado</span></div>
+      <h2>Tangledeep: sin mundo, pero con buen orden de decoración</h2>
+      <p class="lead">No hay mapa del mundo: son unos 20 pisos principales y áreas laterales, 162 entradas en su XML. Sirve para ver cómo se viste un mapa después de trazarlo.</p>
+      <ul>
+        <li><strong>17 tipos de trazado</strong> en el código: habitaciones con pasillos, cuevas por autómata celular (con sus parámetros por piso), laberintos, islas, lago, y 56 pisos hechos a mano. Además, 244 plantillas de sala en ASCII dentro de pisos generados.</li>
+        <li><strong>Pasadas en orden fijo tras el trazado:</strong> río de borde a borde → barro junto al río → charcas y lava → pasto → decoración y flores.</li>
+        <li><strong>Probabilidad por tipo de suelo:</strong> pasto 0,52 en tierra, 0,40 en verde frondoso, 0,25 en piedra, 0 en arena. Flores solo sobre pasto.</li>
+        <li><strong>Sin campos de ruido:</strong> el detalle son tiradas por celda, charcas y caminos.</li>
+      </ul>
+      <div class="box">
+        <p><span class="tag take">Tomar</span>Las pasadas dependientes (el barro sigue al río, la flor sigue al pasto) y la probabilidad según el suelo.</p>
+        <p><span class="tag skip">No copiar</span>Una semilla global con <code>UnityEngine.Random</code> en secuencia: el resultado depende del orden en que se genera. Islands lo prohíbe en su núcleo.</p>
+        <p class="note">Leído en el repositorio público del juego; corrige varias suposiciones del informe que teníamos.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="card">
+      <div class="eyebrow">Comparación 1</div>
+      <h2>Las escalas, una junto a otra</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Juego</th><th>Celda gruesa</th><th>Nivel intermedio</th><th>Celda que se pisa</th><th>Mapa local</th><th>¿Casa con el vecino?</th></tr></thead>
+        <tbody>
+          <tr><td>RimWorld</td><td>Tesela ≈ 40 km <span class="note">(nuestro cálculo)</span></td><td>Ninguno</td><td>≈ 1 m <span class="note">(convención)</span></td><td>250 × 250</td><td>No</td></tr>
+          <tr><td>Dwarf Fortress</td><td>≈ 1,9 km</td><td>Bloque ≈ 117 m</td><td>≈ 2,4 m</td><td>2 × 2 a 16 × 16 bloques</td><td>Sí, por aristas</td></tr>
+          <tr><td>Cataclysm DDA</td><td>Bloque de 24 celdas</td><td>Submapa de 12</td><td>≈ 1 m <span class="note">(supuesto)</span></td><td>Burbuja 132 × 132</td><td>Se camina seguido; el contenido es por bloque</td></tr>
+          <tr><td>Caves of Qud</td><td>Parasanga 240 × 75</td><td>Ninguno</td><td>Sin metros</td><td>Zona 80 × 25</td><td>Parece que sí <span class="note">(deducido)</span></td></tr>
+          <tr><td>Tangledeep</td><td>No hay</td><td>No hay</td><td>Sin metros</td><td>Piso 30–42</td><td>No aplica</td></tr>
+          <tr class="us"><td>Islands hoy</td><td>Clima 39 km</td><td>Cárcavas 0,61 km; suelo 38 m</td><td>1,19 m</td><td>Zona 256 × 256 <span class="note">(propuesta)</span></td><td>Sí: todo es función de la posición</td></tr>
+        </tbody></table></div>
+      <p>Islands ya tiene más niveles intermedios que cualquiera de los cinco, y con forma real en cada uno. RimWorld salta de 40 km a 1 m sin nada en medio.</p>
+    </section>
+
+    <!-- 9 -->
+    <section class="card">
+      <div class="eyebrow">Comparación 2</div>
+      <h2>Quién decide la forma y quién el detalle</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Juego</th><th>Qué baja del mundo</th><th>El río local</th><th>De dónde sale el detalle</th><th>¿Mismo resultado siempre?</th></tr></thead>
+        <tbody>
+          <tr><td>RimWorld</td><td>Ficha de la tesela</td><td>Inventado; solo rumbo y ancho</td><td>Ruido + umbrales + densidad de plantas</td><td>Sí, por tesela y tamaño de mapa</td></tr>
+          <tr><td>Dwarf Fortress</td><td>Campos + semillas por arista</td><td>Cruces fijados en las aristas</td><td>Semilla por bloque + tablas de superficie</td><td>El mundo sí; lo local, sin verificar</td></tr>
+          <tr><td>Cataclysm DDA</td><td>Un tipo por bloque</td><td>Banda de bloques</td><td>Tablas de región + plantillas</td><td>No: se genera una vez y se guarda</td></tr>
+          <tr><td>Caves of Qud</td><td>Terreno → lista de constructores</td><td>Camino sobre ruido</td><td>Constructores + tablas + WFC</td><td>Sin verificar</td></tr>
+          <tr><td>Tangledeep</td><td>Nada</td><td>A* de borde a borde</td><td>Tiradas por celda en pasadas</td><td>Solo en el mismo orden</td></tr>
+          <tr class="us"><td>Islands hoy</td><td>Alturas, caudal, meandros, clima</td><td>El real, con su caudal</td><td><strong>Falta</strong></td><td>Sí, por código y posición</td></tr>
+        </tbody></table></div>
+      <p>Ninguno de los cinco tiene un río local que sea el mismo río del mapa. Y ninguno carece de lo que a Islands le falta: tablas y pasadas que convierten campos en cosas.</p>
+    </section>
+
+
+    <!-- R2-0 -->
+    <section class="card">
+      <div class="eyebrow">Segunda ronda <span>más juegos, industria y ciencia del paisaje</span></div>
+      <h2>Para que el detalle sea expresivo, cuatro ideas más</h2>
+      <p class="lead">La primera ronda dice cómo ordenar el trabajo. La segunda dice cómo hacer que el resultado tenga carácter. Esta vez casi todo se leyó en el código o en el documento original.</p>
+      <ol class="steps">
+        <li><div><b>Cada especie tiene su sitio, y gana la más apta.</b>Cinco fuentes independientes llegan a lo mismo: Far Cry 5, Factorio, Veloren, Vintage Story y EcoBrush.</div></li>
+        <li><div><b>Todo lo de la ribera cuelga de la distancia y la altura sobre el agua.</b>Veloren lo hace en su código; la hidrología lo llama HAND y trae umbrales medidos.</div></li>
+        <li><div><b>Puntos con rango: al acercarse aparecen cosas nuevas, y las de antes no se mueven.</b>Horizon Zero Dawn y los mosaicos recursivos de Kopf.</div></li>
+        <li><div><b>Manchas con forma y cadenas.</b>Brogue: la hierba se deshilacha, el hongo se apiña, y el pantano es hongo → barro → charco.</div></li>
+      </ol>
+      <p class="note">Las siete tarjetas que siguen las explican; después viene la propuesta, ya revisada.</p>
+    </section>
+
+    <!-- R2-1 Veloren -->
+    <section class="card">
+      <div class="eyebrow">Caso 6 <span>código abierto, leído en su repositorio</span></div>
+      <h2>Veloren: el pariente más cercano de Islands</h2>
+      <p class="lead">Simula el mundo a escala gruesa, con erosión y ríos, y después calcula cada columna del terreno como función pura de su posición. Es el mismo planteamiento, ya probado en un juego que funciona.</p>
+      <ul>
+        <li><strong>Azar sin estado:</strong> un hash entero de la posición (<code>RandomField</code>). El propio código comenta «ahora es determinista» donde antes había un generador en marcha.</li>
+        <li><strong>El río a escala fina:</strong> cada tramo es una curva hacia el trozo de aguas abajo. Ancho × (1 + 0,3 · ruido cada 16 bloques); lecho más hondo cerca del eje; el relieve de detalle se apaga a menos de 64 bloques del agua.</li>
+        <li><strong>Un dato que usa todo lo demás:</strong> <code>water_dist</code>, la distancia al agua. Juncos ∝ 1 / (1 + (0,4 · d)²); ningún árbol a menos de 8 bloques.</li>
+        <li><strong>69 capas de cosas pequeñas,</strong> cada una con su densidad según temperatura y humedad y con parcheo propio: densidad plena dentro de las manchas de un ruido (de 64 a 256 bloques), una fracción fuera. Las flores solo existen en manchas.</li>
+        <li><strong>Árboles en rejilla con desorden:</strong> un candidato por celda de 24 bloques, con semilla propia. La misma semilla decide especie y rarezas (tocón 1 de 16; manzano 1 de 20).</li>
+        <li><strong>Color del suelo:</strong> tres ruidos de 3, 12 y 48 bloques mezclan dos tonos por material.</li>
+      </ul>
+      <div class="box"><p><span class="tag take">Tomar</span>Casi todo: la distancia al agua como campo central, el parcheo por especie, el ancho de río con ruido y el color en tres escalas.</p></div>
+    </section>
+
+    <!-- R2-2 Brogue -->
+    <section class="card">
+      <div class="eyebrow">Caso 7 <span>código abierto, leído en su repositorio</span></div>
+      <h2>Brogue: dos números dan forma a cada mancha</h2>
+      <p class="lead">Cada elemento del suelo se propaga desde una celda con una probabilidad inicial que baja en cada ronda. Ese par de números es su carácter.</p>
+      <div class="tblwrap"><table style="min-width:480px">
+        <thead><tr><th>Elemento</th><th class="num">Inicio %</th><th class="num">Baja por ronda</th><th>Forma que da</th></tr></thead>
+        <tbody>
+          <tr><td>Hierba, barro</td><td class="num">75</td><td class="num">5</td><td>Mancha grande y deshilachada</td></tr>
+          <tr><td>Hongo luminoso</td><td class="num">60</td><td class="num">8</td><td>Mancha media</td></tr>
+          <tr><td>Huesos, escombros</td><td class="num">75 / 45</td><td class="num">23</td><td>Grupo pequeño</td></tr>
+          <tr><td>Follaje, bosque de hongos</td><td class="num">100</td><td class="num">33 / 45</td><td>Grupo compacto</td></tr>
+        </tbody></table></div>
+      <ul>
+        <li><strong>Cadenas:</strong> un elemento lanza otro sobre lo que cubrió. Pantano = hongo gris → barro → agua somera.</li>
+        <li><strong>Capas con prioridad:</strong> suelo, líquido, superficie y gas. La hierba no crece sobre el agua.</li>
+        <li><strong>Corona:</strong> el agua honda se rodea de agua somera hasta 2 celdas.</li>
+        <li><strong>Gradiente ecológico:</strong> el número de manchas es una recta sobre la profundidad. La hierba pasa de unas 9 manchas en el nivel 1 a 2 en el nivel 10; el hongo luminoso aparece desde el 7.</li>
+        <li><strong>Lugares con tema:</strong> «idilio» (hierba y estanques), «pantano», «campamento».</li>
+      </ul>
+      <div class="box">
+        <p><span class="tag take">Tomar</span>El par (inicio, bajada) como forma, las cadenas, la corona y la recta sobre un campo (aquí, humedad o altitud en vez de profundidad).</p>
+        <p><span class="tag skip">Hay que adaptarlo</span>La propagación usa azar en secuencia. La versión sin estado (semillas en rejilla y probabilidad que cae con la distancia) es nuestra y está sin probar.</p>
+      </div>
+    </section>
+
+    <!-- R2-3 aptitud -->
+    <section class="card">
+      <div class="eyebrow">Casos 8 a 10 y la industria <span>la misma idea, cinco veces</span></div>
+      <h2>Cada especie tiene su sitio, y gana la más apta</h2>
+      <p class="lead">Una especie se describe con una rampa por cada campo del terreno: dónde no vive, dónde empieza a vivir y dónde está a gusto. En cada celda gana la que suma más.</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fuente</th><th>Cómo lo escribe</th><th>Lo que añade</th></tr></thead>
+        <tbody>
+          <tr><td>Far Cry 5</td><td>Viabilidad por especie sobre pendiente, altitud, curvatura, luz, flujo y distancia al agua, más ruido, menos máscaras</td><td>La <em>edad</em> es la distancia al borde de la zona viable: árboles altos en el corazón del bosque, jóvenes en la orilla</td></tr>
+          <tr><td>Factorio 2.0</td><td>mín(rampa de temperatura, rampa de humedad) + ruido propio − sesgo, con tope 0,45</td><td>Árboles muertos <em>derivados</em> de los vivos; variantes de color con la rampa desplazada</td></tr>
+          <tr><td>Veloren</td><td>Meseta ancha de borde brusco alrededor de un valor ideal</td><td>Parcheo propio de cada especie</td></tr>
+          <tr><td>Vintage Story</td><td>Distancia al ideal en fertilidad, lluvia, temperatura, bosque y altura</td><td>Probabilidad al cuadrado: bordes de bosque nítidos y 1 de 400 árboles sueltos</td></tr>
+          <tr><td>EcoBrush (2017)</td><td>Vigor = el mínimo entre temperatura, luz, humedad y pendiente</td><td>Manda el recurso que falta</td></tr>
+        </tbody></table></div>
+      <ul>
+        <li><strong>De Far Cry 5, además:</strong> casi nada crece en las caras al sol ni en las líneas de flujo de las laderas fuertes; las plantas se inclinan según la pendiente o el viento; el color cambia con la distancia al agua; bajo los árboles queda hojarasca.</li>
+        <li><strong>Lo grande borra lo pequeño</strong> (Horizon, Far Cry 5, Wildlands): cada cosa tiene una huella, y «la roca borra la vegetación».</li>
+      </ul>
+      <p class="note">Factorio, Veloren y Vintage Story: leídos en su código. Far Cry 5 (Carrier, GDC 2018) y Wildlands (Werle y Martinez, GDC 2017): leídos en las diapositivas con notas. EcoBrush: pasajes del artículo.</p>
+    </section>
+
+    <!-- R2-4 puntos con rango -->
+    <section class="card">
+      <div class="eyebrow">Técnica <span>Horizon Zero Dawn (2017) y Kopf et al. (2006)</span></div>
+      <h2>Puntos con rango: el zoom añade cosas y no mueve ninguna</h2>
+      <p class="lead">Es la pieza que le falta a una escalera de zooms. Cada punto candidato lleva un rango fijo entre 0 y 1, y existe si su rango queda por debajo de la densidad del lugar.</p>
+      <ul>
+        <li><strong>Sube la densidad:</strong> aparecen puntos nuevos entre los que había. <strong>Baja:</strong> desaparecen los de rango alto. Ninguno cambia de sitio.</li>
+        <li><strong>Al acercarse</strong> (Kopf): cada mosaico se sustituye por otros más pequeños del mismo juego, y los puntos anteriores son un subconjunto exacto de los nuevos. Un árbol que es un punto a 4,9 km sigue en el mismo sitio a 1,2 km y a 305 m.</li>
+        <li><strong>Siempre bien repartidos:</strong> cualquier tramo inicial de la lista guarda la distancia mínima entre puntos, así que no salen parejas pegadas ni huecos raros.</li>
+        <li><strong>Capas que no chocan</strong> (Horizon): dos especies con la misma huella comparten el patrón y se reparten franjas del rango, por ejemplo 0–0,3 y 0,3–0,5.</li>
+        <li><strong>Coste:</strong> proporcional a la densidad pintada y con memoria constante. Kopf usa 8 mosaicos de 2048 puntos, preparados una vez (unos 20 minutos en 2006), y publica el código y los mosaicos.</li>
+      </ul>
+      <div class="box">
+        <p><span class="tag take">Tomar</span>El rango fijo por punto. Con él, la misma tabla sirve para pintar «cubierta de bosque» de lejos y árboles sueltos de cerca.</p>
+        <p class="note">Horizon: solo el texto de las diapositivas, sin notas ni dibujos; no da tamaños ni umbrales. Kopf: artículo leído entero. Falta decidir entre sus mosaicos ya hechos o una rejilla con hash, que es más simple y reparte peor.</p>
+      </div>
+    </section>
+
+    <!-- R2-5 ciencia: rio -->
+    <section class="card">
+      <div class="eyebrow">Ciencia del paisaje 1 <span>con qué números</span></div>
+      <h2>El río por dentro y su llanura, con fórmula</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Qué</th><th>Regla</th><th>De dónde sale</th></tr></thead>
+        <tbody>
+          <tr><td>Ancho y hondura</td><td>Ancho ∝ caudal<sup>0,5</sup>; hondura ∝ caudal<sup>0,4</sup></td><td>Leopold y Maddock, USGS PP 252 (PDF leído)</td></tr>
+          <tr><td>Fondo en la curva</td><td>Pendiente lateral = K · hondura / radio. Hondo por fuera, barra por dentro</td><td>K ≈ 7 en ríos (Engelund), <strong>solo de un resultado de búsqueda</strong>: ajustarlo a ojo</td></tr>
+          <tr><td>Pozas y rápidos</td><td>Un rápido cada 3,5–6 anchos; pozas en el vértice de la curva</td><td>Leopold y Wolman, USGS PP 282-B (PDF leído)</td></tr>
+          <tr><td>Crestas de la llanura</td><td>Una cresta cada 0,3–0,5 anchos, siguiendo los cauces viejos</td><td>Strick et al. 2018, solo resultado de búsqueda; el relieve en metros no apareció</td></tr>
+          <tr><td>Diques naturales</td><td>Lomo junto a la orilla que cae con la distancia</td><td>La forma está publicada; los números serían nuestros</td></tr>
+          <tr><td>Suelo según su altura sobre el río (HAND)</td><td>&lt; 5,3 m encharcado · 5,3–15 m transición · &gt; 15 m ladera (pendiente ≥ 7,6 %) o meseta</td><td>Rennó et al. 2008, leído en un artículo que lo aplica; calibrado en la Amazonía</td></tr>
+        </tbody></table></div>
+      <p>La altura sobre el río es el dato que más rinde: sale de una sola pasada con lo que ya existe y da, de golpe, suelo mojado, bosque de ribera, ladera y meseta. Es el mismo <code>water_dist</code> de Veloren, con la altura además de la distancia.</p>
+      <p class="note">No aparecieron: los coeficientes exactos de ancho y hondura, el ancho de la barra, el tamaño de los diques y el tiempo de relleno de un meandro abandonado.</p>
+    </section>
+
+    <!-- R2-6 ciencia: vegetacion -->
+    <section class="card">
+      <div class="eyebrow">Ciencia del paisaje 2 <span>patrones que salen solos</span></div>
+      <h2>Lo que da carácter a cada bioma</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Patrón</th><th>Regla y números</th><th>Lectura</th></tr></thead>
+        <tbody>
+          <tr><td>Sabana</td><td>Cubierta máxima de árboles (%) = 0,14 · lluvia − 14,2, entre 101 y 650 mm al año; sin árboles por debajo de 101; techo de un 80 %</td><td>Sankaran et al. 2005, leído entero</td></tr>
+          <tr><td>Matorral en franjas</td><td>Franjas a lo largo de las curvas de nivel, con 250–750 mm de lluvia y pendiente suave. Separación observada: 70–190 m con árboles, 1–40 m con pasto; crece al bajar la lluvia</td><td>Klausmeier 1999, leído entero</td></tr>
+          <tr><td>Secuencia al secarse</td><td>Uniforme → claros → laberintos o franjas → manchas → suelo desnudo</td><td>Rietkerk y otros, solo resultado de búsqueda</td></tr>
+          <tr><td>Límite del bosque</td><td>Donde la estación de crecimiento baja de unos 6 °C; unos 300 m más alto en las laderas cálidas</td><td>Wikipedia, con resumen</td></tr>
+          <tr><td>Suelo con figuras (frío)</td><td>Círculos de centímetros a metros; polígonos de 3–15 m; franjas en pendientes de 2–7°</td><td>Wikipedia, con resumen</td></tr>
+          <tr><td>Montículos regulares</td><td>3–50 m de ancho, 0,3–2 m de alto, hasta 50 o más por hectárea</td><td>Wikipedia, con resumen</td></tr>
+          <tr><td>Dunas</td><td>Viento de una dirección: barjanes (poca arena) o transversales (mucha); dos direcciones: lineales; muy variable: estrella</td><td>Gunn et al. 2022, en parte</td></tr>
+          <tr><td>Playa festoneada</td><td>Un festón cada 1,6 veces el alcance de la ola sobre la arena</td><td>Coastal Wiki, con resumen</td></tr>
+        </tbody></table></div>
+      <p>Las franjas de Klausmeier son emergencia pura: plantas que retienen agua y se la quitan a las de abajo. El artículo no da fórmula cerrada. Dibujarlas a lo largo de las curvas de nivel imita el resultado, no el proceso; es una aproximación nuestra.</p>
+    </section>
+
+    <!-- 10 -->
+    <section class="card">
+      <div class="eyebrow">Propuesta revisada</div>
+      <h2>Arriba manda la hidrología; abajo, aptitud, tablas y puntos con rango</h2>
+      <p class="lead">Una función pura, <code>celda(x, y)</code>, en unidades enteras del mundo. Devuelve el <strong>tipo de suelo</strong>, la <strong>profundidad del agua</strong> y el <strong>objeto</strong> que hay encima. Se calcula por teselas fijas al mundo, como las de suelo que ya existen.</p>
+      <div class="pipe">
+        <div><b>0 · Forma</b><span>Altura, pendiente, ríos con caudal y meandros. Ya está hecho y no se inventa nada. <span class="tag ours">Islands</span></span></div>
+        <div class="new"><b>1 · Campos finos</b><span>Distancia al agua y altura sobre ella, orientación al sol, curvatura, humedad acumulada y bioma por celda con borde irregular. <span class="tag take">Veloren</span><span class="tag take">HAND</span><span class="tag take">Far Cry 5</span><span class="tag take">DF</span><span class="tag take">CDDA</span></span></div>
+        <div class="new"><b>2 · Río por dentro</b><span>Ancho y hondura según el caudal, fondo según la curvatura, pozas y rápidos, ancho con ruido, crestas y diques en la llanura. <span class="tag ours">Islands</span><span class="tag take">USGS</span><span class="tag take">Veloren</span></span></div>
+        <div class="new"><b>3 · Tipo de suelo</b><span>Cascada de prioridades: agua honda → somera → arena → barro → roca por pendiente → grava → suelo. Color en tres escalas. <span class="tag take">RimWorld</span><span class="tag take">Veloren</span></span></div>
+        <div class="new"><b>4 · Cubierta por aptitud</b><span>Cada especie con sus rampas; gana la más apta. Parcheo propio, edad según la distancia al borde, especies derivadas. <span class="tag take">Far Cry 5</span><span class="tag take">Factorio</span><span class="tag take">Veloren</span></span></div>
+        <div class="new"><b>5 · Objetos con rango</b><span>Puntos de rango fijo: existen si su rango es menor que la densidad. Lo grande borra lo pequeño. <span class="tag take">Kopf</span><span class="tag take">Horizon</span></span></div>
+        <div class="new"><b>6 · Manchas y patrones</b><span>Manchas con forma y cadenas; franjas, montículos, festones y dunas según el bioma. <span class="tag take">Brogue</span><span class="tag take">Klausmeier</span><span class="tag take">Sankaran</span></span></div>
+        <div class="new"><b>7 · Piezas de autor</b><span>Aldeas, ruinas y población encima, con plantillas. Más adelante y fuera de NoiseLab. <span class="tag take">Qud</span><span class="tag take">CDDA</span></span></div>
+      </div>
+      <p><strong>La regla de todas las capas:</strong> los dados se tiran con un hash de (semilla, pasada, x, y), nunca con un azar en marcha. Así una zona es la misma se llegue por donde se llegue, no hace falta guardarla y añadir una pasada no mueve las demás. Veloren ya trabaja así.</p>
+    </section>
+
+    <!-- 11 -->
+    <section class="card">
+      <div class="eyebrow">Propuesta revisada <span>los cinco pasos se mantienen; cambian por dentro y se añade uno</span></div>
+      <h2>El camino hasta el zoom de roguelike</h2>
+      <ol class="steps">
+        <li><div><b>Qué es cada celda.</b>Primero los campos finos (distancia al agua, altura sobre ella, orientación, curvatura) y, con ellos, la cascada de unos 12 tipos de suelo y el bioma por celda. Da color con sentido desde 20 km.<span class="from"> Cambia: la altura sobre el río pasa a ser el campo central. De Veloren, HAND, RimWorld, DF y CDDA.</span></div></li>
+        <li><div><b>El río por dentro.</b>Ancho y hondura según el caudal, fondo hondo por fuera de la curva y barra por dentro, pozas y rápidos, ancho con ruido, cauces abandonados con agua, crestas y diques.<span class="from"> Cambia: ahora tiene números de partida (USGS). El coeficiente de la curva queda por ajustar a ojo.</span></div></li>
+        <li><div><b>Arroyos menores.</b>Un nivel más de drenaje, de 1 a 5 m de ancho, sobre las teselas de suelo.<span class="from"> Sin cambios. Wildlands hace lo mismo: traza arroyos desde las cimas hasta los ríos.</span></div></li>
+        <li><div><b>Cubierta y objetos.</b>Aptitud por especie con ganador, parcheo y edad; después, puntos con rango para árboles, rocas y matas, donde lo grande borra lo pequeño.<span class="from"> Cambia: son dos mitades, y la segunda garantiza que el zoom no mueva nada. Puede ocupar dos sesiones.</span></div></li>
+        <li><div><b>La vista de celdas.</b>Zona de 256 × 256 celdas de 1,19 m (305 m) y modo caminar, una celda por flecha. Antes, lo pintado pasa a unidades enteras.<span class="from"> Sin cambios.</span></div></li>
+        <li><div><b>Patrones por bioma (nuevo, a elegir).</b>Manchas con cadenas al estilo de Brogue, sabana según la lluvia, matorral en franjas, suelo con figuras, montículos, festones de playa, tipos de duna. Cada uno es pequeño e independiente.<span class="from"> Es donde más carácter se gana por bioma. Se pueden intercalar desde el paso 4.</span></div></li>
+      </ol>
+      <p class="note">El paso 5 es lo que consumiría el H0 de mundo-islas («caminar por turnos por una isla»). El orden importa: abrir la zona de 305 m antes de los pasos 1 y 2 mostraría un solo color.</p>
+    </section>
+
+    <!-- 12 -->
+    <section class="card">
+      <div class="eyebrow">Propuesta <span>coste, riesgos y decisiones</span></div>
+      <h2>Qué cuesta y qué te toca decidir</h2>
+      <div class="two">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <h3>Coste esperado (sin medir todavía)</h3>
+          <ul>
+            <li>Los pasos 1, 2, 4 y 6 son fórmulas por píxel: un trabajo de Burst por filas, sin simulación. La distancia al agua pide una pasada más por tesela. Referencia medida: leer el suelo en 512² cuesta 10 ms en el PC y 12–14 ms en el S22.</li>
+            <li>El paso 3 sí hace trabajo por tesela, como las cárcavas (hoy 169 ms por tesela en el PC).</li>
+            <li>Nada se guarda en disco: caché por tesela y clave, como ahora.</li>
+          </ul>
+          <h3>Riesgos</h3>
+          <ul>
+            <li>El bioma a 39 km es grueso: interpolado puede dar bordes blandos y poco creíbles.</li>
+            <li>La curvatura de los cauces viejos (polilíneas pensadas para 78 km) puede no bastar a 1,2 km.</li>
+            <li>Una tabla de especies por bioma es contenido, no código: crece con cada bioma.</li>
+            <li>La versión sin estado de las manchas de Brogue y la de las franjas de matorral son nuestras y están sin probar.</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <h3>Decisiones abiertas</h3>
+          <ul>
+            <li><strong>La lista de tipos de celda.</strong> Propongo 12: agua honda, agua somera, arena, grava, barro, pantano, suelo desnudo, pasto, matorral, bosque, roca, nieve.</li>
+            <li><strong>Dónde vive.</strong> Propongo seguir en NoiseLab, en archivos propios y como funciones puras, igual que el suelo. Pasarlo al paquete es otra decisión.</li>
+            <li><strong>Cómo se pinta la zona de 305 m.</strong> Color por celda primero; los glifos o sprites son del juego, no del laboratorio.</li>
+            <li><strong>Los puntos con rango.</strong> Los mosaicos publicados de Kopf (mejor reparto, más trabajo) o una rejilla con hash (más simple). Propongo la rejilla y medir.</li>
+            <li><strong>Con qué biomas se empieza.</strong> Propongo la llanura de río de tu captura y uno seco, para ver contraste.</li>
+          </ul>
+          <h3>Qué no copiar de nadie</h3>
+          <ul>
+            <li>Ríos inventados en el mapa local (cuatro de cinco).</li>
+            <li>Azar en secuencia (Tangledeep, CDDA).</li>
+            <li>Mundo que se genera una vez y se guarda entero: aquí solo haría falta guardar lo que cambie quien juega.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="card">
+      <div class="eyebrow">Cuánto creerse</div>
+      <h2>Qué se leyó y qué no</h2>
+      <p>Ningún video, charla grabada, entrevista ni libro. Todo es texto: los informes del repo, código público, diapositivas en PDF, artículos y wikis. «Con resumen» significa que una herramienta descargó la página y devolvió un resumen automático: un número puede venir mal copiado.</p>
+      <div class="tblwrap"><table style="min-width:560px">
+        <tbody>
+          <tr><td>Leído en el original</td><td>Código de Tangledeep, Brogue, Veloren, Factorio, Vintage Story y datos de Minecraft. Diapositivas con notas de Far Cry 5 y Wildlands. Artículos de Kopf 2006, Klausmeier 1999 y Sankaran 2005, enteros. Informes del USGS 252 y 282-B, por pasajes. Los informes del repo.</td></tr>
+          <tr><td>Leído en parte</td><td>Estructuras de Dwarf Fortress en DFHack. Horizon Zero Dawn: texto de las diapositivas, sin notas ni dibujos. Pasajes de Deussen 1998, EcoBrush 2017, Kapp 2020, Cohen 2003 y Lagae 2006. HAND: en artículos que lo aplican, no en el original.</td></tr>
+          <tr><td>Con resumen</td><td>Todo Cataclysm DDA. Wiki de modding de Caves of Qud. Wiki de RimWorld y un código descompilado antiguo. API de Factorio. Wikipedia y Coastal Wiki para patrones de suelo, dunas, límite del bosque y festones.</td></tr>
+          <tr><td>Solo resultado de búsqueda</td><td>Metros y anchos de río de Dwarf Fortress. Densidad de plantas de RimWorld. El coeficiente del fondo en las curvas (K ≈ 7). Separación de las crestas de la llanura. Secuencia de patrones al secarse.</td></tr>
+          <tr><td>No se pudo abrir</td><td>La wiki de Dwarf Fortress (bloqueó las peticiones). Las dos charlas de Bucklew sobre Qud. Varios artículos de ríos y diques tras muro de pago o con descarga rota (Parker 2007, Ikeda–Parker–Sawai, Strick 2018). Hammes 2001.</td></tr>
+          <tr><td>No se intentó</td><td>UnReal World, Ultima Ratio Regum, la charla de No Man's Sky de 2017, los Friday Facts de Factorio, el libro y el blog de Veloren.</td></tr>
+          <tr><td>Nuestro</td><td>La propuesta entera, el boceto de la portada, la versión sin estado de las manchas de Brogue, la fórmula de las franjas y los números de los diques. Los costes son estimaciones hasta medirlos.</td></tr>
+        </tbody></table></div>
+      <h3>Fuentes</h3>
+      <ul class="srcs">
+        <li>Informes del repo: <code>Documentation~/research/Games Worldgen/</code> y <code>PCG Techniques/Reports/</code>. Registro completo de accesos: <code>Documentation~/research/2026-12-17-detail-at-walking-scale.md</code>.</li>
+        <li>Juegos, primera ronda: <a href="https://rimworldwiki.com/wiki/World_generation">RimWorld, wiki</a> · <a href="https://github.com/DFHack/df-structures">DFHack, df-structures</a> · <a href="https://github.com/CleverRaven/Cataclysm-DDA">Cataclysm DDA</a> · <a href="https://wiki.cavesofqud.com/wiki/Modding:Zone_Builders">Caves of Qud, constructores de zona</a> · <a href="https://github.com/aaversa/tangledeep">Tangledeep</a>.</li>
+        <li>Juegos, segunda ronda: <a href="https://github.com/veloren/veloren">Veloren</a> (<code>world/src/layer/scatter.rs</code>, <code>tree.rs</code>, <code>column.rs</code>) · <a href="https://github.com/tmewett/BrogueCE">Brogue CE</a> (<code>Architect.c</code>, <code>Globals.c</code>) · <a href="https://github.com/wube/factorio-data">Factorio, datos</a> (<code>trees.lua</code>, <code>decoratives.lua</code>) · <a href="https://github.com/anegostudios/vsessentialsmod">Vintage Story</a> · <a href="https://github.com/misode/mcmeta">Minecraft, datos</a>.</li>
+        <li>Industria: <a href="https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn">van Muijden, Horizon Zero Dawn (GDC 2017)</a> · <a href="https://blog.playstation.com/2018/03/22/the-procedural-world-generation-of-far-cry-5/">Carrier, Far Cry 5 (GDC 2018)</a> · Werle y Martinez, Ghost Recon Wildlands (GDC 2017).</li>
+        <li>Artículos: <a href="https://johanneskopf.de/publications/blue_noise">Kopf et al. 2006, mosaicos recursivos</a> · <a href="https://pubs.usgs.gov/pp/0252/report.pdf">Leopold y Maddock 1953</a> · <a href="https://pubs.usgs.gov/pp/0282b/report.pdf">Leopold y Wolman 1957</a> · Klausmeier 1999 (<em>Science</em>) · Sankaran et al. 2005 (<em>Nature</em>) · Rennó et al. 2008 (HAND) · <a href="https://www.coastalwiki.org/wiki/Beach_cusps">Coastal Wiki, festones</a>.</li>
+      </ul>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+{
+  // Boceto de la portada: un tramo de río clasificado con las reglas de la propuesta.
+  const W=58,H=15,out=[];
+  const hash=(x,y)=>{let h=(x*374761393+y*668265263)^0x5bd1e995;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
+  const span=(c,ch)=>'<span class="c-'+c+'">'+ch+'</span>';
+  for(let y=0;y<H;y++){
+    let row='';
+    for(let x=0;x<W;x++){
+      const s=Math.sin(x/8.5), cy=7+4.2*s, half=2.1;
+      const inner=s>0?-1:1;                 // lado interno de la curva
+      const off=(y-cy)*inner;               // >0 hacia el lado interno
+      const d=Math.abs(y-cy), r=hash(x,y), bend=Math.abs(s);
+      if(d<=half){ row+= off<-0.2*bend ? span('d','≈') : span('w','~'); continue; }
+      if(off>half && off<half+2.2*bend){ row+=span('s',':'); continue; }
+      if(off<-half && off>-half-1.1 && bend>0.5){ row+= r<0.55?span('m',','):span('t','♣'); continue; }
+      const near=d<half+4;
+      if(r<(near?0.26:0.10)) row+=span('t','♣');
+      else if(r<(near?0.36:0.19)) row+=span('g','"');
+      else if(r>0.985) row+=span('r','o');
+      else row+=span('g','.');
+    }
+    out.push(row);
+  }
+  document.getElementById('cells').innerHTML=out.join('\n');
+}
+{
+  const deck=document.getElementById('deck'), cards=[...deck.children];
+  const prev=document.getElementById('prev'), next=document.getElementById('next');
+  const count=document.getElementById('count'), dots=document.getElementById('dots');
+  let i=0;
+  cards.forEach((c,n)=>{
+    const b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',()=>go(n)); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [...dots.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'));
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    const smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',()=>go(i-1));
+  next.addEventListener('click',()=>go(i+1));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  let t; deck.addEventListener('scroll',()=>{
+    clearTimeout(t); t=setTimeout(()=>{
+      let best=0,d=1e9; cards.forEach((c,n)=>{const x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+}
+</script>
+</body>
+</html>

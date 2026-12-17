@@ -46,7 +46,7 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | H2c-a | Mares encerrados como lagos | H2b | Hecho (2026-12-13) |
 | H2c-b | Nivel del mar: la costa se mueve | H2b | Hecho (2026-12-14); solo sube |
 | H2d | Levantamiento con las placas | H2c mejor antes | Planificado |
-| **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | Hecho (2026-12-14): HZa y HZb |
+| **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | Hecho: HZa y HZb (2026-12-14), HZc (2026-12-17). Sigue: qué es cada celda (§5c) |
 | H3 | Meandros (§6) | HZ | Hecho en NoiseLab (2026-12-16) |
 | **H4** | **Deltas** (§7) | H2c; H4b, también HZ | Hecho: H4a (2026-12-15) y H4b (2026-12-16) |
 | **H5d** | **Bocas de los ríos** (§7c) | H4b, H5a, HZ | Hecho (2026-12-16) |
@@ -244,12 +244,29 @@ que el cauce se hunde como mucho 0,04 · *Gullies*; y las ventanas de prueba se 
 **Para H4b y H5:** las baldosas, su caché y `CutFine` sirven tal cual; de cada celda hay altura, caudal (m³/s) y dirección.
 Explicado en una página: https://claude.ai/artifact/1Mjw9dXXWgsAMVRQcrhQ44.
 
-**HZc, propuesta (2026-12-16, pregunta de Claudio: ¿por qué el verde se ve plano a 78 km?). Sin decidir ni fecha.** Causas, en el código: (1) la imagen de 78 km
-amplía las celdas de 0,61 km de HZb y su onda más corta es de 2 km, así que no hay nada más pequeño; (2) el relieve fino crece con la pendiente: sin ella queda en 0,004, frente a un
-máximo de 0,11; (3) la tierra del río entierra hasta la mitad, y cerca del agua se apaga; un delta es casi llano también en la realidad. Posibles partes:
-- Baldosas más finas solo para 78 km (celdas de ~0,15 km) con ondas por debajo de 2 km: más barrancos en las laderas. Medir antes el coste.
-- Lo que sí tiene una llanura: diques naturales junto a los brazos, cursos abandonados (H3), humedales, y vegetación en el color.
-- Barato, para probar primero: más fuerza en el sombreado a 78 km.
+**HZc, hecha (2026-12-17, editor y S22): coordenadas enteras y vistas de 4,9 y 1,2 km.** `NoiseLab.Ground.cs` y `NoiseLab.GroundJob.cs`, mando *Ground* (`gd=`).
+Nació de la pregunta de Claudio del 2026-12-16 (¿por qué el verde se ve plano a 78 km?) y del arranque del zoom hacia la vista de personaje.
+- **Coordenadas:** la unidad es 2⁻²¹ de vista (0,596 m). La posición es el `offset` de siempre (`float`, redondeado a 1/1000 de vista) más un resto entero
+  (`xf=dx,dy` en el código). Los códigos de antes no llevan resto y dan los mismos bits. Las flechas y los toques mueven unidades enteras en todas las vistas cercanas.
+- **Baldosas de suelo:** toda la cadena de alturas de la vista de 20 km (ruido, erosión, canales, cárcavas, arena, barras) se calcula en celdas de 38 m, en baldosas de
+  256 celdas con margen de 16, fijas al mundo; se guardan 16. Las imágenes cercanas se leen de ahí con una curva B-spline. La costa se lee aparte (tierra o agua) para que no salga en escalera.
+- **Relieve de *Ground*:** ruido de gradiente sobre la rejilla entera del mundo, de ondas de 1,2 km hasta 8 píxeles, más alto en las laderas y nulo bajo el agua. Es ruido, no erosión.
+- **Orillas:** solo en el sombreado; la tierra queda por encima del agua del río, que se ve lisa.
+- **Escalas:** 4,9 km (píxel de 9,5 m) y 1,2 km (píxel de 2,4 m). La de 305 m no está abierta: ahí el centro del píxel no cabe en `float` y lo pintado (ríos, meandros, bocas, clima) debe pasar antes a unidades enteras.
+- **Medido:** 31 imágenes de referencia de las vistas de antes, idénticas. C# contra Burst, 0 de 262.144 puntos; mover un cuarto con las baldosas rehechas, 0 cambios; sin escalón en el borde de baldosa.
+  PC: una baldosa 15–30 ms, leer la imagen 10 ms. S22: baldosa 19–23 ms, lectura 12–14 ms. Un paso de flecha a 1,2 km junto a un río ancho, 140–200 ms en el PC (sin desglosar).
+- **Límites:** no hay contenido nuevo, solo forma: el verde sigue plano y el río tiene ancho constante. Los cauces viejos enseñan lados rectos a 1,2 km.
+- Investigación: [`../../research/2026-12-16-closer-than-20-km.md`](../../research/2026-12-16-closer-than-20-km.md).
+
+**Lo que sigue: el detalle que se pisa (propuesta, 2026-12-17; nada construido).** Investigación en dos rondas sobre cómo lo hacen diez juegos, tres charlas de la industria y la
+ciencia del paisaje: [`../../research/2026-12-17-detail-at-walking-scale.md`](../../research/2026-12-17-detail-at-walking-scale.md); explicada en https://claude.ai/artifact/VC1DozRgd2jmw2ioWZyDax.
+Una función pura `celda(x, y)` (tipo de suelo, profundidad del agua, objeto), por pasadas con hash de (semilla, pasada, x, y). Pasos, en orden:
+1. **Qué es cada celda:** campos finos (distancia al agua y altura sobre ella, orientación, curvatura) y cascada de unos 12 tipos de suelo; bioma por celda.
+2. **El río por dentro:** ancho y hondura según el caudal, fondo según la curvatura, pozas y rápidos, crestas y diques en la llanura.
+3. **Arroyos menores**, de 1 a 5 m de ancho.
+4. **Cubierta y objetos:** aptitud por especie con ganador; puntos con rango fijo, para que el zoom añada cosas y no mueva ninguna.
+5. **La vista de celdas:** zona de 256 × 256 celdas de 1,19 m y modo caminar.
+6. **Patrones por bioma** (a elegir): manchas con cadenas, sabana, matorral en franjas, montículos, festones de playa, dunas.
 
 ## 6. H3 — Meandros (el lab web, portado)
 
@@ -497,7 +514,12 @@ estuviera atada a la boca, el barro cambiaría al mover el mapa.
 | D-H3-2 | ¿Confinamiento del cinturón por pendiente lateral? | Sí, tras leer Paris 2023. |
 | D-H2-4 | ¿Cobertura vegetal en la constante de erosión (`K_ef = K · (1 − c · cobertura)`)? | Sí, como dial apagado por defecto; después de la primera versión de H2. |
 | D-H4-1 ✔ 2026-12-15: ninguno; reparto directo del agua | ¿DeltaRCM completo o una versión mínima? | Cambiada tras la investigación y los prototipos (§7, H4b). |
-| D-HZ-8 | HZc: ¿más detalle a 78 km, y cuándo (antes o después de H5b)? | Probar el sombreado al empezar H5b; el resto, con H3, que da los cursos abandonados. |
+| D-HZ-8 ✔ 2026-12-17: HZc hecha como vistas de 4,9 y 1,2 km con *Ground* | HZc: ¿más detalle a 78 km, y cuándo (antes o después de H5b)? | Probar el sombreado al empezar H5b; el resto, con H3, que da los cursos abandonados. |
+| D-HZ-9 ✔ 2026-12-16: 1,19 m | ¿Celda final de 1,19 m (escalera ×4) o 1 m exacto? | 1,19 m: potencias de dos y unidades enteras. |
+| D-HZ-10 | Lista de tipos de celda | 12: agua honda, agua somera, arena, grava, barro, pantano, suelo desnudo, pasto, matorral, bosque, roca, nieve. |
+| D-HZ-11 | ¿Dónde vive el detalle que se pisa? | En NoiseLab, en archivos propios y como funciones puras; pasarlo al paquete es otra decisión. |
+| D-HZ-12 | Puntos con rango: ¿mosaicos de Kopf o rejilla con hash? | Rejilla con hash, y medir. |
+| D-HZ-13 | ¿Con qué biomas se empieza? | La llanura de río y uno seco. |
 | D-H5-1 | ¿Las olas salen del viento de la v5 o de un mando propio? | Del viento, con un abanico de direcciones. |
 | D-H4-2 | ¿Campo de nutrientes en la costa a partir del sedimento? | Después de H4; solo si Phase N lo usa. |
 
