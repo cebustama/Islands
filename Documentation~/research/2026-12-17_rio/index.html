@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>El río por dentro</title>
+<meta name="claude:search" content="One-pager en español sobre los ríos vistos de cerca en NoiseLab, un generador de mundos: cada píxel del río sabe su hondura, así que salen barras de arena por dentro de las curvas, agua honda por fuera, diques y cauces viejos. Dos selectores comparan imágenes reales de la app a 4,9 y 1,2 km, y la página da las fórmulas, cuánto creerse y lo que cuesta en el PC y en el móvil.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* Bands of a river: deep water for the pictures, a sand bar for the second set, paper for the reading. Type as the other NoiseLab one-pagers. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1418);--ink:light-dark(#14222e,#e8eff4);--soft:light-dark(#4c606e,#9fb2bf);--line:light-dark(#cfdbe3,#2b3943);--deep:light-dark(#1e467c,#16335c);--bar:light-dark(#e9dcae,#4a4326);--barink:light-dark(#2b2612,#f3ecd2);--sand:#e9dcae}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,50px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.deep{background:var(--deep);color:#eef5fb}.bar{background:var(--bar);color:var(--barink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:1;background:#2e5134}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button{font:600 16px "Instrument Sans",sans-serif;min-height:44px;min-width:56px;padding:0 13px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.deep .seg button[aria-pressed=true]{background:var(--sand);color:#14222e;border-color:var(--sand)}
+.bar .seg button[aria-pressed=true]{background:var(--barink);color:var(--bar);border-color:var(--barink)}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.cap{min-height:4.6em;font-weight:600}.small{font-size:14px}.s{color:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 12px}dt{font-weight:600}dd{margin:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:0 0 12px}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}th{font-weight:600}td+td,th+th{text-align:right;padding-right:0;padding-left:10px}
+@media(max-width:700px){.two,.tri{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}.bar img{order:-1}}
+</style></head><body>
+<section class="band deep"><div class="in two"><div>
+<h1>El río ya no es una cinta azul: tiene fondo</h1>
+<p>Cada píxel del río sabe ahora <b>a qué distancia está del eje, de qué lado y cuánta agua tiene encima</b>. De ahí salen la arena, el agua honda y las orillas lisas.</p>
+<div class="seg" id="as"></div><p class="cap" id="ac" aria-live="polite"></p>
+<p class="small">Imágenes de la app: un brazo de delta de 2.566 m³/s, semilla 88775.</p>
+</div><img id="ai" width="512" height="512" alt="Un brazo de delta con meandros visto de cerca"></div></section>
+
+<section class="band"><div class="in"><h2>Tres reglas, sacadas de ríos de verdad</h2><div class="tri">
+<div><h3>El caudal manda</h3><p>Ancho = 5 · √Q metros. Hondura media = 0,27 · Q<sup>3/8</sup>. Un río de 255 m³/s mide 80 m y tiene 2,6 m en lo más hondo; uno de 13.700 llega a 10,6 m.</p></div>
+<div><h3>La curva inclina el fondo</h3><p>Por fuera de la curva el agua cava; por dentro deja una barra. El río «siente» la curva con retraso, un ancho y medio más abajo.</p></div>
+<div><h3>La llanura guarda memoria</h3><p>Junto a la orilla, un dique bajo. Los cauces por donde el río pasó antes quedan como pantano, y las curvas cortadas, como charcas.</p></div></div>
+<p class="s" style="margin-top:18px"><b>El truco de la arena:</b> el agua queda un poco por debajo de las orillas. Donde el fondo sube más que el agua, la celda es arena. No hay un tipo nuevo ni se toca ninguna altura del terreno.</p></div></section>
+
+<section class="band bar"><div class="in two"><img id="bi" width="512" height="512" alt="Otro río del mismo planeta"><div>
+<h2>Del arroyo ancho al río enorme</h2>
+<p>Las mismas reglas en otros sitios del planeta.</p>
+<div class="seg" id="bs"></div><p class="cap" id="bc" aria-live="polite"></p></div></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Cuánto creerse</h2><dl>
+<dt>Sólido</dt><dd>C# y Burst dan lo mismo en 262.144 celdas, en el PC y en el S22. Mover la ventana no cambia nada. El mismo sitio da el mismo tipo a 4,9 y a 1,2 km en el 99,4–100 % de los puntos.</dd>
+<dt>De libro</dt><dd>Ancho y hondura por caudal (Leopold y Maddock; Moody y Troutman), rápidos cada 5–7 anchos.</dd>
+<dt>Nuestro</dt><dd>El exponente 3/8 en vez de 0,39, para calcular solo con raíces. El alto del dique y el ancho de los cauces viejos, a ojo.</dd>
+<dt>Flojo</dt><dd>Las barras miden uno o dos píxeles a 4,9 km. Con <i>Meanders</i> a 0, un afluente sale a trozos.</dd></dl></div>
+<div><h2>Lo que cuesta</h2><div class="scroll"><table>
+<tr><th>Por imagen</th><th>PC</th><th>S22</th></tr>
+<tr><td>El río por dentro</td><td>6–7 ms</td><td>15 ms</td></tr>
+<tr><td>Todas las celdas</td><td>31–33 ms</td><td>48 ms</td></tr></table></div>
+<p>La primera versión tardaba 13–40 ms en el PC. Bajó con una rejilla de cuadros de 16 píxeles: cada cuadro apunta solo los trozos de curva que le quedan cerca.</p>
+<p class="small s">Paso 2 de seis del detalle que se pisa; el 3 son los arroyos menores. Antes de esta: <a href="https://claude.ai/artifact/CpdZAF9cj55RNBe2FsUvTB">«Cada celda sabe qué es»</a>. Medido el 17 de diciembre de 2026 en una ventana distinta en cada aparato; las cifras varían de una tanda a otra.</p></div></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const A=[["Antes, 4,9 km","img/antes-5km.jpg","Una cinta de ancho fijo y un solo azul, pintada con pincel."],["Ahora, 4,9 km","img/brazo-5km.jpg","Orillas lisas, el halo claro del dique y, alrededor, las franjas de los cauces viejos."],["Antes, 1,2 km","img/antes-1km.jpg","Cuatro veces más cerca se veían los lados rectos del pincel."],["Ahora, 1,2 km","img/brazo-1km.jpg","Arena por dentro de la curva, agua oscura y honda por fuera. Aquí llega a 6 m."]],
+B=[["Río de 80 m","img/rio-5km.jpg","255 m³/s. Poco fondo, 2,6 m, así que el agua casi no cambia de tono."],["De cerca","img/rio-1km.jpg","El mismo río a 1,2 km: la barra se ve como una línea de arena."],["Río enorme","img/grande-5km.jpg","13.700 m³/s y 10,6 m de fondo. Junto a él, casi todo es cauce viejo."],["Boca","img/boca-5km.jpg","Al llegar al mar, un canal oscuro entre bajos de un metro."],["Sin meandros","img/recto-5km.jpg","Con Meanders a 0 el río va recto, y las barras alternan de un lado a otro."]];
+const seg=(p,L,k)=>{const b=$(p+'s');const g=j=>{[...b.children].forEach((x,m)=>x.setAttribute('aria-pressed',m==j));$(p+'i').src=L[j][1];$(p+'c').textContent=L[j][2]};
+b.innerHTML=L.map(x=>`<button type="button">${x[0]}</button>`).join('');[...b.children].forEach((x,j)=>x.onclick=()=>g(j));g(k)};
+seg('a',A,3);seg('b',B,0);
+}</script></body></html>

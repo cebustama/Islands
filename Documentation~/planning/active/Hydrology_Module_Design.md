@@ -46,7 +46,7 @@ Consecuencia: H1 y H2 son mapas de mundo; H3 necesita el zoom de tres niveles (m
 | H2c-a | Mares encerrados como lagos | H2b | Hecho (2026-12-13) |
 | H2c-b | Nivel del mar: la costa se mueve | H2b | Hecho (2026-12-14); solo sube |
 | H2d | Levantamiento con las placas | H2c mejor antes | Planificado |
-| **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | Hecho: HZa y HZb (2026-12-14), HZc (2026-12-17). Sigue: qué es cada celda (§5c) |
+| **HZ** | **Zoom: acercarse a una región** (§5c; recoge H2e) | H1, H2b | Hecho: HZa y HZb (2026-12-14), HZc y pasos 1 y 2 del detalle que se pisa (2026-12-17). Sigue: arroyos menores (§5c) |
 | H3 | Meandros (§6) | HZ | Hecho en NoiseLab (2026-12-16) |
 | **H4** | **Deltas** (§7) | H2c; H4b, también HZ | Hecho: H4a (2026-12-15) y H4b (2026-12-16) |
 | **H5d** | **Bocas de los ríos** (§7c) | H4b, H5a, HZ | Hecho (2026-12-16) |
@@ -267,7 +267,12 @@ Una función pura `celda(x, y)` (tipo de suelo, profundidad del agua, objeto), p
    - Bioma por celda: la tabla del paquete con temperatura y humedad movidas por ruido fijo al mundo y por lo bajo del terreno. Cascada: agua, arena, roca y grava por pendiente, barro, pantano y la cubierta del bioma con sus claros.
    - Signos (paso 1b): *Signs: off / small / large*, 12 signos de 8 × 8 bits en el código. Y *View x* / *View y* para escribir a dónde ir.
    - Umbrales del prototipo, sin ajustar a ojo. La vista de 20 km no tiene celdas. Medido: `changelog-ssot.md` e investigación, sección «Step 1».
-2. **El río por dentro:** ancho y hondura según el caudal, fondo según la curvatura, pozas y rápidos, crestas y diques en la llanura.
+2. **El río por dentro. Hecho (2026-12-17, editor y S22):** `NoiseLab.RiverBed.cs` y `NoiseLab.RiverBedJob.cs`. En *Ground*, los ríos del planeta y los brazos de los deltas ya no se pintan con pincel: las celdas los hacen desde dentro.
+   - Por píxel: punto más cercano del eje (curva Catmull-Rom por los puntos del tramo, en piezas rectas con error menor de un cuarto de píxel), lado, ancho 5·√Q m y hondura media 0,27·Q^(3/8) m.
+   - Más hondo por fuera de la curva (curvatura «sentida» 1,5 anchos aguas arriba), rápidos cada 6 anchos, barras alternas en lo recto. El agua queda 0,35 de la hondura bajo las orillas: lo seco dentro del cauce es barra (tipo *sand*).
+   - En la llanura: dique junto a la orilla, cauces viejos como suelo húmedo (pantano) y curvas cortadas como charca. Toda el agua se pinta por su hondura. Solo cambian tipo y color: ninguna altura.
+   - Coste: PC 2–7 ms por imagen (6–7 en el editor), S22 15 ms. Medido D-HZ-16: 99,4–100 %. Detalle en `changelog-ssot.md` y en la investigación, secciones «Step 2».
+   - Sin hacer: el interior de los arroyos y del agua de las bocas (paso 3); el afluente a trozos con *Meanders* a 0; los rápidos reinician en cada tramo; umbrales de pantano y tinte del dique, sin ajustar a ojo.
 3. **Arroyos menores**, de 1 a 5 m de ancho.
 4. **Cubierta y objetos:** aptitud por especie con ganador; puntos con rango fijo, para que el zoom añada cosas y no mueva ninguna.
 5. **La vista de celdas:** zona de 256 × 256 celdas de 1,19 m y modo caminar.
@@ -527,8 +532,13 @@ estuviera atada a la boca, el barro cambiaría al mover el mapa.
 | D-HZ-13 ✔ 2026-12-17: la recomendación; falta elegir la ventana seca | ¿Con qué biomas se empieza? | La llanura de río y uno seco. |
 | D-HZ-14 ✔ 2026-12-17: color nuevo, sin mando | ¿El tipo de celda es un color nuevo o sustituye al de *Rivers*? | Color nuevo (*Ground*); los demás no cambian. |
 | D-HZ-15 ✔ 2026-12-17: sí | ¿Una unidad de altura = 8.800 m, y umbrales de pendiente propios (grava 5°, roca 7°)? | Sí, como convención; los umbrales, a ojo más adelante. |
-| D-HZ-16 ✔ 2026-12-17: aprobada; sin medir en el código | Tolerancia entre escalas: ≥ 97 % de píxeles con el mismo tipo entre 4,9 y 1,2 km, y la vista de 20 km con el mismo relieve fino | Medirla cuando la vista de 20 km tenga celdas. |
+| D-HZ-16 ✔ 2026-12-17: aprobada; medida en el código entre 4,9 y 1,2 km: 99,4–100 % en seis ventanas | Tolerancia entre escalas: ≥ 97 % de píxeles con el mismo tipo entre 4,9 y 1,2 km, y la vista de 20 km con el mismo relieve fino | Medirla cuando la vista de 20 km tenga celdas. |
 | D-HZ-17 ✔ 2026-12-17: sí (pedido por Claudio) | ¿Un renderizador de signos, como Dwarf Fortress, para no depender de arte? | Sí: signos de 8 × 8 bits en el código, por tipo de celda; los objetos del paso 4 serán signos encima. |
+| D-HZ-18 ✔ 2026-12-17: solo tipo y color | ¿La hondura del río cambia las alturas? | No: tipo, color y un campo de hondura por celda. |
+| D-HZ-19 ✔ 2026-12-17: tipo *sand* | ¿Las barras son un tipo nuevo? | No, el tipo *sand* que existe. |
+| D-HZ-20 ✔ 2026-12-17: 5·√Q; hondo sigue en 2 m, y el agua en degradado | Ancho del río y dónde empieza el «agua honda» | Mantener 5·√Q (no 7,2); 2 m fijos; pintar el agua por su hondura. |
+| D-HZ-21 ✔ 2026-12-17: después, y no | ¿Ajustar a ojo los umbrales del paso 1 antes del río? ¿Celdas a 20 km? | Después; no por ahora (D-HZ-16 ya se mide entre 4,9 y 1,2 km). |
+| D-HZ-22 ✔ 2026-12-17 (PASS): ríos, tramos con meandros y brazos de delta | Alcance del río por dentro | Los brazos entraron ya, contra lo propuesto, porque la imagen de prueba era un brazo. Arroyos y agua de las bocas, en el paso 3. |
 | D-H5-1 | ¿Las olas salen del viento de la v5 o de un mando propio? | Del viento, con un abanico de direcciones. |
 | D-H4-2 | ¿Campo de nutrientes en la costa a partir del sedimento? | Después de H4; solo si Phase N lo usa. |
 

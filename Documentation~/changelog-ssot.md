@@ -9,6 +9,34 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab cells, step 2 of the detail one walks on: the inside of the river (sample only)
+Date: 2026-12-17 (evening). No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c. Research, prototype and pictures of the result:
+`research/2026-12-17-detail-at-walking-scale.md` (sections «Step 2»), `research/2026-12-17-river-prototype/`. Explained in https://claude.ai/artifact/XXWuhgPay5FpUT6NPoNpWY
+(source: `research/2026-12-17_rio/`).
+
+**What.**
+- In *Colour: Ground*, at 4.9 and 1.2 km, the rivers of the planet and the arms of the deltas are no longer painted with the brushes: the cells make them from the inside
+  (`NoiseLab.RiverBed.cs`, `NoiseLab.RiverBedJob.cs`). Per pixel: the nearest point of the centre line, the side, the width and the depth. Only the type and the colour change; no height does.
+- The line: a Catmull-Rom curve through the points of the stretch, cut in straight pieces (as many as keep the error under a quarter of a pixel, 16 at most). With *Meanders* at 0, the
+  line of the planet grid, and for an arm its Bézier curve.
+- Width 5·√Q m, mean depth 0.27·Q^(3/8) m (three square roots, so that Burst and C# give the same bits; the source gives Q^0.39). Deeper at the outside of a bend, by the curvature the
+  river felt 1.5 widths upstream; riffles every 6 widths, counted along the course; alternate bars in the straight parts. Water stands 0.35 of the depth under the banks: the bed over it is
+  a bar, of the type *sand* that existed.
+- On the plain: a levee beside the bank (taller outside the bend), the old courses as wet ground (marsh) and the cut bends as ponds while they are young.
+- All the water is painted by its depth (sea, lakes and rivers), from 6CAED2 to 1E467C. In the mouths, the wide water is a shoal of 1 m at most with the channel of the river through it.
+- Cost kept down by a grid of squares of 16 pixels that lists the pieces near each one (`BedBinJob`), boxes per 64 points of a course, and skipping the pixels under the sea.
+- `Reach` keeps the line of its bed; `DrawMeanders`, `DrawChannels` and `DrawRivers` leave to the cells what the cells make (`coverLeavesBeds`), only while the cover of *Ground* is drawn.
+
+**Evidence.** Suite 415/415 (15:23Z). 70 reference pictures: the 58 that have no river in *Ground* identical (34 views, 12 of *Rivers*, 12 of *Ground* without water); the 12 of
+*Ground* with water change, as they must. `cells:` in three cases (meanders inland, a mouth, *Meanders* at 0): C# = Burst in 262,144 cells, moved a quarter 0 change. D-HZ-16, measured
+in the code for the first time: the same type at 4.9 and 1.2 km in 99.4–100 % of 16,384 points in six windows (97 % asked).
+**PASS (Claudio, 2026-12-17), editor and S22.** Editor (18:22): `cells:` 31–33 ms, of them the inside of the rivers 6–7 ms (1,830 pieces of curve), 0 of 262,144 cells differ, moved 0.
+S22 (18:28, Burst, read by adb): `cells:` 48 ms, the inside of the rivers 15 ms (1,104 pieces), 0 of 262,144 differ, moved 0 (29 ms before this step, in another window).
+PC, the probe: 2–7 ms per picture once the stretches are known, about 1.5 ms once per new stretch.
+**Not done.** Streams under the rivers' threshold and the water of the mouths have no inside (step 3). With *Meanders* at 0 a tributary is drawn in dashes, in *Rivers* too: older
+than this step, cause not looked for. The riffles start again at each stretch. The bars are thin (1–2 pixels at 4.9 km). The marsh thresholds of step 1 and the width of the levee's
+tint are not set by eye. The estimate before building was 1–3 ms on the PC; it is 2–7.
+
 ## NoiseLab cells, step 1 of the detail one walks on: what each cell is, signs, and faster brushes (sample only)
 Date: 2026-12-17. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c. Research and prototype: `research/2026-12-17-detail-at-walking-scale.md`,
 `research/2026-12-17-cell-prototype/`. Explained in https://claude.ai/artifact/CpdZAF9cj55RNBe2FsUvTB (source: `research/2026-12-17_celdas/`).

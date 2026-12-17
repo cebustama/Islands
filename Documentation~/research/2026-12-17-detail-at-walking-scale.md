@@ -275,3 +275,100 @@ Round two.
   repose), Coastal Wiki (Beach cusps, Salt marshes), ESRI TPI page [sum]. Failed or paywalled: Adams et al. 2004,
   Filgueira-Rivera 2007, Julien and Anthony, Strick et al. 2018, Johannesson and Parker, Seminara, Parker 2007,
   the Wikipedia page on self-thinning (404). About 25 searches gave only snippets.
+
+## Step 2, the inside of the river: the research that was missing (2026-12-17, afternoon)
+
+Prototype, not built: `2026-12-17-river-prototype/` (`river.py`, pictures `cmp_7.png` and `cmp_8.png`: today's *Ground* on the left, the prototype painted over it on
+the right; 4.9 km above, 1.2 km below). Data from the probe (new jobs `rdump`, the stretches of river near a picture, and `tdump`, the types of its cells).
+Marks as above; [mem] = from the memory of the model, unverified. Searched by a sub-agent; nobody opened Ikeda–Parker–Sawai, Johannesson–Parker, Odgaard or Engelund.
+
+**(a) The bed in a bend.** depth(n) = H · (1 + A · n · C): n metres from the axis towards the outside, C the curvature.
+- A = 2.89, the mean of 45 bends of 10 Japanese rivers (Suga 1963), used by Ikeda, Parker and Sawai 1981; Engelund 1974, A = 4 [read, through Sandia report SAND2011-3521].
+  "2.5 to 6 in natural rivers" [snip]. **The "K ≈ 7, up to 11 in flumes" of the table above is not the bed's slope:** it is probably the deviation of the flow
+  near the bed (7 h/r Engelund, 11 h/r Rozovskii) [mem]. Default: A = 3.
+- Limits: the pool no deeper than 2 H, the bar no higher than the water [read, Lancaster 1998, thesis].
+- The bed lags behind the curvature, downstream [read, Lancaster; Nakato and Kennedy, IIHR 271]; how far in widths, nobody opened says: 1.5 widths is [mem].
+- With A = 3 and bends of radius 2 to 3 widths the inner bank is 0 to 0.4 H deep at bankfull: the dry bar one sees is the river below bankfull [ours]. The prototype
+  lowers the water 0.35 H (by eye).
+
+**(b) Width and depth.** Moody and Troutman 2002, world rivers, mean annual discharge: w = 7.2 Q^0.50, d = 0.27 Q^0.39 (paper behind a paywall; 7.2, 0.27 and 0.50
+[read] in the code of a calculator that cites it; 0.39 [snip] + [mem], the calculator uses 0.30). Checked: Frasson et al. 2019 say it gives about 50 m at 50 m³/s
+[read]. 100 m³/s: 72 m and 1.6 m; 1,000: 228 and 4.0; 26,000: 1,161 and 14.2. NoiseLab draws 5 √Q, by eye: 30 % narrower. Bankfull gravel rivers, 3.2–4.9 Q^0.48
+(Andrews 1984, through Eaton 2010 [read]).
+
+**(c) Pools and riffles.** Riffles at the crossings, pools in the bends; a riffle every 3.5 to 6 widths [read, Leopold and Wolman 1957]. Deepest of a pool 2 to 3.5
+times the mean depth, of a riffle 1.1 to 1.4; pools 1.1 to 1.7 times as wide as riffles in most tables, 0.8 to 1.2 in one [part, a USACE/EPA design checklist].
+
+**(d) Levees, scrolls, oxbows: poorly supported.** Levee width 60 to 700 times its height; Mississippi 4.5 m, Brazos 1.5 m [read, a secondary page]. Scrolls every
+half width, 55 to 2,042 m rivers (Strick 2018) and about a tenth of the bank's height [snip]. Oxbows: the ends plug within about a decade [snip]; open water for
+decades to more than a century, a neck cut longer than a chute [read, Dunne, Constantine and Singer 2010]. The profile of a levee as an exponential is ours.
+
+**(e) Others.** Veloren: bed = raised cosine of the distance to the axis, no curvature [read]. Génevaux 2013: a stored profile per Rosgen class [part]. Peytavie
+2019: blends a symmetric and an asymmetric template by curvature [part]. None uses H (1 + A n C).
+
+**Three ways to know axis, side and curvature per pixel.**
+
+| Way | For | Against |
+| --- | --- | --- |
+| Keep the nearest stretch inside `Trace` | Little new code | The points are half a width apart (294 m for a 588 m river) and joined by straight lines: facets of 3 pixels at 1.2 km, and the curvature only at the corners |
+| Distance transform that carries the nearest point | One pass, any number of rivers | Needs a margin as wide as half the widest river plus the levee: 2.8 times the pixels at 1.2 km |
+| **A smooth curve through the points, cut in short pieces; each pixel asks the pieces near its row** (chosen) | A function of the place: no margin, the same in any window; removes the straight sides; only the present course is read (2 to 8 thousand points, not the 129,000 of the old ones) | One more job; each drawer of water (rivers, wandered stretches, later arms and streams) must give its pieces |
+
+**What the prototype does** (Python, nearest point of a Catmull-Rom curve): width 5 √Q with ±12 % of noise along the river; mean depth 0.27 Q^0.39; section
+1.25 (1 − ν⁴); the tilt above with A = 3 and a lag of 1.5 widths, limited to 0–2 H; where the river runs straight, a riffle every 6 widths and bars on alternate
+sides; water 0.35 H under bankfull, so what is left dry inside the banks is sand; a levee of 0.35 H that fades in 1.5 widths, taller outside the bends; the old
+courses as marsh, the cut bends as water while they last.
+**What it showed:** the curves are smooth; with A = 3 the bars are thin (2 to 4 % of the picture, a tenth of the width); a river of 250 m³/s is 2.3 m deep, so
+"deep" from 2 m is a quarter of its water, and one of 2,566 m³/s is deep in 85 %. At a mouth the sea and the mouth's own water must stay as they are.
+
+**Measured in the code, pending since step 1 (D-HZ-16):** the same place gives the same type from 4.9 and from 1.2 km in 99.1 to 100 % of 16,384 points in the six
+windows (the tolerance is 97 %). Most of what changes: forest and marsh, deep and shallow.
+
+**Cost (estimated, not measured):** the pieces of a picture, tens to a few hundred; per pixel two or three distances to a piece: one Burst job by rows, 1–3 ms at
+512² (with the margin of the cells, 576²). The old courses for *Ground* reuse the bands `PaintMeanders` already traces. To be measured on the PC and the S22.
+
+Failed to open: Wiley/AGU (Moody and Troutman, Andreadis, Blanckaert), Strick 2018 (403), Adams 2004 and Smith 2009 (certificate), HAL (bot wall).
+Full access log of the sub-agent: 15 PDFs or sources read in part, listed in the session of 2026-12-17.
+
+### Step 2 as built, and what was measured (2026-12-17, evening; before Claudio's test)
+
+Code: `NoiseLab.RiverBed.cs` (the lines) and `NoiseLab.RiverBedJob.cs` (two Burst jobs). Pictures of the result, 4.9 km on the left and 1.2 km on the right, in
+`2026-12-17-river-prototype/`: `built_river_255.png`, `built_arm_2566.png`, `built_river_13700.png`, `built_mouth.png`, `built_meanders_0.png`.
+
+**What differs from the prototype, and why.**
+- **The arms of the deltas are in.** The river of 2,566 m³/s of `cmp_8.png` is an arm of a delta; leaving the arms for step 3 would have left that picture as before. An arm is
+  a stretch like any other, so it cost one branch (its line with *Meanders* at 0).
+- **Depth 0.27 Q^(3/8), not Q^0.39:** three square roots give 3/8, and a power is not allowed where Burst and plain C# must give the same bits. 100 m³/s: 1.5 m; 2,566: 5.1 m; 13,700: 9.6 m.
+- **No cosine, no exponential:** the riffles are a wave made of a cubic; what the bed feels of the curvature above fades as 1 / (1 + length / (1.5 widths)) from point to point; the
+  levee falls as a square to nothing at 3 widths (the prototype's exponential never ended, and a job needs to know how far to look).
+- **Riffles counted along the river**, summing length / (6 widths) from the start of the stretch: with the prototype's "distance / width" the spacing drifted 25 % where the river grows.
+- **Old courses as wet ground half as wide** (0.15 widths to each side, the oldest half of that): with 0.3 the whole plain of a wide river was marsh (60 % of a 1.2 km picture, 12 % before).
+  As a type they are all or nothing; the prototype blended a colour.
+- **At a mouth,** the water drawn beside the river (the widening) is at most 1 m deep, and a bar under it 0.3 m: flats with the river's channel through them. Ours.
+- **All water is painted by its depth** (pale to dark by the root of depth / 20 m), the sea and the lakes too; the two types, deep and shallow, are still cut at 2 m.
+
+**How it is made fast.** Three shortcuts, each found by measuring (the first version took 13–40 ms):
+- as many straight pieces between two points as keep the line within a quarter of a pixel of the curve (chord² × curvature / 8), not a fixed eight: 1,506 pieces and not 6,848 at 4.9 km;
+- a grid of squares of 16 pixels: each keeps, of every line, the nearest piece and those that can be nearer to one of its pixels; a square whole inside the wet ground of one old course
+  gets a single mark (an old river leaves some twenty courses one over another);
+- the points of a stretch in blocks of 64 with their box, kept with the stretch: a stretch keeps some hundred thousand points of old courses and a picture touches a few hundred.
+
+**Measured (PC, batch mode, the probe).**
+- Suite 415/415 (15:23Z). 58 reference pictures that are not *Ground* (34 of the views, 12 of *Rivers*, and the *Ground* of three windows with no water): identical. The *Ground* of the
+  three windows with water changes, as it must.
+- `cells:` of the Burst check in three cases (meanders 0.6 inland, a mouth, meanders 0): C# = Burst in 262,144 cells and colours; moved a quarter, 0 change.
+- D-HZ-16 again: the same place has the same type from 4.9 and 1.2 km in 99.4, 100, 99.6, 100, 99.9 and 99.9 % of 16,384 points (tolerance 97 %).
+- Cost of the inside of the rivers in a picture, once its stretches are known: 7 ms at 4.9 km with 1,506 pieces, 5 ms at a mouth, 2 ms with *Meanders* at 0 (estimated: 1–3 ms).
+  The first picture near a stretch pays 1.5 ms more per stretch (3 to 9 of them), once. The whole of the cells: 25–43 ms (26–30 before).
+- What it gives: a river of 255 m³/s, 80 m wide, at most 2.6 m deep, bars 0.5–0.8 % of the picture; an arm of 2,566 m³/s, deepest 5.9–6.5 m, bars 2.0–3.4 %; a river of 13,700 m³/s, deepest 10.6 m.
+
+**Not done, or weak.** The S22 is not measured. The bars are thin, a pixel or two at 4.9 km, as the prototype said they would be with A = 3. The riffles start again at each stretch
+(every 160 km, and at each meeting of rivers). The streams of the gullies and the wide mouths are still brushes. The heights are not touched: the bed exists as a depth per cell
+(`cellDepths`), which nothing reads yet. Levees and old courses: the numbers with least support of the note.
+
+**Claudio's test (2026-12-17, 18:22–18:28): PASS, editor and S22.**
+- Editor, *Run all tests*: `cells:` 0 of 262,144 cells differ, moved a quarter 0 change; 31–33 ms, of them the inside of the rivers 6–7 ms (1,830 pieces of curve).
+- S22 (*Build And Run*, Burst; the report read by adb): `cells:` 48 ms, the inside of the rivers 15 ms (1,104 pieces), 0 of 262,144 differ, moved 0. So the S22 is measured now.
+  The first report he ran there was of the build before this step (its line had no «inside of the rivers» and its `code:` was the old test map): check both lines before reading one.
+- Seen by him in a video (`Videos/NoiseLab-RiverBed.mp4`) at 1.2 and 4.9 km. Found: with *Meanders* at 0 a tributary is drawn in dashes; the probe gives the same picture in
+  *Colour: Rivers*, which this step does not touch. Cause not looked for. To my eye the tint of the levee is wide and pale at 4.9 km; he did not ask to change it.

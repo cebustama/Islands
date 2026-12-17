@@ -83,9 +83,11 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   (deltas, waves, arms of the deltas, sand, meanders, river mouths; detail in `changelog-ssot.md`; this paragraph had not been updated for them).
   **Cells, step 1 DONE 2026-12-17** (editor and S22): *Colour: Ground* in the pictures of 4.9 and 1.2 km, twelve types of ground per pixel from slope, distance to water and height over
   the water it drains to (`NoiseLab.Cells*.cs`); *Signs* (the cells as signs of 8 × 8 bits); *View x / View y*; faster brushes with the same bits. Detail in `changelog-ssot.md`.
+  **Cells, step 2 DONE 2026-12-17** (editor and S22): the inside of the river in *Ground* (`NoiseLab.RiverBed*.cs`): width and depth from the flow, deeper outside the bends, bars of
+  sand, levees, old courses as marsh; for the rivers of the planet and the arms of the deltas. No height changes. Detail in `changelog-ssot.md`.
   **HZc DONE 2026-12-17**: positions in whole units of 0.6 m beside the `float` offset, ground tiles of 38 m cells fixed to the world,
   pictures of 4.9 and 1.2 km, and *Ground* (`gd=`), fine relief and river banks in the shading; the pictures of before give the same bits
-  (editor and S22 PASS). Next on this track: the inside of the river, step 2 (`planning/active/NEXT_SESSION.md`).
+  (editor and S22 PASS). Next on this track: the name and version of the app, then the small streams, step 3 (`planning/active/NEXT_SESSION.md`).
 - **Noise range — `PerlinOnSimplex` (A) + fBm amplitude sum (D). RESOLVED 2026-10-31,
   merged into `main` after a user-confirmed visual smoke test.**
   The default terrain noise, `Simplex2D<Perlin>`, peaked at 0.437 because `Perlin`'s
