@@ -466,7 +466,7 @@ public partial class NoiseLab
                     int a = Cell(cx0 + i, cy0 + j);
                     int d = rivers.dir[a];
                     if (d < 0 || rivers.flow[a] < minFlow) continue;
-                    if (arms && UnderChannels(a) || wander && inReach[a]) continue;
+                    if (arms && UnderChannels(a) || (wander || coverLeavesBeds) && inReach[a]) continue; // PL-14: nor those the cells make themselves
                     int bi = i + RiverFlowJob.Dx(d), bj = j + RiverFlowJob.Dy(d);
                     if (bi < 0 || bj < 0 || bi >= cw || bj >= ch) continue;
                     int kb = bj * cw + bi;

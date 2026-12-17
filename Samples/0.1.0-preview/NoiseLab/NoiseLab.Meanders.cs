@@ -53,6 +53,9 @@ public partial class NoiseLab
         public float[] water, level;                             // m³/s and height of the water at each whole u
         public double[] totals;
         public int used;
+        public float[] bedX, bedY;                               // PL-14, the inside of the river (NoiseLab.RiverBed): its course, and at each point
+        public double[] bedQ, bedC, bedP, bedTight;              // its water, the curvature it feels, the riffles passed and how tight it turns
+        public float[] bedBlocks, oldBlocks, loopBlocks;         // the boxes its points fit in, by blocks
     }
 
     readonly List<Reach> reaches = new List<Reach>();
@@ -330,6 +333,7 @@ public partial class NoiseLab
         r.oldY = job.oldY.AsArray().ToArray();
         r.oldEnd = job.oldEnd.AsArray().ToArray();
         r.totals = job.totals.ToArray();
+        r.bedQ = null;
         r.ready = true;
     }
 
@@ -397,7 +401,7 @@ public partial class NoiseLab
         foreach (var r in reaches) if (r.ready) ready++;
         if (ready > ReachesKept) // only those asked for now stay
             foreach (var r in reaches)
-                if (r.ready && r.used < reachClock) { r.ready = false; r.x = r.y = r.u = r.loopX = r.loopY = r.oldX = r.oldY = null; }
+                if (r.ready && r.used < reachClock) { r.ready = false; r.x = r.y = r.u = r.loopX = r.loopY = r.oldX = r.oldY = r.bedX = r.bedY = null; r.bedQ = null; }
         reachMade = missing.Count;
         reachMs = (float)watch.Elapsed.TotalMilliseconds;
     }
@@ -494,6 +498,7 @@ public partial class NoiseLab
     // The rivers of a near picture that have wandered, over the cover of DrawRivers.
     void DrawMeanders(float[] cover, int n, int rows, float x0, float y0, float span, float from)
     {
+        if (coverLeavesBeds) return; // PL-14: the cells make these rivers themselves (NoiseLab.RiverBed)
         float pixels = n / span, scale = pixels / RiverPerView;
         foreach (var (r, shift) in ReachesNear(x0, y0, span, span * rows / n))
         {

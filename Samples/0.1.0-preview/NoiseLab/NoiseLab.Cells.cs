@@ -41,6 +41,7 @@ public partial class NoiseLab
     bool CellsShown => bigColour == BigColour.Ground && CloseOn;
 
     byte[] cellTypes;      // of the picture shown
+    float[] cellDepths;    // metres of water over each cell; a bar of a river: under 0, its height over the water
     readonly int[] cellCount = new int[CellJob.Types];
     float cellMs, cellAroundMs, cellFarMs, cellJobMs;
     int cellState;
@@ -155,6 +156,9 @@ public partial class NoiseLab
         groundState = keepState;
         float[] cover = WideCover(wx, wy, pixel, wide, high, smooth, out byte[] lakes);
         cellAroundMs = (float)watch.Elapsed.TotalMilliseconds;
+        // Step 2: the rivers of the planet from the inside. Their water is not in the cover.
+        byte[] bed = RiverBed(wx, wy, pixel, wide, high, burst, smooth, out float[] bedDepth, out float[] bedLevee);
+        cellBedMs = (float)watch.Elapsed.TotalMilliseconds - cellAroundMs;
 
         // Distances, in pixels: to any water, to the sea, and from the water to its shore.
         var kind = new byte[cells];
@@ -165,7 +169,8 @@ public partial class NoiseLab
             for (int c = 0; c < wide; c++, i++)
             {
                 bool isSea = smooth[i] < threshold, lake = lakes[i] == OpenLake || lakes[i] == ClosedLake;
-                byte k = isSea ? CellJob.Sea : lake ? CellJob.Lake : cover[i] >= 0.5f ? CellJob.River : CellJob.Land;
+                bool flows = bed != null && (bed[i] == RiverBedJob.Water || bed[i] == RiverBedJob.Pond);
+                byte k = isSea ? CellJob.Sea : lake ? CellJob.Lake : flows || cover[i] >= 0.5f ? CellJob.River : CellJob.Land;
                 kindAround[i] = k;
                 anySea |= isSea;
                 anyWater |= k != CellJob.Land;
@@ -208,7 +213,7 @@ public partial class NoiseLab
                     }
             }
         }
-        cellFarMs = (float)watch.Elapsed.TotalMilliseconds - cellAroundMs;
+        cellFarMs = (float)watch.Elapsed.TotalMilliseconds - cellAroundMs - cellBedMs;
 
         // The level of the water each cell of the gullies drains to, around the picture.
         float[] drain = null;
@@ -232,19 +237,22 @@ public partial class NoiseLab
         var jobWatch = System.Diagnostics.Stopwatch.StartNew();
         using NativeArray<float> nSmooth = In(smooth), nHeight = In(heights), nTemp = In(temp), nMoist = In(moist),
                                  nSand = In(sand ?? new float[1]), nDrain = In(drain ?? new float[1]), nDensity = In(density), nShare = In(CellShare);
-        using NativeArray<byte> nKind = In(kind), nTable = In(table), nCover = In(CellCover), nTypes = Out<byte>(cells);
+        using NativeArray<byte> nKind = In(kind), nTable = In(table), nCover = In(CellCover), nTypes = Out<byte>(cells), nBed = In(bed ?? new byte[1]);
+        using NativeArray<float> nBedDepth = In(bedDepth ?? new float[1]), nBedLevee = In(bedLevee ?? new float[1]), nDepths = Out<float>(cells);
         using NativeArray<Color32> nBiome = In(BiomeColours), nType = In(CellColours), nPixels = Out<Color32>(cells);
         using var probe = new NativeArray<int>(1, Allocator.TempJob);
         Rows(new CellJob
         {
             smooth = nSmooth, height = nHeight, temp = nTemp, moist = nMoist, near = nNear, shore = nShore, inside = nInside, sand = nSand, drain = nDrain, kind = nKind,
             table = nTable, cover = nCover, density = nDensity, biomeColour = nBiome, typeColour = nType, typeShare = nShare, types = nTypes, pixels = nPixels, probe = probe,
+            bed = nBed, bedDepth = nBedDepth, bedLevee = nBedLevee, depths = nDepths,
             n = n, wide = wide, margin = margin, pixel = pixel, drainW = drainW, drainX = drainX, drainY = drainY, originX = x, originY = y,
             metres = KmPerView * 1000.0 / UnitsPerView, tall = MetresPerHeight, sea = threshold, seed = (uint)seed + 12u * 7919u
         }, rows, burst);
         cellState = !burst ? GridNoiseJob<Simplex2D<Simplex>>.Off : probe[0] != 0 ? GridNoiseJob<Simplex2D<Simplex>>.Managed : GridNoiseJob<Simplex2D<Simplex>>.Compiled;
         cellJobMs = (float)jobWatch.Elapsed.TotalMilliseconds;
         colours = nPixels.ToArray();
+        cellDepths = nDepths.ToArray();
         cellMs = (float)watch.Elapsed.TotalMilliseconds;
         return nTypes.ToArray();
     }
@@ -262,6 +270,8 @@ public partial class NoiseLab
             closeX = x;
             closeY = y;
             closePixel = pixel;
+            coverLeavesBeds = true; // step 2: the rivers of the planet are made from the inside (NoiseLab.RiverBed)
+            EnsureReaches();
             bigScale = (float)((double)pixel * n / UnitsPerView);
             bigOrigin = new Vector2((float)(x / (double)UnitsPerView), (float)(y / (double)UnitsPerView - LatitudeSpan));
             float[] cover = RiverCover(n, rows);
@@ -275,6 +285,7 @@ public partial class NoiseLab
             closeX = keepX;
             closeY = keepY;
             closePixel = keepPixel;
+            coverLeavesBeds = false;
             bigOrigin = keepOrigin;
             bigScale = keepScale;
         }
@@ -290,7 +301,15 @@ public partial class NoiseLab
         var parts = new System.Collections.Generic.List<string>();
         for (int t = 0; t < CellJob.Types; t++)
             if (cellCount[t] * 200 >= cellTypes.Length) parts.Add($"{CellNames[t]}{(cellGlyphs > 0 ? $" ({CellSigns[t]})" : "")} {100f * cellCount[t] / cellTypes.Length:0}%");
-        return $"cells: {string.Join(", ", parts)}; {cellMs:0} ms: ground and water with a margin of {KmPerView * 1000f * CellReach / UnitsPerView:0} m {cellAroundMs:0} ms, distances {cellFarMs:0} ms, " +
+        int bars = 0;
+        float deepest = 0f;
+        foreach (float d in cellDepths)
+        {
+            if (d < 0f) bars++;
+            deepest = Mathf.Max(deepest, d);
+        }
+        return $"cells: {string.Join(", ", parts)}; bars of the rivers {100f * bars / cellTypes.Length:0.0}%, deepest water {deepest:0.0} m; " +
+               $"{cellMs:0} ms: ground and water with a margin of {KmPerView * 1000f * CellReach / UnitsPerView:0} m {cellAroundMs:0} ms, the inside of the rivers {cellBedMs:0} ms ({bedPiecesMade} pieces of curve: {bedNew} stretches new {bedNewMs:0.0}, lines {bedLinesMs:0.0}, squares {bedSquaresMs:0.0}), distances {cellFarMs:0} ms, " +
                $"types {cellJobMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(cellState)})" + (FineOn ? "" : "; Gullies is 0: no height over the water");
     }
 
@@ -321,7 +340,8 @@ public partial class NoiseLab
         byte[] a = At(x, false, out Color32[] ca);
         float plainMs = cellJobMs;
         byte[] b = At(x, true, out Color32[] cb);
-        float burstMs = cellJobMs, allMs = cellMs, aroundMs = cellAroundMs, farMs = cellFarMs;
+        float burstMs = cellJobMs, allMs = cellMs, aroundMs = cellAroundMs, farMs = cellFarMs, bedMs = cellBedMs;
+        int pieces = bedPiecesMade;
         int state = cellState, differ = 0, moved1 = 0, kinds = 0;
         byte[] c = At(x + shift * pixel, true, out _);
         var seen = new bool[CellJob.Types];
@@ -333,7 +353,7 @@ public partial class NoiseLab
         }
         groundReadMs = keepMs;
         cellState = state;
-        return $"\ncells: the {KmPerView * CloseScale:0.0} km picture in {allMs:0} ms (ground and water around {aroundMs:0}, distances {farMs:0}); types in plain C# {plainMs:0} ms, Burst {burstMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}), " +
+        return $"\ncells: the {KmPerView * CloseScale:0.0} km picture in {allMs:0} ms (ground and water around {aroundMs:0}, the inside of the rivers {bedMs:0} with {pieces} pieces of curve, distances {farMs:0}); types in plain C# {plainMs:0} ms, Burst {burstMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}), " +
                $"{differ} of {a.Length} cells differ; moved a quarter: {moved1} change; {kinds} of {CellJob.Types} types there";
     }
 }

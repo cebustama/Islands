@@ -342,7 +342,7 @@ public partial class NoiseLab
     // The arms over the cover of the rivers, as wide as a river with their water.
     void DrawChannels(float[] cover, int n, int rows, float x0, float y0, float span, float from)
     {
-        if (MeandersOn) return; // H3: DrawMeanders has drawn them
+        if (MeandersOn || coverLeavesBeds) return; // H3: DrawMeanders has drawn them; PL-14: or the cells make them themselves
         float pixels = n / span, scale = pixels / ChannelPerView;
         foreach (var (net, shift) in EnsureChannels(x0, y0, span, span * rows / n))
         {
