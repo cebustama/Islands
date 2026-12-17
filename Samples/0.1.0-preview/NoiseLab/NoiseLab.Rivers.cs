@@ -602,13 +602,23 @@ public partial class NoiseLab
 
     // The big pictures: rivers over the biomes (Rivers) or the flow itself (River flow). Far away only
     // the larger ones are drawn: from ×4 on, twice the width, twice the water needed.
-    void BigRivers(Color32[] pixels, int n, int rows, float[] heights)
+    float[] RiverCover(int n, int rows)
     {
         EnsureRivers();
         var cover = DrawRivers(null, n, rows, bigOrigin.x, bigOrigin.y, bigScale, BigRiverFrom(), bigScale < WorldScale);
         if (bigScale < 1f && ChannelsOn) DrawChannels(cover, n, rows, bigOrigin.x, bigOrigin.y, bigScale, BigRiverFrom()); // H4b
         if (bigScale < 1f && FineOn) FineStreams(cover, n, rows); // HZb
-        float[] mud = bigScale < 1f ? WidenMouths(cover, n, rows, BigRiverFrom()) : null; // H5d
+        return cover;
+    }
+
+    // cover: the one of RiverCover, when it has been drawn already (HZc).
+    void BigRivers(Color32[] pixels, int n, int rows, float[] heights, float[] cover = null, float[] mud = null)
+    {
+        if (cover == null) // else cover and mud are those of RiverCover and WidenMouths, made already (HZc)
+        {
+            cover = RiverCover(n, rows);
+            mud = bigScale < 1f ? WidenMouths(cover, n, rows, BigRiverFrom()) : null; // H5d
+        }
         byte[] lakes = null;
         if (bigScale < WorldScale)
         {

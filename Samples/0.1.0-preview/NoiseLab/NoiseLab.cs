@@ -1278,7 +1278,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -3131,7 +3131,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (GUILayout.Button("<", GUILayout.Width(36f), GUILayout.Height(30f))) k--;
         GUI.enabled = enabled;
         GUILayout.Label(new GUIContent(ScaleName(Scales[k]),
-            "How much of the world you see. 78 km and 313 km: closer than the view (tap the picture to move). ×1: the view. ×4: 4×4 view widths around it. ×16: the whole latitude range, pole to pole. ×32 (Planet only): the whole planet."),
+            "How much of the world you see. 1.2 km to 313 km: closer than the view (tap the picture to move). ×1: the view. ×4: 4×4 view widths around it. ×16: the whole latitude range, pole to pole. ×32 (Planet only): the whole planet."),
             CentredLabel(), GUILayout.Width(60f), GUILayout.Height(30f));
         GUI.enabled = enabled && k < last;
         if (GUILayout.Button(">", GUILayout.Width(36f), GUILayout.Height(30f))) k++;
@@ -3139,8 +3139,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         return Scales[k];
     }
 
-    static readonly float[] Scales = { ClosestScale, NearestScale, NearScale, 1f, 4f, WorldScale, PlanetScale };
-    const int FirstFar = 4; // index of the first one farther than the view
+    static readonly float[] Scales = { CloserScale, CloseScale, ClosestScale, NearestScale, NearScale, 1f, 4f, WorldScale, PlanetScale }; // HZc: 1.2 and 4.9 km
+    const int FirstFar = 6; // index of the first one farther than the view
     GUIStyle centredLabel;
     GUIStyle CentredLabel() => centredLabel ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
 
@@ -3171,6 +3171,10 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             GUILayout.BeginHorizontal(GUILayout.Height(30f));
             foreach (float scale in new[] { NearScale, NearestScale, ClosestScale })
                 if (GUILayout.Button(new GUIContent($"Open {ScaleName(scale)}", "The same land from nearer: coast, rivers and climate stay where they are. Tap the picture to move."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) chosen = scale; // narrower on the phone: the three have to fit
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal(GUILayout.Height(30f)); // HZc: a row of its own, for the ones to come
+            foreach (float scale in new[] { CloseScale, CloserScale })
+                if (GUILayout.Button(new GUIContent($"Open {ScaleName(scale)}", "Closer than 20 km: the ground of the 20 km picture read at more points, with the relief of Ground over it. Tap the picture or use the arrow keys to move."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) chosen = scale;
             GUILayout.EndHorizontal();
         }
         GUILayout.BeginHorizontal(GUILayout.Height(30f));
@@ -3229,35 +3233,21 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         bigH = bh;
         float step = (float)bigScale / n;
         bigOrigin = offset - 0.5f * (bigScale - 1) * Vector2.one;
+        if (bigScale < 1f) bigOrigin += NudgeInViews; // HZc: nothing with the codes of before
         if (bigScale >= WorldScale) bigOrigin.y = -LatitudeSpan; // pole to pole
         bool fine = bigScale < 1f && FineOn; // HZb
-        if (fine)
-        {
-            EnsureRivers();
-            SnapFine();
-        }
+        bool close = CloseOn; // HZc
+        if (fine) EnsureRivers();
+        if (close) PlaceClose(n, bh);
+        else if (fine) SnapFine();
         if (bigScale < 1f && ChannelsOn) EnsureChannelNets(); // H4b: its key needs the rivers
         if (bigScale < 1f && SandOn) { EnsureRivers(); EnsureDeltas(); } // H5b: so does the sand's
         if (bigScale < 1f && MouthsOn) PrepareMouths(); // H5d: and the mouths'
-        string heightsKey = $"{HeightKey()}|{F(bigOrigin.x)}|{F(bigOrigin.y)}|{bigScale}{ErosionKey()}" + (bigScale < 1f ? ChannelKey() : "") + (fine ? $"|gu{FineKey()}" : "") + (bigScale < 1f && SandOn ? SandKey() : "") + (bigScale < 1f && MouthsOn ? MouthKey() : "");
+        string heightsKey = $"{HeightKey()}|{F(bigOrigin.x)}|{F(bigOrigin.y)}|{bigScale}{ErosionKey()}" + (bigScale < 1f ? ChannelKey() : "") + (fine ? $"|gu{FineKey()}" : "") + (bigScale < 1f && SandOn ? SandKey() : "") + (bigScale < 1f && MouthsOn ? MouthKey() : "") + (close ? $"|c{closeX}|{closeY}|gd{F(ground)}" : "");
         if (bigHeights == null || bigHeightsKey != heightsKey)
         {
-            var src = new float[FieldCount][];
-            int keepState = burstState;
-            foreach (int k in HeightFields())
-            {
-                src[k] = new float[cells];
-                SampleInto(src[k], GetField(k), FieldSeed(k), n, bh, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step);
-            }
-            burstState = keepState;
-            bigHeights = new float[cells];
-            CombineHeight(bigHeights, src, n, bigOrigin.y + 0.5f * step, step);
-            bigRaw = ErosionOn ? (float[])bigHeights.Clone() : null;
-            ErodeHeights(bigHeights, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step); // H2a
-            if (bigScale < 1f) AddChannels(bigHeights, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step); // H4b
-            if (fine) AddFine(bigHeights, bigRaw, n, bh);
-            bigSand = bigScale < 1f ? AddSand(bigHeights, bigRaw, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step) : null; // H5b: last, so that moving it carves no gully again
-            bigBar = bigScale < 1f ? AddBars(bigHeights, bigRaw, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step) : null; // H5d
+            if (close) CloseHeights(n, bh); // HZc: cut out of the tiles of the ground
+            else bigHeights = NearHeights(n, bh, step, fine, out bigRaw, out bigSand, out bigBar);
             bigHeightsKey = heightsKey;
         }
         var heights = bigHeights;
@@ -3322,6 +3312,28 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         bigPicture.SetPixels32(pixels);
         bigPicture.Apply();
         bigMs = (float)watch.Elapsed.TotalMilliseconds;
+    }
+
+    // The heights of a picture n × bh from bigOrigin, with all that wears and builds them; of a near one, its sand and its bars too.
+    float[] NearHeights(int n, int bh, float step, bool fine, out float[] raw, out float[] sand, out float[] bar)
+    {
+        var src = new float[FieldCount][];
+        int keepState = burstState;
+        foreach (int k in HeightFields())
+        {
+            src[k] = new float[n * bh];
+            SampleInto(src[k], GetField(k), FieldSeed(k), n, bh, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step);
+        }
+        burstState = keepState;
+        var heights = new float[n * bh];
+        CombineHeight(heights, src, n, bigOrigin.y + 0.5f * step, step);
+        raw = ErosionOn ? (float[])heights.Clone() : null;
+        ErodeHeights(heights, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step); // H2a
+        if (bigScale < 1f) AddChannels(heights, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step); // H4b
+        if (fine) AddFine(heights, raw, n, bh);
+        sand = bigScale < 1f ? AddSand(heights, raw, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step) : null; // H5b: last, so that moving it carves no gully again
+        bar = bigScale < 1f ? AddBars(heights, raw, n, bigOrigin.x + 0.5f * step, bigOrigin.y + 0.5f * step, step) : null; // H5d
+        return heights;
     }
 
     // Continents step: the stream function. Water flows along the lines of equal psi, so
@@ -3654,7 +3666,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         // The colour and the scale only redraw the picture; a slider also leaves the view behind.
         if (GUI.changed && !close) bigDirty = true;
         GUI.changed = false;
-        if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); DeltasSlider(); WavesSlider(); if (bigScale < 1f) { ChannelsSlider(); SandSlider(); MouthsSlider(); MeandersSlider(); GulliesSlider(); } ErosionSliders(); } // H2a: every picture shows the relief; HZb: the gullies, only the near ones
+        if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); DeltasSlider(); WavesSlider(); if (bigScale < 1f) { ChannelsSlider(); SandSlider(); MouthsSlider(); MeandersSlider(); GulliesSlider(); if (CloseOn) GroundSlider(); } ErosionSliders(); } // H2a: every picture shows the relief; HZb: the gullies, only the near ones
         if (RiversAvailable && BigLand) FertileSlider(); // H2m: only the biomes read it
         if (BigWater) RiverSliders(); // H1: what the picture shows goes first
         if (BigLand || BigWater) RainSliders(); // PL-16: tune the belts on the whole planet
@@ -3670,7 +3682,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (GUILayout.Button("Random", GUILayout.MinWidth(60f), GUILayout.MaxWidth(90f), GUILayout.Height(30f))) seed = UnityEngine.Random.Range(0, 100000); // UI only
         GUILayout.EndHorizontal();
         if (GUI.changed && !close) { dirty = true; bigDirty = true; }
-        GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MouthsOn ? MouthSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
+        GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MouthsOn ? MouthSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (CloseOn ? GroundSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
         GUI.changed = before;
         GUILayout.EndScrollView();
         GUILayout.EndArea();
@@ -3681,11 +3693,16 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             // v7 (1c): a tap on the picture takes the view there (centred on the point) and
             // closes it. Rounded to 1/1000 of a view, so the code stays short; on a planet x is
             // brought back into [−16, 16) (the same place, one turn away).
-            float px = bigOrigin.x + (e.mousePosition.x - r.x) / w;
-            float py = bigOrigin.y + (r.yMax - e.mousePosition.y) / w;
-            float nx = px - 0.5f, ny = Mathf.Clamp(py - 0.5f, -LatitudeSpan, LatitudeSpan - 1f);
-            if (planet) nx -= PlanetPeriod * Mathf.Floor((nx + 0.5f * PlanetPeriod) / PlanetPeriod);
-            offset = new Vector2(Mathf.Round(nx * 1000f) / 1000f, Mathf.Round(ny * 1000f) / 1000f);
+            if (bigScale < 1f) TapNear((e.mousePosition.x - r.x) / r.width, (r.yMax - e.mousePosition.y) / r.width); // HZc: from closer, to the unit
+            else
+            {
+                float px = bigOrigin.x + (e.mousePosition.x - r.x) / w;
+                float py = bigOrigin.y + (r.yMax - e.mousePosition.y) / w;
+                float nx = px - 0.5f, ny = Mathf.Clamp(py - 0.5f, -LatitudeSpan, LatitudeSpan - 1f);
+                if (planet) nx -= PlanetPeriod * Mathf.Floor((nx + 0.5f * PlanetPeriod) / PlanetPeriod);
+                offset = new Vector2(Mathf.Round(nx * 1000f) / 1000f, Mathf.Round(ny * 1000f) / 1000f);
+                nudgeX = nudgeY = 0;
+            }
             viewStale = true;
             if (bigScale < 1f) bigDirty = true; // HZa: from closer, a tap moves the picture and stays in it
             else close = true;
@@ -4554,6 +4571,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (mouths > 0f) code += $";mo={F(mouths)}"; // H5d
         if (meanders > 0f) code += $";me={F(meanders)}"; // H3
         if (gullies > 0f) code += $";gu={F(gullies)}"; // HZb
+        if (ground > 0f) code += $";gd={F(ground)}"; // HZc
+        if (nudgeX != 0 || nudgeY != 0) code += $";xf={nudgeX},{nudgeY}"; // HZc: the place beyond x= and y=, in units of 0.6 m
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
         if (overlays.Count > 0) code += ";ov=" + OverlayCode();
@@ -4633,6 +4652,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         meandersHeld = false;
         gullies = 0f; // HZb
         gulliesHeld = false;
+        ground = 0f; // HZc
+        groundHeld = false;
+        nudgeX = nudgeY = 0;
         plateCount = 12;
         plateShape = PlateShape.Growth;
         heightSource = HeightSource.OneNoise;
@@ -4818,6 +4840,17 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                 case "gu": // HZb: gu=<gullies>
                     if (TryF(val, out float gu)) gullies = Mathf.Clamp01(gu); else unread.Add(key);
                     break;
+                case "gd": // HZc: gd=<ground>
+                    if (TryF(val, out float gd)) ground = Mathf.Clamp01(gd); else unread.Add(key);
+                    break;
+                case "xf": // HZc: xf=<units east>,<units north> of x= and y=
+                {
+                    string[] xf = val.Split(',');
+                    const int most = (int)(UnitsPerView / 1000); // more than this is another x= or y=
+                    if (xf.Length == 2 && int.TryParse(xf[0], NumberStyles.Integer, Inv, out int ux) && int.TryParse(xf[1], NumberStyles.Integer, Inv, out int uy) && Mathf.Abs(ux) <= most && Mathf.Abs(uy) <= most) { nudgeX = ux; nudgeY = uy; }
+                    else unread.Add(key);
+                    break;
+                }
                 case "v": ReadView(val); break;
                 case "pt": // v7 (step 2): pt=<count>,<v|g>
                 {
@@ -5647,6 +5680,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         MouthsSlider(); // H5d
         MeandersSlider(); // H3
         GulliesSlider(); // HZb
+        GroundSlider(); // HZc
         GUILayout.Label("How the land wears down is in Climate > Rivers.");
         if (RiseOn) GUILayout.Label(RiseSummary());
         if (DeltasOn) GUILayout.Label(DeltaSummary());
@@ -5657,6 +5691,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (MouthsOn) GUILayout.Label(MouthSummary());
         if (MeandersOn) GUILayout.Label(MeanderSummary());
         if (FineOn) GUILayout.Label(FineSummary());
+        if (GroundOn) GUILayout.Label(GroundSummary());
     }
 
     void BandsTab()
@@ -6221,6 +6256,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (MouthsOn) sb.AppendLine(MouthSummary()); // H5d
         if (MeandersOn) sb.AppendLine(MeanderSummary()); // H3
         if (FineOn) sb.AppendLine(FineSummary()); // HZb
+        if (GroundOn) sb.AppendLine(GroundSummary()); // HZc
         if (FertileOn) sb.AppendLine(SoilSummary());
         sb.AppendLine(burstStatus);
         sb.AppendLine($"snapshot: {png ?? "not saved"} ({tiles})");
@@ -6507,7 +6543,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     {
         float km = ScaleBarKm(widthKm);
         float length = picture.width * km / widthKm;
-        string text = $"{km:0} km";
+        string text = km < 1f ? $"{km * 1000f:0} m" : $"{km:0} km"; // HZc: the pictures closer than 4.9 km
         var box = new Rect(picture.x, top, Mathf.Max(length, 8.5f * text.Length) + 16f, 36f);
         DrawRect(box, new Color(0f, 0f, 0f, 0.5f));
         GUI.Label(new Rect(box.x + 4f, box.y + 1f, box.width - 4f, 22f), new GUIContent(text,

@@ -282,20 +282,20 @@ public partial class NoiseLab
     // Where a stream passes inside its cell, in pixels of the picture: a place of its own, fixed to the world.
     Vector2 StreamPoint(int i, int j, float pixels)
     {
-        uint k = (uint)((FineX(bigOrigin.x) + i) % (FineAcross * FineCore) + FineAcross * FineCore) % (uint)(FineAcross * FineCore) * 0x9E3779B1u ^ (uint)(FineY(bigOrigin.y) + j) * 0x85EBCA77u;
+        uint k = (uint)((FineLeft() + i) % (FineAcross * FineCore) + FineAcross * FineCore) % (uint)(FineAcross * FineCore) * 0x9E3779B1u ^ (uint)(FineLow() + j) * 0x85EBCA77u;
         k ^= k >> 15;
         k *= 0x2C1B3C6Du;
         k ^= k >> 13;
-        return new Vector2((i - FineEdge + 0.15f + 0.7f * (k & 1023) / 1023f) * pixels, (j - FineEdge + 0.15f + 0.7f * (k >> 10 & 1023) / 1023f) * pixels);
+        return new Vector2((i - FineEdge + 0.15f + 0.7f * (k & 1023) / 1023f) * pixels, (j - FineEdge + 0.15f + 0.7f * (k >> 10 & 1023) / 1023f) * pixels) - FineInside(pixels); // HZc: zero from 20 km out
     }
 
     // The streams the planet grid does not know, over the cover of the rivers: from a hundredth of the water of the smallest river drawn.
     void FineStreams(float[] cover, int n, int rows)
     {
-        int cells = Mathf.RoundToInt(bigScale * FinePerView), w = cells + 2 * FineEdge, h = cells * rows / n + 2 * FineEdge;
+        int cells = Mathf.RoundToInt(bigScale * FinePerView), spare = CloseOn ? 1 : 0, w = cells + 2 * FineEdge + spare, h = cells * rows / n + 2 * FineEdge + spare; // HZc: a close picture begins inside a cell
         var water = new float[w * h];
         var dir = new byte[w * h];
-        CutFine(FineX(bigOrigin.x) - FineEdge, FineY(bigOrigin.y) - FineEdge, w, h, null, water, dir);
+        CutFine(FineLeft() - FineEdge, FineLow() - FineEdge, w, h, null, water, dir);
         float from = 0.01f * BigRiverFrom(), pixels = (float)n / cells;
         var fedStream = new bool[w * h];
         for (int k = 0; k < dir.Length; k++)

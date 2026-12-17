@@ -364,7 +364,7 @@ public partial class NoiseLab
 
     // The shading of the view (Shade), for a picture. From far away slopes are gentler, so
     // they are drawn steeper.
-    void BigShade(Color32[] pixels, int n, int rows, float[] heights, float strength) => ShadeHeights(pixels, n, rows, heights, strength, bigScale);
+    void BigShade(Color32[] pixels, int n, int rows, float[] heights, float strength) => ShadeHeights(pixels, n, rows, heights, strength * (CloseOn ? CloseShade * Mathf.Sqrt(CloseScale / bigScale) : 1f), bigScale); // HZc: closer than 4.9 km the same slope gives the same shade
 
     void ShadeHeights(Color32[] pixels, int n, int rows, float[] heights, float strength, float scale)
     {

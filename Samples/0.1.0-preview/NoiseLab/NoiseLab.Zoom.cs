@@ -15,7 +15,7 @@ public partial class NoiseLab
 {
     const float NearScale = 0.25f, NearestScale = 0.0625f, ClosestScale = 0.015625f; // of a view: 313, 78 and 19.5 km; four times closer each
 
-    static string ScaleName(float scale) => scale < 1f ? $"{KmPerView * scale:0} km" : $"×{scale:0}";
+    static string ScaleName(float scale) => scale >= 1f ? $"×{scale:0}" : KmPerView * scale < 10f ? (KmPerView * scale).ToString("0.0", Inv) + " km" : $"{KmPerView * scale:0} km";
 
     // The arrow keys move the map an eighth of what is on screen: the view, and any picture. Not while a text is being written, nor
     // before the last step has been drawn.
@@ -29,6 +29,12 @@ public partial class NoiseLab
         if (way == Vector2.zero) return false;
         e.Use();
         if (dirty || bigDirty) return false;
+        if (span < 1f) // HZc: from closer than the view, a whole number of units
+        {
+            long by = (long)System.Math.Round(0.125 * span * UnitsPerView);
+            SetView(ViewX + by * (long)way.x, ViewY + by * (long)way.y);
+            return true;
+        }
         Vector2 to = offset + 0.125f * span * way;
         if (planet)
         {
@@ -75,8 +81,10 @@ public partial class NoiseLab
         PaintMeanders(pixels, n, rows, heights); // H3
         PaintSand(pixels); // H5b
         PaintMouths(pixels, n, rows, heights); // H5d
-        if (shade) BigShade(pixels, n, rows, heights, relief);
-        if (bigColour == BigColour.Rivers) BigRivers(pixels, n, rows, heights);
+        float[] cover = CloseOn && GroundOn && bigColour == BigColour.Rivers ? RiverCover(n, rows) : null; // HZc: the banks
+        float[] mud = cover != null ? WidenMouths(cover, n, rows, BigRiverFrom()) : null; // before the shading: the wide mouths are water too
+        if (shade) BigShade(pixels, n, rows, cover != null ? Banked(heights, cover) : heights, relief);
+        if (bigColour == BigColour.Rivers) BigRivers(pixels, n, rows, heights, cover, mud);
     }
 
     // Burst check, zoom: four near points averaged against the view's point they surround, and the
