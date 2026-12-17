@@ -261,7 +261,12 @@ Nació de la pregunta de Claudio del 2026-12-16 (¿por qué el verde se ve plano
 **Lo que sigue: el detalle que se pisa (propuesta, 2026-12-17; nada construido).** Investigación en dos rondas sobre cómo lo hacen diez juegos, tres charlas de la industria y la
 ciencia del paisaje: [`../../research/2026-12-17-detail-at-walking-scale.md`](../../research/2026-12-17-detail-at-walking-scale.md); explicada en https://claude.ai/artifact/VC1DozRgd2jmw2ioWZyDax.
 Una función pura `celda(x, y)` (tipo de suelo, profundidad del agua, objeto), por pasadas con hash de (semilla, pasada, x, y). Pasos, en orden:
-1. **Qué es cada celda:** campos finos (distancia al agua y altura sobre ella, orientación, curvatura) y cascada de unos 12 tipos de suelo; bioma por celda.
+1. **Qué es cada celda. Hecho (2026-12-17, editor y S22):** `NoiseLab.Cells.cs` y `NoiseLab.CellsJob.cs`, color *Ground* en las vistas de 4,9 y 1,2 km.
+   - Campos por celda: pendiente sobre el suelo liso de 38 m; distancia exacta al agua dibujada, hasta 76 m, con un margen igual alrededor de la imagen; y altura sobre el agua a la que drena
+     (`FineTile.drain`: cada celda de 610 m sigue su bajada hasta el primer arroyo de 1 m³/s). Con *Gullies* a 0 no hay altura sobre el agua. Orientación y curvatura, sin hacer: ninguna regla las pide todavía.
+   - Bioma por celda: la tabla del paquete con temperatura y humedad movidas por ruido fijo al mundo y por lo bajo del terreno. Cascada: agua, arena, roca y grava por pendiente, barro, pantano y la cubierta del bioma con sus claros.
+   - Signos (paso 1b): *Signs: off / small / large*, 12 signos de 8 × 8 bits en el código. Y *View x* / *View y* para escribir a dónde ir.
+   - Umbrales del prototipo, sin ajustar a ojo. La vista de 20 km no tiene celdas. Medido: `changelog-ssot.md` e investigación, sección «Step 1».
 2. **El río por dentro:** ancho y hondura según el caudal, fondo según la curvatura, pozas y rápidos, crestas y diques en la llanura.
 3. **Arroyos menores**, de 1 a 5 m de ancho.
 4. **Cubierta y objetos:** aptitud por especie con ganador; puntos con rango fijo, para que el zoom añada cosas y no mueva ninguna.
@@ -516,10 +521,14 @@ estuviera atada a la boca, el barro cambiaría al mover el mapa.
 | D-H4-1 ✔ 2026-12-15: ninguno; reparto directo del agua | ¿DeltaRCM completo o una versión mínima? | Cambiada tras la investigación y los prototipos (§7, H4b). |
 | D-HZ-8 ✔ 2026-12-17: HZc hecha como vistas de 4,9 y 1,2 km con *Ground* | HZc: ¿más detalle a 78 km, y cuándo (antes o después de H5b)? | Probar el sombreado al empezar H5b; el resto, con H3, que da los cursos abandonados. |
 | D-HZ-9 ✔ 2026-12-16: 1,19 m | ¿Celda final de 1,19 m (escalera ×4) o 1 m exacto? | 1,19 m: potencias de dos y unidades enteras. |
-| D-HZ-10 | Lista de tipos de celda | 12: agua honda, agua somera, arena, grava, barro, pantano, suelo desnudo, pasto, matorral, bosque, roca, nieve. |
-| D-HZ-11 | ¿Dónde vive el detalle que se pisa? | En NoiseLab, en archivos propios y como funciones puras; pasarlo al paquete es otra decisión. |
+| D-HZ-10 ✔ 2026-12-17: los 12; lo que crece, con el tinte de su bioma | Lista de tipos de celda | 12: agua honda, agua somera, arena, grava, barro, pantano, suelo desnudo, pasto, matorral, bosque, roca, nieve. |
+| D-HZ-11 ✔ 2026-12-17: la recomendación | ¿Dónde vive el detalle que se pisa? | En NoiseLab, en archivos propios y como funciones puras; pasarlo al paquete es otra decisión. |
 | D-HZ-12 | Puntos con rango: ¿mosaicos de Kopf o rejilla con hash? | Rejilla con hash, y medir. |
-| D-HZ-13 | ¿Con qué biomas se empieza? | La llanura de río y uno seco. |
+| D-HZ-13 ✔ 2026-12-17: la recomendación; falta elegir la ventana seca | ¿Con qué biomas se empieza? | La llanura de río y uno seco. |
+| D-HZ-14 ✔ 2026-12-17: color nuevo, sin mando | ¿El tipo de celda es un color nuevo o sustituye al de *Rivers*? | Color nuevo (*Ground*); los demás no cambian. |
+| D-HZ-15 ✔ 2026-12-17: sí | ¿Una unidad de altura = 8.800 m, y umbrales de pendiente propios (grava 5°, roca 7°)? | Sí, como convención; los umbrales, a ojo más adelante. |
+| D-HZ-16 ✔ 2026-12-17: aprobada; sin medir en el código | Tolerancia entre escalas: ≥ 97 % de píxeles con el mismo tipo entre 4,9 y 1,2 km, y la vista de 20 km con el mismo relieve fino | Medirla cuando la vista de 20 km tenga celdas. |
+| D-HZ-17 ✔ 2026-12-17: sí (pedido por Claudio) | ¿Un renderizador de signos, como Dwarf Fortress, para no depender de arte? | Sí: signos de 8 × 8 bits en el código, por tipo de celda; los objetos del paso 4 serán signos encima. |
 | D-H5-1 | ¿Las olas salen del viento de la v5 o de un mando propio? | Del viento, con un abanico de direcciones. |
 | D-H4-2 | ¿Campo de nutrientes en la costa a partir del sedimento? | Después de H4; solo si Phase N lo usa. |
 

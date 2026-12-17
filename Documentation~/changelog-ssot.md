@@ -9,6 +9,30 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab cells, step 1 of the detail one walks on: what each cell is, signs, and faster brushes (sample only)
+Date: 2026-12-17. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c. Research and prototype: `research/2026-12-17-detail-at-walking-scale.md`,
+`research/2026-12-17-cell-prototype/`. Explained in https://claude.ai/artifact/CpdZAF9cj55RNBe2FsUvTB (source: `research/2026-12-17_celdas/`).
+
+**What.**
+- *Colour: Ground* in the pictures of 4.9 and 1.2 km (`NoiseLab.Cells.cs`, `NoiseLab.CellsJob.cs`): each pixel is one of twelve types (deep and shallow water, sand, gravel, mud, marsh,
+  bare soil, grass, scrub, forest, rock, snow). Farther than that, *Ground* paints as *Rivers*. No slider: the colour is the switch, and no other colour changes.
+- Three fields per cell: the slope over the smooth ground of 38 m; the distance to the water drawn, exact, up to 76 m (`DistanceJob`, Felzenszwalb and Huttenlocher, on the picture and a
+  margin that wide); and the height over the water it drains to, from `FineTile.drain`, which the job of the gullies now keeps (each cell follows its way down to the first stream of 1 m³/s).
+- The biome per cell: the package's Whittaker table with the temperature and moisture of the 39 km grid moved by a noise fixed to the world (610, 153 and 76 m) and by how low the land
+  lies over its water. What grows takes the tint of its biome. One unit of height is 8,800 m (a convention: the tallest land, 1.01, is an Everest).
+- *Signs: off / small / large*: the cells as signs of 8 × 8 bits kept in the code, a light sign on a dark square, 64 or 32 squares across. No shading; the texture is not smoothed.
+- *View x* and *View y* beside the pictures closer than the view: the x and y of a code, to five decimals (12 m), applied on release.
+- Faster, with the same bits: `Curve` visits only the edge that advances; `Trace` reads on each row only the part of the stretch near it, passes over points off the picture before
+  asking anything of them (new parameter `widest`) and can go backwards; the old courses are painted from the newest; in *Ground* the biomes are not painted, only their climate.
+  `FineStreams` takes a picture that is not a whole number of cells of the gullies across.
+
+**Evidence.** Suite 415/415 (13:06). 34 reference pictures of the views of before, 12 of *Rivers* and 12 of *Ground* at 4.9 and 1.2 km: identical before and after the faster brushes.
+Line `cells:` of *Run all tests*: C# = Burst in 262,144 cells and colours, moved a quarter 0 change. Probe: three moves in three windows and two scales, 0 types and 0 colours differ.
+**PASS (Claudio, 2026-12-17), editor and S22 (13:18, Burst):** S22: `cells:` 29 ms (ground and water around 15, distances 5, types 9; 48 ms before the margin of 76 m).
+PC, medians, noisy from run to run: a *Ground* picture inland 61–72 ms (85–135 before); old courses of the meanders 26–40 ms (66–107); rivers drawn 4–9 (9–19); mouths widened 10–17 (21–33).
+**Not done.** The 20 km picture has no cells, so the same place seen from 20 and 4.9 km was only compared in the prototype (87–99.6 %). Thresholds are those of the prototype, not set by
+eye. The lakes of the margin are read without the correction of the inland seas. Painting the biomes still takes 23–25 ms (cause not found) and the mud of the mouths 20–40 ms.
+
 ## NoiseLab HZc: whole-unit coordinates and the pictures of 4.9 and 1.2 km (sample only)
 Date: 2026-12-17. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c. Research: `research/2026-12-16-closer-than-20-km.md`.
 

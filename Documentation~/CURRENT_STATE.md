@@ -81,9 +81,11 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   carved land with the sea up), pictures of 313 and 78 km, most loops in Burst; editor and S22 PASS. **HZb DONE 2026-12-14**: *Gullies*, fine
   erosion in the near pictures, on tiles fixed to the world (editor and S22 PASS). **H4a, H5a, H4b, H5b, H3 and H5d DONE 2026-12-15/16**
   (deltas, waves, arms of the deltas, sand, meanders, river mouths; detail in `changelog-ssot.md`; this paragraph had not been updated for them).
+  **Cells, step 1 DONE 2026-12-17** (editor and S22): *Colour: Ground* in the pictures of 4.9 and 1.2 km, twelve types of ground per pixel from slope, distance to water and height over
+  the water it drains to (`NoiseLab.Cells*.cs`); *Signs* (the cells as signs of 8 × 8 bits); *View x / View y*; faster brushes with the same bits. Detail in `changelog-ssot.md`.
   **HZc DONE 2026-12-17**: positions in whole units of 0.6 m beside the `float` offset, ground tiles of 38 m cells fixed to the world,
   pictures of 4.9 and 1.2 km, and *Ground* (`gd=`), fine relief and river banks in the shading; the pictures of before give the same bits
-  (editor and S22 PASS). Next on this track: what each cell is (`planning/active/NEXT_SESSION.md`).
+  (editor and S22 PASS). Next on this track: the inside of the river, step 2 (`planning/active/NEXT_SESSION.md`).
 - **Noise range — `PerlinOnSimplex` (A) + fBm amplitude sum (D). RESOLVED 2026-10-31,
   merged into `main` after a user-confirmed visual smoke test.**
   The default terrain noise, `Simplex2D<Perlin>`, peaked at 0.437 because `Perlin`'s

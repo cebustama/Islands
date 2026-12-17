@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Cada celda sabe qué es</title>
+<meta name="claude:search" content="One-pager en español sobre el suelo de cerca en NoiseLab, un generador de mundos: cada píxel de las vistas de 4,9 y 1,2 km pasa a ser uno de doce tipos de suelo, en color o como signos al estilo Dwarf Fortress. Dos selectores comparan imágenes reales de la app, y la página explica los tres datos nuevos por celda, cuánto creerse y cuánto se aceleró.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* Bands of ground: dark forest for the pictures, paper for the reading. Type as the other NoiseLab one-pagers. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12150f);--ink:light-dark(#1c2416,#eef2e6);--soft:light-dark(#57634b,#aab59c);--line:light-dark(#d5dccb,#343c2b);--moss:light-dark(#2e5134,#1d3423);--stone:light-dark(#4d4a45,#33312e);--hot:light-dark(#1f78c8,#6fb6f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,50px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.moss{background:var(--moss);color:#f1f7ec}.stone{background:var(--stone);color:#f6f3ee}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:1;background:#2e5134}img.sharp{image-rendering:pixelated}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button{font:600 16px "Instrument Sans",sans-serif;min-height:44px;min-width:56px;padding:0 13px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:#f6f3ee;color:#1c2416;border-color:#f6f3ee}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cap{min-height:4.6em;font-weight:600}.small{font-size:14px}.s{color:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 12px}dt{font-weight:600}dd{margin:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:0 0 12px}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}th{font-weight:600}td+td,th+th{text-align:right;padding-right:0;padding-left:10px}
+@media(max-width:700px){.two,.tri{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}.stone img{order:-1}}
+</style></head><body>
+<section class="band moss"><div class="in two"><div>
+<h1>De cerca, cada trozo de suelo ya sabe qué es</h1>
+<p>Hasta ayer, a 5 km de altura todo era el verde de su bioma. Ahora cada píxel es uno de <b>doce tipos de suelo</b>, y se puede ver en color o en signos.</p>
+<div class="seg" id="as"></div><p class="cap" id="ac" aria-live="polite"></p>
+<p class="small">Imágenes de la app: llanura con meandros, 4,9 km de lado, semilla 88775.</p>
+</div><img id="ai" width="512" height="512" alt="Llanura con un río vista a 4,9 km"></div></section>
+
+<section class="band"><div class="in"><h2>Tres datos que ningún píxel tenía</h2><div class="tri">
+<div><h3>La pendiente</h3><p>Medida sobre el suelo liso de 38 m, no de píxel a píxel. Así la misma ladera da lo mismo desde 4,9 y desde 1,2 km.</p></div>
+<div><h3>El agua cercana</h3><p>Distancia exacta al río, lago o mar, hasta 76 m. Decide las orillas de barro, las piedras del cauce seco y la playa.</p></div>
+<div><h3>El agua a la que drena</h3><p>Cada celda de 610 m sigue su pendiente hasta el primer arroyo. La altura sobre ese nivel separa el pantano del terreno seco.</p></div></div>
+<p class="s" style="margin-top:18px"><b>El orden manda:</b> agua, arena, roca y grava por pendiente, barro, pantano y, si nada de eso aplica, lo que crece en su bioma. Lo que crece lleva el tinte del bioma: el pasto de la tundra no es el de la pradera.</p></div></section>
+
+<section class="band stone"><div class="in two"><img id="bi" width="512" height="512" alt="Otra ventana del mismo planeta"><div>
+<h2>El mismo planeta, otros suelos</h2>
+<p>Las reglas son las mismas en todas partes. Cambian el clima, la pendiente y el agua.</p>
+<div class="seg" id="bs"></div><p class="cap" id="bc" aria-live="polite"></p></div></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Cuánto creerse</h2><dl>
+<dt>Sólido</dt><dd>C# y Burst dan lo mismo en 262.144 celdas, en el PC y en el S22. Mover la ventana no cambia ni un tipo. Las vistas de antes dan los mismos bits.</dd>
+<dt>Nuestro</dt><dd>Los umbrales (grava desde 5°, roca desde 7°, pantano a menos de 2 m del agua) salen de un prototipo. Nadie los ha ajustado a ojo.</dd>
+<dt>Frágil</dt><dd>Una unidad de altura vale 8.800 m porque así la cumbre más alta es un Everest. Es una convención, no una medida.</dd>
+<dt>Falta</dt><dd>El río por dentro: barras, pozas, cauces viejos. Y la vista de 20 km, que no usa este color.</dd></dl></div>
+<div><h2>De paso, todo va más rápido</h2><div class="scroll"><table>
+<tr><th>En el PC, por imagen</th><th>Antes</th><th>Ahora</th></tr>
+<tr><td>Cauces viejos de los meandros</td><td>66–107 ms</td><td>26–40 ms</td></tr>
+<tr><td>Ríos dibujados</td><td>9–19 ms</td><td>4–9 ms</td></tr>
+<tr><td>Bocas que se ensanchan</td><td>21–33 ms</td><td>10–17 ms</td></tr>
+<tr><td>Celdas (S22)</td><td>48 ms</td><td>29 ms</td></tr></table></div>
+<p>Los pinceles recorrían píxeles que no podían cambiar, y miles de puntos fuera de la imagen. Ahora no. El resultado es idéntico bit a bit.</p>
+<p class="small s">Lo siguiente es el paso 2 de seis: el río por dentro. Antes de esta: <a href="https://claude.ai/artifact/VC1DozRgd2jmw2ioWZyDax">«Del mapa al suelo que se pisa»</a>. Fuentes del método: Rennó et al. 2008 (altura sobre el drenaje), Felzenszwalb y Huttenlocher 2012 (distancias). Medido el 17 de diciembre de 2026; las cifras del PC varían de una tanda a otra.</p></div></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const A=[["Antes","img/antes.jpg","Dos verdes y un río. El borde recto es el salto de bioma cada 39 km.",0],["Suelo","img/suelo.jpg","Bosque, y pantano en lo bajo y llano junto al río. Agua honda y, en la orilla, somera.",0],["Signos","img/signos.png","Lo mismo en signos de 16 píxeles: árbol, juncos, olas. Un tipo nuevo solo necesita un signo, no un dibujo.",1]],
+B=[["Montaña","img/montana.jpg","Tundra con grava y roca en las laderas más inclinadas. Clima frío: el pasto sale pálido.",0],["En signos","img/signos-montana.png","La misma ladera: briznas, anillos de grava y picos de roca.",1],["Arena","img/arena.jpg","Una barra de arena que dejaron las olas, con agua somera en la orilla.",0],["Boca","img/boca.jpg","Un río llega al mar entre bosque y pantano.",0],["1,2 km","img/cerca.jpg","La llanura cuatro veces más cerca: cada píxel mide 2,4 m. Aquí falta el detalle del río.",0]];
+const seg=(p,L,k)=>{const b=$(p+'s');const g=j=>{[...b.children].forEach((x,m)=>x.setAttribute('aria-pressed',m==j));$(p+'i').src=L[j][1];$(p+'i').className=L[j][3]?'sharp':'';$(p+'c').textContent=L[j][2]};
+b.innerHTML=L.map(x=>`<button type="button">${x[0]}</button>`).join('');[...b.children].forEach((x,j)=>x.onclick=()=>g(j));g(k)};
+seg('a',A,1);seg('b',B,0);
+}</script></body></html>

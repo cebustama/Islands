@@ -170,6 +170,68 @@ first (the river plain and a dry one proposed).
 Cost: not measured. Layers 1, 3, 4 and 6 are per-pixel formulas (one Burst job by rows). Reference: reading the
 ground at 512² takes 10 ms on the PC and 12–14 ms on the S22. Distance to water needs one more pass per tile.
 
+## Step 1, what each cell is: the research that was missing (2026-12-17, later session)
+
+Prototype, not built: `2026-12-17-cell-prototype/` (`proto.py`, `fig.py`, picture `celdas_prototipo.png`). Data from the
+probe (jobs `cdump` and `gdump`, added to `2026-12-16-sand-prototype/ClaudeNoiseLabProbe.cs.txt`): six windows of the
+test code at 20, 4.9 and 1.2 km, and the tiles of the gullies round them. Everything below is [ours], measured in Python.
+
+**(a) Distance to water and height above it, whatever the window.** Three ways:
+
+| Way | For | Against |
+| --- | --- | --- |
+| Distance transform of the water of the picture | One code path for every kind of water drawn | Measured: at 1.2 km most windows have no water in them (rivers from 100 m³/s are 1 to 25 km apart), so the nearest water is not in the window |
+| Distance to the channels as curves (Veloren) | Exact | Six kinds of water are drawn (rivers, arms, streams, meanders, mouths, lakes), each with its own code |
+| **Two sizes** (chosen): far, the level of the water each cell of the gullies drains to; near, a distance transform capped in metres | The tiles of the gullies (cells of 610 m, fixed to the world) already keep where each cell's water goes (`FineTile.dir`, `water`): following it to the first cell with a stream is the HAND of Rennó et al. in one pass, kept with the tile. Near the water, the picture with a margin as wide as the cap gives the same answer in any window | Needs *Gullies* on (else only the near one). A path that leaves the tile's margin (39 km) before meeting water needs a rule: the planet's grid |
+
+- Far: `drain` (level of that water) and the length of the way down, per fine cell; read at the pixels with the curve
+  of `GroundReadJob`; height above water = the pixel's height − `drain`. Streams from 1 m³/s (85 cells of rain at
+  runoff 1) gave valley floors; from 10 m³/s the mountain window was 38 km from any water.
+- Near: capped at 300 m in the prototype. NoiseLab already has an exact transform (`edtF`, `Intersection` in `NoiseLab.cs`).
+- Land that gives no water (the dry window, moisture 0) has no streams: its height above water is 1.8 km. Right for a desert.
+
+**(b) Heights in metres, and thresholds of our own.**
+
+- The planet's land (grid of 39 km, test code): mean 0.30 units over the sea, median 0.25, 99 % under 0.81, tallest 1.009.
+  Chosen: **1 unit = 8,800 m** (the tallest land is an Everest). The mean is then 2,630 m against the Earth's 840 m:
+  the planet is tall on average, so this is a convention, not a calibration.
+- With it, the plain of the meanders lies 3.5 m over its river (median, 4.9 km picture; 90 % under 13 m), the plain of the
+  large river 2.9 m (90 % under 5 m), the mountain 630 to 850 m. Rennó's 5.3 and 15 m are of the right size here.
+- Slopes over 40 m are gentle: plain 0.4° (median), mountain 4.2° (median), 8° (90 %), 11° (99 %). The repose angles of
+  the table above (30° and more) never happen. Prototype: gravel from 5°, rock from 7°. To be set by eye.
+- The slope must be measured over a fixed length (about 40 m, from the smooth ground), not from pixel to pixel: per pixel,
+  gravel was 38 % of the mountain at 1.2 km and 20 % at 4.9 km, because the relief of *Ground* is steeper the closer one looks.
+
+**What the prototype does.** Biome per cell = the package's `BiomeTable.Lookup` with temperature and moisture moved by
+noise fixed to the world (600, 150 and 40 m) and by the wetness of low land (moisture + 0.3 × wet × (1 − moisture), wet
+falling to 0 at 15 m over the water). Then the waterfall: water (deep from 2 m) → sand (the sand already laid, and a
+beach of 25 m) → rock and gravel by slope → mud within 8 m of water → marsh (under 2 m over the water, flatter than 0.6°,
+moist) → the cover of the biome, with clearings by its `vegetationDensity`.
+
+**What it showed.**
+
+- The same place gets the same type from two pictures in 96.5–99.6 % of the pixels between 4.9 and 1.2 km, and in
+  87–99.6 % between 20 and 4.9 km (the 20 km picture has no relief of *Ground*). A tolerance must be fixed before coding.
+- Twelve type colours alone lose the biome: tundra painted as grass is bright green. The cover types need the tint of
+  their biome; the mineral ones (sand, gravel, mud, rock) their own colour.
+- At 1.2 km there is little to see in a plain: mud banks are one to three pixels wide and there are no bars or old
+  courses. That is step 2 (inside the river); the light band of the meanders in today's picture is not in the prototype.
+- Round blobs of 600 m show where a single size of noise decides a type. Use more sizes, or the distance to the edge.
+
+**Cost (estimated, not measured):** `drain` per tile of the gullies, one pass over 384² cells, under 2 ms beside the
+150–350 ms the tile takes. Near distance: the cover drawn on a picture with margin (768² at 1.2 km for 300 m: 2.25 times
+the stamping, the suspect of the 140–200 ms steps) plus the transform, 3–6 ms. Types and colour: one Burst job by rows,
+like `GroundDetailJob`, 3–5 ms. A cap of 150 m halves the margin. To be measured on the PC and the S22 when built.
+
+**Built the same day (2026-12-17), and what changed against the prototype.** `NoiseLab.Cells.cs`, `NoiseLab.CellsJob.cs`; changelog entry «NoiseLab cells, step 1».
+- The reach of the near distance is 76 m, not 300: no rule reads beyond 40 m, and with 305 m a picture took about twice as long. Raise it when a rule needs it (reeds, gallery forest).
+- Noise of three sizes in gradient waves (610, 153, 76 m) in place of the value noise of the prototype; none shorter than eight pixels of the 4.9 km picture.
+- Measured in NoiseLab: C# = Burst, a window moved 0 changes. S22: 29 ms for the cells of a 4.9 km picture. PC: 38–65 ms. The estimate above (10–15 ms) was too low: reading the
+  ground and drawing the rivers of the margin is most of it.
+- Not measured in NoiseLab: the same place from 20 and from 4.9 km (the 20 km picture has no cells).
+- Found while making it faster: the 140–200 ms of a step beside a wide river were the old courses of the meanders (99 courses, 129,000 points, most off the picture, painted from the
+  weakest), not the width of the brush as supposed.
+
 ## Access log
 
 Round one.
