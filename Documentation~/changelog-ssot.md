@@ -9,6 +9,30 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab cells, step 4 of the detail one walks on: cover and objects; the legend of the signs; Chile first (sample only)
+Date: 2026-12-18 (afternoon). No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c, D-HZ-12 and D-HZ-27 to D-HZ-34. Research, prototype and what was measured:
+`research/2026-12-18-cover-and-objects.md`, `research/2026-12-18-cover-prototype/`. Explained in https://claude.ai/artifact/GjaiqiTdbzjYs8S8gDEAZo (source: `research/2026-12-18_cubierta/`).
+
+**What.**
+- *Cover* (`cv=`, 0–1, only in *Colour: Ground*): things one by one over the twelve types of ground, which do not change. 0 = the bits of before; 0.5 = the densities of the Earth.
+  `NoiseLab.CoverJob.cs`: candidates on three grids fixed to the world (19.1, 9.5 and 4.8 m), moved inside their cell by a hash, with a rank and a size; one exists where its rank is under
+  the density of the place. `CoverRule.Kind`: eight kinds by suitability with a winner (broadleaf, conifer, palm, riverside tree, shrub, cactus, reeds, boulder). `CellJob.Thing`: every pixel
+  asks the four nearest candidates of each level with its own ground and climate; the larger level is drawn over the smaller. At 4.9 km only the large level, a pixel each.
+- *Signs*: a square shows the sign of its thing when the thing says what its ground does not. *Legend: on/off* draws the 12 grounds, the stream and the 8 things over the picture.
+- App 0.14.4 (Android code 4). The test map opens with `cv=0.5`.
+- A page of the eleven controls of rivers and streams: https://claude.ai/artifact/NGkmkXRiJHvKYdfZG9yLVx (source: `research/2026-12-18_parametros_rios/`).
+- **Chile first**, a rule in `project_instructions.md`: climate, biomes, plants and landscape look at the Chilean case first. Base: `research/2026-12-18-chile-biomes-and-flora.md`
+  (most ranges of rain and temperature by zone come from the model's memory: provisional).
+- A finder of test windows for the probe (`research/2026-12-18-window-finder/find.py`): the planet in 32 pictures at 9.8 km a pixel, asked by condition.
+
+**Evidence.** Suite 415/415 (13:02, after the code). Cover 0: the 70 reference pictures identical (`research/2026-12-17-stream-prototype/hb_hashes.txt`). Probe, `cv=0.5`: C# = Burst in
+262,144 cells (types, colours and things), moved a quarter 0 change, 14,437 things. **PASS (Claudio, 2026-12-18), editor and S22.** Editor (14:21, `app: NoiseLab 0.14.4`, Cover 1): 0 of
+262,144 differ, 18,996 things, types 12 ms (Burst), candidates 0.7 ms. S22 (14:28, read by adb, Cover 0.5): 0 differ, moved 0, 14,437 things as the probe, types 20 ms (Burst), `cells:` 40 ms.
+
+**Not done, measured (step 4b).** No palm and no cactus in any window of the test planet: their thresholds are the Earth's and the planet has no hot desert (0 of 2,007,045 land pixels with
+t > 0.75 and m < 0.2; land temperature at most 0.82); and `WetGain` (step 1) wets all land under 15 m over its water, so a dry warm plain is forest (`x=0.145;y=-3.270`, m 0.00: forest 100 %).
+Conifers seen in numbers only (`x=-12.410;y=-6.590`). The large trees hardly show at 4.9 km (accepted). Forest 240 things a hectare, 380 wanted. Two runs of the candidates took 31–32 ms, not explained.
+
 ## NoiseLab cells, step 3 of the detail one walks on: the small streams; and the app's name and version (sample only)
 Date: 2026-12-18 (morning; code of the 17th). No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c, D-HZ-23 to D-HZ-26. Research, prototype and pictures:
 `research/2026-12-17-small-streams.md`, `research/2026-12-17-stream-prototype/`. Explained in https://claude.ai/artifact/Abh8V96dXBXrs8nX85XFyU (source: `research/2026-12-18_arroyos/`).

@@ -8,13 +8,13 @@ using UnityEngine;
 // - The values of the component in the scene are only used if this code cannot be read.
 public partial class NoiseLab
 {
-    const string TestName = "PL-14 the small streams, Colour: Ground in the 4.9 km and 1.2 km pictures (Map > View > Open 4.9 km, Open 1.2 km): thin streams that bend, of their own width (5 to 15 m here), three of them meeting; from 1 m3/s at 4.9 km and from 0.1 at 1.2 km";
+    const string TestName = "PL-14 cover and objects, Colour: Ground in the 4.9 km and 1.2 km pictures (Map > View > Open 4.9 km, Open 1.2 km): trees, shrubs, reeds and boulders one by one, at places fixed to the world; at 4.9 km only the large ones, at 1.2 km all; the Cover slider, and their signs and legend";
     const string TestCode =
         "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=5.141;y=0.156;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;" +
         "n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;" +
         "c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;" +
         "k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;" +
-        "wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;sh=1;" +
+        "wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;sh=1;" +
         "ov=rivers:1;v=2:relief,waves;xf=-767,-562";
 
     const BigColour TestColour = BigColour.Ground; // what the pictures of other scales show at first: what this test is about

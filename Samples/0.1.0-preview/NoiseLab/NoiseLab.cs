@@ -1103,6 +1103,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     {
         foreach (var t in textures) if (t != null) Destroy(t);
         if (cloudTexture != null) Destroy(cloudTexture);
+        if (legendTexture != null) Destroy(legendTexture);
         if (cloudNoise.IsCreated) cloudNoise.Dispose();
         if (cloudState.IsCreated) cloudState.Dispose();
     }
@@ -3638,6 +3639,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         DrawRect(new Rect(r.x, r.y, Mathf.Min(8.5f * name.Length + 8f, r.width), 22f), new Color(0f, 0f, 0f, 0.5f));
         GUI.Label(new Rect(r.x + 4f, r.y + 1f, r.width - 4f, 22f), name);
         DrawScaleBar(r, r.y + 26f, KmPerView * bigScale);
+        DrawGlyphLegend(r); // PL-14: what each sign means
 
         // The sliders first: a slider uses its own mouse-up, so releasing it never closes.
         DrawRect(panel, new Color(0f, 0f, 0f, 0.35f));
@@ -3665,6 +3667,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUILayout.BeginHorizontal();
         GlyphsButton(); // PL-14 cells, step 1b
         GUILayout.EndHorizontal();
+        CoverSlider(); // PL-14 cells, step 4: it only redraws the picture
         GUILayout.BeginHorizontal();
         float chosen = ScaleSelector(bigWanted);
         if (chosen == 1f) close = true;
@@ -4590,6 +4593,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (meanders > 0f) code += $";me={F(meanders)}"; // H3
         if (gullies > 0f) code += $";gu={F(gullies)}"; // HZb
         if (ground > 0f) code += $";gd={F(ground)}"; // HZc
+        if (cover > 0f) code += $";cv={F(cover)}"; // PL-14, step 4
         if (nudgeX != 0 || nudgeY != 0) code += $";xf={nudgeX},{nudgeY}"; // HZc: the place beyond x= and y=, in units of 0.6 m
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
@@ -4672,6 +4676,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         gulliesHeld = false;
         ground = 0f; // HZc
         groundHeld = false;
+        cover = 0f; // PL-14, step 4
         nudgeX = nudgeY = 0;
         plateCount = 12;
         plateShape = PlateShape.Growth;
@@ -4860,6 +4865,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     break;
                 case "gd": // HZc: gd=<ground>
                     if (TryF(val, out float gd)) ground = Mathf.Clamp01(gd); else unread.Add(key);
+                    break;
+                case "cv": // PL-14, step 4: cv=<cover>
+                    if (TryF(val, out float cv)) cover = Mathf.Clamp01(cv); else unread.Add(key);
                     break;
                 case "xf": // HZc: xf=<units east>,<units north> of x= and y=
                 {

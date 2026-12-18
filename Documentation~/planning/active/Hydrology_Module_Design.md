@@ -279,7 +279,13 @@ Una función pura `celda(x, y)` (tipo de suelo, profundidad del agua, objeto), p
    - Se ven desde 1 m³/s a 4,9 km y desde 0,1 m³/s a 1,2 km. Con signos, el cuadro de tierra que el agua cruza conserva su suelo y lleva la onda del agua.
    - Coste: PC 0,4–0,6 ms el trazado; ríos y arroyos por dentro, 3–4 ms en el editor y 5 ms en el S22. Medido D-HZ-16: 97,4 % (97 % pedido). Investigación y medidas: [`../../research/2026-12-17-small-streams.md`](../../research/2026-12-17-small-streams.md).
    - Sin hacer: a 4,9 km las curvas miden 1–2 píxeles (serrucho); un arroyo que acaba en mar o lago puede quedarse corto; los ríos del planeta bajo el umbral de los tramos y el agua ancha de las bocas siguen con pincel; el afluente a trozos con *Meanders* a 0.
-4. **Cubierta y objetos:** aptitud por especie con ganador; puntos con rango fijo, para que el zoom añada cosas y no mueva ninguna.
+4. **Cubierta y objetos. Hecho (2026-12-18, editor y S22):** `NoiseLab.Cover.cs`, `NoiseLab.CoverJob.cs` y `CellJob.Thing`. Mando *Cover* (`cv=`): 0 = los mismos bits de antes; 0,5 = densidades de la Tierra.
+   - Candidatos en tres rejillas fijas al mundo (19,1, 9,5 y 4,8 m), movidos dentro de su casilla por hash, con rango y tamaño. Existe si su rango queda bajo la densidad del lugar: el zoom añade cosas y no mueve ninguna. A 4,9 km, solo el nivel grande; a 1,2 km, los tres.
+   - Ocho cosas, por aptitud con ganador (tipo de suelo, temperatura, humedad, distancia al agua, ruido de rodal): frondosa, conífera, palmera, árbol de ribera, arbusto, cactus, juncos y roca. Los 12 tipos de suelo no cambian: es una capa encima.
+   - Cada píxel pregunta con su propio suelo y clima a los cuatro candidatos más cercanos de cada nivel; lo grande se pinta sobre lo pequeño. Con signos, el cuadro lleva el signo de la cosa cuando dice algo que su suelo no dice. Leyenda de los signos (*Legend*), con los 12 suelos, el arroyo y las 8 cosas.
+   - Coste: tabla de candidatos 0,7–5 ms (PC); tipos y cosas 12 ms en el editor y 20 ms en el S22 (Burst). Investigación, prototipo y medidas: [`../../research/2026-12-18-cover-and-objects.md`](../../research/2026-12-18-cover-and-objects.md); explicado en https://claude.ai/artifact/GjaiqiTdbzjYs8S8gDEAZo.
+   - Sin hacer (**paso 4b, «que salga Atacama»**): en el planeta de prueba no sale ninguna palmera ni cactus. Sus umbrales son de la Tierra y este planeta no tiene desierto cálido (0 píxeles con t > 0,75 y m < 0,2); y la regla del paso 1 moja toda tierra a menos de 15 m sobre su agua (`WetGain`), con lo que un llano seco y templado sale bosque. A 4,9 km los árboles grandes casi no se notan (aceptado por Claudio). Bosque: 240 cosas por hectárea, 380 buscadas.
+   - Chile primero (regla del 2026-12-18): base en [`../../research/2026-12-18-chile-biomes-and-flora.md`](../../research/2026-12-18-chile-biomes-and-flora.md). Faltan formas (coirón, llareta, quila, puya, tillandsia, nalca) y campos (orientación de la ladera, niebla costera, estación seca).
 5. **La vista de celdas:** zona de 256 × 256 celdas de 1,19 m y modo caminar.
 6. **Patrones por bioma** (a elegir): manchas con cadenas, sabana, matorral en franjas, montículos, festones de playa, dunas.
 
@@ -533,8 +539,8 @@ estuviera atada a la boca, el barro cambiaría al mover el mapa.
 | D-HZ-9 ✔ 2026-12-16: 1,19 m | ¿Celda final de 1,19 m (escalera ×4) o 1 m exacto? | 1,19 m: potencias de dos y unidades enteras. |
 | D-HZ-10 ✔ 2026-12-17: los 12; lo que crece, con el tinte de su bioma | Lista de tipos de celda | 12: agua honda, agua somera, arena, grava, barro, pantano, suelo desnudo, pasto, matorral, bosque, roca, nieve. |
 | D-HZ-11 ✔ 2026-12-17: la recomendación | ¿Dónde vive el detalle que se pisa? | En NoiseLab, en archivos propios y como funciones puras; pasarlo al paquete es otra decisión. |
-| D-HZ-12 | Puntos con rango: ¿mosaicos de Kopf o rejilla con hash? | Rejilla con hash, y medir. |
-| D-HZ-13 ✔ 2026-12-17: la recomendación; falta elegir la ventana seca | ¿Con qué biomas se empieza? | La llanura de río y uno seco. |
+| D-HZ-12 ✔ 2026-12-18 (PASS): rejilla con hash | Puntos con rango: ¿mosaicos de Kopf o rejilla con hash? | Rejilla con hash, movida dentro de la casilla; tres niveles. |
+| D-HZ-13 ✔ 2026-12-17: la recomendación; la ventana seca, en el paso 4b (hoy un llano seco sale bosque) | ¿Con qué biomas se empieza? | La llanura de río y uno seco. |
 | D-HZ-14 ✔ 2026-12-17: color nuevo, sin mando | ¿El tipo de celda es un color nuevo o sustituye al de *Rivers*? | Color nuevo (*Ground*); los demás no cambian. |
 | D-HZ-15 ✔ 2026-12-17: sí | ¿Una unidad de altura = 8.800 m, y umbrales de pendiente propios (grava 5°, roca 7°)? | Sí, como convención; los umbrales, a ojo más adelante. |
 | D-HZ-16 ✔ 2026-12-17: aprobada; medida en el código entre 4,9 y 1,2 km: 99,4–100 % en seis ventanas | Tolerancia entre escalas: ≥ 97 % de píxeles con el mismo tipo entre 4,9 y 1,2 km, y la vista de 20 km con el mismo relieve fino | Medirla cuando la vista de 20 km tenga celdas. |
@@ -548,6 +554,14 @@ estuviera atada a la boca, el barro cambiaría al mover el mapa.
 | D-HZ-24 ✔ 2026-12-17 (PASS el 18): 1 y 0,1 m³/s | ¿Desde qué caudal se ve un arroyo? | Desde 1 m³/s a 4,9 km y desde 0,1 a 1,2 km, con un píxel de ancho mínimo. |
 | D-HZ-25 ✔ 2026-12-17: NoiseLab, `0.<PL>.<paso>` | Nombre, identificador y versión de la app del anfitrión | «NoiseLab», `com.ClaudioBustamante.NoiseLab`, versión `0.<PL>.<paso>` (0.14.3) y línea `app:` en el informe de *Run all tests*. |
 | D-HZ-26 ✔ 2026-12-18 (PASS): onda sobre el suelo | Un arroyo más fino que un cuadro de signos salía a trozos | El cuadro de tierra que el agua cruza (un cuarto de su lado o más) conserva su suelo y lleva la onda en el color del agua. |
+| D-HZ-27 ✔ 2026-12-18 (PASS): capa encima, mando *Cover* | ¿Cambian los 12 tipos de celda con la cubierta? | No: capa encima; con *Cover* a 0, los mismos bits (70 imágenes de referencia idénticas). |
+| D-HZ-28 ✔ 2026-12-18 (PASS): cada píxel con sus campos | ¿Con qué suelo y clima se decide una cosa? | Con los del píxel que pregunta: no se lee nada fuera de la imagen. Los candidatos, en una tabla por imagen. |
+| D-HZ-29 ✔ 2026-12-18 (PASS): ocho | ¿Qué objetos primero? | Frondosa, conífera, palmera, árbol de ribera, arbusto, cactus, juncos y roca. Árboles muertos y troncos, después. |
+| D-HZ-30 ✔ 2026-12-18 (PASS): solo si dice algo nuevo | ¿Cuándo un cuadro de signos muestra la cosa y no el suelo? | Cuando la cosa dice algo que su suelo no dice (un árbol de ribera en pasto, sí; una frondosa en bosque, no). |
+| D-HZ-31 ✔ 2026-12-18 (PASS): lo grande encima | ¿Qué se pinta cuando dos cosas cubren el mismo píxel? | La del nivel mayor. |
+| D-HZ-32 | Paso 4b: umbrales de palmera y cactus | A la escala de temperatura de este planeta (95 % de la tierra bajo 0,69), no a la de la Tierra. |
+| D-HZ-33 | Paso 4b: ¿el mar cuenta como agua que moja la tierra baja (`WetGain`)? | No: solo agua dulce. Cambia imágenes de *Ground* ya aprobadas en la costa. |
+| D-HZ-34 | Paso 4b: ¿el planeta de prueba debe tener desierto cálido? | Buscar primero con el buscador tras D-HZ-32 y 33; tocar el clima solo si sigue sin salir. |
 | D-H5-1 | ¿Las olas salen del viento de la v5 o de un mando propio? | Del viento, con un abanico de direcciones. |
 | D-H4-2 | ¿Campo de nutrientes en la costa a partir del sedimento? | Después de H4; solo si Phase N lo usa. |
 

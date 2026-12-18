@@ -25,6 +25,17 @@ struct CellJob : IJobFor
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<Color32> pixels;
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> depths;   // metres of water; a bar of a river: under 0, its height
     [NativeDisableParallelForRestriction] public NativeArray<int> probe;
+    // Step 4 (NoiseLab.Cover): the candidates of every level, as CoverPointsJob made them, and per level four numbers: where it
+    // starts, its cells across, and its first cell. One value each = no cover.
+    [ReadOnly] public NativeArray<double> pointX, pointY, pointNeed;
+    [ReadOnly] public NativeArray<float> pointSize, pointStand;
+    [ReadOnly] public NativeArray<uint> pointPick;
+    [ReadOnly] public NativeArray<int> pointLevel;
+    [ReadOnly] public NativeArray<Color32> kindColour;
+    [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<byte> things;     // CoverRule: kind, level and middle; 0 = nothing
+    public int levels;                       // how many levels of things this picture shows; 0 = none
+    public double coverBy;                   // twice Cover: 1 = the densities of CoverRule
+    public bool paintThings;                 // false: the colours stay the ground's (the signs draw the things)
     public int n, wide, margin, pixel;       // pixel: units in one
     public int drainW, drainX, drainY;       // the patch of the gullies: cells across; units from the middle of its first cell to the corner of the picture
     public double originX, originY;          // the corner of the picture, in units
@@ -67,7 +78,7 @@ struct CellJob : IJobFor
             byte k = kind[i], type;
             int biome = 0, e = (y + margin) * wide + x + margin;
             byte made = bed.Length > 1 ? bed[e] : RiverBedJob.None;
-            double deep = 0.0, levee = 0.0;
+            double deep = 0.0, levee = 0.0, t = 0.0, m = 0.0, dry = 0.0, toWater = 0.0;
             if (k != Land)
             {
                 // The sea by its bed; a river by its own (step 2); a lake by how far its shore is; and the water drawn beside a river
@@ -80,10 +91,12 @@ struct CellJob : IJobFor
             {
                 if (bed.Length > 1) levee = bedLevee[e];
                 double gx = ((double)smooth[e + 1] - smooth[e - 1]) * perRun, gy = ((double)smooth[e + wide] - smooth[e - wide]) * perRun;
-                double slope = math.sqrt(gx * gx + gy * gy), over = Over(x, y, h) + levee, toWater = near[i] * size, dry = moist[i];
+                double slope = math.sqrt(gx * gx + gy * gy), over = Over(x, y, h) + levee;
+                toWater = near[i] * size;
+                dry = moist[i];
                 double wet = math.clamp(1.0 - over / WetTop, 0.0, 1.0);
-                double m = math.clamp(dry + WetGain * wet * (1.0 - dry) + MoistNoise * wander, 0.0, 0.999);
-                double t = math.clamp(temp[i] + TempNoise * GroundDetailJob.Wave(px, py, 11, seed + 3u), 0.0, 0.999);
+                m = math.clamp(dry + WetGain * wet * (1.0 - dry) + MoistNoise * wander, 0.0, 0.999);
+                t = math.clamp(temp[i] + TempNoise * GroundDetailJob.Wave(px, py, 11, seed + 3u), 0.0, 0.999);
                 biome = table[(int)(t * 4.0) * 4 + (int)(m * 4.0)];
                 type = cover[biome];
                 // Clearings: the less a biome is covered, the more of it is open.
@@ -108,15 +121,51 @@ struct CellJob : IJobFor
                 // All water, paler the shallower: the root of its depth, so that the first metres show most.
                 double dark = math.sqrt(math.clamp(deep / DarkFrom, 0.0, 1.0));
                 pixels[i] = new Color32(Mix(0x6C, 0x1E, dark, 1.0, 0, 0.0), Mix(0xAE, 0x46, dark, 1.0, 0, 0.0), Mix(0xD2, 0x7C, dark, 1.0, 0, 0.0), 255);
+                things[i] = CoverRule.None;
                 continue;
             }
             Color32 own = typeColour[type], of = biomeColour[biome];
             double share = typeShare[type], tone = 1.0 + Tone * wander;
             // A levee is drier and paler than the plain behind it; not where it is sand, stone or snow.
             double pale = type == Sand || type == Gravel || type == Rock || type == Snow ? 0.0 : LeveeTint * math.min(1.0, levee / LeveeFull);
-            pixels[i] = new Color32(Mix(of.r, own.r, share, tone, 0xB8, pale), Mix(of.g, own.g, share, tone, 0xC8, pale), Mix(of.b, own.b, share, tone, 0x78, pale), 255);
+            var colour = new Color32(Mix(of.r, own.r, share, tone, 0xB8, pale), Mix(of.g, own.g, share, tone, 0xC8, pale), Mix(of.b, own.b, share, tone, 0x78, pale), 255);
+            things[i] = levels > 0 ? Thing(px, py, type, t, m, dry, toWater, ref colour) : CoverRule.None;
+            pixels[i] = colour;
         }
     }
+
+    // Step 4: what stands on this pixel of land, the largest first, and its colour over the ground's. The four nearest candidates
+    // of each level are asked: none reaches farther than 0.65 of its cell.
+    byte Thing(double px, double py, byte type, double t, double m, double dry, double toWater, ref Color32 colour)
+    {
+        if (type == Sand) return CoverRule.None;
+        for (int level = 0; level < levels; level++)
+        {
+            int cell = 1 << (CoverPointsJob.LargestShift - level), first = pointLevel[4 * level], across = pointLevel[4 * level + 1];
+            int i0 = (int)math.floor(px / cell - 0.5) - pointLevel[4 * level + 2], j0 = (int)math.floor(py / cell - 0.5) - pointLevel[4 * level + 3];
+            for (int c = 0; c < 4; c++)
+            {
+                int at = first + (j0 + (c >> 1)) * across + i0 + (c & 1);
+                byte kind = CoverRule.Kind(type, level, t, m, dry, toWater, pointStand[at], pointPick[at], out double dense);
+                if (pointNeed[at] >= dense * coverBy) continue;
+                double grown = pointSize[at], radius = 0.5 * CoverRule.Across(kind, level, grown) / metres, dx = px - pointX[at], dy = py - pointY[at];
+                if (!CoverRule.Covers(dx, dy, radius, pixel, out bool middle)) continue;
+                if (paintThings)
+                {
+                    // Lit from the upper left, as the relief; a thing of one pixel lets the ground through.
+                    double side = radius >= 0.75 * pixel ? (dx - dy) / radius : 0.0, lit = (side < -0.4 ? 1.18 : side > 0.6 ? 0.85 : 1.0) * (0.92 + 0.16 * grown);
+                    double by = radius >= 0.75 * pixel ? 0.9 : 0.6;
+                    Color32 own = kindColour[kind];
+                    colour = new Color32(Mix(colour.r, own.r, by, lit), Mix(colour.g, own.g, by, lit), Mix(colour.b, own.b, by, lit), 255);
+                }
+                return (byte)(kind | level << CoverRule.LevelShift | (middle ? CoverRule.Middle : 0));
+            }
+        }
+        return CoverRule.None;
+    }
+
+    // from, with `by` of it replaced by `to` lit by `lit`.
+    static byte Mix(byte from, byte to, double by, double lit) => (byte)math.clamp(from + (math.min(255.0, to * lit) - from) * by + 0.5, 0.0, 255.0);
 
     static byte Mix(byte from, byte to, double share, double tone, byte towards, double by)
     {

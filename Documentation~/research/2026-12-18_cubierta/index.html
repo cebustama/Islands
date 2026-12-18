@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Árboles uno a uno</title>
+<meta name="claude:search" content="One-pager en español sobre el paso 4 de NoiseLab, un generador de mundos: poner árboles, arbustos, juncos y rocas uno a uno sobre el suelo visto de cerca. Presenta la regla propuesta, imágenes de un prototipo antes y después, las cifras reales de densidad de bosques que se encontraron, lo que costaría y seis decisiones pendientes con la recomendación de cada una. Nada está construido todavía.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* A forest seen from above: a canopy band for the pictures, paper for reading, a bark band for the decisions. Type as the other NoiseLab one-pagers. */
+:root{color-scheme:light;--bg:#fcfdfb;--ink:#17261c;--soft:#526558;--line:#d2decf;--canopy:#1f4429;--canopyink:#eef6ee;--bark:#efe9df;--barkink:#2c2318;--leaf:#2f7a43;--rec:#1f6d39}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1511;--ink:#e7f0e8;--soft:#a2b5a6;--line:#2a3a2e;--canopy:#16301d;--canopyink:#e8f3e9;--bark:#221d16;--barkink:#efe6d8;--leaf:#7fcf92;--rec:#8fdba0}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1511;--ink:#e7f0e8;--soft:#a2b5a6;--line:#2a3a2e;--canopy:#16301d;--canopyink:#e8f3e9;--bark:#221d16;--barkink:#efe6d8;--leaf:#7fcf92;--rec:#8fdba0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,48px) max(4vw,16px)}.in{max-width:1160px;margin:auto}
+.canopy{background:var(--canopy);color:var(--canopyink)}.bark{background:var(--bark);color:var(--barkink)}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin-bottom:14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin-bottom:12px}h3{font-size:21px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0;position:relative}
+img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:4px;background:#2e5134}
+figcaption{position:absolute;left:6px;top:6px;background:#0b160ed9;color:#fff;font-weight:600;font-size:14px;padding:2px 8px;border-radius:4px}
+.tag{display:inline-block;font-weight:600;font-size:14px;border:2px solid currentColor;border-radius:6px;padding:2px 9px;margin-bottom:12px}
+.small{font-size:14px}.s{color:var(--soft)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}th{font-weight:600;font-size:15px}
+.bark th,.bark td{border-color:color-mix(in srgb,var(--barkink) 22%,transparent)}
+td.q{font-weight:600;min-width:11em}td.r{color:var(--rec);font-weight:600;min-width:13em}td.n{white-space:nowrap;font-size:14px}
+dl{margin:0;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:9px 12px}dt{font-weight:600;color:var(--leaf)}dd{margin:0}
+@media(max-width:760px){.two,.tri{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<section class="band canopy"><div class="in two"><div>
+<span class="tag">Construido · PASS en editor y S22, 18-dic</span>
+<h1>El bosque deja de ser una mancha: cada árbol tiene su sitio</h1>
+<p>Paso 4 del detalle que se pisa, hecho con las seis recomendaciones. Una fórmula por píxel pone árboles, arbustos, juncos y rocas, siempre en el mismo lugar del mundo. Sin simulación.</p>
+<p class="small">Prototipo en Python sobre una imagen real de la app a 1,2 km. Solo conoce el tipo de suelo y la distancia al agua; densidades y colores, a ojo.</p>
+</div><div class="pair"><figure><img src="img/antes.jpg" width="512" height="512" alt="Un río entre bosque, todo verde liso"><figcaption>Hoy</figcaption></figure><figure><img src="img/despues.jpg" width="512" height="512" alt="El mismo río con árboles de ribera, un rodal de coníferas y juncos en los cauces viejos"><figcaption>Prototipo</figcaption></figure></div></div></section>
+
+<section class="band"><div class="in"><h2>Lo construido, en la app</h2>
+<div class="two top" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="pair"><figure><img src="img/app_signos.jpg" width="582" height="582" alt="La app a 1,2 km con signos grandes: bosque, juncos y árboles de ribera a lo largo de los arroyos"><figcaption>1,2 km, signos</figcaption></figure><figure><img src="img/app_leyenda.jpg" width="582" height="584" alt="La app a 4,9 km con la leyenda de los 21 signos sobre el mapa"><figcaption>4,9 km, leyenda</figcaption></figure></div>
+<div><p>El mando <b>Cover</b> pone ocho cosas sobre los doce suelos: con 0 no hay nada y el mapa es el de antes; con 0,5, las densidades de la Tierra. Los árboles de ribera siguen a los arroyos.</p>
+<dl><dt>Iguales</dt><dd>C# y Burst coinciden en 262.144 celdas, en el PC y en el S22. Mover la ventana no cambia nada.</dd>
+<dt>Coste</dt><dd>Tipos y cosas: 12 ms en el PC y 20 ms en el S22. La tabla de candidatos, 0,7–5 ms.</dd>
+<dt>Falla</dt><dd>En el planeta de prueba no sale ninguna palmera ni cactus: no tiene desierto cálido y la tierra baja sale demasiado húmeda. Es el paso 4b.</dd>
+<dt>Flojo</dt><dd>A 4,9 km los árboles grandes casi no se notan. Un bosque da 240 cosas por hectárea; se buscaban 380.</dd></dl></div></div>
+<figure style="margin-top:18px"><img src="img/signos.jpg" width="1104" height="596" alt="Los 21 signos de 8 por 8 puntos, ampliados: doce suelos, el arroyo y ocho cosas" style="aspect-ratio:auto"><figcaption>Los 21 signos</figcaption></figure>
+<p class="small" style="margin-top:8px">Cada signo es una cuadrícula de 8 × 8 puntos escrita en el código como un número.</p></div></section>
+
+<section class="band"><div class="in"><h2>La regla, en tres partes</h2><div class="tri">
+<div><h3>Candidatos fijos al mundo</h3><p>Tres rejillas de 19, 9,5 y 4,8 m: cosas grandes, medianas y pequeñas. Cada casilla tiene un candidato con sitio, tamaño y rango, sacados de la semilla.</p></div>
+<div><h3>Existe si el lugar lo admite</h3><p>Rango menor que la densidad del lugar, que sale del suelo, el clima, la pendiente y el agua. La planta más apta gana.</p></div>
+<div><h3>El zoom añade y no mueve</h3><p>A 4,9 km solo se ven los grandes, de un píxel. A 1,2 km, los tres tamaños. El árbol de lejos sigue ahí de cerca.</p></div></div></div></section>
+
+<section class="band canopy"><div class="in two top" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div><h2>De lejos y de cerca, el mismo árbol</h2><div class="pair"><figure><img src="img/lejos.jpg" width="512" height="512" alt="El centro de la imagen de 4,9 km ampliado: solo puntos grandes"><figcaption>4,9 km, ampliado</figcaption></figure><figure><img src="img/cerca.jpg" width="512" height="512" alt="El mismo lugar a 1,2 km con los tres tamaños"><figcaption>1,2 km</figcaption></figure></div><p style="margin-top:12px">A la izquierda, solo el nivel grande. A la derecha, el mismo lugar con los tres.</p></div>
+<div><h2>Por qué mover los puntos</h2><div class="pair"><figure><img src="img/rejilla.jpg" width="512" height="512" alt="Árboles en el centro de cada casilla: se ve la rejilla"><figcaption>Sin mover</figcaption></figure><figure><img src="img/movidos.jpg" width="512" height="512" alt="Árboles movidos dentro de su casilla: reparto natural"><figcaption>Movidos</figcaption></figure></div>
+<p style="margin-top:12px">Con el candidato en el centro de la casilla se ve la rejilla. Movido dentro de ella, no. Es la opción elegida.</p></div></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Las cifras reales</h2><div class="scroll"><table>
+<tr><th>Bosque</th><th>Árboles por hectárea</th></tr>
+<tr><td>Templado de frondosas</td><td>390 (200–620)</td></tr>
+<tr><td>Tropical húmedo</td><td>650 (450–980)</td></tr>
+<tr><td>Boreal</td><td>800 (450–1.320)</td></tr>
+<tr><td>Sabana arbolada</td><td>270 (150–420)</td></tr></table></div>
+<p class="small s" style="margin-top:10px">Mediana y mitad central, árboles de 10 cm de tronco o más. Leídas a ojo sobre un gráfico de Crowther y otros (2015).</p>
+<p>Las tres rejillas dan como mucho <b>576 candidatos por hectárea</b>: caben el templado y el tropical; el boreal y el chaparral, no.</p></div>
+<div><h2>Cuánto creerse</h2><dl>
+<dt>Sólido</dt><dd>Todas las fuentes de ayer colocan plantas con una regla por punto, sin simular. Las densidades de bosque vienen del original.</dd>
+<dt>Frágil</dt><dd>Ancho del bosque de ribera (un sitio de 80 m) y copa por tronco (roble aislado): de resúmenes automáticos.</dd>
+<dt>Sin dato</dt><dd>Copas por bioma y rocas por hectárea: no se encontraron. Irían a ojo.</dd>
+<dt>Estimado</dt><dd>Coste: 2–6 ms en el PC y 5–15 ms en el S22 por imagen a 1,2 km. Hoy las celdas tardan 25–28 y 35 ms.</dd></dl></div></div></section>
+
+<section class="band bark"><div class="in"><h2>Seis decisiones</h2><div class="scroll"><table>
+<tr><th></th><th>Pregunta</th><th>Recomiendo</th><th>Por qué, y qué se pierde</th></tr>
+<tr><td class="n">D-HZ-12</td><td class="q">¿Cómo se reparten los puntos?</td><td class="r">Rejilla con la semilla, puntos movidos</td><td>No pide archivos de datos. Las baldosas de Kopf reparten más parejo, pero a esta escala no se nota.</td></tr>
+<tr><td class="n">D-HZ-27</td><td class="q">¿Cambian los 12 tipos de celda?</td><td class="r">No: capa encima, con un mando <i>Cover</i></td><td>Con el mando a 0, los mismos bits de hoy: las 70 imágenes de referencia siguen valiendo.</td></tr>
+<tr><td class="n">D-HZ-28</td><td class="q">¿Qué pasa en el borde de la imagen?</td><td class="r">Cada píxel decide con sus datos</td><td>Mover la ventana no puede cambiar nada. A cambio, una copa que cruza un borde de tipo sale cortada.</td></tr>
+<tr><td class="n">D-HZ-29</td><td class="q">¿Qué objetos primero?</td><td class="r">Ocho</td><td>Frondosa, conífera, palmera, árbol de ribera, arbusto, cactus, juncos y roca. Árboles muertos y troncos, después.</td></tr>
+<tr><td class="n">D-HZ-30</td><td class="q">¿Y con signos?</td><td class="r">Solo si dice algo nuevo</td><td>Conífera en bosque, árbol suelto en pasto, roca, cactus. El bosque normal sigue con su árbol.</td></tr>
+<tr><td class="n">D-HZ-31</td><td class="q">¿Lo grande quita lo pequeño?</td><td class="r">Por ahora se pinta encima</td><td>Quitarlo de verdad pide leer fuera del píxel: queda para el paso 5, que calcula con margen.</td></tr>
+</table></div></div></section>
+
+<section class="band"><div class="in two top"><div><h2>La objeción</h2>
+<p>La regla por píxel es una aproximación: la verdad de un objeto está en su centro, y la imagen la lee en cada píxel. En los bordes de un claro saldrán medias copas. Si molesta a la vista, la salida es calcular con margen, que es más trabajo.</p>
+<p>El prototipo no prueba el clima, los signos ni ese corte: dibuja copas enteras.</p></div>
+<div><figure><img src="img/llanura.jpg" width="512" height="512" alt="Una llanura a 1,2 km con bosque, coníferas y pantano con juncos" style="max-width:340px"><figcaption>Llanura y pantano</figcaption></figure>
+<p class="small s" style="margin-top:10px">Paso 4 de seis. Investigación completa, con el registro de cómo se leyó cada fuente: <code>research/2026-12-18-cover-and-objects.md</code>. Antes: <a href="https://claude.ai/artifact/Abh8V96dXBXrs8nX85XFyU">«Los arroyos, de cerca»</a>. 18 de diciembre de 2026.</p></div></div></section>
+</body></html>

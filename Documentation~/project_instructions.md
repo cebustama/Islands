@@ -38,6 +38,8 @@ Asked by Claudio (2026-12-16) as a fixed step: before programming any new techni
 4. **Two or three ways compared** in a small table, with the reason for the one chosen; a prototype when the look decides.
 5. **The note** in `research/<date>-<topic>.md`, with sources, limits and, at the end, what was measured. The design document links to it.
 
+**Chile first** (asked by Claudio, 2026-12-18): when the research or the build touches climate, biomes, plants, animals or landscape, look for the Chilean case first (species, numbers, test windows, names) and for the rest of the world after. Base: `research/2026-12-18-chile-biomes-and-flora.md`.
+
 Keep it short: it ends when the choice is clear. It is not a reason to delay a small change to something that exists.
 
 ## Evidence discipline
