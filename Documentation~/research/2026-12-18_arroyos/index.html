@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Los arroyos, de cerca</title>
+<meta name="claude:search" content="One-pager en español sobre los arroyos menores vistos de cerca en NoiseLab, un generador de mundos: dejan de ser un pincel ancho y pasan a ser líneas finas con su ancho real, que serpentean en llano y se juntan. Un selector compara imágenes reales de la app a 4,9 y 1,2 km, con color y con signos, y la página da las reglas, cuánto creerse y lo que cuesta en el PC y en el móvil.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* A stream through forest: a forest band for the pictures, a pale water band for the signs, paper for the reading. Type as the other NoiseLab one-pagers. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1512);--ink:light-dark(#15251b,#e8f1eb);--soft:light-dark(#4c6455,#9fb8a8);--line:light-dark(#cfdfd4,#2a3a30);--wood:light-dark(#234a2e,#183321);--water:light-dark(#d5ebf3,#1d3a47);--waterink:light-dark(#10303c,#e2f2f8);--stream:#8fd0e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,50px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.wood{background:var(--wood);color:#eef6f0}.water{background:var(--water);color:var(--waterink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:1;background:#2e5134}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button{font:600 16px "Instrument Sans",sans-serif;min-height:44px;min-width:56px;padding:0 13px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.wood .seg button[aria-pressed=true]{background:var(--stream);color:#10303c;border-color:var(--stream)}
+.water .seg button[aria-pressed=true]{background:var(--waterink);color:var(--water);border-color:var(--waterink)}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.cap{min-height:4.6em;font-weight:600}.small{font-size:14px}.s{color:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 12px}dt{font-weight:600}dd{margin:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:0 0 12px}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}th{font-weight:600}td+td,th+th{text-align:right;padding-right:0;padding-left:10px}
+@media(max-width:700px){.two,.tri{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}.water img{order:-1}}
+</style></head><body>
+<section class="band wood"><div class="in two"><div>
+<h1>El arroyo deja de ser un brochazo: es una línea fina que serpentea</h1>
+<p>Antes, un arroyo de 8 m³/s se pintaba de <b>76 m de ancho</b>, o no era agua. Ahora mide lo que le toca, <b>unos 14 m</b>, se curva en llano y se junta con los demás.</p>
+<div class="seg" id="as"></div><p class="cap" id="ac" aria-live="polite"></p>
+<p class="small">Imágenes de la app, <i>Colour: Ground</i>, semilla 88775.</p>
+</div><img id="ai" width="582" height="582" alt="Tres arroyos finos que se juntan en un bosque, vistos de cerca"></div></section>
+
+<section class="band"><div class="in"><h2>Tres reglas</h2><div class="tri">
+<div><h3>El mismo cauce que el río, más simple</h3><p>Ancho = 5 · √Q metros, nunca menos de un píxel. Sin barras ni diques: en un arroyo no caben.</p></div>
+<div><h3>Curvas en llano, recto en la ladera</h3><p>Con menos de un 0,5 % de pendiente serpentea del todo; desde un 3 % baja recto. Cada onda mide entre 9 y 11 veces su ancho.</p></div>
+<div><h3>El mayor sigue, los demás llegan</h3><p>Donde se juntan, el de más caudal continúa y los otros terminan en él. El último tramo acaba en la línea del río.</p></div></div>
+<p class="s" style="margin-top:18px"><b>Cuáles se ven:</b> desde 1 m³/s a 4,9 km y desde 0,1 m³/s a 1,2 km. Al acercarse aparecen arroyos nuevos, y ninguno de los que había se mueve.</p></div></section>
+
+<section class="band water"><div class="in two"><img id="bi" width="582" height="582" alt="El mismo lugar dibujado con signos"><div>
+<h2>Con signos, una onda azul sobre el suelo</h2>
+<p>Un cuadro de signos mide 8 o 16 píxeles y el arroyo, uno o dos: el centro del cuadro casi nunca lo tocaba y salía a trozos. Ahora, el cuadro de tierra que el agua cruza conserva su suelo y lleva la onda.</p>
+<div class="seg" id="bs"></div><p class="cap" id="bc" aria-live="polite"></p></div></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Cuánto creerse</h2><dl>
+<dt>Sólido</dt><dd>C# y Burst dan lo mismo en 262.144 celdas, en el PC y en el S22, y mover la ventana no cambia nada. De 70 imágenes de referencia cambian solo las 2 que tienen arroyo.</dd>
+<dt>De libro</dt><dd>El ancho por caudal (Leopold y Maddock) y el largo de la onda (Leopold y Wolman; Williams).</dd>
+<dt>Nuestro</dt><dd>Los límites de pendiente (0,5 % y 3 %) y cuánto se alarga el arroyo al curvarse (1,3 veces).</dd>
+<dt>Flojo</dt><dd>A 4,9 km las curvas miden uno o dos píxeles y parecen un serrucho. El mismo sitio da el mismo tipo a las dos distancias en el 97,4 % de los puntos: el mínimo pedido es 97 %.</dd></dl></div>
+<div><h2>Lo que cuesta</h2><div class="scroll"><table>
+<tr><th>Por imagen</th><th>PC</th><th>S22</th></tr>
+<tr><td>Trazar los arroyos</td><td>0,5 ms</td><td>sin medir aparte</td></tr>
+<tr><td>Ríos y arroyos por dentro</td><td>3–4 ms</td><td>5 ms</td></tr>
+<tr><td>Todas las celdas</td><td>25–28 ms</td><td>35 ms</td></tr></table></div>
+<p>La app se llama ahora <b>NoiseLab</b>, versión 0.14.3, y cada informe de pruebas dice qué versión lo escribió.</p>
+<p class="small s">Paso 3 de seis del detalle que se pisa; el 4 son la cubierta y los objetos. Antes de esta: <a href="https://claude.ai/artifact/XXWuhgPay5FpUT6NPoNpWY">«El río por dentro»</a>. Medido el 18 de diciembre de 2026; las cifras varían de una tanda a otra.</p></div></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const A=[["4,9 km","img/arroyos-5km.jpg","Tres arroyos de entre 5 y 15 m se juntan en el bosque. A esta distancia, un píxel mide 9,5 m."],["1,2 km","img/arroyos-1km.jpg","Cuatro veces más cerca: la confluencia, las curvas y el borde de barro junto al agua."]],
+B=[["4,9 km","img/signos-5km.jpg","Cadenas de ondas azules entre árboles y juncos. Los cuadros azules enteros son agua en su centro."],["1,2 km","img/signos-1km.jpg","La confluencia de cerca. Los cuadros marrones son barro de la orilla, cruzado por el agua."]];
+const seg=(p,L,k)=>{const b=$(p+'s');const g=j=>{[...b.children].forEach((x,m)=>x.setAttribute('aria-pressed',m==j));$(p+'i').src=L[j][1];$(p+'c').textContent=L[j][2]};
+b.innerHTML=L.map(x=>`<button type="button">${x[0]}</button>`).join('');[...b.children].forEach((x,j)=>x.onclick=()=>g(j));g(k)};
+seg('a',A,1);seg('b',B,1);
+}</script></body></html>

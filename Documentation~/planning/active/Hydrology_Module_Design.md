@@ -273,7 +273,12 @@ Una función pura `celda(x, y)` (tipo de suelo, profundidad del agua, objeto), p
    - En la llanura: dique junto a la orilla, cauces viejos como suelo húmedo (pantano) y curvas cortadas como charca. Toda el agua se pinta por su hondura. Solo cambian tipo y color: ninguna altura.
    - Coste: PC 2–7 ms por imagen (6–7 en el editor), S22 15 ms. Medido D-HZ-16: 99,4–100 %. Detalle en `changelog-ssot.md` y en la investigación, secciones «Step 2».
    - Sin hacer: el interior de los arroyos y del agua de las bocas (paso 3); el afluente a trozos con *Meanders* a 0; los rápidos reinician en cada tramo; umbrales de pantano y tinte del dique, sin ajustar a ojo.
-3. **Arroyos menores**, de 1 a 5 m de ancho.
+3. **Arroyos menores. Hecho (2026-12-18, editor y S22):** `NoiseLab.Streams.cs` y el tipo `Stream` de `RiverBedJob`. En *Ground*, los arroyos de las cárcavas ya no son pincel: son líneas del mismo trabajo que hace el río por dentro.
+   - Eje: una curva de Bézier por celda de las cárcavas (610 m), del punto medio con la celda de la que llega el arroyo mayor al punto medio con la siguiente; los afluentes terminan en el tramo principal y el último tramo acaba en el eje del río.
+   - Ancho 5·√Q m, nunca menos de un píxel; hondura como los ríos; sin barras ni diques. Curvas por fórmula: ondas enteras de 7,5·w^(9/8) m, plenas bajo un 0,5 % de pendiente y nulas desde un 3 %.
+   - Se ven desde 1 m³/s a 4,9 km y desde 0,1 m³/s a 1,2 km. Con signos, el cuadro de tierra que el agua cruza conserva su suelo y lleva la onda del agua.
+   - Coste: PC 0,4–0,6 ms el trazado; ríos y arroyos por dentro, 3–4 ms en el editor y 5 ms en el S22. Medido D-HZ-16: 97,4 % (97 % pedido). Investigación y medidas: [`../../research/2026-12-17-small-streams.md`](../../research/2026-12-17-small-streams.md).
+   - Sin hacer: a 4,9 km las curvas miden 1–2 píxeles (serrucho); un arroyo que acaba en mar o lago puede quedarse corto; los ríos del planeta bajo el umbral de los tramos y el agua ancha de las bocas siguen con pincel; el afluente a trozos con *Meanders* a 0.
 4. **Cubierta y objetos:** aptitud por especie con ganador; puntos con rango fijo, para que el zoom añada cosas y no mueva ninguna.
 5. **La vista de celdas:** zona de 256 × 256 celdas de 1,19 m y modo caminar.
 6. **Patrones por bioma** (a elegir): manchas con cadenas, sabana, matorral en franjas, montículos, festones de playa, dunas.
@@ -539,6 +544,10 @@ estuviera atada a la boca, el barro cambiaría al mover el mapa.
 | D-HZ-20 ✔ 2026-12-17: 5·√Q; hondo sigue en 2 m, y el agua en degradado | Ancho del río y dónde empieza el «agua honda» | Mantener 5·√Q (no 7,2); 2 m fijos; pintar el agua por su hondura. |
 | D-HZ-21 ✔ 2026-12-17: después, y no | ¿Ajustar a ojo los umbrales del paso 1 antes del río? ¿Celdas a 20 km? | Después; no por ahora (D-HZ-16 ya se mide entre 4,9 y 1,2 km). |
 | D-HZ-22 ✔ 2026-12-17 (PASS): ríos, tramos con meandros y brazos de delta | Alcance del río por dentro | Los brazos entraron ya, contra lo propuesto, porque la imagen de prueba era un brazo. Arroyos y agua de las bocas, en el paso 3. |
+| D-HZ-23 ✔ 2026-12-17 (PASS el 18): el mismo trabajo, tipo propio | ¿Los arroyos usan el cauce de los ríos o uno más simple? | El mismo `RiverBedJob`, con un tipo `Stream` sin barras ni diques. |
+| D-HZ-24 ✔ 2026-12-17 (PASS el 18): 1 y 0,1 m³/s | ¿Desde qué caudal se ve un arroyo? | Desde 1 m³/s a 4,9 km y desde 0,1 a 1,2 km, con un píxel de ancho mínimo. |
+| D-HZ-25 ✔ 2026-12-17: NoiseLab, `0.<PL>.<paso>` | Nombre, identificador y versión de la app del anfitrión | «NoiseLab», `com.ClaudioBustamante.NoiseLab`, versión `0.<PL>.<paso>` (0.14.3) y línea `app:` en el informe de *Run all tests*. |
+| D-HZ-26 ✔ 2026-12-18 (PASS): onda sobre el suelo | Un arroyo más fino que un cuadro de signos salía a trozos | El cuadro de tierra que el agua cruza (un cuarto de su lado o más) conserva su suelo y lleva la onda en el color del agua. |
 | D-H5-1 | ¿Las olas salen del viento de la v5 o de un mando propio? | Del viento, con un abanico de direcciones. |
 | D-H4-2 | ¿Campo de nutrientes en la costa a partir del sedimento? | Después de H4; solo si Phase N lo usa. |
 

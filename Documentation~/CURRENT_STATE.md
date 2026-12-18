@@ -85,9 +85,11 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   the water it drains to (`NoiseLab.Cells*.cs`); *Signs* (the cells as signs of 8 × 8 bits); *View x / View y*; faster brushes with the same bits. Detail in `changelog-ssot.md`.
   **Cells, step 2 DONE 2026-12-17** (editor and S22): the inside of the river in *Ground* (`NoiseLab.RiverBed*.cs`): width and depth from the flow, deeper outside the bends, bars of
   sand, levees, old courses as marsh; for the rivers of the planet and the arms of the deltas. No height changes. Detail in `changelog-ssot.md`.
+  **Cells, step 3 DONE 2026-12-18** (editor and S22): the small streams in *Ground* (`NoiseLab.Streams.cs`, kind `Stream` of `RiverBedJob`): thin lines of their own width that bend on
+  flat ground and meet, from 1 m³/s at 4.9 km and 0.1 at 1.2 km; in *Signs*, a wave over the ground. The host's app is now NoiseLab 0.14.3 (`com.ClaudioBustamante.NoiseLab`).
   **HZc DONE 2026-12-17**: positions in whole units of 0.6 m beside the `float` offset, ground tiles of 38 m cells fixed to the world,
   pictures of 4.9 and 1.2 km, and *Ground* (`gd=`), fine relief and river banks in the shading; the pictures of before give the same bits
-  (editor and S22 PASS). Next on this track: the name and version of the app, then the small streams, step 3 (`planning/active/NEXT_SESSION.md`).
+  (editor and S22 PASS). Next on this track: a legend for the signs, a page on the parameters of rivers and streams, then step 4, cover and objects (`planning/active/NEXT_SESSION.md`).
 - **Noise range — `PerlinOnSimplex` (A) + fBm amplitude sum (D). RESOLVED 2026-10-31,
   merged into `main` after a user-confirmed visual smoke test.**
   The default terrain noise, `Simplex2D<Perlin>`, peaked at 0.437 because `Perlin`'s
@@ -619,7 +621,7 @@ each names where it would have to be checked.
   publishing the package.
 - **Host: Active Input Handling = Both (recorded 2026-11-01).** Unity warns it is
   unsupported on Android. Harmless for NoiseLab (IMGUI only); decide before an Android build
-  that uses the Input System (SnakeCave, the portfolio app). Host also holds a stale
+  that uses the Input System (the portfolio app; the host's own build is NoiseLab since 2026-12-17, before SnakeCave). Host also holds a stale
   `Assets/NoiseLab.unity` copy outside the build list.
 - **Pipeline coast distance is 4-neighbour (recorded 2026-11-02, from NoiseLab v3).**
   `Stage_Biome2D` reads `CoastDist`, which `Stage_Morphology2D` fills with

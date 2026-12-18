@@ -9,6 +9,31 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab cells, step 3 of the detail one walks on: the small streams; and the app's name and version (sample only)
+Date: 2026-12-18 (morning; code of the 17th). No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c, D-HZ-23 to D-HZ-26. Research, prototype and pictures:
+`research/2026-12-17-small-streams.md`, `research/2026-12-17-stream-prototype/`. Explained in https://claude.ai/artifact/Abh8V96dXBXrs8nX85XFyU (source: `research/2026-12-18_arroyos/`).
+
+**What.**
+- In *Colour: Ground*, at 4.9 and 1.2 km, the streams of the gullies are no longer brushes (`FineStreams` returns at once while the cover of *Ground* is drawn): `NoiseLab.Streams.cs`
+  makes their lines from the tiles of the gullies and gives them to the bed job of the rivers as chains of a new kind, `RiverBedJob.Stream`: no bars, no levee, never thinner than a pixel.
+- The line: one quadratic Bézier per cell of 610 m, from the midpoint with the cell the largest stream comes from, bent at the cell's hashed place, to the midpoint with the next; the
+  smaller streams end on the main one; the last stretch ends on the nearest point of a river's line within 1.5 cells. Bends: whole waves of 7.5·w^(9/8) m, as tall as a sinuosity of 1.3
+  asks under a slope of 0.5 %, none from 3 %. `GulliesJob` now also gives each cell's own height (`FineTile.level`) for that slope.
+- Shown from 1 m³/s at 4.9 km and from 0.1 m³/s at 1.2 km. Width 5·√Q m, depth as the rivers.
+- *Signs*: a square of land that water crosses (a quarter of its side or more) keeps its ground and carries the wave in the water's colour; before, a stream showed as squares of water in pieces.
+- The host's app is **NoiseLab**, `com.ClaudioBustamante.NoiseLab`, version `0.<PL>.<step>` (0.14.3, Android code 3); it was SnakeCave 1.0.0. The host has no Git: the change is in its
+  `ProjectSettings/ProjectSettings.asset`. The report of *Run all tests* has a line `app:`. The test map (`NoiseLab.TestMap.cs`) is a window with three streams that meet.
+
+**Evidence.** Suite 415/415 (2026-12-17 20:04, and 2026-12-18 10:26 after the signs). 70 reference pictures: 68 identical; the 2 of *Ground* of the one window with a stream change; every one
+of *Rivers* identical (`research/2026-12-17-stream-prototype/hb_hashes.txt`). `cells:` in three maps (probe): C# = Burst in 262,144 cells, moved a quarter 0 change. D-HZ-16 in the
+window of the streams: 97.4 % of 16,384 points (97 % asked: at the limit; a stream of 5 m is a whole pixel of 9.5 m at 4.9 km).
+**PASS (Claudio, 2026-12-18), editor and S22.** Editor (10:41, `app: NoiseLab 0.14.3`): `cells:` 25–28 ms, the inside of the rivers 3–4 ms, 17 stretches of stream in 1,092 points 0.5 ms,
+0 of 262,144 cells differ, moved 0. S22 (10:52, Burst, read by adb, `app: NoiseLab 0.14.3`, the test map's code): `cells:` 35 ms, the inside of the rivers 5 ms (1,523 pieces), 0 of
+262,144 differ, moved 0. The streams' own time was not measured apart on the S22.
+**Not done.** At 4.9 km the bends are 1–2 pixels tall, a saw. A stream that ends in the sea or a lake may stop short of the shore. The planet's rivers under the threshold of the stretches
+and the wide water of the mouths are still brushes. The tributary in dashes with *Meanders* at 0: not looked at. The slope limits and the sinuosity are ours. The old app (SnakeCave) is
+still installed on the S22. Asked by Claudio for next: a legend of the signs, and a page on the parameters that touch rivers and streams.
+
 ## NoiseLab cells, step 2 of the detail one walks on: the inside of the river (sample only)
 Date: 2026-12-17 (evening). No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c. Research, prototype and pictures of the result:
 `research/2026-12-17-detail-at-walking-scale.md` (sections «Step 2»), `research/2026-12-17-river-prototype/`. Explained in https://claude.ai/artifact/XXWuhgPay5FpUT6NPoNpWY
