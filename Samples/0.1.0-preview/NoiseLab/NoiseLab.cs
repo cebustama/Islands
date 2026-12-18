@@ -414,6 +414,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     static void AppendDevice(System.Text.StringBuilder sb)
     {
         sb.AppendLine($"date: {System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", Inv)}");
+        sb.AppendLine($"app: {Application.productName} {Application.version}"); // which build wrote this: a report of an old build has been read as new
         sb.AppendLine($"device: {SystemInfo.deviceModel} | {SystemInfo.operatingSystem}");
         sb.AppendLine($"cpu: {SystemInfo.processorType} x{SystemInfo.processorCount} @ {SystemInfo.processorFrequency} MHz | ram {SystemInfo.systemMemorySize} MB");
 #if ENABLE_IL2CPP
