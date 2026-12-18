@@ -14,6 +14,7 @@ struct FineErosionJob : IJob
     [ReadOnly] public NativeArray<float> bed, inflow; // the planet's rivers: their height above the sea and their m³/s (0 = none)
     [WriteOnly] public NativeArray<float> delta, water;
     [WriteOnly] public NativeArray<float> drain;      // PL-14 cells: the height of the water each cell drains to
+    [WriteOnly] public NativeArray<float> level;      // PL-14 streams: each cell's own height (its water's, where it is water): the slope of a stream
     [WriteOnly] public NativeArray<byte> dir;
     public NativeArray<int> probe;
     public int side, margin, core;
@@ -51,7 +52,7 @@ struct FineErosionJob : IJob
     public void Dispose()
     {
         heights.Dispose(); detail.Dispose(); rock.Dispose(); runoff.Dispose(); laid.Dispose(); floor.Dispose();
-        bed.Dispose(); inflow.Dispose(); delta.Dispose(); water.Dispose(); dir.Dispose(); drain.Dispose(); probe.Dispose();
+        bed.Dispose(); inflow.Dispose(); delta.Dispose(); water.Dispose(); dir.Dispose(); drain.Dispose(); level.Dispose(); probe.Dispose();
     }
 
     public void Execute()
@@ -101,6 +102,9 @@ struct FineErosionJob : IJob
         // land's height minus this). Water, the rivers, any stream and the edge of the tile are their own level; the rest take
         // that of the cell they drain to, which comes before them in the order of the filling.
         for (int i = 0; i < n; i++) work[i] = kind[i] == Water ? h[i] : smooth[i] + (h[i] - smooth[i]) * fade;
+        for (int y = 0; y < core; y++)
+            for (int x = 0; x < core; x++)
+                level[y * core + x] = (float)(work[(y + margin) * side + x + margin] + sea);
         for (int j = 0; j < count; j++)
         {
             int i = order[j];

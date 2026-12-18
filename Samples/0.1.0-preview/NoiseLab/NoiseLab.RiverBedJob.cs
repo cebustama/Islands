@@ -93,7 +93,7 @@ struct RiverBedJob : IJobFor
     public uint seed;
 
     public const byte None = 0, Water = 1, Bar = 2, Pond = 3, Soaked = 4;   // what
-    public const byte River = 0, Oxbow = 1, Wet = 2;                        // kinds of line, in this order
+    public const byte River = 0, Stream = 1, Oxbow = 2, Wet = 3;            // kinds of line, in this order
 
     public const double WidthBy = 5.0;       // w = 5 √Q m, as NoiseLab.RiverMetres (5 by eye; Moody & Troutman 2002 give 7.2)
     public const double DeepBy = 0.27;       // h = 0.27 Q^(3/8) m: Moody & Troutman's 0.27 Q^0.39, with the exponent a root can give
@@ -104,6 +104,7 @@ struct RiverBedJob : IJobFor
     const double Wider = 0.10, Wobble = 0.12; // of the width: at a riffle, and by a noise two widths long
     const double Bars = 0.5;                 // curvature × width that a straight river feels, to one side and the other
     const double Levee = 0.35, LeveeFar = 3.0; // of H at the bank; widths at which it ends (a levee is 60 to 700 times wider than tall)
+    const double StreamLeast = 0.05;         // m: the water at the edge of a stream
     public const double Loose = 0.25;        // of its width: how much the edge of wet ground wanders, by a wave 76 m long
     public const double PondHalf = 0.38, PondAround = 0.5, PondDeep = 0.5; // of the width of the river: the water of an oxbow, and its wet rim; of H
 
@@ -145,6 +146,17 @@ struct RiverBedJob : IJobFor
                     if (d < least) { least = d; best = a; along = t; }
                 }
                 double far = math.sqrt(least) * metres, q = vq[best] + along * (vq[best + 1] - vq[best]), w = WidthBy * math.sqrt(q), h = Deep(q);
+                if (kind == Stream) // step 3: no bars, no levee; never thinner than a pixel, or it would come and go along its course
+                {
+                    double half = math.max(0.5 * w, 0.5 * pixel * metres);
+                    if (far < half)
+                    {
+                        double u = far / half, u2 = u * u, d = math.max(StreamLeast, h * 1.25 * (1.0 - u2 * u2));
+                        if (!inside || d > deep) deep = d;
+                        inside = true;
+                    }
+                    continue;
+                }
                 if (kind == Oxbow)
                 {
                     double half = PondHalf * w * loose;

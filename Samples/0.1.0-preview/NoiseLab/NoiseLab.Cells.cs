@@ -98,6 +98,14 @@ public partial class NoiseLab
                 int middle = (ty * square + square / 2) * n + tx * square + square / 2;
                 Color32 c = pixels[middle], dark = Color32.Lerp(Color.black, c, 0.55f), light = Color32.Lerp(c, Color.white, 0.45f);
                 ulong sign = CellGlyphs[cellTypes[middle]];
+                if (cellTypes[middle] > 1) // step 3: a stream is thinner than a square and its middle misses it, so it showed as water in
+                {                          // pieces. A square of land that water crosses keeps its ground and carries the wave, in the water's colour
+                    int wet = 0, found = -1;
+                    for (int r = 0; r < square; r++)
+                        for (int b = 0, at = (ty * square + r) * n + tx * square; b < square; b++)
+                            if (cellTypes[at + b] <= 1) { wet++; if (found < 0) found = at + b; }
+                    if (wet * 4 >= square) { sign = CellGlyphs[1]; light = Color32.Lerp(pixels[found], Color.white, 0.45f); }
+                }
                 for (int r = 0; r < square; r++)
                 {
                     int line = (int)(sign >> (8 * (GlyphSize - 1 - r / dot))) & 0xFF, at = (ty * square + square - 1 - r) * n + tx * square; // the texture's rows go up
@@ -111,7 +119,7 @@ public partial class NoiseLab
     void GlyphsButton()
     {
         if (!CellsShown) return;
-        if (GUILayout.Button(new GUIContent(GlyphNames[cellGlyphs], "Draws the cells as signs, a light sign on a dark square of the colour of the ground: waves (water), dot (sand), ring (gravel), bars (mud), reeds (marsh), comma (bare soil), blades (grass), twig (scrub), tree (forest), peak (rock), flake (snow). Small: 64 squares across, of 8 pixels; large: 32 across, of 16. Each square is what the pixel in its middle is. No shading."),
+        if (GUILayout.Button(new GUIContent(GlyphNames[cellGlyphs], "Draws the cells as signs, a light sign on a dark square of the colour of the ground: waves (water), dot (sand), ring (gravel), bars (mud), reeds (marsh), comma (bare soil), blades (grass), twig (scrub), tree (forest), peak (rock), flake (snow). Small: 64 squares across, of 8 pixels; large: 32 across, of 16. Each square is what the pixel in its middle is; a square of land that a stream crosses keeps its ground and carries a blue wave. No shading."),
                 GUILayout.MinWidth(60f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) cellGlyphs = (cellGlyphs + 1) % GlyphNames.Length;
     }
 
@@ -309,7 +317,7 @@ public partial class NoiseLab
             deepest = Mathf.Max(deepest, d);
         }
         return $"cells: {string.Join(", ", parts)}; bars of the rivers {100f * bars / cellTypes.Length:0.0}%, deepest water {deepest:0.0} m; " +
-               $"{cellMs:0} ms: ground and water with a margin of {KmPerView * 1000f * CellReach / UnitsPerView:0} m {cellAroundMs:0} ms, the inside of the rivers {cellBedMs:0} ms ({bedPiecesMade} pieces of curve: {bedNew} stretches new {bedNewMs:0.0}, lines {bedLinesMs:0.0}, squares {bedSquaresMs:0.0}), distances {cellFarMs:0} ms, " +
+               $"{cellMs:0} ms: ground and water with a margin of {KmPerView * 1000f * CellReach / UnitsPerView:0} m {cellAroundMs:0} ms, the inside of the rivers {cellBedMs:0} ms ({bedPiecesMade} pieces of curve: {bedNew} stretches new {bedNewMs:0.0}, lines {bedLinesMs:0.0}, squares {bedSquaresMs:0.0}; {streamPieces} stretches of stream in {streamPoints} points {streamMs:0.0}), distances {cellFarMs:0} ms, " +
                $"types {cellJobMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(cellState)})" + (FineOn ? "" : "; Gullies is 0: no height over the water");
     }
 

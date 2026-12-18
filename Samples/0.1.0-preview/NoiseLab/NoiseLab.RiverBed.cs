@@ -161,7 +161,8 @@ public partial class NoiseLab
     {
         depth = levee = null;
         bedPiecesMade = 0;
-        bedLinesMs = bedSquaresMs = bedNewMs = 0f;
+        bedLinesMs = bedSquaresMs = bedNewMs = streamMs = 0f;
+        streamPieces = streamPoints = 0;
         bedNew = 0;
         var watch = System.Diagnostics.Stopwatch.StartNew();
         const double cell = UnitsPerView / RiverPerView;
@@ -228,8 +229,16 @@ public partial class NoiseLab
         float left = (float)(x / (double)UnitsPerView) - BedAround, low = (float)(y / (double)UnitsPerView - LatitudeSpan) - BedAround;
         var near = BedReaches(left, low, (float)((double)n * pixel / UnitsPerView) + 2f * BedAround, (float)((double)rows * pixel / UnitsPerView) + 2f * BedAround);
         int now = MeanderSteps;
-        // The rivers first, then the oxbows that last, then the wet ground: the job stops at the first that holds.
+        // The rivers first, then the streams, the oxbows that last and the wet ground: the job stops at the first that holds.
         for (byte kind = RiverBedJob.River; kind <= RiverBedJob.Wet; kind++)
+        {
+            if (kind == RiverBedJob.Stream)
+            {
+                double before = watch.Elapsed.TotalMilliseconds;
+                StreamCourses(x0, y0, x1, y1, pixel, near, vx, vy, vq, vc, vp, chainFirst, chainKind, chainSize, chainReach, chainSure, chainSalt);
+                streamMs = (float)(watch.Elapsed.TotalMilliseconds - before);
+                continue;
+            }
             foreach (var (r, shift) in near)
             {
                 if (r.bedQ == null)
@@ -267,8 +276,9 @@ public partial class NoiseLab
                         kind == RiverBedJob.Wet ? half : age, 1.25 * (kind == RiverBedJob.Wet ? half : RiverBedJob.PondAround * width) / metres, 0u);
                 }
             }
+        }
         int chains = chainKind.Count;
-        bedLinesMs = (float)watch.Elapsed.TotalMilliseconds - bedNewMs;
+        bedLinesMs = (float)watch.Elapsed.TotalMilliseconds - bedNewMs - streamMs;
         if (chains == 0) return null;
         chainFirst.Add(vx.Count);
         bedPiecesMade = vx.Count - chains;
@@ -309,7 +319,7 @@ public partial class NoiseLab
             bin.of = of;
             bin.fill = true;
             Rows(bin, bins, burst);
-            bedSquaresMs = (float)watch.Elapsed.TotalMilliseconds - bedLinesMs - bedNewMs;
+            bedSquaresMs = (float)watch.Elapsed.TotalMilliseconds - bedLinesMs - bedNewMs - streamMs;
 
             using NativeArray<byte> nWhat = Out<byte>(n * rows);
             using NativeArray<float> nDepth = Out<float>(n * rows), nLevee = Out<float>(n * rows), nGround = In(ground);
