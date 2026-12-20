@@ -88,8 +88,9 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   **Cells, step 3 DONE 2026-12-18** (editor and S22): the small streams in *Ground* (`NoiseLab.Streams.cs`, kind `Stream` of `RiverBedJob`): thin lines of their own width that bend on
   flat ground and meet, from 1 m³/s at 4.9 km and 0.1 at 1.2 km; in *Signs*, a wave over the ground. The host's app is now NoiseLab 0.14.3 (`com.ClaudioBustamante.NoiseLab`).
   **Cells, step 4 DONE 2026-12-18** (editor and S22): cover and objects (`NoiseLab.Cover.cs`, `NoiseLab.CoverJob.cs`, `CellJob.Thing`): *Cover* (`cv=`) puts eight kinds of things one by one
-  over the ground, on three grids fixed to the world, so the zoom adds things and moves none; Cover 0 = same bits; a legend of the signs. App 0.14.4. Open (step 4b): no palm or cactus comes out
-  on the test planet (thresholds, and low land wetted by `WetGain`). Rule **Chile first** in `project_instructions.md`.
+  over the ground, on three grids fixed to the world, so the zoom adds things and moves none; Cover 0 = same bits; a legend of the signs. App 0.14.4. Rule **Chile first** in `project_instructions.md`.
+  **Cells, step 4b DONE 2026-12-20** (editor PASS; S22 not tried): low land gains no moisture where the climate is dry (`WetFrom`, `WetFull` in `CellJob`), so a dry plain is no longer
+  forest; cactus from a cool climate and palms in stands (`CoverRule.Kind`). Cover 0 = the 70 reference pictures identical. Detail in `changelog-ssot.md`.
   **HZc DONE 2026-12-17**: positions in whole units of 0.6 m beside the `float` offset, ground tiles of 38 m cells fixed to the world,
   pictures of 4.9 and 1.2 km, and *Ground* (`gd=`), fine relief and river banks in the shading; the pictures of before give the same bits
   (editor and S22 PASS). Next on this track: a legend for the signs, a page on the parameters of rivers and streams, then step 4, cover and objects (`planning/active/NEXT_SESSION.md`).

@@ -1,4 +1,5 @@
 # find.py "<condition>" [n]   — windows of the planet that meet a condition, from the 32 pictures of pc/ (pixel = 1/128 view = 9.8 km)
+# m is the climate alone: beside a large river the soil is watered (Fertile) and the cells read more. For a dry window ask for river==0.
 # names: t temperature, m moisture (both as the cells read them, 0-1), h height over the sea, river (share of the pixel that is river, largest within 1 pixel), lat
 import sys, os, numpy as np
 d=os.path.join(os.path.dirname(os.path.abspath(__file__)),"pc"); N=512; W,H=8*N,4*N; THR=-0.482076377
@@ -23,5 +24,5 @@ o=np.argsort(-c[ys,xs],kind="stable"); seen=[]
 for q in o:
     y,x=ys[q],xs[q]
     if any(abs(y-b)<64 and min(abs(x-a),W-abs(x-a))<64 for a,b in seen): continue
-    seen.append((x,y)); print(f"x={(x+0.5)/128-16-0.5:.3f};y={(y+0.5)/128-8-0.5:.3f}  lat {lat[y,x]:.0f}  t {t[y,x]:.2f} m {m[y,x]:.2f} h {h[y,x]:.3f} river {c[y,x]:.2f}")
+    seen.append((x,y)); print(f"x={(x+0.5)/128-16-0.5:.3f};y={(y+0.5)/128-8-0.5:.3f}  lat {lat[y,x]:.0f}  t {t[y,x]:.2f} m {m[y,x]:.2f} h {h[y,x]:.3f} river {c[y,x]:.2f}"+("  (river near: its soil may be watered, wetter than m says)" if c[y,x]>0 else ""))
     if len(seen)>=n: break

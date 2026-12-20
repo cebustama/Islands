@@ -9,6 +9,27 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab cells, step 4b, «que salga Atacama»: the dry land is dry, cactus and palm stands (sample only)
+Date: 2026-12-20 (code of the 19th). No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c, D-HZ-32 to D-HZ-34. What was found and measured:
+`research/2026-12-18-cover-and-objects.md`, last section; prototype in `research/2026-12-18-atacama-prototype/`. Explained in https://claude.ai/artifact/CxwZKLJGP3jPpQsUDBMsoy (source: `research/2026-12-20_atacama/`).
+
+**What.**
+- The diagnosis of the 18th was wrong in two points: the cactus did come out (dry coasts without a river), and the sea was not what wetted the land. The window finder lists the windows with
+  most river first, and beside a large river the soil is watered (*Fertile*); it now says so in each line.
+- `CellJob`: the moisture low land gains from its water (`WetGain`) is 0 where the climate's moisture is under 0.10 and full from 0.25 (`WetFrom`, `WetFull`). A flat dry plain was forest
+  because any stream of the gullies wetted all the land under 15 m over it.
+- `CoverRule.Kind`, Chile first: cactus from t 0.30–0.40 (was 0.50–0.60), mixed with shrubs; palm from t 0.38–0.46 (was 0.65–0.80), in stands by the stand noise, stronger than before (it
+  could not win over the broadleaf at any temperature), and in a hot climate also in the wettest forest. The scale to degrees is ours (t 0.25 = 5 °C, t 0.75 = 23 °C).
+- The test map opens at the palm stand, `x=-3.895;y=-0.223`. The app's version does not change (0.14.4).
+
+**Evidence.** Suite 415/415 (2026-12-19 14:39, by the bridge, after the code). Cover 0: the 70 reference pictures identical. Probe, Cover 0.5, two windows: C# = Burst in 262,144 cells, moved a
+quarter 0 change (19,320 and 17,588 things). Dry interior `x=0.402;y=-3.324`: forest 100 % → grass 100 %, cactus 78 %, shrub 22 %. Palm 7 % of the things at 1.2 km and 17 % of the large trees
+at 4.9 km in `x=-3.895;y=-0.223`. **PASS (Claudio, 2026-12-20), editor only**: his report (04:35, `app: NoiseLab 0.14.4`, Cover 0.47, `x=1.192;y=-2.309`): 0 of 262,144 cells differ, moved 0
+change, 17,385 things, types 9 ms (Burst); video `NoiseLab-PaisajesChilenos.mp4`.
+
+**Not done.** The S22 was not tried. A cactus is under a pixel at 1.2 km: a faint dot in colour. The oasis window (`x=1.176;y=-2.309`) was checked in numbers only. Chilean forms that are
+missing (tussock, cushion, bamboo, rosette, tillandsia, nalca) and the fields the rule lacks (aspect, fog, waterlogging): next.
+
 ## NoiseLab cells, step 4 of the detail one walks on: cover and objects; the legend of the signs; Chile first (sample only)
 Date: 2026-12-18 (afternoon). No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c, D-HZ-12 and D-HZ-27 to D-HZ-34. Research, prototype and what was measured:
 `research/2026-12-18-cover-and-objects.md`, `research/2026-12-18-cover-prototype/`. Explained in https://claude.ai/artifact/GjaiqiTdbzjYs8S8gDEAZo (source: `research/2026-12-18_cubierta/`).

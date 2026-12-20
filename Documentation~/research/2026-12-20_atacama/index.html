@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Que salga Atacama</title>
+<meta name="claude:search" content="One-pager en español sobre el paso 4b de NoiseLab, un generador de mundos: el desierto seco deja de salir como bosque, y aparecen cactus y palmares. Un selector compara imágenes de antes y después en tres lugares del planeta de prueba, y la página explica el diagnóstico corregido, las tres reglas nuevas, qué paisajes chilenos salen ya y cuánto creerse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* The desert of the test planet: a band of dry earth for the pictures, a band of palm green for the signs, paper for the reading. Type as the other NoiseLab one-pagers. */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#15120d);--ink:light-dark(#2a2216,#f1eadc);--soft:light-dark(#6b5b41,#bcab8c);--line:light-dark(#e3d8c2,#3a3122);--earth:light-dark(#6e4f2a,#4a3519);--palm:light-dark(#dcebd2,#1d3322);--palmink:light-dark(#173020,#e3f1e6);--sand:#e8cf9a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,50px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.earth{background:var(--earth);color:#fbf3e2}.palm{background:var(--palm);color:var(--palmink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:1;background:#8a6a3c}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button{font:600 16px "Instrument Sans",sans-serif;min-height:44px;min-width:56px;padding:0 13px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sand);color:#3a2a10;border-color:var(--sand)}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.cap{min-height:4.6em;font-weight:600}.small{font-size:14px}.s{color:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 12px}dt{font-weight:600}dd{margin:0}
+ul{margin:0 0 12px;padding-left:1.1em}li{margin:0 0 4px}
+@media(max-width:700px){.two,.tri{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}.palm img{order:-1}}
+</style></head><body>
+<section class="band earth"><div class="in two"><div>
+<h1>El desierto ya no sale bosque, y tiene cactus</h1>
+<p>Un llano seco, con humedad <b>0,00</b>, salía cubierto de coníferas. Ahora es pradera seca con cactus y arbustos, y en el bosque cálido aparecen <b>palmares</b>.</p>
+<div class="seg" id="ps" aria-label="Lugar"></div><div class="seg" id="ws" aria-label="Antes o después"></div><p class="cap" id="pc" aria-live="polite"></p>
+<p class="small">Imágenes de la sonda, <i>Colour: Ground</i>, <i>Cover</i> 0,5, a 1,2 km, semilla 88775.</p>
+</div><img id="pi" width="512" height="512" alt="Un lugar del planeta de prueba visto desde arriba, antes o después del cambio"></div></section>
+
+<section class="band"><div class="in"><h2>El diagnóstico estaba mal en dos puntos</h2><div class="tri">
+<div><h3>El cactus ya salía</h3><p>En costas secas sin río había pradera con 85–93 % de cactus. El buscador de ventanas enseñaba primero las que tienen más río, y junto a un río grande el suelo está regado.</p></div>
+<div><h3>El mar no era el culpable</h3><p>Se probó a quitar la humedad que da el mar a la tierra baja: no cambió ningún tipo de suelo en 13 ventanas.</p></div>
+<div><h3>Era el arroyo seco</h3><p>Cualquier arroyo mojaba toda la tierra a menos de 15 m sobre él. En un llano eso es todo, y el desierto subía una columna entera en la tabla de biomas.</p></div></div></div></section>
+
+<section class="band palm"><div class="in two"><img src="img/palmar-signos.jpg" width="582" height="582" alt="Un palmar dibujado con signos en medio de un bosque de frondosas, en la app"><div>
+<h2>Tres reglas, con Chile primero</h2>
+<ul>
+<li><b>El agua pequeña no moja el desierto.</b> La tierra baja no gana humedad si el clima tiene menos de 0,10, y la gana entera desde 0,25. Los ríos grandes siguen haciendo su oasis.</li>
+<li><b>Cactus desde clima fresco.</b> Atacama es un desierto fresco: 15–18 °C en la costa y 8–12 °C en la precordillera. El cactus empieza en temperatura 0,30–0,40 (antes, 0,50–0,60) y se mezcla con arbustos.</li>
+<li><b>Palmas en palmares.</b> La palma chilena vive con 12–15 °C. Empieza en 0,38–0,46 (antes, 0,65–0,80), crece en manchas de unos 600 m y por fin puede ganarle a la frondosa.</li>
+</ul>
+<p class="small">Captura de la app a 1,2 km con <i>Signs: large</i>. El rótulo rojo es de Claudio: la idea de mostrar qué hay bajo el ratón.</p></div></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Paisajes chilenos: qué sale ya</h2><dl>
+<dt>Salen</dt><dd>Desierto absoluto, cactus de la precordillera, matorral del Norte Chico, matorral esclerófilo con palmares, bosques de frondosas y bosque con coníferas del sur.</dd>
+<dt>A medias</dt><dd>Desierto costero (sin niebla ni tillandsias), espinal, oasis (sin tamarugo) y alta cordillera (sin plantas en cojín).</dd>
+<dt>Faltan</dt><dd>Puna y altiplano, bofedal, estepa patagónica, turberas, la quila bajo el bosque y la diferencia entre ladera de sol y de sombra.</dd></dl>
+<p class="s" style="margin-top:14px">Lo que falta pide formas nuevas (coirón, llareta, quila, puya) y campos que la regla no tiene: orientación de la ladera, niebla y encharcamiento. Es la próxima sesión.</p></div>
+<div><h2>Cuánto creerse</h2><dl>
+<dt>Sólido</dt><dd>Con <i>Cover</i> a 0, las 70 imágenes de referencia siguen idénticas. C# y Burst dan lo mismo en 262.144 celdas y mover la ventana no cambia nada. Suite 415 de 415.</dd>
+<dt>Visto</dt><dd>Aprobado por Claudio en el editor, en cinco ventanas. En el S22 no se ha probado.</dd>
+<dt>Nuestro</dt><dd>La escala de temperatura a grados (0,25 = 5 °C, 0,75 = 23 °C) y todos los umbrales.</dd>
+<dt>Flojo</dt><dd>Un cactus mide 1–2 m y un píxel, 2,4 m: en color es un punto tenue; se ve con signos. El oasis solo se comprobó en cifras.</dd></dl>
+<p class="small s" style="margin-top:14px">Paso 4b de seis del detalle que se pisa. Antes de esta: <a href="https://claude.ai/artifact/GjaiqiTdbzjYs8S8gDEAZo">«Árboles uno a uno»</a>. Medido el 19 y el 20 de diciembre de 2026.</p></div></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const P=[["Interior seco","interior",["Antes: bosque al 100 %, con un 34 % de coníferas, donde no llueve.","Después: pradera seca, con un 78 % de cactus y un 22 % de arbustos."]],
+["Desierto fresco","desierto",["Antes: suelo desnudo y pradera, con coníferas sueltas (los puntos oscuros).","Después: los mismos suelos, con cactus (58 %), arbustos (16 %) y rocas (26 %). Son puntos muy finos."]],
+["Cálido y húmedo","palmar",["Antes: bosque de frondosas, sin ninguna palma.","Después: un palmar a la derecha, de verde más amarillo. El 7 % de las cosas son palmas."]]];
+let p=0,w=1;
+const draw=()=>{[...$('ps').children].forEach((x,j)=>x.setAttribute('aria-pressed',j==p));[...$('ws').children].forEach((x,j)=>x.setAttribute('aria-pressed',j==w));
+$('pi').src='img/'+P[p][1]+(w?'-despues':'-antes')+'.jpg';$('pc').textContent=P[p][2][w]};
+$('ps').innerHTML=P.map(x=>`<button type="button">${x[0]}</button>`).join('');$('ws').innerHTML='<button type="button">Antes</button><button type="button">Después</button>';
+[...$('ps').children].forEach((x,j)=>x.onclick=()=>{p=j;draw()});[...$('ws').children].forEach((x,j)=>x.onclick=()=>{w=j;draw()});draw();
+}</script></body></html>

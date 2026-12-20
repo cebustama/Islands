@@ -190,3 +190,35 @@ Asked by Claudio: a way to find windows with given features for the tests. Built
      coast comes out as forest: `x=0.145;y=-3.270` (t 0.61, m 0.00) is forest 100 %. An Atacama coast cannot come out today.
 - **Open, for Claudio:** thresholds of palm and cactus on this planet's scale; whether the sea counts as water that wets the land;
   and whether the test planet should have a hot desert (climate sliders), which is a different planet and other reference pictures.
+
+## Step 4b, «que salga Atacama» (2026-12-19): the diagnosis above was wrong in two points
+
+Prototype and pictures: `2026-12-18-atacama-prototype/` (`antes_despues_4b.png`, `prototype.diff`). Decisions D-HZ-32 to 34.
+
+- **The cactus did come out.** In dry coasts without a river (`x=1.684;y=-3.480`, `x=-5.754;y=-3.176`) the ground was grass with 85–93 % of
+  cactus before any change. It was not seen because the finder lists the windows with most river first, and beside a large river the
+  soil is watered (`Watered`, the *Fertile* control): `x=0.145;y=-3.270` is a river plain, not a dry coast.
+- **The sea was not the cause.** A prototype in which land that drains to the sea gains no moisture changed no type in 13 windows.
+- **The cause:** flat dry land far from any river came out as forest (`x=0.402;y=-3.324`, t 0.53, m 0.00: forest 100 %, conifers),
+  because any stream of the gullies wets all the land under 15 m over it. Built: the gain is 0 where the climate's moisture is under
+  0.10 and full from 0.25 (`WetFrom`, `WetFull` in `CellJob`).
+- **The palm could not win** at any temperature: with moisture over 0.5 its weight (at most 0.59) was under the broadleaf's (at least 0.6).
+- **Chile first for the thresholds:** the Atacama is a cool desert. Cactus from t 0.30–0.40 (was 0.50–0.60), mixed with shrubs; palm from
+  t 0.38–0.46 (was 0.65–0.80), in stands where the stand noise is under −0.05 to −0.35, and in a hot climate (t over 0.62–0.72) also in
+  the wettest forest. The scale to degrees is ours: t 0.25 = 5 °C (the treeline), t 0.75 = 23 °C.
+
+Measured with the code of the repo (probe, PC, Cover 0.5):
+
+| Window | Before | After |
+| --- | --- | --- |
+| `x=0.402;y=-3.324` dry interior, 1.2 km | forest 100 %; conifer 34 %, shrub 66 % | grass 100 %; cactus 78 %, shrub 22 % |
+| `x=-4.887;y=-3.348` cool desert, 1.2 km | bare 64 %, grass 36 %; conifer 8 %, shrub 66 %, boulder 26 % | same types; cactus 58 %, shrub 16 %, boulder 26 % |
+| `x=1.684;y=-3.480` dry coast, 1.2 km | grass 100 %; cactus 93 %, shrub 7 % | grass 100 %; cactus 79 %, shrub 21 % |
+| `x=-3.895;y=-0.223` hot and wet, 1.2 / 4.9 km | no palm | palm 7 % of the things / 17 % of the large trees |
+| `x=5.141;y=0.156` the river window, 1.2 / 4.9 km | no palm | palm 10 % / 18 % |
+
+- With Cover at 0 the 70 reference pictures are identical. `cells:` check in two windows: plain C# against Burst, 0 of 262,144 cells
+  differ; moved a quarter, 0 change (19,320 and 17,588 things). Suite 415/415 (2026-12-19 14:39, by the bridge).
+- **Limits:** a cactus is 1–2 m across and a pixel at 1.2 km is 2.4 m: in colour it is a faint dot; it shows in Signs. Nobody has seen
+  these on a screen but the agent, in the probe's pictures. A dry window with a river (D-HZ-13) is `x=1.176;y=-2.309`: an oasis, forest
+  88 % by the watered soil; the desert beyond it was not looked at.
