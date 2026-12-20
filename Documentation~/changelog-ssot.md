@@ -11,7 +11,7 @@
 
 ## NoiseLab, reading the map: what a cell is under the pointer, and signs from 20 km out (sample only)
 Date: 2026-12-20 (evening). No runtime code changed. PL-14. Chosen by Claudio the same day. Ways compared, what was measured and limits:
-`research/2026-12-20-reading-the-map.md`; battery in `research/2026-12-20-reading-the-map/`.
+`research/2026-12-20-reading-the-map.md`; battery in `research/2026-12-20-reading-the-map/`. Explained in https://claude.ai/artifact/Qr8DxV9Wzmt3bpzvHbeEVF (source: `research/2026-12-20_leer_el_mapa/`).
 
 **What.**
 - `NoiseLab.Read.cs` (new): button *Tap: moves / Tap: reads*. With *reads*, the pointer or a tap shows what the cell is and what its rules read:

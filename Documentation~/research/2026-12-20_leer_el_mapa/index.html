@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Tocar y leer</title>
+<meta name="claude:search" content="One-pager en español sobre cómo leer el mapa de NoiseLab, un generador de mundos: un botón que muestra en un cuadro qué es la casilla bajo el ratón o el dedo y qué números leyeron sus reglas, y los signos de 8 × 8 que ahora también funcionan de 20 a 313 km con los ríos continuos. Un selector cambia entre tres imágenes de signos a distintas escalas, y la página explica qué se eligió, qué se midió en el PC y en el móvil y cuánto creerse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* Reading the map: the dark of the app around its capture, warm paper for the signs, paper for the numbers. Type as the other NoiseLab one-pagers; the one accent is the blue of the water in the signs. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#11150f);--ink:light-dark(#1f2a1c,#e8efe2);--soft:light-dark(#566650,#a9b8a1);--line:light-dark(#d6dfcf,#2c3828);--strip:light-dark(#161a20,#0c0f13);--card:light-dark(#efe6c8,#3a321a);--cardink:light-dark(#3a3010,#f1e8c8);--rec:#2f86d8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,50px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.dark{background:var(--strip);color:#eef2f6}.card{background:var(--card);color:var(--cardink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+img,video{display:block;width:100%;max-width:100%;height:auto;background:#20262e}
+figure{margin:0}.pix{image-rendering:pixelated;max-width:512px;margin-inline:auto}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--rec);margin-right:.3em;vertical-align:.05em}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button{font:600 16px "Instrument Sans",sans-serif;min-height:44px;min-width:56px;padding:0 13px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--cardink);color:var(--card);border-color:var(--cardink)}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.cap{min-height:4.6em;font-weight:600}.small{font-size:14px}.s{color:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0 0 8px}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 12px}dt{font-weight:600}dd{margin:0}
+ul{margin:0 0 12px;padding-left:1.1em}li{margin:0 0 6px}
+pre{margin:0 0 12px;padding:12px 14px;background:light-dark(#fffdf2,#241f10);border:1px solid light-dark(#d8cc9c,#5a4d22);border-radius:6px;font:14px/1.45 ui-monospace,Consolas,monospace;overflow-x:auto}
+@media(max-width:700px){.two,.tri{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}}
+</style></head><body>
+<section class="band dark"><div class="in two"><div>
+<h1><span class="dot"></span>Tocar y leer</h1>
+<p>Con 14 cosas y 13 suelos, había que adivinar por el color qué era cada punto del mapa. Ahora un botón, <i>Tap: reads</i>, lo dice: al pasar el ratón o tocar, un cuadro muestra qué es la casilla y qué números leyeron sus reglas.</p>
+<p>La última línea del cuadro da la posición lista para pegar en un código y volver a ese sitio.</p>
+<p class="small">Fotograma de un video de Claudio en el editor, 20 de diciembre de 2026, semilla 88775, a 78 km.</p>
+</div><figure><img src="img/leer.jpg" width="600" height="600" alt="El mapa a 78 km con un recuadro blanco sobre una casilla junto a un río y un cuadro oscuro que dice: TemperateDesert, t 0.48, moisture 0.25, 2433 m over the sea, lat 17°N y la posición x, y"></figure></div></section>
+
+<section class="band"><div class="in"><h2>Qué dice el cuadro</h2><div class="tri">
+<div><h3>Más cerca de 20 km</h3><p>Suelo, cosa y su tamaño, bioma, temperatura, humedad, sol y niebla si están encendidos, pendiente, altura, distancia al agua y altura sobre ella.</p></div>
+<div><h3>De 20 a 313 km</h3><p>Ahí no hay casillas con reglas: mar y su hondura, o bioma, temperatura, humedad y altura.</p></div>
+<div><h3>Con signos</h3><p>Se lee el cuadro entero del signo, por el píxel de su centro, y dice qué signo es. Un toque deja fijada la casilla; las flechas siguen moviendo la imagen.</p></div></div></div></section>
+
+<section class="band card"><div class="in two top"><div>
+<h2>Signos también de lejos</h2>
+<p>Los signos se paraban a 4,9 km. Ahora siguen hasta 313 km: dos ondas para el mar, una para lagos y ríos, y en tierra el signo de lo que cubre el bioma.</p>
+<div class="seg" id="ps" aria-label="Escala"></div><p class="cap" id="pc" aria-live="polite"></p>
+<h3>El río que salía a trozos</h3>
+<p>Un río es más fino que un cuadro, así que necesita su regla. La primera pedía dos píxeles de ancho, y a 78 km el río de un píxel se veía cortado: lo vio Claudio en la prueba. La regla final: lleva onda la casilla que un río cruza, por fino que sea. Los arroyos finos no cuentan; con ellos casi toda tierra lluviosa era onda.</p>
+</div><figure><img class="pix" id="pv" width="1024" height="1092" alt=""></figure></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Lo elegido y su coste</h2><dl>
+<dt>Lectura</dt><dd>El trabajo que decide cada casilla guarda sus 7 números solo mientras <i>reads</i> está encendido. Apagado no cuesta nada; encendido, 7,3 MB por imagen.</dd>
+<dt>Por qué</dt><dd>Calcularlos aparte para una casilla era más barato, pero sería una segunda copia de las fórmulas que puede desviarse de la primera.</dd>
+<dt>Signos</dt><dd>De lejos, un trazado más de los ríos por imagen, sin los arroyos finos.</dd>
+<dt>Sin hacer</dt><dd>Signos que se encienden solos según la escala: pisarían lo elegido a mano.</dd></dl></div>
+<div><h2>Cuánto creerse</h2><dl>
+<dt>Visto</dt><dd>Probado por Claudio en el editor: lectura a 1,2 y 78 km y cinco fotos de signos. En el S22, las cinco fotos y la comprobación de celdas, 0 de 262.144 distintas.</dd>
+<dt>Igual</dt><dd>Las imágenes de cerca dan los mismos bits que antes: 45 huellas de 45. Suite, 415 de 415.</dd>
+<dt>Sin medir</dt><dd>Los milisegundos que añaden la lectura y el trazado extra, en el PC y en el móvil.</dd>
+<dt>Flojo</dt><dd>La lectura por toques en el S22 se probó sin veredicto escrito. Una batería no puede pedir una lectura. La leyenda de lejos lista signos que ahí no salen.</dd></dl>
+<p class="small s" style="margin-top:14px">Parte del detalle que se pisa de NoiseLab. Antes de esta: <a href="https://claude.ai/artifact/VxF3pxMBBpjQVWS1ZLhLUn">«Coirón, llareta y quila»</a>. Medido el 20 de diciembre de 2026.</p></div></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const P=[["313 km","Signos grandes: el mar a la derecha, el bosque, y el río con sus afluentes como filas de ondas. Cada cuadro mide 9,8 km."],
+["78 km","Signos pequeños: el río principal seguido de punta a punta, con sus afluentes; azul lleno donde el agua ocupa el centro del cuadro."],
+["20 km","Signos pequeños: un río ancho con sus curvas; el bosque alrededor."]];
+let p=0;
+const draw=()=>{[...$('ps').children].forEach((x,j)=>x.setAttribute('aria-pressed',j==p));$('pv').src='img/s'+(p+1)+'.png';$('pv').alt='Mapa de signos a '+P[p][0];$('pc').textContent=P[p][1]};
+$('ps').innerHTML=P.map(x=>`<button type="button">${x[0]}</button>`).join('');
+[...$('ps').children].forEach((x,j)=>x.onclick=()=>{p=j;draw()});draw();
+}</script></body></html>

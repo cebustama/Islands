@@ -16,7 +16,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 0 = apagado), observabilidad y pruebas con números. Más adelante quiere elementos fantásticos o de ciencia ficción sobre los mismos sistemas.
 
 **Material (leer primero):**
-- `Documentation~/research/2026-12-20-reading-the-map.md`: formas comparadas, lo construido, lo medido y los límites. Batería en `research/2026-12-20-reading-the-map/battery-far-signs.json`.
+- `Documentation~/research/2026-12-20-reading-the-map.md`: formas comparadas, lo construido, lo medido y los límites. Batería en `research/2026-12-20-reading-the-map/battery-far-signs.json`. Explicado en «Tocar y leer», https://claude.ai/artifact/Qr8DxV9Wzmt3bpzvHbeEVF (fuente: `research/2026-12-20_leer_el_mapa/`).
 - `Samples/0.1.0-preview/NoiseLab/NoiseLab.Read.cs` (el cuadro de lectura), `PaintFarGlyphs` en `NoiseLab.Zoom.cs` y `SquareSign` en `NoiseLab.Cells.cs`.
 - `Documentation~/research/2026-12-20-chilean-forms.md` y `NoiseLab.CoverJob.cs` (`CoverRule.Kind`: todas las reglas de qué crece dónde), si se elige más paisaje.
 - **Usar *Tap: reads* desde ya** para saber qué es un punto, en vez de volcar `cellThings` con la sonda.
