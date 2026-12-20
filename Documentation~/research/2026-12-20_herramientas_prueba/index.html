@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Las pruebas se graban solas</title>
+<meta name="claude:search" content="One-pager en español sobre tres herramientas de prueba de NoiseLab, un generador de mundos: una leyenda que no tapa el mapa, un botón que graba en video el recorrido de un mando y una lista de pruebas en JSON que se ejecuta y se graba sola. Un selector reproduce seis videos cortos de mapas que cambian, y la página explica cómo se usa cada herramienta, qué se midió en el PC y en el móvil y cuánto creerse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* The tools that watch the map: a band the dark of the recording's strip for the videos, a band of warm paper for the folder, paper for the reading. Type as the other NoiseLab one-pagers; the one accent is the red of the record button. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#11150f);--ink:light-dark(#1f2a1c,#e8efe2);--soft:light-dark(#566650,#a9b8a1);--line:light-dark(#d6dfcf,#2c3828);--strip:light-dark(#161a20,#0c0f13);--card:light-dark(#efe6c8,#3a321a);--cardink:light-dark(#3a3010,#f1e8c8);--rec:#ff4a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,50px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.dark{background:var(--strip);color:#eef2f6}.card{background:var(--card);color:var(--cardink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+img,video{display:block;width:100%;max-width:100%;height:auto;background:#20262e}
+video{aspect-ratio:512/546;max-width:512px;margin-inline:auto}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--rec);margin-right:.3em;vertical-align:.05em}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button{font:600 16px "Instrument Sans",sans-serif;min-height:44px;min-width:56px;padding:0 13px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:#eef2f6;color:#161a20;border-color:#eef2f6}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.cap{min-height:4.6em;font-weight:600}.small{font-size:14px}.s{color:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0 0 8px}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 12px}dt{font-weight:600}dd{margin:0}
+ul{margin:0 0 12px;padding-left:1.1em}li{margin:0 0 6px}
+pre{margin:0 0 12px;padding:12px 14px;background:light-dark(#fffdf2,#241f10);border:1px solid light-dark(#d8cc9c,#5a4d22);border-radius:6px;font:14px/1.45 ui-monospace,Consolas,monospace;overflow-x:auto}
+@media(max-width:700px){.two,.tri{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}}
+</style></head><body>
+<section class="band dark"><div class="in two"><div>
+<h1><span class="dot"></span>Las pruebas se graban solas</h1>
+<p>NoiseLab ya guarda en video lo que hace un mando al recorrerlo, y ejecuta una lista entera de pruebas sin que nadie toque la app. Estos seis videos son la primera lista: los tres campos que pedía Chile.</p>
+<div class="seg" id="ps" aria-label="Prueba"></div><p class="cap" id="pc" aria-live="polite"></p>
+<p class="small">Grabados por la app en el editor el 20 de diciembre de 2026, semilla 88775. La franja de arriba la pone la grabación: versión, fecha, mando y valor.</p>
+</div><video id="pv" controls loop muted playsinline width="512" height="546" aria-label="Video del mapa mientras el mando recorre sus valores"></video></div></section>
+
+<section class="band"><div class="in"><h2>Tres herramientas</h2><div class="tri">
+<div><h3>La leyenda, al lado</h3><p>La leyenda de los signos tapaba una esquina del mapa. Ahora va a la izquierda, en una o dos columnas, si hay sitio sin encoger el mapa. En el móvil no lo hay, y pasa al panel de mandos.</p></div>
+<div><h3>Grabar un play</h3><p>Un botón redondo junto a cada play. Encendido, el recorrido del mando se guarda foto a foto, sin pérdida, y en el PC se une en un video. Es un solo interruptor para todos los mandos.</p></div>
+<div><h3>La batería</h3><p>Una lista de pruebas en JSON. Cada una abre su mapa, pone color, escala y signos, y recorre sus mandos entre dos valores. Un botón, <i>Run battery</i>, las hace todas y las graba.</p></div></div></div></section>
+
+<section class="band card"><div class="in two top"><div>
+<img src="img/leyenda.jpg" width="870" height="600" alt="La app con la leyenda de los signos en una columna a la izquierda y el mapa entero a la derecha">
+<p class="small" style="margin-top:8px">Captura de Claudio: la leyenda a la izquierda, a 1,2 km con <i>Signs: large</i>.</p></div><div>
+<h2>Qué deja cada grabación</h2>
+<ul>
+<li>Una carpeta con nombre: versión, mando y hora. Dentro, una foto por paso.</li>
+<li><b>info.txt</b>: el código del mapa, el resumen de las celdas en el primer y en el último valor, y cuánto tardó cada paso.</li>
+<li><b>list.txt</b>: el orden de las fotos, para unirlas en video. En el editor lo hace la app; las del móvil se unen en el PC.</li>
+</ul>
+<h3>Una prueba, escrita</h3>
+<pre>{ "name": "fog-30s",
+  "set": "x=5.301;y=-3.160",
+  "colour": "Ground", "scale": "4.9 km",
+  "play": [ { "slider": "Fog",
+              "from": 0, "to": 0.5, "steps": 10 } ] }</pre>
+<p class="small">Sin <i>play</i>, la prueba guarda una sola foto.</p></div></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Lo medido</h2><dl>
+<dt>Tamaño</dt><dd>Un recorrido de 51 pasos: 2,1 MB en fotos y 125 KB en video. La batería entera, 102 fotos: unos 30 MB.</dd>
+<dt>Ritmo</dt><dd>Grabar no frena el recorrido. En el móvil, entre 98 y 136 ms por paso de mediana; el play ya espera 100.</dd>
+<dt>Móvil</dt><dd>La misma batería en el S22: 7 de 7 pruebas. Las carpetas se sacan por cable y se unen en el PC.</dd>
+<dt>Suite</dt><dd>415 de 415 después de cada paso.</dd></dl>
+<p class="s" style="margin-top:14px">Se eligió guardar fotos y unirlas con ffmpeg porque es el único camino que usa el mismo código en el PC y en el móvil, sin añadir nada a la app.</p></div>
+<div><h2>Cuánto creerse</h2><dl>
+<dt>Visto</dt><dd>Probado por Claudio en el editor y en el S22. Los siete resultados, mirados fotograma a fotograma: el cambio esperado está en cada uno.</dd>
+<dt>Hallazgo</dt><dd>El PC y el móvil no pintan la misma imagen al bit. Casi todo son diferencias de un nivel de color, pero entre 8 y 77 píxeles de 262.144 difieren mucho en cinco videos. La causa está sin mirar.</dd>
+<dt>Sin correr</dt><dd>Un arreglo posterior: el resumen de «antes» se tomaba un instante demasiado pronto.</dd>
+<dt>Flojo</dt><dd>Se graba la imagen, no la pantalla: sin leyenda ni mandos. El móvil no une sus videos. Nada borra las grabaciones viejas.</dd></dl>
+<p class="small s" style="margin-top:14px">Parte del detalle que se pisa de NoiseLab. Antes de esta: <a href="https://claude.ai/artifact/7gQ7r13Q4c6b8ohtZ7UJq8">«Sol, charco y niebla»</a>. Medido el 20 de diciembre de 2026.</p></div></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const P=[["Ladera","Aspect de 0 a 0,75, a 38°N y 4,9 km: el bosque aparece en las laderas que miran al polo."],
+["Puyas","Aspect de 0 a 1, a 36°S y 1,2 km, con signos: la ladera soleada se seca y salen puyas, cactus y rocas."],
+["Turbera","Waterlogging de 0 a 0,5, a 64°S: el bosque del llano frío pasa a turbera."],
+["Bofedal","Waterlogging de 0 a 1, a 16°N y 3.700 m: franjas de pantano en las hondonadas."],
+["Bofedal, cerca","La misma prueba a 1,2 km: la franja de pantano se ve entera."],
+["Niebla","Fog de 0 a 0,5, a 30°S: bosque en la franja de la nube, frente al mar frío."]];
+let p=0;
+const draw=()=>{[...$('ps').children].forEach((x,j)=>x.setAttribute('aria-pressed',j==p));$('pv').src='img/play'+(p+1)+'.mp4';$('pc').textContent=P[p][1]};
+$('ps').innerHTML=P.map(x=>`<button type="button">${x[0]}</button>`).join('');
+[...$('ps').children].forEach((x,j)=>x.onclick=()=>{p=j;draw();$('pv').play().catch(()=>{})});draw();
+}</script></body></html>

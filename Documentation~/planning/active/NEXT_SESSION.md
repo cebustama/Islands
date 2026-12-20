@@ -4,72 +4,65 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-20 (mañana), tras cerrar los campos que pide Chile (orientación, encharcamiento y niebla) con las pruebas de Claudio en el editor y en el S22.
+Escrito: 2026-12-20 (media mañana), tras cerrar las herramientas de prueba (leyenda al lado, grabar un play, baterías por JSON) con las pruebas de Claudio en el editor y en el S22.
 
 ---
 
-Proyecto Islands.PCG — PL-14: el detalle que se pisa. Toca **las herramientas de prueba que pidió Claudio (2026-12-20)**, porque harán más fáciles todas las pruebas que vienen:
-grabar un video al dar a play a un mando, y una batería de pruebas que se importa y se graba sola. Antes, un arreglo pequeño: la leyenda de los signos no debe tapar el mapa.
+Proyecto Islands.PCG — PL-14: el detalle que se pisa. Toca **primero una comprobación corta con las herramientas nuevas** (el editor y el S22 no pintan la misma imagen al bit) y
+después **elegir el siguiente paso** entre los de la cola.
 
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.
 
-**Criterio de Claudio (D-HZ-38, 2026-12-20):** el sistema debe ser expresivo, interesante y sorprendente; no hace falta simular la Tierra 1:1. Se cubren las posibilidades reales y, si
-salen demasiado raras, se suben los pesos internos para que se vean. Condiciones: control (cada mando con 0 = apagado), observabilidad y pruebas con números. Más adelante quiere
-elementos fantásticos o de ciencia ficción sobre los mismos sistemas.
+**Criterio de Claudio (D-HZ-38, 2026-12-20):** el sistema debe ser expresivo, interesante y sorprendente; no hace falta simular la Tierra 1:1. Condiciones: control (cada mando con
+0 = apagado), observabilidad y pruebas con números. Más adelante quiere elementos fantásticos o de ciencia ficción sobre los mismos sistemas.
 
 **Material (leer primero):**
-- `Documentation~/research/2026-12-20-aspect-fog-waterlogging.md`: lo investigado, lo construido y lo medido de los tres campos, con sus límites. Explicado en
-  https://claude.ai/artifact/7gQ7r13Q4c6b8ohtZ7UJq8 (fuente: `research/2026-12-20_campos_chile/`).
-- Capturas con sus dibujos: `C:\Users\cebus\Desktop\Islands\Islands Audiovisual\Capturas\2026-12-20\` (`turbera_1.2km_idea-leyenda-a-la-izquierda.png`,
-  `idea_casilla-para-grabar-junto-al-play.png`), descritas en `INDICE.md`.
-- `Samples/0.1.0-preview/NoiseLab/`: `NoiseLab.Play.cs` (el botón de play de cada mando), `NoiseLab.Cells.cs` (`DrawGlyphLegend`, `GlyphsButton`; los tres mandos nuevos),
-  `NoiseLab.TestMap.cs`, y cómo guarda hoy la app el informe y la foto de *Run all tests* (`noiselab-tests-<fecha>.txt`, `noiselab-snapshot-<fecha>.png` en `persistentDataPath`).
+- `Documentation~/research/2026-12-20-recording-and-batteries.md`: qué se construyó, qué se midió y los límites. Explicado en «Las pruebas se graban solas», https://claude.ai/artifact/97k2bsMJDCYCJQ3aQhMW21 (fuente: `research/2026-12-20_herramientas_prueba/`).
+- `Samples/0.1.0-preview/NoiseLab/NoiseLab.Record.cs` y `NoiseLab.Battery.cs` (el formato del JSON está en la cabecera de este último).
+- Las dos carpetas de la misma batería, en el anfitrión: `NoiseLab-outputs\2026-12-20\chile-fields_094443` (editor) y `NoiseLab-outputs\s22\2026-12-20\chile-fields_100708` (S22).
 
-**Lo pedido, en sus palabras y sin diseñar todavía:**
-1. **Leyenda sin tapar el mapa.** «Con signs, mover el mapa a la derecha y legend a la izquierda para no cubrir el mapa». En el móvil (373 × 800 unidades) no cabe al lado: decidir allí.
-2. **Grabar al dar a play.** «Con un toggle, grabar un video al darle a play a algún parámetro y guardarlo etiquetado correctamente (versión, parámetro, fecha) en una carpeta de outputs
-   de NoiseLab». En su dibujo, una casilla a la izquierda del botón de play de cada mando.
-3. **Baterías programadas.** «Importar parámetros de tests (puede ser por JSON), incluyendo los parámetros que irán variando, y poder programar la grabación de este o estos videos para
-   automáticamente cubrir una batería de tests y parámetros».
+**Las herramientas, en dos líneas (para usarlas desde ya en cada prueba):**
+- **Grabar:** botón redondo junto a cada play (un solo interruptor). Deja `NoiseLab-outputs/<fecha>/<versión>_<mando>_<hora>/` con las fotos, `list.txt` e `info.txt`, y en el editor el `.mp4`.
+- **Batería:** *Run battery* (página de *Run all tests*) lee el JSON del portapapeles o `NoiseLab-outputs/battery.json`. **El agente escribe el JSON de cada tanda de pruebas y lo deja en
+  ese archivo** (en el S22, con `adb push` a `…/files/NoiseLab-outputs/battery.json`); Claudio solo pulsa el botón y dice «listo»; el agente lee `battery.txt` y los fotogramas.
+  Las carpetas del S22 se sacan con `adb pull` y se unen con la orden de `ffmpeg` de la nota.
 
-**Es técnica nueva: fase de investigación primero** (`project_instructions.md`). Preguntas que resolver antes de proponer:
-- Cómo se graba en Unity 6 sin dependencias nuevas, en el editor **y** en el S22: fotogramas PNG a una carpeta (y `ffmpeg` en el PC para unirlos), Unity Recorder (solo editor),
-  `MediaEncoder` (solo editor), o un GIF propio. Qué pesa cada uno y cuánto frena el play.
-- Qué se graba: solo la imagen del mapa, o también el mando y su valor (para que el video se explique solo). Propuesta del agente: imagen + una franja con versión, mando, valor y código.
-- Nombre y carpeta: `NoiseLab-outputs/<fecha>/<versión>_<mando>_<hora>`; junto al video, un `.txt` con el código NL1 y el resumen de `cells:` al principio y al final.
-- El formato de la batería: una lista de {nombre, código NL1, colour, escala, mandos que varían con desde/hasta/pasos}. Las 7 pruebas del 20-dic son el primer caso (abajo).
-- La sonda (`ClaudeNoiseLabProbe`) ya hace baterías en modo batch para el agente: ver qué se puede compartir y qué no (la sonda no es parte de la app).
+**1. La comprobación corta (antes de nada nuevo):**
+- **Editor contra S22.** En las fotos de la misma batería, entre el 0,1 % y el 1,7 % de los píxeles difieren por un nivel de color, y de 8 a 77 píxeles de 262.144 por mucho (hasta 211
+  niveles) en cinco de los siete videos; en las dos imágenes con signos, ninguno. Mirar **dónde** están esos píxeles (¿cosas de un píxel, bordes entre tipos, el río?) con un guion que
+  compare las dos carpetas, y decidir si importa. Las comprobaciones de cada aparato (C# contra Burst) dan 0: la diferencia es entre x64 y ARM. No tocar `Runtime/` por esto sin hablarlo.
+- **El arreglo del resumen** («at its first value», posterior a la build de las 09:50) no se ha corrido: una batería en el editor y mirar que `battery.txt` da valores distintos al principio
+  y al final de cada play.
+- **«Leak Detected: Persistent allocates 295 individual allocations»** salió en la consola del editor con el registro de la batería: ver si sale también sin correrla.
 
-**Decisiones que pedir:** si el video sale de la app en los dos sitios o solo del editor; si la batería vive en la app (botón «Run battery») o es una herramienta del editor; y el orden
-(recomendado: leyenda → grabar al dar a play → batería).
+**2. Elegir (pedir la decisión a Claudio, con una recomendación):**
+- **Paso 5:** la vista de celdas de 305 m y el modo caminar (el siguiente de los pasos; técnica nueva: fase de investigación primero).
+- **Formas chilenas que faltan:** coirón, llareta, quila, tillandsia, nalca y los cojines del bofedal (hoy lleva juncos); ñadi, hualve y pomponal. Con D-HZ-38, más visibles de lo que serían.
+- **Leer mejor el mapa:** información de la casilla bajo el ratón; *Signs* por defecto según la escala; *Signs* a 20, 78 y 313 km.
+- Además en cola: la ladera soleada de matorral cae directo a suelo desnudo (escalones de 0,25 en la tabla de biomas) y la niebla da bosque y no lomas bajas, por lo mismo; el campo
+  de la estación seca; agua subterránea, viento, sal, suelo volcánico, nieve que dura; elementos fantásticos (idea de Claudio, sin fecha).
+- Mejoras posibles de las herramientas, solo si las pide: una lámina con el primer y el último fotograma de cada prueba hecha por la app; borrar salidas viejas; grabar también la vista
+  de paneles con su leyenda; subir la versión de la app.
 
-**Verificado (2026-12-20):** suite 415/415 (06:34, por el puente). Con los tres mandos a 0, las 70 imágenes de referencia idénticas (`research/2026-12-17-stream-prototype/hb_hashes.txt`).
-Sonda: C# = Burst en 262.144 celdas con los tres mandos puestos; imagen movida al este, al norte y en diagonal, a 4,9 y 1,2 km, en ventanas de los tres campos: 0 cambios. Claudio:
-prueba 2 PASS con captura; pruebas 1, 3, 4 y 5 en video (leídos fotograma a fotograma: el cambio esperado está en cada uno). Informe del editor: `cells:` 0 distintas, 0 cambios, tipos
-11 ms (Burst). Informe del S22 por adb (07:17, `app: NoiseLab 0.14.5`, el `TestCode`): `cells:` 42 ms, tipos 27 ms (Burst), 0 de 262.144 distintas, 0 cambios.
+**Verificado (2026-12-20):** suite 415/415 (09:53, por el puente, con todo el código). Claudio en el editor: leyenda PASS con captura; grabar PASS (51 fotos, 6,5 s, 125 KB); batería
+de 7 pruebas hecha, con sus siete grabaciones leídas por el agente (primer y último fotograma de cada una: el cambio esperado). S22 (build de las 09:50): *Run all tests* de las 09:50
+(`app: NoiseLab 0.14.5`, Burst, `cells:` 0 de 262.144 distintas, el `TestCode`) y batería PASS, 7 de 7, con mediana de 98–136 ms entre pasos. La orden de `ffmpeg`, corrida y medida.
 
-**Sin verificar:** el coste del campo de niebla del planeta (no se cronometró). La parte del planeta que es turbera (la humedad de cerca no es la del barrido de 9,8 km). El informe del
-editor que pegó Claudio no traía la línea `app:`. La escala de temperatura a grados es nuestra. Las páginas del 18 y el 20-dic, sin revisar en el ancho del móvil.
+**Sin verificar:** lo de la comprobación corta de arriba. El coste del campo de niebla del planeta. La parte del planeta que es turbera. La escala de temperatura a grados es nuestra.
+Las páginas del 18 y el 20-dic, sin revisar en el ancho del móvil. La leyenda dentro del panel en el móvil: Claudio no dijo nada de ella (la batería no la enciende).
 
-**Batería del 20-dic** (todas con el código de abajo, cambiando *View x* / *View y*; es el primer contenido para el punto 3):
+**Batería del 20-dic** (`research/2026-12-20-recording-and-batteries/battery-chile-fields.json`; copia en `NoiseLab-outputs/battery.json` del anfitrión y del S22):
 | # | Ventana | Escala | Mando | Qué sale |
 | --- | --- | --- | --- | --- |
 | 1 | `x=14.621;y=2.879` (38°N) | 4,9 km | *Aspect* 0 → 0,75 | matorral 70 % → matorral 35 %, bosque 36 % |
-| 2 | `x=-11.512;y=-3.668` (36°S) | 1,2 km, signos | *Aspect* 0 → 1 | puyas (84 % de las cosas a 0,75) |
-| 3 | `x=-12.496;y=-6.168` (64°S) | 4,9 km | *Waterlogging* 0 → 0,5 | bosque → turbera 87 % |
-| 4 | `x=-1.871;y=0.949` (16°N, 3.700 m) | 4,9 y 1,2 km | *Waterlogging* 0 → 1 | franjas de pantano, 2 % y 4 % |
-| 5 | `x=5.301;y=-3.160` (30°S) | 4,9 km | *Fog* 0 → 0,5 | pasto 100 % → bosque 38 % |
+| 2 | `x=-11.512;y=-3.668` (36°S) | 1,2 km, signos | *Aspect* 0 → 1 | puyas |
+| 3 | `x=-12.496;y=-6.168` (64°S) | 4,9 km | *Waterlogging* 0 → 0,5 | bosque → turbera |
+| 4, 5 | `x=-1.871;y=0.949` (16°N, 3.700 m) | 4,9 y 1,2 km | *Waterlogging* 0 → 1 | franjas de pantano |
+| 6 | `x=5.301;y=-3.160` (30°S) | 4,9 km | *Fog* 0 → 0,5 | pasto → bosque |
+| 7 | `x=-3.895;y=-0.223` (palmar) | 1,2 km, signos | foto fija | |
 
-**En cola, después:**
-- Formas chilenas que faltan: coirón, llareta, quila, tillandsia, nalca y los cojines del bofedal (hoy lleva juncos); ñadi, hualve y pomponal. Con D-HZ-38, se pueden hacer más visibles
-  de lo que serían.
-- La ladera soleada de matorral cae directo a suelo desnudo (escalones de 0,25 en la tabla de biomas); la niebla da bosque y no lomas bajas, por lo mismo.
-- El campo de la estación seca (lluvia de invierno contra lluvia de verano); agua subterránea, viento, sal, suelo volcánico, nieve que dura.
-- Las tres ideas del 20-dic de madrugada para leer el mapa: información de la casilla bajo el ratón; *Signs* por defecto según la escala; *Signs* a 20, 78 y 313 km.
-- Elementos fantásticos o de ciencia ficción sobre los sistemas del motor (idea de Claudio, sin fecha).
-
-**Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ · 5 la vista
-de celdas de 305 m y modo caminar · 6 patrones por bioma, a elegir.
+**Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ ·
+herramientas de prueba ✔ · 5 la vista de celdas de 305 m y modo caminar · 6 patrones por bioma, a elegir.
 
 **Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.5, código de Android 5.
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.
@@ -132,6 +125,11 @@ Las 75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual
   `wins.py` están también en `research/2026-12-20-fields-prototype/`.
 - **Claudio manda videos sin veredicto escrito:** sacar fotogramas con `ffmpeg` y decir qué se ve; si algo no es lo esperado, preguntarlo.
 
+- **Las herramientas de prueba (20-dic):** el resumen de «antes» de un play se toma en su primer fotograma, no antes de pulsar. En `ffmpeg concat`, el último archivo se repite y
+  lleva la mitad de la duración que se quiere. `Unity -batchmode` falla si el anfitrión está abierto: entonces, por el puente (`ClaudeTests/run.trigger`); el puente compila antes.
+- Un archivo `.cs` nuevo en el paquete: Unity crea su `.meta` al compilar; va en el mismo commit.
+- Una batería deja unos 30 MB por cada 100 fotos de 512 px; `NoiseLab-outputs/` está en el anfitrión (sin git) y nada lo borra.
+
 **Código de prueba** (es el `TestCode` actual, con *Colour: Ground*, *Cover* 0,5, *Aspect* 0,75, *Waterlogging* 0,5 y *Fog* 0,5; *Map > View > Open 1.2 km* u *Open 4.9 km*):
 `NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=14.621;y=2.879;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;sh=1;ov=rivers:1;v=2:relief,waves`
 
@@ -142,11 +140,12 @@ Las 75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual
 **Ritual de arranque:**
 1. `git log --oneline -5` y `git status`.
 2. Suite: por el puente si el anfitrión está abierto (no arranca si Unity está en *Play*); si no, por línea de comandos. 415/415.
-3. Leer el material y las dos capturas con los dibujos de Claudio.
-4. Investigación corta de cómo grabar (sub-agente con registro de acceso; mirar antes qué hay ya en el anfitrión y en `Packages/manifest.json`). En **un solo mensaje**, explicar en
-   sencillo las opciones y pedir las tres decisiones.
-5. Si se toca `CellJob` o lo que pinta el mapa: copiar la sonda con `robocopy /MT`, copiar los `.cs` del repo a `u/Packages/isl` y sacar las 70 huellas **antes** de tocar el código.
-   La leyenda y la grabación no deberían cambiar ninguna imagen: comprobarlo igual al final.
-6. Antes de cada prueba de Claudio, poner su código en `TestCode`, `TestName` y `TestColour` (`NoiseLab.TestMap.cs`) y pegarlo también en el mensaje.
-7. Al pedir el informe de *Run all tests*, comprobar las líneas `app:`, `cells:` y `code:`, en el editor y en el S22 (por adb).
-8. Al cerrar, una página nueva con la receta de one-pager, su fila en `_comun/capturas/wrappeds.md`, y actualizar «Relieve de NoiseLab» (https://claude.ai/artifact/M34Fs8P39hH5onmfJxp6wr).
+3. Leer el material. Hacer la comprobación corta (el guion que compara las dos carpetas no necesita a Claudio; la batería en el editor, sí: dejarle el JSON y pedirle un «listo»).
+4. En **un solo mensaje**: lo que salió de la comprobación, y la decisión del punto 2 con una recomendación.
+5. Si lo elegido es técnica nueva, fase de investigación primero (`project_instructions.md`), con Chile primero y registro de acceso.
+6. Si se toca `CellJob` o lo que pinta el mapa: copiar la sonda con `robocopy /MT`, copiar los `.cs` del repo a `u/Packages/isl` y sacar las 70 huellas **antes** de tocar el código.
+7. Cada prueba de Claudio, como batería: el JSON en `NoiseLab-outputs/battery.json` (y en el S22 por adb), con su código también pegado en el mensaje; `TestCode`, `TestName` y
+   `TestColour` al día en `NoiseLab.TestMap.cs`.
+8. Al pedir el informe de *Run all tests*, comprobar las líneas `app:`, `cells:` y `code:`, en el editor y en el S22 (por adb), y la hora de instalación de la build
+   (`adb shell dumpsys package com.ClaudioBustamante.NoiseLab | grep lastUpdateTime`).
+9. Al cerrar, una página nueva con la receta de one-pager, su fila en `_comun/capturas/wrappeds.md`, y actualizar «Relieve de NoiseLab» (https://claude.ai/artifact/M34Fs8P39hH5onmfJxp6wr).

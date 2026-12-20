@@ -11,7 +11,7 @@
 
 ## NoiseLab tools for testing: the legend beside the map, recording a play, batteries from JSON (sample only)
 Date: 2026-12-20. No runtime code changed. PL-14. Asked by Claudio the same day. Research, what was built, what was measured and limits:
-`research/2026-12-20-recording-and-batteries.md`; first battery and pictures in `research/2026-12-20-recording-and-batteries/`.
+`research/2026-12-20-recording-and-batteries.md`; first battery and pictures in `research/2026-12-20-recording-and-batteries/`. Explained in https://claude.ai/artifact/97k2bsMJDCYCJQ3aQhMW21 (source: `research/2026-12-20_herramientas_prueba/`).
 
 **What.**
 - The legend of the signs never covers the picture: to its left where there is room with the picture at its size, in the panel where there is not.
