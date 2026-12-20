@@ -108,7 +108,7 @@ struct CellJob : IJobFor
             byte k = kind[i], type;
             int biome = 0, e = (y + margin) * wide + x + margin;
             byte made = bed.Length > 1 ? bed[e] : RiverBedJob.None;
-            double deep = 0.0, levee = 0.0, t = 0.0, m = 0.0, dry = 0.0, toWater = 0.0, sun = 0.0;
+            double deep = 0.0, levee = 0.0, t = 0.0, m = 0.0, dry = 0.0, toWater = 0.0, sun = 0.0, fog = 0.0;
             if (k != Land)
             {
                 // The sea by its bed; a river by its own (step 2); a lake by how far its shore is; and the water drawn beside a river
@@ -133,6 +133,7 @@ struct CellJob : IJobFor
                 }
                 double wet = math.clamp(1.0 - over / WetTop, 0.0, 1.0);
                 double fogWet = 0.0;
+                fog = 0.0;
                 if (fogBy > 0.0 && fogX.Length > 1)
                 {
                     double fx = fogX[i], fy = fogY[i], could = math.sqrt(fx * fx + fy * fy);
@@ -141,7 +142,8 @@ struct CellJob : IJobFor
                         double top = fogTop[y], high = ((double)h - sea) * tall;
                         double band = CoverRule.Ramp(high, top - FogUnder, top - FogFull) * (1.0 - CoverRule.Ramp(high, top, top + FogOver));
                         double facing = slope > 0.0 ? math.clamp(FogFlat - (1.0 - FogFlat) * (gx * fx + gy * fy) / (slope * could), 0.0, 1.0) : FogFlat;
-                        fogWet = FogGain * math.min(1.0, band * facing * math.min(1.0, FogNear * could) * fogBy) * (1.0 - dry);
+                        fog = math.min(1.0, band * facing * math.min(1.0, FogNear * could) * fogBy);
+                        fogWet = FogGain * fog * (1.0 - dry);
                     }
                 }
                 m = math.clamp(dry + WetGain * wet * (1.0 - dry) * CoverRule.Ramp(dry, WetFrom, WetFull) + fogWet + MoistNoise * wander, 0.0, 0.999);
@@ -193,14 +195,14 @@ struct CellJob : IJobFor
             // A levee is drier and paler than the plain behind it; not where it is sand, stone or snow.
             double pale = type == Sand || type == Gravel || type == Rock || type == Snow ? 0.0 : LeveeTint * math.min(1.0, levee / LeveeFull);
             var colour = new Color32(Mix(of.r, own.r, share, tone, 0xB8, pale), Mix(of.g, own.g, share, tone, 0xC8, pale), Mix(of.b, own.b, share, tone, 0x78, pale), 255);
-            things[i] = levels > 0 ? Thing(px, py, type, t, m, dry, toWater, sun, ref colour) : CoverRule.None;
+            things[i] = levels > 0 ? Thing(px, py, type, t, m, dry, toWater, sun, fog, ref colour) : CoverRule.None;
             pixels[i] = colour;
         }
     }
 
     // Step 4: what stands on this pixel of land, the largest first, and its colour over the ground's. The four nearest candidates
     // of each level are asked: none reaches farther than 0.65 of its cell.
-    byte Thing(double px, double py, byte type, double t, double m, double dry, double toWater, double sun, ref Color32 colour)
+    byte Thing(double px, double py, byte type, double t, double m, double dry, double toWater, double sun, double fog, ref Color32 colour)
     {
         if (type == Sand) return CoverRule.None;
         for (int level = 0; level < levels; level++)
@@ -210,7 +212,9 @@ struct CellJob : IJobFor
             for (int c = 0; c < 4; c++)
             {
                 int at = first + (j0 + (c >> 1)) * across + i0 + (c & 1);
-                byte kind = CoverRule.Kind(type, level, t, m, dry, toWater, sun, pointStand[at], pointPick[at], out double dense);
+                // A band of tillandsia: across the wind of the fog, which comes from the west, and a little oblique (one in eight).
+                bool band = (((long)math.floor(pointX[at]) + ((long)math.floor(pointY[at]) >> 3)) & (CoverRule.BandEvery - 1)) < CoverRule.BandWide;
+                byte kind = CoverRule.Kind(type, level, t, m, dry, toWater, sun, fog, band, pointStand[at], pointPick[at], out double dense);
                 if (pointNeed[at] >= dense * coverBy) continue;
                 double grown = pointSize[at], radius = 0.5 * CoverRule.Across(kind, level, grown) / metres, dx = px - pointX[at], dy = py - pointY[at];
                 if (!CoverRule.Covers(dx, dy, radius, pixel, out bool middle)) continue;

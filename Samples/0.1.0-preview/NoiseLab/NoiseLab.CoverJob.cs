@@ -60,8 +60,9 @@ struct CoverPointsJob : IJobFor
 // read and a window moved gives the same pixel. A thing is true at its own middle; a crown that crosses the edge of a type is cut there.
 struct CoverRule
 {
-    public const byte None = 0, Broadleaf = 1, Conifer = 2, Palm = 3, Riverside = 4, Shrub = 5, Cactus = 6, Reeds = 7, Boulder = 8, Puya = 9;
-    public const int Kinds = 10;
+    public const byte None = 0, Broadleaf = 1, Conifer = 2, Palm = 3, Riverside = 4, Shrub = 5, Cactus = 6, Reeds = 7, Boulder = 8, Puya = 9,
+        Tussock = 10, Cushion = 11, Bamboo = 12, Tillandsia = 13, Nalca = 14; // the forms Chile asks for (2026-12-20); 15 is the last a thing's byte can name
+    public const int Kinds = 15;
     public const byte KindBits = 15, LevelShift = 4, Middle = 0x80; // of a thing's byte: its kind, its level, and whether its middle is in this pixel
 
     // All ours, set on the prototype (research/2026-12-18-cover-and-objects.md). Densities: with Cover at 0.5 a forest has about 380
@@ -69,6 +70,12 @@ struct CoverRule
     const double GalleryFull = 30.0, GalleryEnd = 50.0; // metres from the water: riverside trees in full, and none
     const double ReedsNear = 5.0;                        // metres from the water where reeds grow on any wet ground
     const double Disc = 0.75;                            // of a pixel: a thing with a smaller radius is the pixel of its middle
+    // The forms Chile asks for (research/2026-12-20-chilean-forms.md). The climates are this planet's, on our scale: its high dry
+    // land has t 0.35–0.43 and moisture under 0.20, milder than the puna. The densities are ours, more than the Earth's (D-HZ-38).
+    const double PunaWarm = 0.40, PunaWarmest = 0.46;    // t from which the tussock and the cushion thin out, and end
+    const double NalcaNear = 30.0;                       // metres from the water
+    const double FogFrom = 0.15, FogFull = 0.40;         // of the fog a slope can get: where the tillandsia starts, and is in full
+    public const int BandEvery = 32, BandWide = 8;       // units of 0.6 m: a band of tillandsia 4.8 m wide every 19 m (on the Earth, under 1 m every 8–10 m)
 
     public static double Ramp(double v, double from, double to) => math.clamp((v - from) / (to - from), 0.0, 1.0);
 
@@ -103,6 +110,11 @@ struct CoverRule
             case Cactus: return level == 0 ? 2.0 : level == 1 ? 1.5 : 1.0;
             case Reeds: return 2.0;
             case Puya: return 2.0 + size; // a clump of rosettes
+            case Tussock: return 1.0 + 0.6 * size;                    // coirón, paja brava: 0.2–1 m tall, a pixel each
+            case Cushion: return level == 1 ? 3.6 + 3.0 * size : 1.5 + size; // llareta: 3–4 m, to 6, here always a disc; the cushions of a bofedal or a bog
+            case Bamboo: return 3.0 + 2.0 * size;                     // a clump of quila (ours: no size of a clump was found)
+            case Tillandsia: return 4.0 + size;                       // a piece of a band, drawn wider than it is
+            case Nalca: return level == 1 ? 3.6 + 2.4 * size : 2.0 + 1.5 * size; // leaves of 1–1.5 m, to 2 m tall; a colony
             default: return level == 0 ? 4.0 + 4.0 * size : level == 1 ? 2.0 + 2.0 * size : 1.0 + 0.8 * size;
         }
     }
@@ -111,12 +123,45 @@ struct CoverRule
 
     // The thing of a candidate at a pixel, and the density from which it exists there. t, m: the temperature and the moisture the
     // biome was chosen with; dry: the moisture of the climate alone; toWater: metres; sun: of the slope over flat ground's (Aspect), 0 = flat.
-    public static byte Kind(byte type, int level, double t, double m, double dry, double toWater, double sun, double stand, uint pick, out double dense)
+    // fog: of the fog this slope can get, 0 to 1 (Fog); band: the candidate lies on a band of tillandsia.
+    public static byte Kind(byte type, int level, double t, double m, double dry, double toWater, double sun, double fog, bool band, double stand, uint pick, out double dense)
     {
         double full = Full(type, level);
         dense = full;
-        if (type == CellJob.Gravel || type == CellJob.Rock || type == CellJob.Snow) return Boulder;
-        if (type == CellJob.Bog) return level == 2 ? Shrub : Conifer; // Chile first: low cushions, and the stunted cypress of the bogs (ciprés de las Guaitecas)
+        double puna = (1.0 - Ramp(t, PunaWarm, PunaWarmest)) * (1.0 - Ramp(dry, 0.30, 0.40));
+        // Nalca (pangue): in a cool and rainy climate, from 6 °C (Magallanes) on our scale, in dense colonies by the water and on
+        // steep ground, which stands for what the land does not have: landslides, talus and the cuts of a road, where it is
+        // the first to grow (it feeds itself nitrogen; asked by Claudio, 2026-12-20: the Carretera Austral is full of them).
+        double wetCool = Ramp(dry, 0.40, 0.55) * Ramp(t, 0.22, 0.28) * (1.0 - Ramp(t, 0.52, 0.60));
+        bool nalca = level >= 1 && wetCool * Roll(pick, 2) > 0.6 && (toWater < NalcaNear || type == CellJob.Gravel || type == CellJob.Rock);
+        if (nalca && type != CellJob.Snow && type != CellJob.Marsh && type != CellJob.Mud) { dense = math.max(full, (level == 1 ? 0.5 : 0.75) * math.min(1.0, wetCool)); return Nalca; }
+        if (type == CellJob.Gravel || type == CellJob.Rock || type == CellJob.Snow)
+        {
+            // Llareta: on the rocky slopes that face the sun of the high dry land (cover 10 % on those, 3 % on the ones that face
+            // the pole, none on sand: Lambrinos et al. 2006). Some on flat rock, so that it is there with Aspect at 0.
+            if (level >= 1 && type != CellJob.Snow && puna > 0.0)
+            {
+                double llareta = puna * (0.5 + 0.5 * Ramp(sun, 0.0, 0.08) - 0.4 * Ramp(-sun, 0.0, 0.08));
+                // Many small and few very large (Kleier & Rundel 2004): the small ones, a pixel each, around the large.
+                if (llareta * Roll(pick, 3) > 0.3) { dense = math.max(full, math.min(1.0, (level == 1 ? 1.6 : 0.8) * llareta)); return Cushion; }
+            }
+            return Boulder;
+        }
+        if (type == CellJob.Bog) return level == 2 ? Cushion : Conifer; // Chile first: the cushions of the far south (Donatia, Astelia), and the stunted cypress of the bogs (ciprés de las Guaitecas)
+        if (type == CellJob.Marsh)
+        {
+            // Bofedal: the wet meadow of the high dry land is cushions, over 70 % of the ground, with pools between (Squeo et al.
+            // 2006): the same climate the rule of the meadow asks for. A quarter stays reeds.
+            if (dry < 0.30 && t < 0.45)
+            {
+                if (level == 2 && (pick & 3u) != 0u) { dense = math.max(full, 0.9); return Cushion; }
+                if (level == 1) { dense = math.max(full, 0.25); return Cushion; }
+            }
+            // Hualve: the swamp forest of pitra and temu, one layer under 20 m, on wet ground of a mild and rainy climate
+            // (Tiznado-Granzotto 2022). In stands, by the noise the conifers use, with open marsh between.
+            double hualve = Ramp(dry, 0.50, 0.60) * Ramp(t, 0.30, 0.36) * (1.0 - Ramp(t, 0.55, 0.62)) * Ramp(stand, -0.2, 0.2);
+            if (level < 2 && hualve > 0.0) { dense = math.max(full, (level == 0 ? 0.65 : 0.90) * hualve); return Riverside; }
+        }
         // Chile first (research/2026-12-18-chile-biomes-and-flora.md): the cactus and the palm of Chile live in cool climates, the
         // coastal desert at 15–18 °C, the cactus belt of the precordillera at 8–12 °C and the palm stands at 12–15 °C. Read on a
         // scale of ours, t 0.25 = 5 °C (where the forest ends) and t 0.75 = 23 °C. Palms gather in stands, as the conifers do, where
@@ -128,12 +173,26 @@ struct CoverRule
         {
             if (soaked) return Reeds;
             if (toWater < ReedsNear && dry >= 0.3) { dense = math.max(full, 0.5); return Reeds; }
+            // Tillandsia (clavel del aire): where a desert gets fog, in bands across the wind with bare ground between
+            // (Hidalgo-Ogalde et al. 2024). With Fog at 0 there is no fog, and none grows.
+            if (band && fog > FogFrom && dry < 0.20 && type != CellJob.Forest) { dense = math.max(full, 0.9 * Ramp(fog, FogFrom, FogFull)); return Tillandsia; }
+            if (type == CellJob.Forest)
+            {
+                // Quila and colihue: the bamboo under a cool rainy forest, in pure stands (quilantales), away from the conifers.
+                double bamboo = 1.4 * Ramp(m, 0.55, 0.70) * Ramp(t, 0.28, 0.34) * (1.0 - Ramp(t, 0.52, 0.60)) * Ramp(-stand, -0.1, 0.25);
+                if (bamboo * Roll(pick, 4) > 0.9) { dense = math.max(full, 0.85); return Bamboo; }
+            }
             if (type == CellJob.Bare && (pick & 1u) != 0u) return Boulder;
             // Chile first: the puya (chagual) of central Chile, on the slopes that face the sun, in a mild climate neither wet nor
             // desert (research/2026-12-20-aspect-fog-waterlogging.md). With Aspect at 0 there is no sunny slope, and none grows.
             double puya = sun <= 0.0 || type == CellJob.Forest ? 0.0
                 : 1.5 * Ramp(sun, 0.02, 0.10) * Ramp(t, 0.35, 0.45) * (1.0 - Ramp(t, 0.62, 0.72)) * Ramp(dry, 0.05, 0.15) * (1.0 - Ramp(dry, 0.40, 0.50));
             double spiny = cactus * Roll(pick, 1), leafy = 1.0 * Roll(pick, 2);
+            // Coirón and paja brava: the tussock of the steppe and the puna, a fifth of the ground (15–23 % on sandy slopes,
+            // Lambrinos et al. 2006), less on the slopes that face the sun.
+            double tussock = type == CellJob.Forest ? 0.0
+                : 1.6 * (1.0 - Ramp(t, PunaWarm, PunaWarmest)) * Ramp(dry, 0.03, 0.10) * (1.0 - Ramp(dry, 0.45, 0.55)) * (1.0 - 0.5 * Ramp(sun, 0.0, 0.08));
+            if (tussock * Roll(pick, 4) > math.max(math.max(spiny, leafy), puya * Roll(pick, 3))) { dense = math.max(full, 0.55 * math.min(1.0, tussock)); return Tussock; }
             if (puya * Roll(pick, 3) > math.max(spiny, leafy)) return Puya;
             return spiny > leafy ? Cactus : Shrub;
         }

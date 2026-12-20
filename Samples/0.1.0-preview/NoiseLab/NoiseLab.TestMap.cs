@@ -8,9 +8,9 @@ using UnityEngine;
 // - The values of the component in the scene are only used if this code cannot be read.
 public partial class NoiseLab
 {
-    const string TestName = "PL-14 the fields Chile asks for, Colour: Ground in the 4.9 km and 1.2 km pictures (Map > View > Open 4.9 km, Open 1.2 km). Aspect: at 38° north, forest on the slopes that face the pole and scrub on those that face the sun; puyas on sunny slopes at 1.2 km. Waterlogging: bog on cool, wet, flat land (View x -12.496, View y -6.168) and strips of marsh in the hollows of high dry land (View x -1.871, View y 0.949). Fog: forest in the band of the cloud on a dry coast with a cold sea (View x 5.301, View y -3.160)";
+    const string TestName = "PL-14 the forms Chile asks for, Colour: Ground in the 1.2 km picture (Map > View > Open 1.2 km), with Cover at 0.5. Here, high dry land at 16° north: tussocks (straw) on the scrub and cushions (bright green) on the wet meadow. Llareta on sunny rock: View x -1.684, View y -1.848. Cushions on a bog: -12.496, -6.168. Bamboo under a rainy forest: -4.277, -6.699. Bands of tillandsia in the fog: 5.301, -3.160. Swamp forest on a marsh, at 4.9 km: -14.941, -7.355. Nalca on a steep wet slope: -4.363, -6.605. Or Run battery (chile-forms).";
     const string TestCode =
-        "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=14.621;y=2.879;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;" +
+        "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-1.871;y=0.949;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;" +
         "n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;" +
         "c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;" +
         "k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;" +

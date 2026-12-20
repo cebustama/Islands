@@ -15,10 +15,11 @@ public partial class NoiseLab
 {
     [SerializeField, Range(0f, 1f)] float cover = 0f; // 0 = no things: the same bits as before step 4; 0.5 = the densities of CoverRule
 
-    static readonly string[] KindNames = { "", "broadleaf", "conifer", "palm", "riverside tree", "shrub", "cactus", "reeds", "boulder", "puya" };
+    static readonly string[] KindNames = { "", "broadleaf", "conifer", "palm", "riverside tree", "shrub", "cactus", "reeds", "boulder", "puya", "tussock", "cushion", "bamboo", "tillandsia", "nalca" };
     static readonly Color32[] KindColours =
     {
-        Hex("000000"), Hex("26582C"), Hex("183E34"), Hex("467832"), Hex("62923E"), Hex("5C763A"), Hex("466E50"), Hex("B0AC5C"), Hex("807C78"), Hex("93A27A")
+        Hex("000000"), Hex("26582C"), Hex("183E34"), Hex("467832"), Hex("62923E"), Hex("5C763A"), Hex("466E50"), Hex("B0AC5C"), Hex("807C78"), Hex("93A27A"),
+        Hex("A87E22"), Hex("9CC43C"), Hex("7FB84A"), Hex("A8A79C"), Hex("2E7D46") // dry gold (darker than the ground it grows on), the chartreuse of the llareta, cane green, the grey of the tillandsia, the dark green of a big leaf
     };
     // As CellGlyphs: one row per byte, from the top.
     static readonly ulong[] KindGlyphs =
@@ -32,7 +33,12 @@ public partial class NoiseLab
         0x1014545C70101000UL, // cactus: a column with arms
         0x0044545454540000UL, // reeds: stalks
         0x0000387C7E3C0000UL, // boulder: a lump
-        0x10105438FE385400UL  // puya: a rosette of spikes under its stalk
+        0x10105438FE385400UL, // puya: a rosette of spikes under its stalk
+        0x0092545438387C00UL, // tussock: blades that fan out of a base
+        0x0000003C7EFFFF00UL, // cushion: a low dome
+        0x446644CC44664400UL, // bamboo: two canes with their knots
+        0x0054387C38540000UL, // tillandsia: a ball of spikes, with no stalk
+        0x007EFFFF7E181800UL  // nalca: one great leaf on its stalk
     };
 
     bool CoverOn => cover > 0f;
@@ -121,6 +127,6 @@ public partial class NoiseLab
     {
         if (!CellsShown) return;
         cover = R2(Slider("Cover", cover, 0f, 1f, "0.00",
-            "The things that stand on the ground, one by one: trees, shrubs, cacti, reeds and boulders, each at a place fixed to the world. 0 = none. 0.5 = as on the Earth: some 380 to the hectare in a forest. 1 = twice as many. Which one grows where: by the ground, the temperature, the moisture and how near the water is. At 4.9 km only the large ones show, a pixel each; at 1.2 km all of them. Only in Colour: Ground, closer than 20 km; nothing else changes."));
+            "The things that stand on the ground, one by one: trees, shrubs, cacti, reeds, boulders and the forms of Chile (puya, tussock, cushion, bamboo, tillandsia, nalca), each at a place fixed to the world. 0 = none. 0.5 = as on the Earth: some 380 to the hectare in a forest. 1 = twice as many. Which one grows where: by the ground, the temperature, the moisture and how near the water is. At 4.9 km only the large ones show, a pixel each; at 1.2 km all of them. Only in Colour: Ground, closer than 20 km; nothing else changes."));
     }
 }

@@ -76,3 +76,18 @@ Research by a sub-agent (2026-12-20). Read through the automatic summary of the 
 NatCorder (their LICENSE files not read). In part, from the original: developer.android.com/tools/adb (`screenrecord`). Failed: trac.ffmpeg.org/wiki/Slideshow
 (bot wall); ticket 6128 and the palette recipes only as search snippets. A `curl` for the licences and the wiki was blocked by the permission system and not
 tried again. The ffmpeg lines are ours, and were run here.
+
+## 6. Editor against S22, looked at (2026-12-20, midday)
+
+The last frame of each play of the two folders, without the strip of the label (script of the session; a picture of the fog test was shown
+to Claudio):
+
+- **The pixels that differ by much are cells of another type**, 8 to 77 of 262,144 in five plays: forest or grass, scrub or gravel, snow or
+  bog. Single pixels (of 148 groups, 139 are one pixel), nearly all on the edge between two types: a cell at a threshold falls to one side
+  on x64 and to the other on ARM. Not things, not the river.
+- **One level of colour**, 0.03–1.5 % of the pixels: the rounding of the shading, half brighter and half darker.
+- **With signs**, 80 and 4,400 pixels, all by one level and in one channel: a flat colour that rounds differently. No type changes.
+- The shares of each type in `battery.txt` are the same on both; the things per hectare move by a tenth (190.9 against 191).
+- **What it means:** nothing to the eye. The hash of a picture cannot be compared between devices, and a game that needed the same world
+  to the bit on two machines would not have it. **The cause is not known**: C# and Burst agree inside each device, so it should lie before
+  the cells (our guess: a function of the maths library whose last bit differs by architecture; not checked). `Runtime/` not touched.

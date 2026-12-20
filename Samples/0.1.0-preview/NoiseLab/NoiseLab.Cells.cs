@@ -274,6 +274,7 @@ public partial class NoiseLab
             case CoverRule.Broadleaf: case CoverRule.Riverside: return ground != CellJob.Forest;
             case CoverRule.Shrub: return ground != CellJob.Scrub && ground != CellJob.Forest && ground != CellJob.Marsh && ground != CellJob.Bog;
             case CoverRule.Reeds: return ground != CellJob.Marsh;
+            case CoverRule.Cushion: return ground != CellJob.Bog;
             case CoverRule.Boulder: return level < 2 ? ground != CellJob.Rock : ground != CellJob.Rock && ground != CellJob.Gravel;
             default: return true; // a conifer, a palm, a cactus
         }

@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Coirón, llareta y quila</title>
+<meta name="claude:search" content="One-pager en español sobre seis formas de plantas de Chile añadidas a NoiseLab, un generador de mundos: coirón, cojines de llareta y bofedal, quila, tillandsia, nalca y el bosque pantanoso. Un selector reproduce nueve videos cortos de mapas vistos desde arriba, seis recortes ampliados muestran cada forma, y la página explica dónde crece cada una, qué se midió y cuánto creerse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* The forms of Chile: a dark band for the videos, a band of straw (the colour of the coirón) for the close-ups, paper for the reading. Type as the other NoiseLab one-pagers; the one accent is the chartreuse of the llareta. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#11150f);--ink:light-dark(#1f2a1c,#e8efe2);--soft:light-dark(#566650,#a9b8a1);--line:light-dark(#d6dfcf,#2c3828);--strip:light-dark(#161a20,#0c0f13);--card:light-dark(#efe6c8,#3a321a);--cardink:light-dark(#3a3010,#f1e8c8);--rec:#9cc43c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,50px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.dark{background:var(--strip);color:#eef2f6}.card{background:var(--card);color:var(--cardink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+img,video{display:block;width:100%;max-width:100%;height:auto;background:#20262e}
+video{aspect-ratio:512/546;max-width:512px;margin-inline:auto}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--rec);margin-right:.3em;vertical-align:.05em}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button{font:600 16px "Instrument Sans",sans-serif;min-height:44px;min-width:56px;padding:0 13px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:#eef2f6;color:#161a20;border-color:#eef2f6}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.cap{min-height:4.6em;font-weight:600}.small{font-size:14px}.s{color:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0 0 8px}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 12px}dt{font-weight:600}dd{margin:0}
+ul{margin:0 0 12px;padding-left:1.1em}li{margin:0 0 6px}
+pre{margin:0 0 12px;padding:12px 14px;background:light-dark(#fffdf2,#241f10);border:1px solid light-dark(#d8cc9c,#5a4d22);border-radius:6px;font:14px/1.45 ui-monospace,Consolas,monospace;overflow-x:auto}
+@media(max-width:700px){.two,.tri{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}}
+.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px)}.six figure{margin:0}.six img{image-rendering:pixelated;border-radius:4px}.six figcaption{font-size:15px;margin-top:8px}.six b{display:block;font-size:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}.scroll{overflow-x:auto}
+@media(max-width:700px){.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<section class="band dark"><div class="in two"><div>
+<h1><span class="dot"></span>Coirón, llareta y quila</h1>
+<p>El mapa de cerca de NoiseLab tenía nueve cosas para todas las plantas del mundo. Ahora tiene cinco formas más, las que pedía Chile, y un bosque que crece en el pantano. Estos nueve videos son la batería que las prueba, grabada en el móvil.</p>
+<div class="seg" id="ps" aria-label="Prueba"></div><p class="cap" id="pc" aria-live="polite"></p>
+<p class="small">Grabados por la app en un Samsung S22 el 20 de diciembre de 2026 y unidos en el PC, semilla 88775. Cada píxel mide 2,4 m (9,6 m en el hualve). La franja de arriba la pone la grabación.</p>
+</div><video id="pv" controls loop muted playsinline width="512" height="546" aria-label="Video del mapa mientras el mando recorre sus valores"></video></div></section>
+
+<section class="band card"><div class="in"><h2>De cerca</h2>
+<p>Recortes de 300 m de lado del último fotograma de cada video, ampliados cuatro veces.</p>
+<div class="six">
+<figure><img src="img/coiron.png" width="512" height="512" alt="Mapa de píxeles: arriba una franja verdosa llena de puntos verde brillante, abajo suelo color paja con puntos más claros y algunos arbustos oscuros"><figcaption><b>Coirón y bofedal</b>Abajo, matas de coirón color paja sobre el matorral. Arriba, la pradera húmeda con sus cojines.</figcaption></figure>
+<figure><img src="img/llareta.png" width="512" height="512" alt="Roca gris cubierta de manchas verde amarillento de varios tamaños"><figcaption><b>Llareta</b>Cojines verde amarillo sobre la roca, en la ladera que mira al sol: pocos grandes y muchos chicos.</figcaption></figure>
+<figure><img src="img/turbera.png" width="512" height="512" alt="Suelo pardo verdoso con muchos puntos verdes pequeños y algunos árboles oscuros"><figcaption><b>Cojines de turbera</b>Donde antes había arbustos. Los puntos oscuros son cipreses achaparrados.</figcaption></figure>
+<figure><img src="img/quila.png" width="512" height="512" alt="Bosque verde oscuro con manchas densas de verde claro"><figcaption><b>Quila</b>Las manchas verde claro bajo el bosque lluvioso: un quilantal.</figcaption></figure>
+<figure><img src="img/tillandsia.png" width="512" height="512" alt="Pasto verde claro con hileras verticales de puntos grises"><figcaption><b>Tillandsia</b>Hileras grises de norte a sur, con suelo libre entre ellas. Solo donde llega la niebla.</figcaption></figure>
+<figure><img src="img/nalca.png" width="512" height="512" alt="Ladera gris cubierta de puntos y manchas verde oscuro, junto a un bosque"><figcaption><b>Nalca</b>La ladera empinada y lluviosa, cubierta de nalcas: lo primero que crece en un derrumbe o en el corte de un camino.</figcaption></figure>
+</div></div></section>
+
+<section class="band"><div class="in"><h2>Dónde crece cada una</h2><div class="scroll"><table>
+<tr><th>Forma</th><th>En Chile</th><th>Regla en el mapa</th><th>En su ventana</th></tr>
+<tr><td><b>Coirón, paja brava</b></td><td>Puna y estepa; un 15 % del suelo, más en laderas de umbría</td><td>Pasto, matorral y suelo desnudo, frío y seco; la mitad en la ladera soleada</td><td>59 % de las cosas a 16°N; 98 % a 45°S</td></tr>
+<tr><td><b>Llareta</b></td><td>Cojines de 3 a 4 m en roca, 10 % en laderas de solana y 3 % en umbría</td><td>Roca y grava de altura seca, en la ladera que mira al sol; grandes y chicas</td><td>49 % a 15°S con <i>Aspect</i> en 1</td></tr>
+<tr><td><b>Cojines de bofedal y turbera</b></td><td>Más del 70 % del suelo de un bofedal, con pozas</td><td>Tres de cada cuatro plantas de la pradera húmeda de altura; todas las pequeñas de la turbera</td><td>95 % en la turbera de 64°S</td></tr>
+<tr><td><b>Quila, colihue</b></td><td>Cañas de hasta 6 m, en rodales puros bajo el bosque</td><td>Bosque fresco y lluvioso, en manchas, lejos de las coníferas</td><td>25 % a 70°S</td></tr>
+<tr><td><b>Tillandsia</b></td><td>Bandas cruzadas al viento de la niebla, con 8 a 10 m de suelo entre ellas</td><td>Desierto con niebla; una banda de 4,8 m cada 19 m</td><td>34 % a 30°S; ninguna con <i>Fog</i> en 0</td></tr>
+<tr><td><b>Nalca</b></td><td>Hojas de 1 a 1,5 m junto a arroyos y quebradas</td><td>Clima fresco y lluvioso: a menos de 30 m del agua y en toda ladera empinada, que hace de derrumbe</td><td>45 % en la ladera de 69°S</td></tr>
+<tr><td><b>Hualve</b></td><td>Bosque de pitra y temu en hondonadas inundadas, bajo 20 m de alto</td><td>Árboles en rodales sobre el pantano templado y lluvioso</td><td>De 0,4 a 6,1 árboles grandes por hectárea a 77°S; es la única que se ve a 4,9 km</td></tr>
+</table></div></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Lo medido</h2><dl>
+<dt>Bits</dt><dd>En cuatro ventanas, C# y Burst dan las mismas 262.144 celdas, y una imagen movida no cambia ni un tipo ni un color.</dd>
+<dt>Tiempo</dt><dd>Los tipos tardan de 11 a 13 ms en el PC (antes, de 9 a 11) y 24 ms en el S22.</dd>
+<dt>Apagado</dt><dd>Con <i>Cover</i> en 0 no hay cosas y todo queda como estaba. No hay mando nuevo ni tipo de suelo nuevo.</dd>
+<dt>Suite</dt><dd>415 de 415.</dd></dl>
+<p class="s" style="margin-top:14px">Las alturas secas de este planeta rondan los 9 a 11 °C, no los 0 a 5 de la puna. Los umbrales se pusieron para el planeta: con los de la Tierra no salía nada.</p></div>
+<div><h2>Cuánto creerse</h2><dl>
+<dt>Visto</dt><dd>Claudio corrió la batería en el editor y, con los ajustes, en el S22: 9 de 9, entre 96 y 124 ms por paso de mediana. En el móvil, C# y Burst dan las mismas celdas.</dd>
+<dt>Nuestro</dt><dd>Las densidades. No se encontró ninguna cifra de plantas por hectárea; van más altas que en la Tierra para que se vean.</dd>
+<dt>Exagerado</dt><dd>Las bandas de tillandsia: el doble de separadas y diez veces más anchas que las reales.</dd>
+<dt>Ajustado</dt><dd>En la primera versión la llareta y la nalca casi no salían y el coirón se perdía en el suelo. Claudio recordó la Carretera Austral, llena de nalcas enormes, y la regla se abrió a las laderas.</dd><dt>Flojo</dt><dd>El hualve, a 4,9 km, son puntos sueltos. El mapa no tiene derrumbes: la ladera empinada hace de ellos.</dd>
+<dt>Sin hacer</dt><dd>Ñadi y pomponal. Quila y colihue no se distinguen, porque la regla no sabe la altura.</dd></dl>
+<p class="small s" style="margin-top:14px">Parte del detalle que se pisa de NoiseLab. Antes de esta: <a href="https://claude.ai/artifact/97k2bsMJDCYCJQ3aQhMW21">«Las pruebas se graban solas»</a>. Fuentes leídas: Squeo et al. 2006, Lambrinos et al. 2006, Hidalgo-Ogalde et al. 2024, Tiznado-Granzotto 2022. Medido el 20 de diciembre de 2026.</p></div></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const P=[["Coirón","Cover de 0 a 0,5, a 16°N y 3.700 m: salen las matas de coirón y los cojines verdes de la pradera húmeda."],
+["Llareta","Aspect de 0 a 1, a 15°S: el coirón se retira de la ladera soleada y la llareta pasa de un tercio a la mitad de las cosas."],
+["Coirón, signos","Foto fija a 45°S con signos: una estepa donde el 98 % de las cosas son matas de coirón."],
+["Turbera","Cover de 0 a 0,5, a 64°S: la turbera se llena de cojines, con algún ciprés."],
+["Quila","Cover de 0 a 0,5, a 70°S: bajo el bosque lluvioso, una de cada cuatro cosas es una mata de quila."],
+["Tillandsia","Fog de 0 a 0,5, a 30°S: con la niebla llegan el bosque y las hileras grises de tillandsia."],
+["Hualve","Cover de 0 a 0,5, a 77°S y 4,9 km: árboles en rodales sobre el pantano."],
+["Nalca","Cover de 0 a 0,5, a 69°S: la nalca cubre la ladera empinada y sigue el río; casi la mitad de las cosas."],
+["Nalca, signos","La misma ventana con signos: la hoja grande marca la ladera, entre el bosque y la turbera."]];
+let p=0;
+const draw=()=>{[...$('ps').children].forEach((x,j)=>x.setAttribute('aria-pressed',j==p));$('pv').src='img/play'+(p+1)+'.mp4';$('pc').textContent=P[p][1]};
+$('ps').innerHTML=P.map(x=>`<button type="button">${x[0]}</button>`).join('');
+[...$('ps').children].forEach((x,j)=>x.onclick=()=>{p=j;draw();$('pv').play().catch(()=>{})});draw();
+}</script></body></html>

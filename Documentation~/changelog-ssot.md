@@ -9,6 +9,27 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab cover, the forms Chile asks for: tussock, cushion, bamboo, tillandsia, nalca and the swamp forest (sample only)
+Date: 2026-12-20. No runtime code changed. PL-14. Chosen by Claudio the same day. Research, rules, what was measured and limits:
+`research/2026-12-20-chilean-forms.md`; battery in `research/2026-12-20-chilean-forms/`. Explained in https://claude.ai/artifact/VxF3pxMBBpjQVWS1ZLhLUn (source: `research/2026-12-20_formas_chile/`).
+
+**What.**
+- Five kinds of thing more in `CoverRule` (10–14 of the 15 a thing's byte can name): tussock (coirón, paja brava), cushion (llareta on sunny rock; the
+  cushions of a bofedal and of a bog, which were shrubs), bamboo (quila), tillandsia (in bands, only where there is fog) and nalca (by the water).
+  The swamp forest (hualve) is riverside trees on a marsh, in stands. Names, colours and signs in `NoiseLab.Cover.cs`.
+- `CoverRule.Kind` is given the fog a slope can get and whether the candidate lies on a band. No new control, no new type of ground: with *Cover* at 0
+  the bits of before. Thresholds set on this planet's climate (its high dry land is at 9–11 °C on our scale).
+- Editor against S22, looked at (`research/2026-12-20-recording-and-batteries.md` §6): the pixels that differ by much are single cells of another
+  type at the edge between two types (8–77 of 262,144); the rest is rounding of one level. Cause not known; `Runtime/` not touched.
+
+**Evidence.** Probe: picture moved, four windows at 1.2 km, 0 types and 0 colours differ; `cells:` check, four windows, plain C# against Burst 0 of
+262,144; types in Burst 10–12 ms (9–11 before). Suite 415/415 (12:54, by the bridge). **Claudio, editor:** battery `chile-forms`, 8 of 8 (13:17), its
+summaries equal to the probe's; the summary of a play is now taken at its first value (seen in this battery); no «Leak Detected» in the console.
+**Second version, the same day** (Claudio: the Carretera Austral is full of nalcas, and large): nalca also as a colony, within 30 m of water and on
+all steep ground of a cool rainy climate; more and larger llareta; a darker tussock; a denser swamp forest. Probe: 0 differ as above; suite 415/415
+(13:30). **S22** (build of 13:56): *Run all tests* with `cells:` 0 of 262,144 (Burst 24 ms) and the battery of 9 tests, 9 of 9, read by adb.
+**Not verified:** Claudio's judgement of how each form looks. Ñadi and pomponal not made. The app's version not raised (0.14.5).
+
 ## NoiseLab tools for testing: the legend beside the map, recording a play, batteries from JSON (sample only)
 Date: 2026-12-20. No runtime code changed. PL-14. Asked by Claudio the same day. Research, what was built, what was measured and limits:
 `research/2026-12-20-recording-and-batteries.md`; first battery and pictures in `research/2026-12-20-recording-and-batteries/`. Explained in https://claude.ai/artifact/97k2bsMJDCYCJQ3aQhMW21 (source: `research/2026-12-20_herramientas_prueba/`).
