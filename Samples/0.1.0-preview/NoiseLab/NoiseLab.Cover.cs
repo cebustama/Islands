@@ -15,10 +15,10 @@ public partial class NoiseLab
 {
     [SerializeField, Range(0f, 1f)] float cover = 0f; // 0 = no things: the same bits as before step 4; 0.5 = the densities of CoverRule
 
-    static readonly string[] KindNames = { "", "broadleaf", "conifer", "palm", "riverside tree", "shrub", "cactus", "reeds", "boulder" };
+    static readonly string[] KindNames = { "", "broadleaf", "conifer", "palm", "riverside tree", "shrub", "cactus", "reeds", "boulder", "puya" };
     static readonly Color32[] KindColours =
     {
-        Hex("000000"), Hex("26582C"), Hex("183E34"), Hex("467832"), Hex("62923E"), Hex("5C763A"), Hex("466E50"), Hex("B0AC5C"), Hex("807C78")
+        Hex("000000"), Hex("26582C"), Hex("183E34"), Hex("467832"), Hex("62923E"), Hex("5C763A"), Hex("466E50"), Hex("B0AC5C"), Hex("807C78"), Hex("93A27A")
     };
     // As CellGlyphs: one row per byte, from the top.
     static readonly ulong[] KindGlyphs =
@@ -31,7 +31,8 @@ public partial class NoiseLab
         0x0000287C38100000UL, // shrub: low and wide
         0x1014545C70101000UL, // cactus: a column with arms
         0x0044545454540000UL, // reeds: stalks
-        0x0000387C7E3C0000UL  // boulder: a lump
+        0x0000387C7E3C0000UL, // boulder: a lump
+        0x10105438FE385400UL  // puya: a rosette of spikes under its stalk
     };
 
     bool CoverOn => cover > 0f;

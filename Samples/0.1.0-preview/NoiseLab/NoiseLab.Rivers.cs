@@ -143,6 +143,30 @@ public partial class NoiseLab
         return target;
     }
 
+    // The sea's temperature over its latitude's (°C) on the planet grid, with the margin of RiverClimate at each end. Currents on.
+    float[] RiverSeaAnomaly()
+    {
+        const int w = RiverW + 2 * RiverMargin;
+        var region = GetOceanRegion(0);
+        var sea = new float[w * RiverH];
+        var field = new NativeArray<float>(region.anom, Allocator.TempJob);
+        var output = new NativeArray<float>(sea.Length, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
+        var probe = new NativeArray<int>(1, Allocator.TempJob);
+        try
+        {
+            new RegionSampleJob
+            {
+                field = field, output = output, probe = probe, first = 0, cols = w, n = RiverPerView,
+                originX = 0f, originY = -LatitudeSpan, shiftX = RiverMargin, shiftY = 0,
+                oceanN = region.ny, perView = OceanPerView, stride = OceanStride, latitudeSpan = LatitudeSpan,
+                wrapW = region.nx, period = PlanetPeriod
+            }.ScheduleParallel(RiverH, 8, default).Complete();
+            output.CopyTo(sea);
+        }
+        finally { field.Dispose(); output.Dispose(); probe.Dispose(); }
+        return sea;
+    }
+
     // Temperature and moisture of every coarse cell, with the big picture's climate (always the
     // sweep wind). The grid carries RiverMargin cells of the other side of the planet at each
     // end, so the wind and the coast do not notice the seam.
@@ -154,27 +178,7 @@ public partial class NoiseLab
             for (int x = 0; x < w; x++)
                 ext[y * w + x] = heights[y * RiverW + (x - RiverMargin + RiverW) % RiverW];
 
-        float[] sea = null;
-        if (ocean)
-        {
-            var region = GetOceanRegion(0);
-            sea = new float[w * RiverH];
-            var field = new NativeArray<float>(region.anom, Allocator.TempJob);
-            var output = new NativeArray<float>(sea.Length, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
-            var probe = new NativeArray<int>(1, Allocator.TempJob);
-            try
-            {
-                new RegionSampleJob
-                {
-                    field = field, output = output, probe = probe, first = 0, cols = w, n = RiverPerView,
-                    originX = 0f, originY = -LatitudeSpan, shiftX = RiverMargin, shiftY = 0,
-                    oceanN = region.ny, perView = OceanPerView, stride = OceanStride, latitudeSpan = LatitudeSpan,
-                    wrapW = region.nx, period = PlanetPeriod
-                }.ScheduleParallel(RiverH, 8, default).Complete();
-                output.CopyTo(sea);
-            }
-            finally { field.Dispose(); output.Dispose(); probe.Dispose(); }
-        }
+        float[] sea = ocean ? RiverSeaAnomaly() : null;
         temps = Ensure(temps, RiverW * RiverH);
         rains = Ensure(rains, RiverW * RiverH);
         SweepClimate(ext, sea, RiverW, RiverH, RiverMargin, 0f, -LatitudeSpan, PlanetPeriod, 0f, temps, rains);

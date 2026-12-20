@@ -4,66 +4,78 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-20 (madrugada), tras cerrar el paso 4b («que salga Atacama») con PASS de Claudio en el editor. **El S22 quedó sin probar.**
+Escrito: 2026-12-20 (mañana), tras cerrar los campos que pide Chile (orientación, encharcamiento y niebla) con las pruebas de Claudio en el editor y en el S22.
 
 ---
 
-Proyecto Islands.PCG — PL-14: el detalle que se pisa. Toca **los campos que faltan para más paisajes chilenos**, pedido por Claudio (2026-12-20): investigar, diseñar e implementar
-**orientación de la ladera, niebla y encharcamiento**. Es técnica nueva: empieza por la fase de investigación de `project_instructions.md` (qué existe, cifras reales, coste, dos o tres
-maneras comparadas, nota en `research/`), con **Chile primero**.
+Proyecto Islands.PCG — PL-14: el detalle que se pisa. Toca **las herramientas de prueba que pidió Claudio (2026-12-20)**, porque harán más fáciles todas las pruebas que vienen:
+grabar un video al dar a play a un mando, y una batería de pruebas que se importa y se graba sola. Antes, un arreglo pequeño: la leyenda de los signos no debe tapar el mapa.
 
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.
 
+**Criterio de Claudio (D-HZ-38, 2026-12-20):** el sistema debe ser expresivo, interesante y sorprendente; no hace falta simular la Tierra 1:1. Se cubren las posibilidades reales y, si
+salen demasiado raras, se suben los pesos internos para que se vean. Condiciones: control (cada mando con 0 = apagado), observabilidad y pruebas con números. Más adelante quiere
+elementos fantásticos o de ciencia ficción sobre los mismos sistemas.
+
 **Material (leer primero):**
-- `Documentation~/research/2026-12-18-chile-biomes-and-flora.md`: 16 zonas, «Fields the rule does not have and Chile asks for» y la franja de niebla (200–1.000 m en laderas que miran al
-  mar; encima, desierto absoluto). Casi todos sus rangos de lluvia y temperatura son de memoria del modelo: provisionales. Fuente por abrir: el shapefile de Zenodo (doi 10.5281/zenodo.60800).
-- `Documentation~/research/2026-12-18-cover-and-objects.md`, última sección (paso 4b: lo encontrado y lo medido). Explicado en https://claude.ai/artifact/CxwZKLJGP3jPpQsUDBMsoy
-  (fuente: `research/2026-12-20_atacama/`).
-- `Documentation~/research/2026-12-17-detail-at-walking-scale.md`: el paso 1 anotó «aspect and curvature, not done: no rule asks for them yet».
-- `Documentation~/planning/active/Hydrology_Module_Design.md` §5c y §10 (D-HZ-12 a 34, todas cerradas).
-- `Samples/0.1.0-preview/NoiseLab/`: `NoiseLab.CellsJob.cs` (`CellJob.Execute`: ya calcula `gx`, `gy`, la pendiente, `over`, `toWater`, `wet`; `WetFrom`, `WetFull`; pantano y barro),
-  `NoiseLab.CoverJob.cs` (`CoverRule.Kind`), `NoiseLab.Cells.cs` (`PaintCells`: la humedad pasa por `Watered`, el riego del suelo por los ríos, antes de llegar a las celdas).
+- `Documentation~/research/2026-12-20-aspect-fog-waterlogging.md`: lo investigado, lo construido y lo medido de los tres campos, con sus límites.
+- Capturas con sus dibujos: `C:\Users\cebus\Desktop\Islands\Islands Audiovisual\Capturas\2026-12-20\` (`turbera_1.2km_idea-leyenda-a-la-izquierda.png`,
+  `idea_casilla-para-grabar-junto-al-play.png`), descritas en `INDICE.md`.
+- `Samples/0.1.0-preview/NoiseLab/`: `NoiseLab.Play.cs` (el botón de play de cada mando), `NoiseLab.Cells.cs` (`DrawGlyphLegend`, `GlyphsButton`; los tres mandos nuevos),
+  `NoiseLab.TestMap.cs`, y cómo guarda hoy la app el informe y la foto de *Run all tests* (`noiselab-tests-<fecha>.txt`, `noiselab-snapshot-<fecha>.png` en `persistentDataPath`).
 
-**Verificado (2026-12-19 y 20):** suite 415/415 (19-dic 14:39, por el puente). Con *Cover* a 0, las 70 imágenes de referencia idénticas (`research/2026-12-17-stream-prototype/hb_hashes.txt`).
-Sonda, dos ventanas con *Cover* 0,5: C# = Burst en 262.144 celdas, 0 cambios al mover. Informe de Claudio en el editor (20-dic 04:35, `app: NoiseLab 0.14.4`, `x=1.192;y=-2.309`, *Cover*
-0,47): 0 celdas distintas, 0 cambios, 17.385 cosas. PASS de Claudio en el editor con el video `NoiseLab-PaisajesChilenos.mp4` (palmar, desierto fresco, interior seco, costa seca, oasis).
+**Lo pedido, en sus palabras y sin diseñar todavía:**
+1. **Leyenda sin tapar el mapa.** «Con signs, mover el mapa a la derecha y legend a la izquierda para no cubrir el mapa». En el móvil (373 × 800 unidades) no cabe al lado: decidir allí.
+2. **Grabar al dar a play.** «Con un toggle, grabar un video al darle a play a algún parámetro y guardarlo etiquetado correctamente (versión, parámetro, fecha) en una carpeta de outputs
+   de NoiseLab». En su dibujo, una casilla a la izquierda del botón de play de cada mando.
+3. **Baterías programadas.** «Importar parámetros de tests (puede ser por JSON), incluyendo los parámetros que irán variando, y poder programar la grabación de este o estos videos para
+   automáticamente cubrir una batería de tests y parámetros».
 
-**Sin verificar:** el S22 con el paso 4b (no cambia la versión: 0.14.4; hace falta *Build And Run*). El oasis `x=1.176;y=-2.309`, solo en cifras. La escala de temperatura a grados
-(t 0,25 = 5 °C, t 0,75 = 23 °C) es nuestra. Sigue sin explicar: dos tablas de candidatos tardaron 31–32 ms el 18-dic. Las páginas del 18 y el 20-dic, sin revisar en el ancho del móvil.
+**Es técnica nueva: fase de investigación primero** (`project_instructions.md`). Preguntas que resolver antes de proponer:
+- Cómo se graba en Unity 6 sin dependencias nuevas, en el editor **y** en el S22: fotogramas PNG a una carpeta (y `ffmpeg` en el PC para unirlos), Unity Recorder (solo editor),
+  `MediaEncoder` (solo editor), o un GIF propio. Qué pesa cada uno y cuánto frena el play.
+- Qué se graba: solo la imagen del mapa, o también el mando y su valor (para que el video se explique solo). Propuesta del agente: imagen + una franja con versión, mando, valor y código.
+- Nombre y carpeta: `NoiseLab-outputs/<fecha>/<versión>_<mando>_<hora>`; junto al video, un `.txt` con el código NL1 y el resumen de `cells:` al principio y al final.
+- El formato de la batería: una lista de {nombre, código NL1, colour, escala, mandos que varían con desde/hasta/pasos}. Las 7 pruebas del 20-dic son el primer caso (abajo).
+- La sonda (`ClaudeNoiseLabProbe`) ya hace baterías en modo batch para el agente: ver qué se puede compartir y qué no (la sonda no es parte de la app).
 
-**Qué pide cada campo (punto de partida, sin investigar aún):**
-1. **Orientación de la ladera.** En Chile central, la ladera que mira al norte (al sol) es seca, con espinos, cactus y puya; la que mira al sur, bosque esclerófilo. `gx` y `gy` ya están
-   en `CellJob`. Falta decidir: hacia dónde está el sol según la latitud y el hemisferio, a qué escala se mide la pendiente (regla aprendida: a escala fija en metros) y cuánto mueve la
-   humedad o la temperatura. Cambia imágenes de *Ground* aprobadas en toda ladera: huellas antes y después.
-2. **Niebla (camanchaca).** Una franja de altitud en laderas que miran al mar, con corriente fría y viento del mar. Hay que ver qué da ya el clima del planeta (temperatura del mar,
-   surgencia, viento) y a qué escala existe. Es lo que falta para el desierto costero con tillandsias y lomas.
-3. **Encharcamiento.** Suelo que no drena: turberas magallánicas, bofedales, ñadis, mallines. Hoy hay pantano (`Marsh`: bajo, llano, húmedo y junto al agua) y barro. Falta el agua que se
-   queda por lluvia alta, frío y poca pendiente, lejos de un río, y el bofedal, que vive de agua del suelo en clima seco.
+**Decisiones que pedir:** si el video sale de la app en los dos sitios o solo del editor; si la batería vive en la app (botón «Run battery») o es una herramienta del editor; y el orden
+(recomendado: leyenda → grabar al dar a play → batería).
 
-**Otros campos que ayudarían (propuestos por el agente el 20-dic, por decidir con Claudio):** la estación seca (lluvia de invierno contra lluvia de verano: separa el matorral
-mediterráneo del altiplano), el agua subterránea (tamarugal, oasis, bofedal), el viento (estepa patagónica, árboles bandera, límite del bosque), la sal (salares), el suelo volcánico
-reciente (araucaria, escoriales) y la nieve que dura.
+**Verificado (2026-12-20):** suite 415/415 (06:34, por el puente). Con los tres mandos a 0, las 70 imágenes de referencia idénticas (`research/2026-12-17-stream-prototype/hb_hashes.txt`).
+Sonda: C# = Burst en 262.144 celdas con los tres mandos puestos; imagen movida al este, al norte y en diagonal, a 4,9 y 1,2 km, en ventanas de los tres campos: 0 cambios. Claudio:
+prueba 2 PASS con captura; pruebas 1, 3, 4 y 5 en video (leídos fotograma a fotograma: el cambio esperado está en cada uno). Informe del editor: `cells:` 0 distintas, 0 cambios, tipos
+11 ms (Burst). Informe del S22 por adb (07:17, `app: NoiseLab 0.14.5`, el `TestCode`): `cells:` 42 ms, tipos 27 ms (Burst), 0 de 262.144 distintas, 0 cambios.
 
-**Decisiones que pedir:** con cuál de los tres campos se empieza (recomendado: orientación, el más barato y el que más cambia Chile central); si entran ya las formas que faltan (coirón,
-llareta, quila, puya, tillandsia, nalca) o después de los campos; y qué otros campos de la lista entran.
+**Sin verificar:** el coste del campo de niebla del planeta (no se cronometró). La parte del planeta que es turbera (la humedad de cerca no es la del barrido de 9,8 km). El informe del
+editor que pegó Claudio no traía la línea `app:`. La escala de temperatura a grados es nuestra. Las páginas del 18 y el 20-dic, sin revisar en el ancho del móvil.
 
-**En cola, ideas de Claudio del 20-dic («leer el mapa»), sin hacer:**
-- Un toggle para mostrar la información de la casilla bajo el ratón (en el móvil, la casilla tocada): tipo, cosa, temperatura, humedad, bioma; qué datos, configurable. Hoy la imagen
-  guarda tipo y cosa por píxel; temperatura, humedad y bioma se calculan y no se guardan. Captura con su dibujo: `Capturas\2026-12-20\`.
-- *Signs* por defecto: *small* a 4,9 km y *large* a 1,2 km (hoy, un solo ajuste para todas las escalas).
-- *Signs* también a 20, 78 y 313 km, pensando en renderizadores por tiles con un tileset por distancia. Allí no hay celdas con tipo: decidir antes qué es un cuadro (bioma dominante, río,
-  lago, mar).
+**Batería del 20-dic** (todas con el código de abajo, cambiando *View x* / *View y*; es el primer contenido para el punto 3):
+| # | Ventana | Escala | Mando | Qué sale |
+| --- | --- | --- | --- | --- |
+| 1 | `x=14.621;y=2.879` (38°N) | 4,9 km | *Aspect* 0 → 0,75 | matorral 70 % → matorral 35 %, bosque 36 % |
+| 2 | `x=-11.512;y=-3.668` (36°S) | 1,2 km, signos | *Aspect* 0 → 1 | puyas (84 % de las cosas a 0,75) |
+| 3 | `x=-12.496;y=-6.168` (64°S) | 4,9 km | *Waterlogging* 0 → 0,5 | bosque → turbera 87 % |
+| 4 | `x=-1.871;y=0.949` (16°N, 3.700 m) | 4,9 y 1,2 km | *Waterlogging* 0 → 1 | franjas de pantano, 2 % y 4 % |
+| 5 | `x=5.301;y=-3.160` (30°S) | 4,9 km | *Fog* 0 → 0,5 | pasto 100 % → bosque 38 % |
 
-**Los seis pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ (S22 pendiente) · 5 la vista
-de celdas de 305 m y modo caminar · 6 patrones por bioma, a elegir. Los campos nuevos alimentan el paso 6.
+**En cola, después:**
+- Formas chilenas que faltan: coirón, llareta, quila, tillandsia, nalca y los cojines del bofedal (hoy lleva juncos); ñadi, hualve y pomponal. Con D-HZ-38, se pueden hacer más visibles
+  de lo que serían.
+- La ladera soleada de matorral cae directo a suelo desnudo (escalones de 0,25 en la tabla de biomas); la niebla da bosque y no lomas bajas, por lo mismo.
+- El campo de la estación seca (lluvia de invierno contra lluvia de verano); agua subterránea, viento, sal, suelo volcánico, nieve que dura.
+- Las tres ideas del 20-dic de madrugada para leer el mapa: información de la casilla bajo el ratón; *Signs* por defecto según la escala; *Signs* a 20, 78 y 313 km.
+- Elementos fantásticos o de ciencia ficción sobre los sistemas del motor (idea de Claudio, sin fecha).
 
-**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.4, código de Android 4.
+**Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ · 5 la vista
+de celdas de 305 m y modo caminar · 6 patrones por bioma, a elegir.
+
+**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.5, código de Android 5.
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.
 
-**Pendiente menor (medido, sin arreglar):** un cactus mide menos que un píxel a 1,2 km (punto tenue en color). Bosque con 240 cosas por hectárea (380 buscadas). A 4,9 km los árboles
-grandes casi no se notan (aceptado). Un arroyo que acaba en mar o lago puede quedarse corto. Los ríos bajo el umbral de los tramos y el agua ancha de las bocas siguen con pincel. Las
-barras miden 1–2 píxeles a 4,9 km. `cellDepths` existe y nada lo lee. El signo del árbol parece una flecha. El título de la imagen, cortado en el móvil. Curvas en serrucho a 4,9 km. Las
-75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual\Capturas\INDICE.md`).
+**Pendiente menor (medido, sin arreglar):** un cactus mide menos que un píxel a 1,2 km. Bosque con 240 cosas por hectárea (380 buscadas). Un arroyo que acaba en mar o lago puede
+quedarse corto. `cellDepths` existe y nada lo lee. El signo del árbol parece una flecha. El título de la imagen, cortado en el móvil. Los bordes de la franja de niebla se ven rectos.
+Las 75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual\Capturas\INDICE.md`).
 
 **Fuera de alcance:** `Runtime/` (la tabla de biomas no se toca), la vista de 305 m (paso 5), aldeas y población, jugabilidad (es de `mundo-islas`).
 
@@ -106,23 +118,34 @@ barras miden 1–2 píxeles a 4,9 km. `cellDepths` existe y nada lo lee. El sign
   llevó a un diagnóstico falso (el cactus sí salía).
 - **Un diagnóstico leído en el código se comprueba con un prototipo antes de darlo por causa:** «el mar moja la costa» era falso; quitarlo no cambió ningún tipo en 13 ventanas.
 - La humedad que leen las celdas se puede volcar con el trabajo `cdump` a 0,00390625 (`temp.bin`, `moist.bin`: son las del clima, antes de `Watered`).
-- La sonda de esta sesión quedó en `AppData/Local/Temp/claude/s/021012690488/scratchpad` (`u`, `pc`, `mk.py`, `mkw.py`, `find.py`, `run.sh`), al día con el repo.
+- **Una regla que pide algo que el planeta no tiene no sale:** el bofedal pedía un arroyo y en el altiplano seco no hay ninguno en la ventana. Antes de dar una regla por hecha, verla
+  salir en una ventana.
+- **La humedad de cerca no es la del barrido de 9,8 km:** cuatro ventanas «húmedas» del buscador tenían 0,29–0,39 de cerca. Volcar con `cdump` antes de fiarse.
+- **La rejilla del planeta (39 km) empieza en x = 0; el barrido del buscador, en x = −16.** Para cruzarlos, girar las columnas media vuelta (`np.roll(a, 512, 1)`).
+- **Una ventana con y bajo −8 está más allá del polo:** la vista se recorta y la prueba de «imagen movida» falla entera, también sin cambios. No es una ventana.
+- Un número por fila que necesite trigonometría (tangente de la latitud, techo de la nube) se calcula en C# y se pasa al trabajo en un arreglo: Burst y C# leen el mismo valor.
+- Un mando nuevo: 0 = apagado con los bits de antes (guardar con `if (mando > 0)` en el trabajo), 0,5 = la regla tal cual, y `CellCheck` lo enciende para comprobarlo.
+- Los archivos `.cs` de NoiseLab mezclan finales de línea (`Rivers.cs` usa CRLF): al editar con un guion, leer y escribir respetando el de cada archivo.
+- Trabajos de la sonda para los campos: `fogdump` (campo de niebla y clima del planeta), `cdump` (clima y suelo liso de una ventana), `cpan` (imagen movida), `ccheck`.
+- La sonda de esta sesión quedó en `AppData/Local/Temp/claude/s/123879385307/scratchpad` (`u`, `pc`, `mk.py`, `find.py`, `planet.py`, `run.sh`), al día con el repo; `planet.py` y
+  `wins.py` están también en `research/2026-12-20-fields-prototype/`.
+- **Claudio manda videos sin veredicto escrito:** sacar fotogramas con `ffmpeg` y decir qué se ve; si algo no es lo esperado, preguntarlo.
 
-**Código de prueba** (es el `TestCode` actual, con *Colour: Ground* y *Cover* 0,5: la app abre en el palmar; *Map > View > Open 1.2 km* u *Open 4.9 km*):
-`NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-3.895;y=-0.223;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;sh=1;ov=rivers:1;v=2:relief,waves`
+**Código de prueba** (es el `TestCode` actual, con *Colour: Ground*, *Cover* 0,5, *Aspect* 0,75, *Waterlogging* 0,5 y *Fog* 0,5; *Map > View > Open 1.2 km* u *Open 4.9 km*):
+`NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=14.621;y=2.879;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;sh=1;ov=rivers:1;v=2:relief,waves`
 
-**Otras ventanas útiles, con el mismo código** (*View x* / *View y*): `x=-4.887;y=-3.348` (desierto fresco: cactus, arbustos y rocas) · `x=0.402;y=-3.324` (interior seco: pradera con
-cactus) · `x=1.684;y=-3.480` (costa seca) · `x=1.176;y=-2.309` (oasis junto a un río grande) · `x=5.141;y=0.156` (la del río de siempre, ahora con palmas) · `x=-12.410;y=-6.590` (69°S,
-coníferas) · `x=5.078;y=0.172` (río de 13.700 m³/s, cauces viejos) · `x=6.124;y=5.809` (boca entre barras) · `x=-2.484;y=-2.359` (montaña fría y seca) · `x=-14.547;y=5.453` (ladera
-abrupta: grava y roca) · `x=-12.925;y=-4.706` (barras de arena y lagunas).
+**Otras ventanas útiles, con el mismo código:** las cinco de la batería de arriba · `x=-3.895;y=-0.223` (palmar) · `x=-4.887;y=-3.348` (desierto fresco) · `x=0.402;y=-3.324`
+(interior seco) · `x=1.684;y=-3.480` (costa seca) · `x=1.176;y=-2.309` (oasis) · `x=5.141;y=0.156` (el río de siempre) · `x=-12.410;y=-6.590` (69°S, coníferas) ·
+`x=6.124;y=5.809` (boca entre barras) · `x=-14.547;y=5.453` (ladera abrupta) · `x=-1.684;y=-1.848` (15°S, valles con pantano) · `x=-16.480;y=5.223` (64°N, turbera).
 
 **Ritual de arranque:**
 1. `git log --oneline -5` y `git status`.
 2. Suite: por el puente si el anfitrión está abierto (no arranca si Unity está en *Play*); si no, por línea de comandos. 415/415.
-3. Leer el material. Preguntar a Claudio si probó el S22; si hay informe, sacarlo por adb y comprobar `app:`, `cells:` y `code:`.
-4. Sonda: copiarla con `robocopy /MT` si la sesión es otra, copiar los `.cs` del repo a `u/Packages/isl` y sacar las 70 huellas con *Cover* a 0 **antes** de tocar el código.
-5. Investigación de los tres campos (sub-agentes con registro de acceso), con buscador de ventanas para cada caso chileno: una ladera norte y una sur a la misma latitud, una costa seca
-   con mar frío, un llano frío y lluvioso. En **un solo mensaje**, explicar en sencillo y pedir las decisiones.
+3. Leer el material y las dos capturas con los dibujos de Claudio.
+4. Investigación corta de cómo grabar (sub-agente con registro de acceso; mirar antes qué hay ya en el anfitrión y en `Packages/manifest.json`). En **un solo mensaje**, explicar en
+   sencillo las opciones y pedir las tres decisiones.
+5. Si se toca `CellJob` o lo que pinta el mapa: copiar la sonda con `robocopy /MT`, copiar los `.cs` del repo a `u/Packages/isl` y sacar las 70 huellas **antes** de tocar el código.
+   La leyenda y la grabación no deberían cambiar ninguna imagen: comprobarlo igual al final.
 6. Antes de cada prueba de Claudio, poner su código en `TestCode`, `TestName` y `TestColour` (`NoiseLab.TestMap.cs`) y pegarlo también en el mensaje.
 7. Al pedir el informe de *Run all tests*, comprobar las líneas `app:`, `cells:` y `code:`, en el editor y en el S22 (por adb).
 8. Al cerrar, una página nueva con la receta de one-pager, su fila en `_comun/capturas/wrappeds.md`, y actualizar «Relieve de NoiseLab» (https://claude.ai/artifact/M34Fs8P39hH5onmfJxp6wr).

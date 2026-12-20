@@ -36,6 +36,16 @@ struct CellJob : IJobFor
     public int levels;                       // how many levels of things this picture shows; 0 = none
     public double coverBy;                   // twice Cover: 1 = the densities of CoverRule
     public bool paintThings;                 // false: the colours stay the ground's (the signs draw the things)
+    // Aspect (NoiseLab.Aspect): per row of the picture, 0.85 times the tangent of its latitude, north positive; and how much of the
+    // sun's excess over flat ground is taken. 0 = none: the same bits as before.
+    [ReadOnly] public NativeArray<double> sunTan;
+    public double aspectBy;
+    // Fog (NoiseLab.Cells): per pixel, which way the cold sea lies and how much fog it could give (the length), from the planet;
+    // per row, the top of the cloud deck in metres; and twice the control. One value, or 0 = none: the same bits as before.
+    [ReadOnly] public NativeArray<float> fogX, fogY;
+    [ReadOnly] public NativeArray<double> fogTop;
+    public double fogBy;
+    public double soakBy;                    // Waterlogging (NoiseLab.Cells): twice the control; 0 = none, the same bits as before
     public int n, wide, margin, pixel;       // pixel: units in one
     public int drainW, drainX, drainY;       // the patch of the gullies: cells across; units from the middle of its first cell to the corner of the picture
     public double originX, originY;          // the corner of the picture, in units
@@ -44,8 +54,8 @@ struct CellJob : IJobFor
     public uint seed;
 
     public const byte Land = 0, Sea = 1, River = 2, Lake = 3;
-    public const byte Deep = 0, Shallow = 1, Sand = 2, Gravel = 3, Mud = 4, Marsh = 5, Bare = 6, Grass = 7, Scrub = 8, Forest = 9, Rock = 10, Snow = 11;
-    public const int Types = 12;
+    public const byte Deep = 0, Shallow = 1, Sand = 2, Gravel = 3, Mud = 4, Marsh = 5, Bare = 6, Grass = 7, Scrub = 8, Forest = 9, Rock = 10, Snow = 11, Bog = 12;
+    public const int Types = 13;
 
     const int FineUnits = 1024;              // units in a cell of the gullies
     // All of these are ours, set on the prototype (research/2026-12-17-detail-at-walking-scale.md); slopes are rise over run.
@@ -65,6 +75,25 @@ struct CellJob : IJobFor
     const double Beach = 25.0, BeachWander = 15.0, BeachTop = 2.0, BeachTemp = 0.25;      // metres from the sea, and over it
     const double Thin = 0.25, Thinner = 0.55, Thinnest = 0.78;                            // over the density of a biome: forest to scrub, to grass, to bare
     const double Tone = 0.07;                // of the colour, by the noise
+    // Aspect, all ours (research/2026-12-20-aspect-fog-waterlogging.md): the most the sun of a slope counts, over or under flat
+    // ground's; the moisture a slope loses and the temperature it gains per unit of it (0.2 of 0.4 = 0.08, some 3 °C on our scale).
+    const double SunMost = 0.4, SunDries = 0.6, SunWarms = 0.2;
+    // Fog, ours on read numbers (the same note): the deck is 200 m thick under its top (Garreaud et al. 2008); with its edges, the
+    // land from 400 m under the top to 150 m over it. Flat ground gets 0.35 of what a slope that faces the sea gets. In full it
+    // gives 0.45 of the moisture a place lacks: on this table of biomes, a warm desert turns to forest in patches (Fray Jorge). What
+    // the planet gives fades from the coast over a cell of its grid, 39 km; twice that counts, so the first 20 km have it all.
+    const double FogUnder = 400.0, FogFull = 200.0, FogOver = 150.0, FogFlat = 0.35, FogGain = 0.45, FogNear = 2.0;
+    // Waterlogging, all ours but where said (the same note). The bog that lives on rain: a wet and cool climate (PeatStash: the
+    // warmest month under 14.5 °C and rain over 2.1 times the evaporation; read here as moisture from 0.60–0.75 and t under
+    // 0.36–0.44, over 0.08–0.14), on land the flatter the less it rains (2° at the dry end, Zoige; 5° at the wet one, where our
+    // gravel starts), and where the ground drains badly: a noise of 2.4 km and 610 m, as the drainage of Dwarf Fortress.
+    const double BogFrom = 0.60, BogFull = 0.75, BogCold = 0.08, BogCool = 0.14, BogMild = 0.36, BogWarm = 0.44;
+    const double BogFlat = 0.035, BogSteeper = 0.05, BogWettest = 0.95, BogOver = 0.5;
+    // The wet meadow that lives on the water of the ground in a dry and cool climate (bofedal, vega, mallín): the floor of a
+    // valley, up to 6° along it. Where there is a stream, under 1.5 m over it and within 15 to 60 m of it (Squeo et al. 2006:
+    // tens of metres wide). Dry land has few streams, so also a hollow: ground 0.3 m or more under the mean of four points 76 m
+    // away, measured on two windows of high dry land, where that is one twentieth of the land (mallines: 3.5 % of theirs).
+    const double MeadowDry = 0.30, MeadowCool = 0.45, MeadowTop = 1.5, MeadowNear = 15.0, MeadowWider = 45.0, MeadowSlope = 0.105, MeadowHollow = 0.3;
 
     public void Execute(int y)
     {
@@ -79,7 +108,7 @@ struct CellJob : IJobFor
             byte k = kind[i], type;
             int biome = 0, e = (y + margin) * wide + x + margin;
             byte made = bed.Length > 1 ? bed[e] : RiverBedJob.None;
-            double deep = 0.0, levee = 0.0, t = 0.0, m = 0.0, dry = 0.0, toWater = 0.0;
+            double deep = 0.0, levee = 0.0, t = 0.0, m = 0.0, dry = 0.0, toWater = 0.0, sun = 0.0;
             if (k != Land)
             {
                 // The sea by its bed; a river by its own (step 2); a lake by how far its shore is; and the water drawn beside a river
@@ -95,9 +124,28 @@ struct CellJob : IJobFor
                 double slope = math.sqrt(gx * gx + gy * gy), over = Over(x, y, h) + levee;
                 toWater = near[i] * size;
                 dry = moist[i];
+                // The noon sun of the equinox on this slope over the same sun on flat ground: (1 + rise to the north × tan latitude)
+                // / the length of the normal. A slope that faces the equator is drier and warmer; one that faces the pole, wetter and cooler.
+                if (aspectBy > 0.0)
+                {
+                    sun = math.clamp(aspectBy * ((1.0 + gy * sunTan[y]) / math.sqrt(1.0 + gx * gx + gy * gy) - 1.0), -SunMost, SunMost);
+                    dry = math.clamp(dry - SunDries * sun, 0.0, 1.0);
+                }
                 double wet = math.clamp(1.0 - over / WetTop, 0.0, 1.0);
-                m = math.clamp(dry + WetGain * wet * (1.0 - dry) * CoverRule.Ramp(dry, WetFrom, WetFull) + MoistNoise * wander, 0.0, 0.999);
-                t = math.clamp(temp[i] + TempNoise * GroundDetailJob.Wave(px, py, 11, seed + 3u), 0.0, 0.999);
+                double fogWet = 0.0;
+                if (fogBy > 0.0 && fogX.Length > 1)
+                {
+                    double fx = fogX[i], fy = fogY[i], could = math.sqrt(fx * fx + fy * fy);
+                    if (could > 0.0)
+                    {
+                        double top = fogTop[y], high = ((double)h - sea) * tall;
+                        double band = CoverRule.Ramp(high, top - FogUnder, top - FogFull) * (1.0 - CoverRule.Ramp(high, top, top + FogOver));
+                        double facing = slope > 0.0 ? math.clamp(FogFlat - (1.0 - FogFlat) * (gx * fx + gy * fy) / (slope * could), 0.0, 1.0) : FogFlat;
+                        fogWet = FogGain * math.min(1.0, band * facing * math.min(1.0, FogNear * could) * fogBy) * (1.0 - dry);
+                    }
+                }
+                m = math.clamp(dry + WetGain * wet * (1.0 - dry) * CoverRule.Ramp(dry, WetFrom, WetFull) + fogWet + MoistNoise * wander, 0.0, 0.999);
+                t = math.clamp(temp[i] + SunWarms * sun + TempNoise * GroundDetailJob.Wave(px, py, 11, seed + 3u), 0.0, 0.999);
                 biome = table[(int)(t * 4.0) * 4 + (int)(m * 4.0)];
                 type = cover[biome];
                 // Clearings: the less a biome is covered, the more of it is open.
@@ -105,6 +153,21 @@ struct CellJob : IJobFor
                 if (type == Forest && open > Thin) type = Scrub;
                 if (type == Scrub && open > Thinner) type = Grass;
                 if (type == Grass && open > Thinnest) type = Bare;
+                if (soakBy > 0.0 && (type == Bare || type == Grass || type == Scrub || type == Forest))
+                {
+                    double drains = 0.5 + 0.5 * (0.7 * GroundDetailJob.Wave(px, py, 12, seed + 6u) + 0.3 * GroundDetailJob.Wave(px, py, 10, seed + 7u)); // 0 = well
+                    double steepest = BogFlat + BogSteeper * CoverRule.Ramp(dry, BogFull, BogWettest);
+                    double bog = CoverRule.Ramp(dry, BogFrom, BogFull) * CoverRule.Ramp(t, BogCold, BogCool) * (1.0 - CoverRule.Ramp(t, BogMild, BogWarm))
+                               * (1.0 - CoverRule.Ramp(slope, 0.6 * steepest, steepest));
+                    if (bog * (0.1 + 1.4 * drains) * soakBy > BogOver) type = Bog; // the noise stays within 0.25–0.75: the better drained third keeps its forest
+                    else if (dry < MeadowDry && t < MeadowCool && slope < MeadowSlope)
+                    {
+                        int far = margin * wide; // the reach of the cells, 76 m, whatever the pixel
+                        double hollow = (0.25 * ((double)smooth[e + margin] + smooth[e - margin] + smooth[e + far] + smooth[e - far]) - smooth[e]) * tall;
+                        if (hollow * soakBy > MeadowHollow * (1.5 - drains)
+                            || (over < MeadowTop && toWater < (MeadowNear + MeadowWider * drains) * math.min(1.0, soakBy))) type = Marsh;
+                    }
+                }
                 if (over < MarshTop && slope < MarshSlope && dry >= MarshMoist && t >= MarshTemp && wander > -0.2) type = Marsh;
                 if (toWater < MudNear + MudWander * wander && over < MudTop && dry >= MudMoist) type = Mud;
                 if (made == RiverBedJob.Soaked) type = dry >= MudMoist ? Marsh : Bare; // an old course, an old oxbow: wet ground, where the land is not dry
@@ -130,14 +193,14 @@ struct CellJob : IJobFor
             // A levee is drier and paler than the plain behind it; not where it is sand, stone or snow.
             double pale = type == Sand || type == Gravel || type == Rock || type == Snow ? 0.0 : LeveeTint * math.min(1.0, levee / LeveeFull);
             var colour = new Color32(Mix(of.r, own.r, share, tone, 0xB8, pale), Mix(of.g, own.g, share, tone, 0xC8, pale), Mix(of.b, own.b, share, tone, 0x78, pale), 255);
-            things[i] = levels > 0 ? Thing(px, py, type, t, m, dry, toWater, ref colour) : CoverRule.None;
+            things[i] = levels > 0 ? Thing(px, py, type, t, m, dry, toWater, sun, ref colour) : CoverRule.None;
             pixels[i] = colour;
         }
     }
 
     // Step 4: what stands on this pixel of land, the largest first, and its colour over the ground's. The four nearest candidates
     // of each level are asked: none reaches farther than 0.65 of its cell.
-    byte Thing(double px, double py, byte type, double t, double m, double dry, double toWater, ref Color32 colour)
+    byte Thing(double px, double py, byte type, double t, double m, double dry, double toWater, double sun, ref Color32 colour)
     {
         if (type == Sand) return CoverRule.None;
         for (int level = 0; level < levels; level++)
@@ -147,7 +210,7 @@ struct CellJob : IJobFor
             for (int c = 0; c < 4; c++)
             {
                 int at = first + (j0 + (c >> 1)) * across + i0 + (c & 1);
-                byte kind = CoverRule.Kind(type, level, t, m, dry, toWater, pointStand[at], pointPick[at], out double dense);
+                byte kind = CoverRule.Kind(type, level, t, m, dry, toWater, sun, pointStand[at], pointPick[at], out double dense);
                 if (pointNeed[at] >= dense * coverBy) continue;
                 double grown = pointSize[at], radius = 0.5 * CoverRule.Across(kind, level, grown) / metres, dx = px - pointX[at], dy = py - pointY[at];
                 if (!CoverRule.Covers(dx, dy, radius, pixel, out bool middle)) continue;

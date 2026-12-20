@@ -23,14 +23,14 @@ public partial class NoiseLab
     const double MetresPerHeight = 8800.0;
     const int CellFineUnits = (int)(UnitsPerView / FinePerView); // 1024: units in a cell of the gullies
 
-    static readonly string[] CellNames = { "deep water", "shallow water", "sand", "gravel", "mud", "marsh", "bare soil", "grass", "scrub", "forest", "rock", "snow" };
+    static readonly string[] CellNames = { "deep water", "shallow water", "sand", "gravel", "mud", "marsh", "bare soil", "grass", "scrub", "forest", "rock", "snow", "bog" };
     static readonly Color32[] CellColours =
     {
         Hex("26548C"), Hex("5696C4"), Hex("E2D096"), Hex("A0988C"), Hex("7A6248"), Hex("46604E"),
-        Hex("C8B084"), Hex("B0C46E"), Hex("969660"), Hex("3A683E"), Hex("787470"), Hex("F0F4F8")
+        Hex("C8B084"), Hex("B0C46E"), Hex("969660"), Hex("3A683E"), Hex("787470"), Hex("F0F4F8"), Hex("8A7A4C")
     };
     // Sand, stone, mud, snow and water have a colour of their own; what grows takes most of its biome's (a tundra's grass is not a meadow's).
-    static readonly float[] CellShare = { 1f, 1f, 1f, 1f, 1f, 0.6f, 0.5f, 0.45f, 0.45f, 0f, 1f, 1f };
+    static readonly float[] CellShare = { 1f, 1f, 1f, 1f, 1f, 0.6f, 0.5f, 0.45f, 0.45f, 0f, 1f, 1f, 0.8f };
     // What covers each biome, by BiomeType: snow; grass on the tundra and the grasslands; bare deserts; scrub; forests; and the beach.
     static readonly byte[] CellCover =
     {
@@ -39,6 +39,122 @@ public partial class NoiseLab
     };
 
     bool CellsShown => bigColour == BigColour.Ground && CloseOn;
+
+    // Aspect (2026-12-20, research/2026-12-20-aspect-fog-waterlogging.md): which way a slope faces. The noon sun of the equinox
+    // on the slope against the same sun on flat ground makes it drier and warmer (facing the equator) or wetter and cooler (facing
+    // the pole); nothing at the equator, more with the latitude. 0 = off, the bits of before; 0.5 = what the sun gives; over it,
+    // more than the sun gives, up to five times at 1: our land is gentle (4° in a mountain) and the true effect hardly shows.
+    [SerializeField, Range(0f, 1f)] float aspect = 0f;
+    const double AspectSun = 0.85;           // of the tangent: the noon sun of the equinox overshoots the sum of the year by 15–20 % (computed, the note)
+    const double AspectTopLatitude = 60.0;   // degrees: beyond it the tangent runs away
+
+    double AspectBy => aspect <= 0.5f ? 2.0 * aspect : 1.0 + 8.0 * (aspect - 0.5);
+
+    // Per row of a picture whose lower edge is y, in units: AspectSun × tan(latitude), north positive.
+    static double[] SunTangents(long y, int pixel, int rows)
+    {
+        var tan = new double[rows];
+        for (int r = 0; r < rows; r++)
+        {
+            double latitude = ((y + pixel * (r + 0.5)) / UnitsPerView - LatitudeSpan) * (90.0 / LatitudeSpan);
+            tan[r] = AspectSun * System.Math.Tan(System.Math.Min(AspectTopLatitude, System.Math.Max(-AspectTopLatitude, latitude)) * System.Math.PI / 180.0);
+        }
+        return tan;
+    }
+
+    // Waterlogging (2026-12-20, the same note): ground that does not drain, away from the rivers too. A thirteenth type, the bog
+    // that lives on rain (cool, wet, flat, badly drained); and the wet meadow of a dry cool valley floor, which is marsh.
+    // 0 = off, the bits of before; 0.5 = the rule as it is; 1 = twice as ready.
+    [SerializeField, Range(0f, 1f)] float soak = 0f;
+
+    void SoakSlider()
+    {
+        if (!CellsShown) return;
+        soak = R2(Slider("Waterlogging", soak, 0f, 1f, "0.00",
+            "Ground that does not drain. In a cool and wet climate, on flat land that drains badly: bog, far from any river too, as the moors of the far south of Chile. In a dry and cool climate, a strip of marsh along the floor of a valley, beside its stream, as a bofedal. 0 = off. 0.5 = as found. 1 = more bog, and the strips at their widest from 0.5. Only in Colour: Ground, closer than 20 km."));
+    }
+
+    // Fog (2026-12-20, the same note): the camanchaca. The planet says how much fog a place could have and which way its sea
+    // lies: land beside a sea colder than its latitude's, in the latitudes of the dry belt. The cell says whether it is in the
+    // band of the cloud deck (by its altitude and its latitude) and whether it faces that sea (by its slope). Fog is moisture
+    // for the ground, not for the cactus. 0 = off, the bits of before; 0.5 = the rule as it is; 1 = twice the fog.
+    [SerializeField, Range(0f, 1f)] float fog = 0f;
+    const float FogColdFull = 3f;            // °C under its latitude's at which a sea gives all its fog (ours)
+    const float FogFromLatitude = 4f, FogFullLatitude = 12f, FogLastLatitude = 33f, FogEndLatitude = 40f; // lomas from 5°S (Peru) to 33°S (Santa Inés)
+
+    float[] fogX, fogY;    // per cell of the planet grid: the way to its cold sea, as long as the fog it could have (0 to 1)
+    string fogKey;
+    int fogCells;          // cells of the planet's land with half the fog or more
+    float[] cellFogX, cellFogY; // of the picture being made; null = no fog
+    float fogMost;
+
+    void EnsureFog()
+    {
+        EnsureRivers();
+        string key = $"{riverClimateKey}|{F(threshold)}|{ocean}";
+        if (fogX != null && fogKey == key) return;
+        fogKey = key;
+        fogX = new float[RiverW * RiverH];
+        fogY = new float[RiverW * RiverH];
+        fogCells = 0;
+        if (!ocean) return; // no currents, no cold sea
+        float[] sea = RiverSeaAnomaly();
+        const int w = RiverW + 2 * RiverMargin;
+        for (int y = 0; y < RiverH; y++)
+        {
+            float latitude = Mathf.Abs(((y + 0.5f) / RiverPerView - LatitudeSpan) * (90f / LatitudeSpan));
+            float belt = Mathf.Clamp01((latitude - FogFromLatitude) / (FogFullLatitude - FogFromLatitude)) * (1f - Mathf.Clamp01((latitude - FogLastLatitude) / (FogEndLatitude - FogLastLatitude)));
+            if (belt <= 0f) continue;
+            for (int x = 0; x < RiverW; x++)
+            {
+                int i = y * RiverW + x;
+                if (riverHeight[i] < threshold) continue;
+                float vx = 0f, vy = 0f, most = 0f;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int ny = y + dy;
+                        if (ny < 0 || ny >= RiverH || riverHeight[ny * RiverW + (x + dx + RiverW) % RiverW] >= threshold) continue;
+                        float cold = Mathf.Clamp01(-sea[ny * w + x + dx + RiverMargin] / FogColdFull);
+                        vx += dx * cold;
+                        vy += dy * cold;
+                        most = Mathf.Max(most, cold);
+                    }
+                float length = Mathf.Sqrt(vx * vx + vy * vy);
+                if (length <= 0f) continue;
+                fogX[i] = vx / length * most * belt;
+                fogY[i] = vy / length * most * belt;
+                if (most * belt >= 0.5f) fogCells++;
+            }
+        }
+    }
+
+    // Per row of a picture whose lower edge is y, in units: the top of the cloud deck, in metres. From about 1,100 m at 22° to
+    // 450 m at 33° (Garreaud et al. 2008); the line between them, and 1,200 m as the most, are ours.
+    static double[] FogTops(long y, int pixel, int rows)
+    {
+        var top = new double[rows];
+        for (int r = 0; r < rows; r++)
+        {
+            double latitude = System.Math.Abs(((y + pixel * (r + 0.5)) / UnitsPerView - LatitudeSpan) * (90.0 / LatitudeSpan));
+            top[r] = System.Math.Min(1200.0, System.Math.Max(450.0, 1100.0 - 59.0 * (latitude - 22.0)));
+        }
+        return top;
+    }
+
+    void FogSlider()
+    {
+        if (!CellsShown) return;
+        fog = R2(Slider("Fog", fog, 0f, 1f, "0.00",
+            "The fog of a cold sea, as the camanchaca of the north of Chile. Where the sea beside the land is colder than its latitude's (Currents on), between 4° and 40° of latitude, the slopes that face it are wet inside the band of the cloud: under about 1,100 m at 22° and 450 m at 33°, and some 400 m down from there. Above the band and below it, the desert. 0 = off. 0.5 = as found. 1 = twice the fog. Only in Colour: Ground, closer than 20 km."));
+    }
+
+    void AspectSlider()
+    {
+        if (!CellsShown) return;
+        aspect = R2(Slider("Aspect", aspect, 0f, 1f, "0.00",
+            "Which way a slope faces. The slope that faces the equator gets more sun: drier and warmer, with scrub, cactus and puya where the other side has forest. The one that faces the pole: wetter and cooler. Nothing at the equator, more towards the poles. 0 = off. 0.5 = what the sun really gives: little, the land here is gentle. 1 = five times that, as the hills of central Chile look. Only in Colour: Ground, closer than 20 km."));
+    }
 
     byte[] cellTypes;      // of the picture shown
     float[] cellDepths;    // metres of water over each cell; a bar of a river: under 0, its height over the water
@@ -56,7 +172,19 @@ public partial class NoiseLab
             float m = bigInland != null && bigInland[i] > 0 ? BedMoisture(bigInland[i], bigTemp[i]) : bigMoist[i];
             moist[i] = soil == null ? m : Watered(m, bigTemp[i], soil[i]);
         }
+        cellFogX = cellFogY = null;
+        fogMost = 0f;
+        if (fog > 0f)
+        {
+            EnsureFog();
+            float step = bigScale / n, fx = bigOrigin.x + 0.5f * step, fy = bigOrigin.y + 0.5f * step; // as NearClimate reads the planet
+            cellFogX = ReadPlanet(fogX, n, rows, fx, fy, step, useBurst);
+            cellFogY = ReadPlanet(fogY, n, rows, fx, fy, step, useBurst);
+            for (int i = 0; i < cellFogX.Length; i++) fogMost = Mathf.Max(fogMost, cellFogX[i] * cellFogX[i] + cellFogY[i] * cellFogY[i]);
+            fogMost = Mathf.Sqrt(fogMost);
+        }
         cellTypes = CellTypes(closeX, closeY, closePixel, n, rows, useBurst, heights, bigTemp, moist, bigSand, out Color32[] colours, out float[] water);
+        cellFogX = cellFogY = null;
         System.Array.Copy(colours, pixels, pixels.Length);
         System.Array.Clear(cellCount, 0, cellCount.Length);
         foreach (byte t in cellTypes) cellCount[t]++;
@@ -86,9 +214,10 @@ public partial class NoiseLab
         0x00082A1C08080000UL, // scrub: a twig
         0x00183C7E18180000UL, // forest: a tree
         0x0000182442810000UL, // rock: a peak
-        0x0054387C38540000UL  // snow: a flake
+        0x0054387C38540000UL, // snow: a flake
+        0x00245A007E003C00UL  // bog: tufts over standing water
     };
-    static readonly string[] CellSigns = { "waves", "wave", "dot", "ring", "bars", "reeds", "comma", "blades", "twig", "tree", "peak", "flake" };
+    static readonly string[] CellSigns = { "waves", "wave", "dot", "ring", "bars", "reeds", "comma", "blades", "twig", "tree", "peak", "flake", "tufts" };
 
     void PaintGlyphs(Color32[] pixels, int n, int rows)
     {
@@ -143,7 +272,7 @@ public partial class NoiseLab
         switch (kind)
         {
             case CoverRule.Broadleaf: case CoverRule.Riverside: return ground != CellJob.Forest;
-            case CoverRule.Shrub: return ground != CellJob.Scrub && ground != CellJob.Forest && ground != CellJob.Marsh;
+            case CoverRule.Shrub: return ground != CellJob.Scrub && ground != CellJob.Forest && ground != CellJob.Marsh && ground != CellJob.Bog;
             case CoverRule.Reeds: return ground != CellJob.Marsh;
             case CoverRule.Boulder: return level < 2 ? ground != CellJob.Rock : ground != CellJob.Rock && ground != CellJob.Gravel;
             default: return true; // a conifer, a palm, a cactus
@@ -155,7 +284,7 @@ public partial class NoiseLab
     void GlyphsButton()
     {
         if (!CellsShown) return;
-        if (GUILayout.Button(new GUIContent(GlyphNames[cellGlyphs], "Draws the cells as signs, a light sign on a dark square of the colour of the ground: waves (water), dot (sand), ring (gravel), bars (mud), reeds (marsh), comma (bare soil), blades (grass), twig (scrub), tree (forest), peak (rock), flake (snow). Small: 64 squares across, of 8 pixels; large: 32 across, of 16. Each square is what the pixel in its middle is; a square of land that a stream crosses keeps its ground and carries a blue wave. No shading."),
+        if (GUILayout.Button(new GUIContent(GlyphNames[cellGlyphs], "Draws the cells as signs, a light sign on a dark square of the colour of the ground: waves (water), dot (sand), ring (gravel), bars (mud), reeds (marsh), comma (bare soil), blades (grass), twig (scrub), tree (forest), peak (rock), flake (snow), tufts (bog). Small: 64 squares across, of 8 pixels; large: 32 across, of 16. Each square is what the pixel in its middle is; a square of land that a stream crosses keeps its ground and carries a blue wave. No shading."),
                 GUILayout.MinWidth(60f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) cellGlyphs = (cellGlyphs + 1) % GlyphNames.Length;
         if (cellGlyphs == 0) return;
         bool before = GUI.changed; // the legend lies over the picture: showing it does not redraw the picture
@@ -351,13 +480,15 @@ public partial class NoiseLab
         using NativeArray<float> nBedDepth = In(bedDepth ?? new float[1]), nBedLevee = In(bedLevee ?? new float[1]), nDepths = Out<float>(cells);
         using NativeArray<Color32> nBiome = In(BiomeColours), nType = In(CellColours), nPixels = Out<Color32>(cells);
         using var probe = new NativeArray<int>(1, Allocator.TempJob);
+        using NativeArray<double> nSunTan = In(SunTangents(y, pixel, rows)), nFogTop = In(FogTops(y, pixel, rows));
+        using NativeArray<float> nFogX = In(cellFogX ?? new float[1]), nFogY = In(cellFogY ?? new float[1]);
         Rows(new CellJob
         {
             smooth = nSmooth, height = nHeight, temp = nTemp, moist = nMoist, near = nNear, shore = nShore, inside = nInside, sand = nSand, drain = nDrain, kind = nKind,
             table = nTable, cover = nCover, density = nDensity, biomeColour = nBiome, typeColour = nType, typeShare = nShare, types = nTypes, pixels = nPixels, probe = probe,
             bed = nBed, bedDepth = nBedDepth, bedLevee = nBedLevee, depths = nDepths,
             pointX = nPointX, pointY = nPointY, pointNeed = nPointNeed, pointSize = nPointSize, pointStand = nPointStand, pointPick = nPointPick, pointLevel = nPointLevel,
-            kindColour = nKindColour, things = nThings, levels = levels, coverBy = 2.0 * this.cover, paintThings = cellGlyphs == 0,
+            kindColour = nKindColour, things = nThings, levels = levels, coverBy = 2.0 * this.cover, paintThings = cellGlyphs == 0, sunTan = nSunTan, aspectBy = AspectBy, soakBy = 2.0 * soak, fogX = nFogX, fogY = nFogY, fogTop = nFogTop, fogBy = 2.0 * fog,
             n = n, wide = wide, margin = margin, pixel = pixel, drainW = drainW, drainX = drainX, drainY = drainY, originX = x, originY = y,
             metres = KmPerView * 1000.0 / UnitsPerView, tall = MetresPerHeight, sea = threshold, seed = (uint)seed + 12u * 7919u
         }, rows, burst);
@@ -423,7 +554,7 @@ public partial class NoiseLab
         }
         return $"cells: {string.Join(", ", parts)}; bars of the rivers {100f * bars / cellTypes.Length:0.0}%, deepest water {deepest:0.0} m; " +
                $"{cellMs:0} ms: ground and water with a margin of {KmPerView * 1000f * CellReach / UnitsPerView:0} m {cellAroundMs:0} ms, the inside of the rivers {cellBedMs:0} ms ({bedPiecesMade} pieces of curve: {bedNew} stretches new {bedNewMs:0.0}, lines {bedLinesMs:0.0}, squares {bedSquaresMs:0.0}; {streamPieces} stretches of stream in {streamPoints} points {streamMs:0.0}), distances {cellFarMs:0} ms, " +
-               $"types {cellJobMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(cellState)})" + (FineOn ? "" : "; Gullies is 0: no height over the water") + CoverSummary();
+               $"types {cellJobMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(cellState)})" + (FineOn ? "" : "; Gullies is 0: no height over the water") + (aspect > 0f ? $"; aspect {F(aspect)}: {AspectBy:0.0#} of the sun's" : "") + (soak > 0f ? $"; waterlogging {F(soak)}" : "") + (fog > 0f ? $"; fog {F(fog)}: here the sea could give {fogMost:0.00} of its fog at most ({fogCells} cells of the planet's land with half or more)" : "") + CoverSummary();
     }
 
     // Burst check, cells: the 4.9 km picture in plain C# and with Burst, and moved a quarter. The climate is not the place's: the
@@ -447,11 +578,19 @@ public partial class NoiseLab
                 temp[i] = (((column + i % n) % n + n) % n + 0.5f) / n;
                 moist[i] = (((row + i / n) % n + n) % n + 0.5f) / n;
             }
-            return CellTypes(left, y, (int)pixel, n, n, burst, heights, temp, moist, sand, out colours, out _);
+            cellFogX = new float[n * n]; // and the fog: all of it, from a sea to the west
+            cellFogY = new float[n * n];
+            for (int i = 0; i < cellFogX.Length; i++) cellFogX[i] = -1f;
+            byte[] types = CellTypes(left, y, (int)pixel, n, n, burst, heights, temp, moist, sand, out colours, out _);
+            cellFogX = cellFogY = null;
+            return types;
         }
         // Step 4: the things too; with Cover at 0, at half, to check the rule all the same.
-        float keepCover = cover;
+        float keepCover = cover, keepAspect = aspect, keepSoak = soak, keepFog = fog;
+        if (fog == 0f) fog = 0.5f;
+        if (soak == 0f) soak = 0.5f; // and the bogs
         if (cover == 0f) cover = 0.5f;
+        if (aspect == 0f) aspect = 0.5f; // and the slopes
         float keepMs = groundReadMs;
         byte[] a = At(x, false, out Color32[] ca);
         float plainMs = cellJobMs;
@@ -465,6 +604,9 @@ public partial class NoiseLab
         byte[] tc = cellThings;
         int thingsMoved = 0, thingsThere = 0;
         cover = keepCover;
+        aspect = keepAspect;
+        soak = keepSoak;
+        fog = keepFog;
         var seen = new bool[CellJob.Types];
         for (int i = 0; i < a.Length; i++)
         {

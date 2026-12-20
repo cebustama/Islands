@@ -9,6 +9,31 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab cells, the fields Chile asks for: aspect, waterlogging and fog (sample only)
+Date: 2026-12-20. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c, D-HZ-35 to D-HZ-38. Research, what was built and what was measured:
+`research/2026-12-20-aspect-fog-waterlogging.md`; pictures and scripts in `research/2026-12-20-fields-prototype/`.
+
+**What.** Three controls under *Cover*, in *Colour: Ground* closer than 20 km; each at 0 gives the bits of before, 0.5 is the rule as it is.
+- ***Aspect*** (`as=`): the noon sun of the equinox on the slope over the same sun on flat ground, (1 + rise to the north × 0.85 tan latitude) / the length of the normal; the tangent once per row,
+  in C#. A slope that faces the equator loses moisture and gains temperature; over 0.5 the effect is taken up to five times (a look, not physics). A ninth thing, the **puya**, on sunny slopes.
+- ***Waterlogging*** (`wl=`): a thirteenth type of cell, **bog** (cool, wet, flat, badly drained: PeatStash's envelope on our scale, a slope limit and a drainage noise); and the wet meadow of
+  high dry land (bofedal), which is marsh, in hollows: ground 0.3 m or more under the mean of four points 76 m away.
+- ***Fog*** (`fg=`): a field of the planet (39 km, plain C#, once per climate and sea level): land beside a sea colder than its latitude's, between 4° and 40°, keeps the way to that sea. A
+  cell is wet if it lies in the band of the cloud deck (top at 1,100 m at 22° to 450 m at 33°, Garreaud et al. 2008) and faces that sea. `RiverSeaAnomaly` taken out of `RiverClimate`.
+- App 0.14.5 (Android code 5). The test map opens at `x=14.621;y=2.879` with the three controls on. Probe: job `fogdump`.
+
+**Evidence.** Suite 415/415 (2026-12-20 06:34, by the bridge, after the code). The three controls at 0: the 70 reference pictures identical. Probe: C# = Burst in 262,144 cells with the three on;
+a picture moved east, north and diagonally at 4.9 and 1.2 km in windows of the three fields, 0 types and 0 colours differ. Aspect 0.75 at `x=14.621;y=2.879`: scrub 70 % → scrub 35 %, forest
+36 %. Bog 87 % at `x=-12.496;y=-6.168`; marsh 2–4 % in strips at `x=-1.871;y=0.949`. Fog at `x=5.301;y=-3.160`: grass 100 % → forest 38 %.
+**Claudio (2026-12-20), editor and S22:** test 2 (puyas) PASS in his words, with a picture; tests 1, 3, 4 and 5 sent as videos without a word against them (`NoiseLab-Aspect-1.2`, `-Puya`,
+`-Waterlogging`, `-Waterlogging2`, `-Fog`), read by the agent frame by frame: the expected change is in each. His editor report (code with `cv=0.75;as=0.5;wl=1;fg=1`, `x=5.301;y=-3.16`):
+`cells:` 0 of 262,144 differ, moved 0 change, types 11 ms (Burst), 27 ms in all; its `app:` line was not in what he pasted. S22 report read by adb (07:17, `app: NoiseLab 0.14.5`, the test code):
+`cells:` 42 ms, types 27 ms (Burst), 0 of 262,144 differ, moved 0 change, 8 of 13 types. So the S22 has run step 4b's code too.
+
+**Not done.** At *Aspect* 0.5 little shows: the land is gentle. Sunny scrub falls to bare soil at once (bands of 0.25 in the table). The bog is a blanket where it is flat and very wet. The fog
+makes woods, not low lomas, and comes out in 0.08 % of the land. Missing forms: tillandsia, the cushions of a bofedal, coirón, llareta, quila, nalca; ñadi, hualve and pomponal. The cost of the
+planet's fog field was not timed. Nearly every threshold is ours: they are marked one by one in the note.
+
 ## NoiseLab cells, step 4b, «que salga Atacama»: the dry land is dry, cactus and palm stands (sample only)
 Date: 2026-12-20 (code of the 19th). No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c, D-HZ-32 to D-HZ-34. What was found and measured:
 `research/2026-12-18-cover-and-objects.md`, last section; prototype in `research/2026-12-18-atacama-prototype/`. Explained in https://claude.ai/artifact/CxwZKLJGP3jPpQsUDBMsoy (source: `research/2026-12-20_atacama/`).

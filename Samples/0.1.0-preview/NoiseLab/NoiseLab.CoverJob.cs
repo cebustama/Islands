@@ -60,8 +60,8 @@ struct CoverPointsJob : IJobFor
 // read and a window moved gives the same pixel. A thing is true at its own middle; a crown that crosses the edge of a type is cut there.
 struct CoverRule
 {
-    public const byte None = 0, Broadleaf = 1, Conifer = 2, Palm = 3, Riverside = 4, Shrub = 5, Cactus = 6, Reeds = 7, Boulder = 8;
-    public const int Kinds = 9;
+    public const byte None = 0, Broadleaf = 1, Conifer = 2, Palm = 3, Riverside = 4, Shrub = 5, Cactus = 6, Reeds = 7, Boulder = 8, Puya = 9;
+    public const int Kinds = 10;
     public const byte KindBits = 15, LevelShift = 4, Middle = 0x80; // of a thing's byte: its kind, its level, and whether its middle is in this pixel
 
     // All ours, set on the prototype (research/2026-12-18-cover-and-objects.md). Densities: with Cover at 0.5 a forest has about 380
@@ -86,6 +86,7 @@ struct CoverRule
             case CellJob.Gravel: return level == 0 ? 0.06 : level == 1 ? 0.10 : 0.30;
             case CellJob.Rock: return level == 0 ? 0.10 : level == 1 ? 0.15 : 0.30;
             case CellJob.Snow: return level == 0 ? 0.02 : level == 1 ? 0.0 : 0.03;
+            case CellJob.Bog: return level == 0 ? 0.0 : level == 1 ? 0.03 : 0.20;
             default: return 0.0;
         }
     }
@@ -101,6 +102,7 @@ struct CoverRule
             case Shrub: return level == 1 ? 4.0 + 2.0 * size : 2.2 + 0.8 * size;
             case Cactus: return level == 0 ? 2.0 : level == 1 ? 1.5 : 1.0;
             case Reeds: return 2.0;
+            case Puya: return 2.0 + size; // a clump of rosettes
             default: return level == 0 ? 4.0 + 4.0 * size : level == 1 ? 2.0 + 2.0 * size : 1.0 + 0.8 * size;
         }
     }
@@ -108,12 +110,13 @@ struct CoverRule
     static double Roll(uint pick, int which) => 0.75 + 0.5 * ((pick >> (3 * which)) & 7u) / 7.0;
 
     // The thing of a candidate at a pixel, and the density from which it exists there. t, m: the temperature and the moisture the
-    // biome was chosen with; dry: the moisture of the climate alone; toWater: metres.
-    public static byte Kind(byte type, int level, double t, double m, double dry, double toWater, double stand, uint pick, out double dense)
+    // biome was chosen with; dry: the moisture of the climate alone; toWater: metres; sun: of the slope over flat ground's (Aspect), 0 = flat.
+    public static byte Kind(byte type, int level, double t, double m, double dry, double toWater, double sun, double stand, uint pick, out double dense)
     {
         double full = Full(type, level);
         dense = full;
         if (type == CellJob.Gravel || type == CellJob.Rock || type == CellJob.Snow) return Boulder;
+        if (type == CellJob.Bog) return level == 2 ? Shrub : Conifer; // Chile first: low cushions, and the stunted cypress of the bogs (ciprés de las Guaitecas)
         // Chile first (research/2026-12-18-chile-biomes-and-flora.md): the cactus and the palm of Chile live in cool climates, the
         // coastal desert at 15–18 °C, the cactus belt of the precordillera at 8–12 °C and the palm stands at 12–15 °C. Read on a
         // scale of ours, t 0.25 = 5 °C (where the forest ends) and t 0.75 = 23 °C. Palms gather in stands, as the conifers do, where
@@ -126,7 +129,13 @@ struct CoverRule
             if (soaked) return Reeds;
             if (toWater < ReedsNear && dry >= 0.3) { dense = math.max(full, 0.5); return Reeds; }
             if (type == CellJob.Bare && (pick & 1u) != 0u) return Boulder;
-            return cactus * Roll(pick, 1) > 1.0 * Roll(pick, 2) ? Cactus : Shrub;
+            // Chile first: the puya (chagual) of central Chile, on the slopes that face the sun, in a mild climate neither wet nor
+            // desert (research/2026-12-20-aspect-fog-waterlogging.md). With Aspect at 0 there is no sunny slope, and none grows.
+            double puya = sun <= 0.0 || type == CellJob.Forest ? 0.0
+                : 1.5 * Ramp(sun, 0.02, 0.10) * Ramp(t, 0.35, 0.45) * (1.0 - Ramp(t, 0.62, 0.72)) * Ramp(dry, 0.05, 0.15) * (1.0 - Ramp(dry, 0.40, 0.50));
+            double spiny = cactus * Roll(pick, 1), leafy = 1.0 * Roll(pick, 2);
+            if (puya * Roll(pick, 3) > math.max(spiny, leafy)) return Puya;
+            return spiny > leafy ? Cactus : Shrub;
         }
         double near = 1.0 - Ramp(toWater, GalleryFull, GalleryEnd);
         double best = 1.5 * near * warm * Roll(pick, 0);

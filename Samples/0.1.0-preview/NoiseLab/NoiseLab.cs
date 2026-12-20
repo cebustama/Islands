@@ -3668,6 +3668,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GlyphsButton(); // PL-14 cells, step 1b
         GUILayout.EndHorizontal();
         CoverSlider(); // PL-14 cells, step 4: it only redraws the picture
+        AspectSlider(); // the fields Chile asks for
+        SoakSlider();
+        FogSlider();
         GUILayout.BeginHorizontal();
         float chosen = ScaleSelector(bigWanted);
         if (chosen == 1f) close = true;
@@ -4594,6 +4597,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (gullies > 0f) code += $";gu={F(gullies)}"; // HZb
         if (ground > 0f) code += $";gd={F(ground)}"; // HZc
         if (cover > 0f) code += $";cv={F(cover)}"; // PL-14, step 4
+        if (aspect > 0f) code += $";as={F(aspect)}"; // PL-14, aspect
+        if (soak > 0f) code += $";wl={F(soak)}"; // PL-14, waterlogging
+        if (fog > 0f) code += $";fg={F(fog)}"; // PL-14, fog
         if (nudgeX != 0 || nudgeY != 0) code += $";xf={nudgeX},{nudgeY}"; // HZc: the place beyond x= and y=, in units of 0.6 m
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
@@ -4677,6 +4683,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         ground = 0f; // HZc
         groundHeld = false;
         cover = 0f; // PL-14, step 4
+        aspect = 0f;
+        soak = 0f;
+        fog = 0f;
         nudgeX = nudgeY = 0;
         plateCount = 12;
         plateShape = PlateShape.Growth;
@@ -4868,6 +4877,15 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     break;
                 case "cv": // PL-14, step 4: cv=<cover>
                     if (TryF(val, out float cv)) cover = Mathf.Clamp01(cv); else unread.Add(key);
+                    break;
+                case "fg": // PL-14, fog: fg=<fog>
+                    if (TryF(val, out float fg)) fog = Mathf.Clamp01(fg); else unread.Add(key);
+                    break;
+                case "wl": // PL-14, waterlogging: wl=<waterlogging>
+                    if (TryF(val, out float wl)) soak = Mathf.Clamp01(wl); else unread.Add(key);
+                    break;
+                case "as": // PL-14, aspect: as=<aspect>
+                    if (TryF(val, out float asp)) aspect = Mathf.Clamp01(asp); else unread.Add(key);
                     break;
                 case "xf": // HZc: xf=<units east>,<units north> of x= and y=
                 {
