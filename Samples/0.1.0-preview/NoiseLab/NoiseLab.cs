@@ -322,6 +322,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             MakeBigPicture(bigWanted);
         }
 
+        BatteryStep(); // NoiseLab.Battery: the next thing a list of tests asks for
+        RecordStep(); // NoiseLab.Record: the picture of a play's last step
+
         // v4: the clouds move every frame; the terrain is not touched.
         if (clouds)
         {
@@ -3607,16 +3610,24 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         const float panelWidth = 360f, panelHeight = 250f;
         float aspect = (float)bigH / bigW; // v7: 1, or 0.5 for the planet (×32)
         Rect r, panel;
+        // The legend of the signs goes to the left of the picture when that room is free with the picture at its size
+        // (legendColumns > 0); if not, into the panel. The picture is never made smaller nor covered.
+        int legendColumns;
+        float legendWide = 0f;
         if (width - height >= panelWidth)
         {
             float s = Mathf.Min(width - panelWidth - 3f * margin, (height - 2f * margin) / aspect);
-            r = new Rect(margin, (height - s * aspect) * 0.5f, s, s * aspect);
+            legendColumns = LegendColumnsBeside(width - panelWidth - 4f * margin - s, s * aspect);
+            if (legendColumns > 0) legendWide = LegendSize(LegendCount, legendColumns).x + margin;
+            r = new Rect(margin + legendWide, (height - s * aspect) * 0.5f, s, s * aspect);
             panel = new Rect(r.xMax + margin, margin, width - r.xMax - 2f * margin, height - 2f * margin);
         }
         else
         {
             float s = Mathf.Min(width - 2f * margin, (height - panelHeight - 3f * margin) / aspect);
-            r = new Rect((width - s) * 0.5f, margin, s, s * aspect);
+            legendColumns = LegendColumnsBeside(width - 3f * margin - s, s * aspect);
+            if (legendColumns > 0) legendWide = LegendSize(LegendCount, legendColumns).x + margin;
+            r = new Rect((width - s + legendWide) * 0.5f, margin, s, s * aspect); // the two, centred together
             panel = new Rect(margin, r.yMax + margin, width - 2f * margin, height - r.yMax - 2f * margin);
         }
         padPanel = panel;
@@ -3639,7 +3650,11 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         DrawRect(new Rect(r.x, r.y, Mathf.Min(8.5f * name.Length + 8f, r.width), 22f), new Color(0f, 0f, 0f, 0.5f));
         GUI.Label(new Rect(r.x + 4f, r.y + 1f, r.width - 4f, 22f), name);
         DrawScaleBar(r, r.y + 26f, KmPerView * bigScale);
-        DrawGlyphLegend(r); // PL-14: what each sign means
+        if (legendColumns > 0) // PL-14: what each sign means, to the left of the picture
+        {
+            Vector2 legend = LegendSize(LegendCount, legendColumns);
+            DrawGlyphLegend(new Rect(r.x - legendWide, r.y, legend.x, legend.y), legendColumns);
+        }
 
         // The sliders first: a slider uses its own mouse-up, so releasing it never closes.
         DrawRect(panel, new Color(0f, 0f, 0f, 0.35f));
@@ -3667,6 +3682,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUILayout.BeginHorizontal();
         GlyphsButton(); // PL-14 cells, step 1b
         GUILayout.EndHorizontal();
+        if (legendColumns == 0) GlyphLegendInPanel(inner.width - 20f); // no room beside the picture: here, and it scrolls with the rest
         CoverSlider(); // PL-14 cells, step 4: it only redraws the picture
         AspectSlider(); // the fields Chile asks for
         SoakSlider();
@@ -5222,6 +5238,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         WatchTyping(); // NoiseLab.Play
         float width = Screen.width / scale, height = VirtualHeight;
         const float margin = 16f;
+        DrawRecordStatus(width, height); // NoiseLab.Record
         if (bigPicture != null)
         {
             DrawBigPicture(width, height, margin);
@@ -6243,6 +6260,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             testStatus = path != null ? $"Snapshot saved: {path}\n{tiles}" : "Snapshot not saved (see the console).";
         }
         GUILayout.EndHorizontal();
+        BatteryButton(); // NoiseLab.Battery
         if (testStatus.Length > 0) GUILayout.Label(testStatus);
     }
 
@@ -6317,7 +6335,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
     // v7 (1c): a small label inside the snapshot: 3 × 5 pixel capitals (and digits), times
     // `scale`, white on a half-dark box. left and top in image pixels from the top left.
-    const string FontChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789()-";
+    const string FontChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789()-.:";
     static readonly string[] FontGlyphs =
     {
         "010101111101101", "110101110101110", "011100100100011", "110101101101110", "111100110100111",
@@ -6327,7 +6345,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         "101101101101111", "101101101101010", "101101111111101", "101101010101101", "101101010010010",
         "111001010100111", "111101101101111", "010110010010111", "110001010100111", "110001010001110",
         "101101111001001", "111100110001110", "011100111101111", "111001010010010", "111101111101111",
-        "111101111001110", "001010010010001", "100010010010100", "000000111000000"
+        "111101111001110", "001010010010001", "100010010010100", "000000111000000",
+        "000000000000010", "000010000010000" // . and : for the strip of a recording (NoiseLab.Record)
     };
 
     static void DrawLabel(Color32[] px, int width, int height, int left, int top, string text, int scale)

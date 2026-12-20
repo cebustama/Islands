@@ -288,24 +288,53 @@ public partial class NoiseLab
                 GUILayout.MinWidth(60f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) cellGlyphs = (cellGlyphs + 1) % GlyphNames.Length;
         if (cellGlyphs == 0) return;
         bool before = GUI.changed; // the legend lies over the picture: showing it does not redraw the picture
-        if (GUILayout.Button(new GUIContent(glyphLegend ? "Legend: on" : "Legend: off", "Shows, over the lower left corner of the picture, what each sign means."),
+        if (GUILayout.Button(new GUIContent(glyphLegend ? "Legend: on" : "Legend: off", "Shows what each sign means: beside the picture where there is room for it, under these buttons where there is not. It never covers the picture."),
                 GUILayout.MinWidth(60f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) glyphLegend = !glyphLegend;
         GUI.changed = before;
     }
 
     // ---------------------------------------------------------------------------------
     // The legend of the signs: each sign as the picture draws it (a light sign on a dark square, in the colour of its ground
-    // before the biome tints it) and its name, in two columns over the lower left corner of the picture. The last one is the
-    // wave of a stream: on a square of land, in the water's colour.
+    // before the biome tints it) and its name. The last ground is the wave of a stream: on a square of land, in the water's colour.
+    // It never lies over the picture (2026-12-20): it goes to the left of it, in one column or in two, when that room is free
+    // without making the picture smaller; if not (the phone), in the panel, under the buttons of the signs.
     // ---------------------------------------------------------------------------------
 
     bool glyphLegend;
     Texture2D legendTexture; // the signs, one over another: 8 pixels wide, 8 per sign
+    const float LegendRow = 20f, LegendSign = 16f, LegendColumn = 124f;
 
-    void DrawGlyphLegend(Rect picture)
+    bool LegendShown => glyphLegend && CellsShown && cellGlyphs != 0;
+    int LegendCount => CellJob.Types + 1 + (CoverOn ? CoverRule.Kinds - 1 : 0); // step 4: and the things, where there are any
+
+    static Vector2 LegendSize(int count, int columns) => new Vector2(columns * LegendColumn + 8f, (count + columns - 1) / columns * LegendRow + 8f);
+
+    // The columns of a legend beside a picture `high` tall with `free` of width to spare: 1, 2, or 0 = it does not fit there.
+    int LegendColumnsBeside(float free, float high)
     {
-        if (!glyphLegend || !CellsShown || cellGlyphs == 0) return;
-        int count = CellJob.Types + 1 + (CoverOn ? CoverRule.Kinds - 1 : 0); // step 4: and the things, where there are any
+        if (!LegendShown) return 0;
+        for (int columns = 1; columns <= 2; columns++)
+        {
+            Vector2 size = LegendSize(LegendCount, columns);
+            if (size.x <= free && size.y <= high) return columns;
+        }
+        return 0;
+    }
+
+    // In the panel: as many columns as its width takes.
+    void GlyphLegendInPanel(float width)
+    {
+        if (!LegendShown) return;
+        int columns = Mathf.Clamp((int)((width - 8f) / LegendColumn), 1, 4);
+        Vector2 size = LegendSize(LegendCount, columns);
+        Rect box = GUILayoutUtility.GetRect(size.x, size.y, GUILayout.ExpandWidth(false));
+        DrawGlyphLegend(new Rect(box.x, box.y, size.x, size.y), columns);
+    }
+
+    void DrawGlyphLegend(Rect box, int columns)
+    {
+        if (!LegendShown || columns < 1) return;
+        int count = LegendCount;
         if (legendTexture != null && legendTexture.height != GlyphSize * count) { Destroy(legendTexture); legendTexture = null; }
         if (legendTexture == null)
         {
@@ -327,9 +356,8 @@ public partial class NoiseLab
             legendTexture.SetPixels32(pixels);
             legendTexture.Apply(false);
         }
-        const float Row = 20f, Sign = 16f, Column = 124f;
-        int rows = (count + 1) / 2;
-        var box = new Rect(picture.x + 4f, picture.yMax - rows * Row - 12f, Mathf.Min(2f * Column + 8f, picture.width - 8f), rows * Row + 8f);
+        const float Row = LegendRow, Sign = LegendSign, Column = LegendColumn;
+        int rows = (count + columns - 1) / columns;
         DrawRect(box, new Color(0f, 0f, 0f, 0.6f));
         for (int i = 0; i < count; i++)
         {

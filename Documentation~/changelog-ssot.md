@@ -9,6 +9,23 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab tools for testing: the legend beside the map, recording a play, batteries from JSON (sample only)
+Date: 2026-12-20. No runtime code changed. PL-14. Asked by Claudio the same day. Research, what was built, what was measured and limits:
+`research/2026-12-20-recording-and-batteries.md`; first battery and pictures in `research/2026-12-20-recording-and-batteries/`.
+
+**What.**
+- The legend of the signs never covers the picture: to its left where there is room with the picture at its size, in the panel where there is not.
+- A round button beside every play (one switch): the play is kept as one PNG per step with a strip (version, date, slider, value), `list.txt` and
+  `info.txt`, in `NoiseLab-outputs/<date>/<version>_<slider>_<time>/`; in the editor ffmpeg joins them into an `.mp4`. `NoiseLab.Record.cs`.
+- *Run battery*: tests in JSON (code or keys changed, colour, scale, signs, plays between two values in so many steps), played and recorded one after
+  another. `NoiseLab.Battery.cs`. App still 0.14.5.
+
+**Evidence.** Suite 415/415 after each step (the last by the bridge, 2026-12-20 09:53). **Claudio, editor:** legend PASS with a picture («Genial!»); record
+PASS (51 pictures, 6.5 s, 125 KB); battery of 7 tests done, its seven recordings read by the agent (first and last frame of each: the expected change).
+**S22** (build of 09:50): battery PASS in his words, 7 of 7 read by adb and joined on the PC; median 98–136 ms between steps.
+**Not verified / open:** the frames of the editor and of the S22 are not the same bits (a few tens of pixels of 262,144 differ by much; cause not looked at).
+The fix of the summary at the first value, not run again. Whether the battery adds to the editor's «Leak Detected».
+
 ## NoiseLab cells, the fields Chile asks for: aspect, waterlogging and fog (sample only)
 Date: 2026-12-20. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c, D-HZ-35 to D-HZ-38. Research, what was built and what was measured:
 `research/2026-12-20-aspect-fog-waterlogging.md`; pictures and scripts in `research/2026-12-20-fields-prototype/`. Explained in https://claude.ai/artifact/7gQ7r13Q4c6b8ohtZ7UJq8 (source: `research/2026-12-20_campos_chile/`).

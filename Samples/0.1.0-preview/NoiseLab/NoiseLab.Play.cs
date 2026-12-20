@@ -17,6 +17,7 @@ public partial class NoiseLab
     float playValue, playNext, playBefore;
     int playSeen, playStepped;        // last frame its slider was drawn; and the one of its last step
     string playStepTip;               // the slider that took that step (the last step also stops the play)
+    float playTop = float.NaN, playBy; // a battery's play (NoiseLab.Battery): where it ends and its step; NaN and 0 = the slider's
     static Texture2D playIcon, stopIcon;
 
     // stepBy: 0 = a fiftieth of the range, or the last digit shown if that is larger.
@@ -30,14 +31,36 @@ public partial class NoiseLab
         GUILayout.BeginHorizontal(GUILayout.Height(30f));
         GUILayout.Label(new GUIContent(label, tip), GUILayout.Width(110f));
         bool mine = playing != null && playing == tip;
-        if (mine && (!GUI.enabled || Mathf.Abs(value - playValue) > stepBy)) { playing = null; mine = false; } // something else moved it
+        float top = mine && !float.IsNaN(playTop) ? Mathf.Clamp(playTop, min, max) : max, by = mine && playBy > 0f ? playBy : stepBy;
+        if (mine && (!GUI.enabled || Mathf.Abs(value - playValue) > by)) { playing = null; mine = false; } // something else moved it
         if (playIcon == null) MakePlayIcons();
+        RecordButton(); // NoiseLab.Record
         if (GUILayout.Button(new GUIContent(mine ? stopIcon : playIcon, mine ? "Stop here." : $"Play: {label} from {min.ToString(format)} to {max.ToString(format)}, step by step."),
                 GUILayout.Width(30f), GUILayout.Height(26f)))
         {
             playing = mine ? null : tip;
             mine = !mine;
-            if (mine) { value = playValue = min; playNext = Time.unscaledTime + PlayEvery; }
+            playTop = float.NaN;
+            playBy = 0f;
+            top = max;
+            by = stepBy;
+            if (mine) { value = playValue = min; playNext = Time.unscaledTime + PlayEvery; StartRecording(label, min, max, format.Split(';')[0]); }
+        }
+        // A battery asks for this slider's play, between two values and in so many steps (NoiseLab.Battery).
+        if (playAsk != null && GUI.enabled && Event.current.type == EventType.Layout && string.Equals(playAsk, label, System.StringComparison.OrdinalIgnoreCase))
+        {
+            playAsk = null;
+            playing = tip;
+            mine = true;
+            float from = playAskFrom == playAskTo ? min : Mathf.Clamp(playAskFrom, min, max);
+            playTop = top = playAskFrom == playAskTo ? max : Mathf.Clamp(playAskTo, min, max);
+            if (top < from) { float swap = from; from = top; playTop = top = swap; } // always upwards
+            playBy = by = playAskSteps > 0 ? (top - from) / playAskSteps : stepBy;
+            value = playValue = from;
+            playNext = Time.unscaledTime + PlayEvery;
+            playSeen = Time.frameCount;
+            StartRecording(label, from, top, format.Split(';')[0]);
+            GUI.changed = true;
         }
         // On Layout: what comes after the slider may change with the value, and has to be the same from Layout to Repaint.
         if (mine && Event.current.type == EventType.Layout && Time.unscaledTime >= playNext)
@@ -45,9 +68,10 @@ public partial class NoiseLab
             playBefore = value;
             playStepped = Time.frameCount;
             playStepTip = tip;
-            value = playValue = Mathf.Min(max, playValue + stepBy);
-            if (max - playValue < 0.01f * stepBy) { value = max; playing = null; }
+            value = playValue = Mathf.Min(top, playValue + by);
+            if (top - playValue < 0.01f * by) { value = top; playing = null; }
             playNext = Time.unscaledTime + PlayEvery;
+            if (rec != null) recordWant = true; // NoiseLab.Record: this value's picture, once it is computed
             GUI.changed = true;
         }
         // The map is still the one of the value before until the next frame, and so it stays while that one is computed.
@@ -178,18 +202,20 @@ public partial class NoiseLab
     // Drawn here, so as not to depend on the font of the phone having ▶ and ■.
     static void MakePlayIcons()
     {
+        playIcon = MakeIcon((x, y) => Mathf.Min(x - 7f, 0.5f * (28f - x) - 0.866f * Mathf.Abs(y - 16f) + 0.5f));
+        stopIcon = MakeIcon((x, y) => 9f - Mathf.Max(Mathf.Abs(x - 16f), Mathf.Abs(y - 16f)));
+    }
+
+    // A white shape of 32 pixels: inside(x, y) > 0 where it is.
+    static Texture2D MakeIcon(System.Func<float, float, float> inside)
+    {
         const int n = 32;
-        Texture2D Make(System.Func<float, float, float> inside)
-        {
-            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[n * n];
-            for (int i = 0; i < px.Length; i++)
-                px[i] = new Color32(255, 255, 255, (byte)(255f * Mathf.Clamp01(inside(i % n + 0.5f, i / n + 0.5f) + 0.5f)));
-            t.SetPixels32(px);
-            t.Apply();
-            return t;
-        }
-        playIcon = Make((x, y) => Mathf.Min(x - 7f, 0.5f * (28f - x) - 0.866f * Mathf.Abs(y - 16f) + 0.5f));
-        stopIcon = Make((x, y) => 9f - Mathf.Max(Mathf.Abs(x - 16f), Mathf.Abs(y - 16f)));
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[n * n];
+        for (int i = 0; i < px.Length; i++)
+            px[i] = new Color32(255, 255, 255, (byte)(255f * Mathf.Clamp01(inside(i % n + 0.5f, i / n + 0.5f) + 0.5f)));
+        t.SetPixels32(px);
+        t.Apply();
+        return t;
     }
 }

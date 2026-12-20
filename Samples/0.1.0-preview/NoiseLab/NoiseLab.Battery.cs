@@ -1,0 +1,229 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Battery (2026-12-20): a list of tests read from JSON; each one opens its map and its picture, plays its sliders and is recorded
+// (NoiseLab.Record), one after another, without a hand on the app.
+//
+// {
+//   "name": "chile-fields",
+//   "code": "NL1;…",                      the map of every test that has no code of its own (a whole code)
+//   "tests": [
+//     { "name": "aspect-38n",
+//       "set": "x=14.621;y=2.879;as=0",   keys of the code that this test changes (also x and y: the window)
+//       "colour": "Ground",               as the Colour button names them; empty = Ground
+//       "scale": "4.9 km",                as the Open buttons name them ("1.2 km", "78 km", "x4"…); empty = 4.9 km
+//       "signs": "large",                 off, small, large; empty = off
+//       "play": [ { "slider": "Aspect", "from": 0, "to": 0.75, "steps": 15 } ] }   from = to: the whole slider; steps 0: as by hand
+//   ]
+// }
+//
+// - A test with no play is kept as one picture. Several plays go one after another; each slider stays where its play ended.
+// - Where it is read: the clipboard, if it holds JSON; if not, <outputs>/battery.json (on a phone, pushed there with adb).
+// - What it leaves: <outputs>/<date>/<battery>_<time>/ with a folder of pictures and, in the editor, a video per play
+//   (<version>_<nn>-<test>_<slider>), battery.json as it was read and battery.txt with what each test gave.
+// - It only does what a hand would: ApplyCode, the Colour and Signs buttons, Open, play. Not in the code nor in the checks.
+public partial class NoiseLab
+{
+    [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
+
+    BatteryFile battery;              // the one running, null = none
+    string batteryDir, batteryStatus = "";
+    int batteryTest, batteryPlay, batteryPhase, batteryWait;
+    float batteryAskedAt;
+    readonly List<string> batteryLines = new List<string>();
+    static readonly string[] SignNames = { "off", "small", "large" };
+
+    // The play a battery asks of a slider (NoiseLab.Play takes it when that slider is drawn).
+    string playAsk;
+    float playAskFrom, playAskTo;
+    int playAskSteps;
+
+    void BatteryButton()
+    {
+        if (GUILayout.Button(new GUIContent(battery != null ? "Stop battery" : "Run battery",
+                "Runs a list of tests written in JSON, recording each play: the JSON in the clipboard or, if there is none, NoiseLab-outputs/battery.json. " +
+                "Each test opens its map and its picture and plays its sliders; the pictures and the videos go to NoiseLab-outputs/<date>/<battery>_<time>."),
+                GUILayout.Height(40f)))
+        {
+            if (battery != null) EndBattery("stopped by hand");
+            else testStatus = StartBattery();
+        }
+    }
+
+    string StartBattery()
+    {
+        string text = GUIUtility.systemCopyBuffer, from = "the clipboard";
+        if (text == null || !text.TrimStart().StartsWith("{"))
+        {
+            string path = System.IO.Path.Combine(OutputsDir(), "battery.json");
+            if (!System.IO.File.Exists(path)) return $"Run battery: no JSON in the clipboard and no file\n{path}";
+            try { text = System.IO.File.ReadAllText(path); } catch (System.Exception e) { return $"Run battery: {e.Message}"; }
+            from = path;
+        }
+        BatteryFile read;
+        try { read = JsonUtility.FromJson<BatteryFile>(text); } catch (System.Exception e) { return $"Run battery: the JSON of {from} is not read: {e.Message}"; }
+        if (read == null || read.tests == null || read.tests.Length == 0) return $"Run battery: no tests in the JSON of {from}.";
+        var now = System.DateTime.Now;
+        string name = string.IsNullOrEmpty(read.name) ? "battery" : Slug(read.name);
+        batteryDir = System.IO.Path.Combine(OutputsDir(), now.ToString("yyyy-MM-dd"), $"{name}_{now:HHmmss}");
+        try
+        {
+            System.IO.Directory.CreateDirectory(batteryDir);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(batteryDir, "battery.json"), text);
+        }
+        catch (System.Exception e) { return $"Run battery: {e.Message}"; }
+        battery = read;
+        batteryTest = batteryPlay = batteryPhase = 0;
+        batteryLines.Clear();
+        batteryLines.Add($"app: {Application.productName} {Application.version}");
+        batteryLines.Add($"battery: {read.name}, {read.tests.Length} tests, read from {from}, {now:yyyy-MM-dd HH:mm:ss}");
+        return $"Battery {read.name}: {read.tests.Length} tests, to\n{batteryDir}";
+    }
+
+    void EndBattery(string why)
+    {
+        if (battery == null) return;
+        batteryLines.Add(why == null ? "done" : "ended: " + why);
+        try { System.IO.File.WriteAllLines(System.IO.Path.Combine(batteryDir, "battery.txt"), batteryLines); }
+        catch (System.Exception e) { Debug.LogWarning($"[NoiseLab] battery.txt not saved: {e.Message}"); }
+        batteryStatus = testStatus = (why == null ? $"Battery {battery.name} done" : $"Battery {battery.name} ended ({why})") + $":\n{batteryDir}";
+        Debug.Log($"[NoiseLab] {batteryStatus}\n{string.Join("\n", batteryLines)}");
+        battery = null;
+        playAsk = null;
+        recordFolder = recordName = null;
+    }
+
+    // A code with some of its keys changed: "x=1;as=0" over "NL1;…;x=5;…".
+    static string CodeWith(string code, string set)
+    {
+        if (string.IsNullOrWhiteSpace(set)) return code;
+        var parts = new List<string>(code.Replace("\n", "").Replace("\r", "").Split(';'));
+        foreach (string change in set.Split(';'))
+        {
+            int eq = change.IndexOf('=');
+            if (eq <= 0) continue;
+            string key = change.Substring(0, eq).Trim() + "=";
+            int at = parts.FindIndex(p => p.TrimStart().StartsWith(key));
+            if (at >= 0) parts[at] = change.Trim(); else parts.Add(change.Trim());
+        }
+        return string.Join(";", parts);
+    }
+
+    static bool ScaleCalled(string name, out float scale)
+    {
+        string Plain(string s) => s.Replace(" ", "").Replace("×", "x").ToLowerInvariant();
+        foreach (float s in Scales)
+            if (s != 1f && Plain(ScaleName(s)) == Plain(name)) { scale = s; return true; }
+        scale = 0f;
+        return false;
+    }
+
+    // Update, after the pictures and before the recording's step.
+    void BatteryStep()
+    {
+        if (battery == null) return;
+        if (batteryWait > 0) { batteryWait--; return; }
+        if (batteryTest >= battery.tests.Length) { if (RecordingIdle) EndBattery(null); return; }
+        BatteryTest test = battery.tests[batteryTest];
+        string testName = string.IsNullOrEmpty(test.name) ? $"test{batteryTest + 1}" : Slug(test.name);
+        string head = $"{batteryTest + 1:00} {testName}";
+        void Skip(string why)
+        {
+            batteryLines.Add($"{head}: NOT RUN, {why}");
+            batteryTest++;
+            batteryPlay = batteryPhase = 0;
+        }
+        recordStatus = $"Battery {battery.name}: {batteryTest + 1} of {battery.tests.Length}, {testName}";
+        switch (batteryPhase)
+        {
+            case 0: // the map
+            {
+                if (!RecordingIdle) return;
+                string code = string.IsNullOrWhiteSpace(test.code) ? battery.code : test.code;
+                if (string.IsNullOrWhiteSpace(code)) { Skip("no code, in the test nor in the battery"); return; }
+                BigColour colour = BigColour.Ground;
+                if (!string.IsNullOrEmpty(test.colour))
+                {
+                    int c = System.Array.FindIndex(BigColourNames, n => string.Equals(n, test.colour.Trim(), System.StringComparison.OrdinalIgnoreCase));
+                    if (c < 0) { Skip($"no colour called {test.colour} ({string.Join(", ", BigColourNames)})"); return; }
+                    colour = (BigColour)c;
+                }
+                int signs = string.IsNullOrEmpty(test.signs) ? 0 : System.Array.IndexOf(SignNames, test.signs.Trim().ToLowerInvariant());
+                if (signs < 0) { Skip($"signs is off, small or large, not {test.signs}"); return; }
+                if (!ScaleCalled(string.IsNullOrEmpty(test.scale) ? ScaleName(CloseScale) : test.scale, out _)) { Skip($"no picture called {test.scale}"); return; }
+                if (bigPicture != null) { Destroy(bigPicture); bigPicture = null; bigDirty = false; viewStale = false; }
+                playing = null;
+                string error = ApplyCode(CodeWith(code, test.set));
+                if (error != null) { Skip("the code is not read: " + error); return; }
+                bigColour = colour;
+                cellGlyphs = signs;
+                dirty = true;
+                batteryPhase = 1;
+                return;
+            }
+            case 1: // the picture, once the view is the one of the code
+            {
+                if (dirty) return;
+                ScaleCalled(string.IsNullOrEmpty(test.scale) ? ScaleName(CloseScale) : test.scale, out float scale);
+                MakeBigPicture(scale);
+                if (bigPicture == null) { Skip("the picture could not be opened"); return; }
+                batteryLines.Add($"{head}: {BigColourNames[(int)bigColour]} {ScaleName(bigScale)}" + (bigScale != scale ? $" (asked for {ScaleName(scale)}: not available with this map)" : ""));
+                batteryLines.Add("  code: " + BuildCode());
+                batteryPlay = 0;
+                batteryPhase = 2;
+                batteryWait = 2; // drawn once, so that its sliders exist
+                return;
+            }
+            case 2: // ask for the next play, or keep one picture
+            {
+                if (bigPicture == null) { EndBattery("the picture was closed"); return; }
+                if (!RecordingIdle || bigDirty) return;
+                recordFolder = batteryDir;
+                if (test.play == null || test.play.Length == 0)
+                {
+                    recordName = $"{Application.version}_{batteryTest + 1:00}-{testName}";
+                    StartRecording(null, 0f, 0f, "0");
+                    batteryPhase = 4;
+                    return;
+                }
+                if (batteryPlay >= test.play.Length) { batteryPhase = 4; return; }
+                BatteryPlay p = test.play[batteryPlay];
+                if (string.IsNullOrWhiteSpace(p.slider)) { batteryLines.Add($"  play {batteryPlay + 1}: NOT RUN, no slider named"); batteryPlay++; return; }
+                recordName = $"{Application.version}_{batteryTest + 1:00}-{testName}_{Slug(p.slider)}";
+                playAsk = p.slider.Trim();
+                playAskFrom = p.from;
+                playAskTo = p.to;
+                playAskSteps = p.steps;
+                batteryAskedAt = Time.unscaledTime;
+                batteryPhase = 3;
+                return;
+            }
+            case 3: // the play
+            {
+                BatteryPlay p = test.play[batteryPlay];
+                if (playAsk != null)
+                {
+                    if (Time.unscaledTime - batteryAskedAt < 3f) return;
+                    playAsk = null;
+                    batteryLines.Add($"  play {batteryPlay + 1}: NOT RUN, no slider called {p.slider} beside this picture");
+                }
+                else
+                {
+                    if (playing != null || !RecordingIdle || bigDirty) return;
+                    batteryLines.Add($"  play {batteryPlay + 1}: {p.slider}, {recordName}" + (CellsShown ? $"\n  at its first value: {recordFirst}\n  at its last value: {CellSummary()}" : ""));
+                }
+                batteryPlay++;
+                batteryPhase = 2;
+                return;
+            }
+            default: // the next test
+                if (!RecordingIdle) return;
+                if (test.play == null || test.play.Length == 0) batteryLines.Add($"  one picture: {recordName}" + (CellsShown ? "\n  " + CellSummary() : ""));
+                batteryTest++;
+                batteryPlay = batteryPhase = 0;
+                return;
+        }
+    }
+}
