@@ -56,6 +56,7 @@ struct CellJob : IJobFor
     const double LeveeFull = 2.0, LeveeTint = 0.35; // metres of levee that show in full; and how much, towards the colour of dry grass
     const double WetTop = 15.0;              // metres over the water it drains to at which the land is no wetter than its climate (Rennó's upper class)
     const double WetGain = 0.3;              // of the moisture a cell lacks, at the level of the water
+    const double WetFrom = 0.10, WetFull = 0.25; // moisture of the climate under which low land gains nothing, and from which it gains in full: in a desert the small water is dry
     const double MoistNoise = 0.10, TempNoise = 0.04;
     const double MarshTop = 2.0, MarshSlope = 0.0105, MarshMoist = 0.5, MarshTemp = 0.25; // 0.6°
     const double MudNear = 8.0, MudWander = 6.0, MudTop = 3.0, MudMoist = 0.3;            // metres from the water
@@ -95,7 +96,7 @@ struct CellJob : IJobFor
                 toWater = near[i] * size;
                 dry = moist[i];
                 double wet = math.clamp(1.0 - over / WetTop, 0.0, 1.0);
-                m = math.clamp(dry + WetGain * wet * (1.0 - dry) + MoistNoise * wander, 0.0, 0.999);
+                m = math.clamp(dry + WetGain * wet * (1.0 - dry) * CoverRule.Ramp(dry, WetFrom, WetFull) + MoistNoise * wander, 0.0, 0.999);
                 t = math.clamp(temp[i] + TempNoise * GroundDetailJob.Wave(px, py, 11, seed + 3u), 0.0, 0.999);
                 biome = table[(int)(t * 4.0) * 4 + (int)(m * 4.0)];
                 type = cover[biome];

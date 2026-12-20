@@ -114,15 +114,19 @@ struct CoverRule
         double full = Full(type, level);
         dense = full;
         if (type == CellJob.Gravel || type == CellJob.Rock || type == CellJob.Snow) return Boulder;
+        // Chile first (research/2026-12-18-chile-biomes-and-flora.md): the cactus and the palm of Chile live in cool climates, the
+        // coastal desert at 15–18 °C, the cactus belt of the precordillera at 8–12 °C and the palm stands at 12–15 °C. Read on a
+        // scale of ours, t 0.25 = 5 °C (where the forest ends) and t 0.75 = 23 °C. Palms gather in stands, as the conifers do, where
+        // the stand noise is low; in a hot climate they also stand the wettest forest.
         double warm = Ramp(t, 0.25, 0.35);
         bool soaked = type == CellJob.Marsh || type == CellJob.Mud;
-        double cactus = type == CellJob.Forest || soaked ? 0.0 : 1.2 * Ramp(t, 0.50, 0.60) * (1.0 - Ramp(dry, 0.20, 0.30));
+        double cactus = type == CellJob.Forest || soaked ? 0.0 : 1.2 * Ramp(t, 0.30, 0.40) * (1.0 - Ramp(dry, 0.20, 0.30));
         if (level == 2)
         {
             if (soaked) return Reeds;
             if (toWater < ReedsNear && dry >= 0.3) { dense = math.max(full, 0.5); return Reeds; }
             if (type == CellJob.Bare && (pick & 1u) != 0u) return Boulder;
-            return cactus * Roll(pick, 1) > 0.6 * Roll(pick, 2) ? Cactus : Shrub;
+            return cactus * Roll(pick, 1) > 1.0 * Roll(pick, 2) ? Cactus : Shrub;
         }
         double near = 1.0 - Ramp(toWater, GalleryFull, GalleryEnd);
         double best = 1.5 * near * warm * Roll(pick, 0);
@@ -131,7 +135,7 @@ struct CoverRule
         if (w > best) { best = w; kind = Broadleaf; }
         w = (1.0 - Ramp(t, 0.45, 0.60)) * math.max(0.0, 0.6 + 0.6 * stand) * Roll(pick, 2);
         if (w > best) { best = w; kind = Conifer; }
-        w = 0.7 * Ramp(t, 0.65, 0.80) * Ramp(m, 0.25, 0.40) * (1.0 - Ramp(m, 0.75, 0.90)) * Roll(pick, 3);
+        w = 1.6 * Ramp(t, 0.38, 0.46) * Ramp(m, 0.20, 0.30) * (1.0 - Ramp(m, 0.75, 0.90) * (1.0 - Ramp(t, 0.62, 0.72))) * Ramp(-stand, 0.05, 0.35) * Roll(pick, 3);
         if (w > best) { best = w; kind = Palm; }
         w = cactus * Roll(pick, 4);
         if (w > best) { best = w; kind = Cactus; }
