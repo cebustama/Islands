@@ -4,11 +4,11 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-20 (primera hora de la tarde), tras cerrar las formas que pide Chile (coirón, cojín, quila, tillandsia, nalca, hualve) con las baterías de Claudio en el editor y en el S22.
+Escrito: 2026-12-20 (noche), tras cerrar «leer el mapa» (*Tap: reads* y *Signs* de 20 a 313 km) con las pruebas de Claudio en el editor y en el S22.
 
 ---
 
-Proyecto Islands.PCG — PL-14: el detalle que se pisa. Toca **elegir el siguiente paso** entre los de la cola, con una recomendación (leer mejor el mapa).
+Proyecto Islands.PCG — PL-14: el detalle que se pisa. Toca **elegir el siguiente paso** entre los de la cola, con una recomendación (el paso 5: caminar).
 
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.
 
@@ -16,10 +16,10 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 0 = apagado), observabilidad y pruebas con números. Más adelante quiere elementos fantásticos o de ciencia ficción sobre los mismos sistemas.
 
 **Material (leer primero):**
-- `Documentation~/research/2026-12-20-chilean-forms.md`: números reales, las reglas, lo medido (dos versiones) y los límites. Explicado en «Coirón, llareta y quila», https://claude.ai/artifact/VxF3pxMBBpjQVWS1ZLhLUn (fuente: `research/2026-12-20_formas_chile/`).
-- `Samples/0.1.0-preview/NoiseLab/NoiseLab.CoverJob.cs` (`CoverRule.Kind`: todas las reglas de qué crece dónde) y `NoiseLab.Cover.cs` (nombres, colores, signos).
-- `Documentation~/research/2026-12-20-recording-and-batteries.md` §6: editor contra S22, mirado.
-- Las carpetas de la batería `chile-forms`, en el anfitrión: `NoiseLab-outputs\2026-12-20\chile-forms_131719` (editor, **primera versión** de las reglas) y `NoiseLab-outputs\s22\2026-12-20\chile-forms_140732` (S22, la versión final).
+- `Documentation~/research/2026-12-20-reading-the-map.md`: formas comparadas, lo construido, lo medido y los límites. Batería en `research/2026-12-20-reading-the-map/battery-far-signs.json`.
+- `Samples/0.1.0-preview/NoiseLab/NoiseLab.Read.cs` (el cuadro de lectura), `PaintFarGlyphs` en `NoiseLab.Zoom.cs` y `SquareSign` en `NoiseLab.Cells.cs`.
+- `Documentation~/research/2026-12-20-chilean-forms.md` y `NoiseLab.CoverJob.cs` (`CoverRule.Kind`: todas las reglas de qué crece dónde), si se elige más paisaje.
+- **Usar *Tap: reads* desde ya** para saber qué es un punto, en vez de volcar `cellThings` con la sonda.
 
 **Las herramientas, en dos líneas (para usarlas desde ya en cada prueba):**
 - **Grabar:** botón redondo junto a cada play (un solo interruptor). Deja `NoiseLab-outputs/<fecha>/<versión>_<mando>_<hora>/` con las fotos, `list.txt` e `info.txt`, y en el editor el `.mp4`.
@@ -28,18 +28,18 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
   Las carpetas del S22 se sacan con `adb pull` y se unen con la orden de `ffmpeg` de la nota.
 
 **1. Elegir (pedir la decisión a Claudio, con una recomendación):**
-- **Leer mejor el mapa (recomendado):** información de la casilla bajo el ratón (tipo, cosa, t, humedad, niebla, sol); *Signs* por defecto según la escala; *Signs* a 20, 78 y 313 km. Con 14 cosas y 13 suelos, hoy hay que adivinar por el color qué es cada punto: el 20-dic el agente necesitó volcar `cellThings` con la sonda para contar nalcas.
-- **Paso 5:** la vista de celdas de 305 m y el modo caminar (técnica nueva: fase de investigación primero).
+- **Paso 5 (recomendado):** la vista de celdas de 305 m y el modo caminar (técnica nueva: fase de investigación primero). Es el que da nombre a PL-14, y ya se puede leer cada casilla.
 - **Más paisaje chileno:** el campo de la estación seca (lo piden el ñadi y el matorral esclerófilo); pomponal (pide historia de fuego); helecho arborescente (queda un tipo de cosa libre, el 15); quila contra colihue (la regla no sabe la altura); suelo removido de verdad (derrumbes) en vez de «toda ladera empinada» para la nalca.
+- **Rematar la lectura** (pequeño): medir lo que cuesta *reads* y el trazado extra de ríos (PC y S22); que una batería pueda pedir una lectura; la leyenda de lejos solo con los signos que salen; buscar el «Leak Detected» y la línea celeste lisa de la captura de 78 km.
 - Además en cola: la ladera soleada de matorral cae directo a suelo desnudo (escalones de 0,25 en la tabla de biomas) y la niebla da bosque y no lomas bajas; agua subterránea, viento, sal, suelo volcánico, nieve que dura; elementos fantásticos (idea de Claudio, sin fecha).
 - **Editor contra S22:** buscar la causa (qué función da otro último bit en ARM) solo si Claudio lo pide; no tocar `Runtime/` por esto sin hablarlo.
 - Mejoras posibles de las herramientas, solo si las pide: una lámina con el primer y el último fotograma de cada prueba; borrar salidas viejas; grabar la vista de paneles con su leyenda; subir la versión de la app (sigue 0.14.5: hacerlo con Unity cerrado).
 
-**Verificado (2026-12-20):** suite 415/415 (13:30, por el puente, con todo el código). Sonda: imagen movida, 0 tipos y 0 colores distintos; C# contra Burst, 0 de 262.144; tipos en Burst 11–13 ms. **Claudio, editor:** batería `chile-forms` de 8 pruebas con la primera versión (13:17), sus resúmenes iguales a los de la sonda; el resumen de un play ya se toma en su primer valor; «Leak Detected» no salió. **S22** (build de las 13:56): *Run all tests* de las 14:07 (`app: NoiseLab 0.14.5`, el `TestCode`, `cells:` 0 de 262.144, Burst 24 ms) y batería de 9 pruebas, 9 de 9, mediana de 96–124 ms entre pasos, leída por adb y unida en el PC.
+**Verificado (2026-12-20, noche):** suite 415/415 (21:24, por el puente, con el código final). Sonda: 45 huellas de las imágenes de cerca iguales antes y después (42 de *Ground* y 3 con signos: `0d3982e5`, `a4625f82`, `c6d6aea5`). **Claudio, editor:** batería `far-signs` 5 de 5 y lectura a mano a 1,2 y 78 km, PASS; vio el río a trozos a 78 km, corregido y PASS. **S22** (build de las 22:10): *Run all tests* de las 22:12 (`app: NoiseLab 0.14.5`, `cells:` 0 de 262.144, Burst 29 ms) y batería 5 de 5, leída por adb. **Juicio de Claudio sobre las formas de Chile (pendiente del cierre anterior): «todo OK, todo PASS».**
 
-**Sin verificar:** el juicio de Claudio sobre cómo se ve cada forma (no lo dijo; el agente miró recortes). La segunda versión de las reglas no se corrió como batería en el editor. La causa de la diferencia entre x64 y ARM. El coste del campo de niebla del planeta. La parte del planeta que es turbera. La escala de temperatura a grados es nuestra. Las páginas del 18 y el 20-dic, sin revisar en el ancho del móvil. La leyenda de 28 signos dentro del panel del móvil.
+**Sin verificar:** el coste de *reads* (7 números por celda, 7,3 MB por imagen) y del trazado extra de ríos con signos de lejos. El veredicto de Claudio sobre la lectura por toques en el S22 (dijo «listo»). De dónde sale un «Leak Detected: Persistent allocates 295» que apareció una vez en el editor (lo nuevo solo usa `TempJob`). Qué es la línea celeste lisa sobre la imagen de 78 km de su captura. De antes: la causa de la diferencia entre x64 y ARM; el coste del campo de niebla del planeta; la parte del planeta que es turbera; la escala de temperatura a grados es nuestra; las páginas del 18 y el 20-dic, sin revisar en el ancho del móvil; la leyenda de 28 signos dentro del panel del móvil.
 
-**Batería del 20-dic** (`research/2026-12-20-chilean-forms/battery-chile-forms.json`; copia en `NoiseLab-outputs/battery.json` del anfitrión y del S22; la de los campos sigue en `research/2026-12-20-recording-and-batteries/battery-chile-fields.json`):
+**Baterías del 20-dic.** La última, `far-signs` (`research/2026-12-20-reading-the-map/battery-far-signs.json`; es la copia que hay en `NoiseLab-outputs/battery.json` del anfitrión y del S22): el río `x=5.141;y=0.156` a 313 km (signos grandes), 78 y 20 km (pequeños), `x=-1.871;y=0.949` a 313 km y la nalca a 1,2 km con signos grandes. La de las formas (`research/2026-12-20-chilean-forms/battery-chile-forms.json`; la de los campos, en `research/2026-12-20-recording-and-batteries/battery-chile-fields.json`):
 | # | Ventana | Escala | Mando | Qué sale |
 | --- | --- | --- | --- | --- |
 | 1 | `x=-1.871;y=0.949` (16°N, 3.700 m) | 1,2 km | *Cover* 0 → 0,5 | coirón 59 %, cojines de bofedal 15 % |
@@ -52,7 +52,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 | 8, 9 | `x=-4.363;y=-6.605` (69°S, ladera) | 1,2 km; con signos | *Cover* 0 → 0,5; foto fija | nalca 45 % |
 
 **Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ ·
-herramientas de prueba ✔ · formas de Chile ✔ · 5 la vista de celdas de 305 m y modo caminar · 6 patrones por bioma, a elegir.
+herramientas de prueba ✔ · formas de Chile ✔ · leer el mapa ✔ · 5 la vista de celdas de 305 m y modo caminar · 6 patrones por bioma, a elegir.
 
 **Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.5, código de Android 5.
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.
@@ -127,6 +127,11 @@ Las 75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual
 - `mk.py` escribe un archivo al importarlo: darle `sys.argv` antes (`wj2.py`, `wj3.py` de la sonda lo hacen).
 - La sonda de esta sesión quedó en `AppData/Local/Temp/claude/s/832378187973/scratchpad` (`u`, `pc`, `mk.py`, `wj2.py`, `wj3.py`, `kinds.py`, `sumr.py`, `find.py`, `find2.py` con `steep`, `cmp.py` y `where.py` para comparar dos carpetas de una batería), al día con el repo.
 
+- **Leer el mapa (20-dic):** el ritual pide las huellas **antes** de tocar `CellJob`; si se olvida, la copia del paquete dentro de la sonda sigue en el último commit y sirve de «antes».
+- **Lo que la imagen dibuja no es lo que un signo debe contar:** la imagen de lejos lleva arroyos finos (1 % de *River from*); con ellos casi toda casilla lluviosa tenía onda. Para los signos, los ríos se trazan aparte sin ellos.
+- **Una regla por número de píxeles parte lo que es fino:** «río de 2 píxeles o más» dejó a trozos el río de 1 píxel. Mejor decidir por importancia (qué ríos) y luego «lo cruza o no».
+- Jobs de la sonda para signos: `nombre|glyph|<escala>/<1 o 2>|<código>` (escala 0.25 = 313 km, 0.0625 = 78, 0.015625 = 20, 0.00390625 = 4,9, 0.0009765625 = 1,2). Los 7 de esta sesión, en `AppData/Local/Temp/claude/s/950961745281/scratchpad/g.txt`; la sonda (`…/832378187973/scratchpad/u`) está al día con el repo.
+
 **Código de prueba** (es el `TestCode` actual: la ventana del coirón y el bofedal, con *Colour: Ground*, *Cover* 0,5, *Aspect* 0,75, *Waterlogging* 0,5 y *Fog* 0,5; *Map > View > Open 1.2 km*):
 `NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-1.871;y=0.949;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;sh=1;ov=rivers:1;v=2:relief,waves`
 
@@ -138,7 +143,7 @@ Las 75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual
 1. `git log --oneline -5` y `git status`.
 2. Suite: por el puente si el anfitrión está abierto (no arranca si Unity está en *Play*); si no, por línea de comandos. 415/415.
 3. Leer el material.
-4. En **un solo mensaje**: la decisión del punto 1 con una recomendación.
+4. En **un solo mensaje**: la decisión del punto 1 con una recomendación (y preguntar el veredicto de la lectura por toques en el S22, que quedó sin decir).
 5. Si lo elegido es técnica nueva, fase de investigación primero (`project_instructions.md`), con Chile primero y registro de acceso.
 6. Si se toca `CellJob` o lo que pinta el mapa: copiar la sonda con `robocopy /MT`, copiar los `.cs` del repo a `u/Packages/isl` y sacar las 70 huellas **antes** de tocar el código (son con *Cover* a 0: si se toca la cubierta, sacar además el «antes» con *Cover* 0,5 de las ventanas de la batería).
 7. Cada prueba de Claudio, como batería: el JSON en `NoiseLab-outputs/battery.json` (y en el S22 por adb), con su código también pegado en el mensaje; `TestCode`, `TestName` y

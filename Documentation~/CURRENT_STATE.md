@@ -93,6 +93,8 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   forest; cactus from a cool climate and palms in stands (`CoverRule.Kind`). Cover 0 = the 70 reference pictures identical. Detail in `changelog-ssot.md`.
   **Cells, the fields Chile asks for DONE 2026-12-20** (editor and S22): controls *Aspect* (the sun on a slope; puya), *Waterlogging* (a thirteenth type, bog; wet meadows in the
   hollows of high dry land) and *Fog* (a field of the planet: land beside a cold sea; the band of the cloud deck). Each at 0 = the bits of before. App 0.14.5.
+  **Reading the map DONE 2026-12-20** (editor and S22): *Tap: reads* shows what the cell under the pointer or a tap is and what its rules read
+  (`NoiseLab.Read.cs`; `CellJob.facts` only while it is on); *Signs* also at 20, 78 and 313 km (sea, lakes, rivers, the cover of each biome). Close pictures: same bits.
   **HZc DONE 2026-12-17**: positions in whole units of 0.6 m beside the `float` offset, ground tiles of 38 m cells fixed to the world,
   pictures of 4.9 and 1.2 km, and *Ground* (`gd=`), fine relief and river banks in the shading; the pictures of before give the same bits
   (editor and S22 PASS). Next on this track: a legend for the signs, a page on the parameters of rivers and streams, then step 4, cover and objects (`planning/active/NEXT_SESSION.md`).

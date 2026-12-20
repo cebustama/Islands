@@ -3282,7 +3282,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             if (bigPicture != null && (bigPicture.width != n || bigPicture.height != bh)) { Destroy(bigPicture); bigPicture = null; }
             if (bigPicture == null)
                 bigPicture = new Texture2D(n, bh, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            bigPicture.filterMode = nearLand && CellsShown && cellGlyphs > 0 ? FilterMode.Point : FilterMode.Bilinear; // PL-14 cells: the signs, sharp
+            bigPicture.filterMode = nearLand && SignsAvailable && cellGlyphs > 0 ? FilterMode.Point : FilterMode.Bilinear; // PL-14 cells: the signs, sharp
             bigPicture.SetPixels32(plates);
             bigPicture.Apply();
             bigMs = (float)watch.Elapsed.TotalMilliseconds;
@@ -3656,6 +3656,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             DrawGlyphLegend(new Rect(r.x - legendWide, r.y, legend.x, legend.y), legendColumns);
         }
 
+        DrawRead(r, width, height); // NoiseLab.Read: the cell under the pointer
         // The sliders first: a slider uses its own mouse-up, so releasing it never closes.
         DrawRect(panel, new Color(0f, 0f, 0f, 0.35f));
         var inner = new Rect(panel.x + 8f, panel.y + 8f, panel.width - 16f, panel.height - 16f);
@@ -3680,6 +3681,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         BigColourButton();
         GUILayout.EndHorizontal();
         GUILayout.BeginHorizontal();
+        ReadButton(); // what the cell under the pointer is (NoiseLab.Read)
         GlyphsButton(); // PL-14 cells, step 1b
         GUILayout.EndHorizontal();
         if (legendColumns == 0) GlyphLegendInPanel(inner.width - 20f); // no room beside the picture: here, and it scrolls with the rest
@@ -3728,7 +3730,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUILayout.EndArea();
 
         Event e = Event.current;
-        if (e.type == EventType.MouseUp && r.Contains(e.mousePosition))
+        if (ReadTap(e, r)) { } // NoiseLab.Read: the tap pins a cell and the picture stays
+        else if (e.type == EventType.MouseUp && r.Contains(e.mousePosition))
         {
             // v7 (1c): a tap on the picture takes the view there (centred on the point) and
             // closes it. Rounded to 1/1000 of a view, so the code stays short; on a planet x is

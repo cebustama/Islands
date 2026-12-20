@@ -46,6 +46,9 @@ struct CellJob : IJobFor
     [ReadOnly] public NativeArray<double> fogTop;
     public double fogBy;
     public double soakBy;                    // Waterlogging (NoiseLab.Cells): twice the control; 0 = none, the same bits as before
+    // Read (NoiseLab.Read): what the rules read at each pixel, to show it: Facts numbers per pixel. One value = not kept. Nothing reads them here.
+    [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> facts;
+    public const int Facts = 7, FactTemp = 0, FactMoist = 1, FactSun = 2, FactFog = 3, FactSlope = 4, FactToWater = 5, FactOver = 6;
     public int n, wide, margin, pixel;       // pixel: units in one
     public int drainW, drainX, drainY;       // the patch of the gullies: cells across; units from the middle of its first cell to the corner of the picture
     public double originX, originY;          // the corner of the picture, in units
@@ -108,7 +111,7 @@ struct CellJob : IJobFor
             byte k = kind[i], type;
             int biome = 0, e = (y + margin) * wide + x + margin;
             byte made = bed.Length > 1 ? bed[e] : RiverBedJob.None;
-            double deep = 0.0, levee = 0.0, t = 0.0, m = 0.0, dry = 0.0, toWater = 0.0, sun = 0.0, fog = 0.0;
+            double deep = 0.0, levee = 0.0, t = 0.0, m = 0.0, dry = 0.0, toWater = 0.0, sun = 0.0, fog = 0.0, slope = 0.0, over = 0.0;
             if (k != Land)
             {
                 // The sea by its bed; a river by its own (step 2); a lake by how far its shore is; and the water drawn beside a river
@@ -121,7 +124,8 @@ struct CellJob : IJobFor
             {
                 if (bed.Length > 1) levee = bedLevee[e];
                 double gx = ((double)smooth[e + 1] - smooth[e - 1]) * perRun, gy = ((double)smooth[e + wide] - smooth[e - wide]) * perRun;
-                double slope = math.sqrt(gx * gx + gy * gy), over = Over(x, y, h) + levee;
+                slope = math.sqrt(gx * gx + gy * gy);
+                over = Over(x, y, h) + levee;
                 toWater = near[i] * size;
                 dry = moist[i];
                 // The noon sun of the equinox on this slope over the same sun on flat ground: (1 + rise to the north × tan latitude)
@@ -182,6 +186,17 @@ struct CellJob : IJobFor
             }
             types[i] = type;
             depths[i] = (float)deep;
+            if (facts.Length > 1)
+            {
+                int f = i * Facts;
+                facts[f + FactTemp] = (float)t;
+                facts[f + FactMoist] = (float)m;
+                facts[f + FactSun] = (float)sun;
+                facts[f + FactFog] = (float)fog;
+                facts[f + FactSlope] = (float)slope;
+                facts[f + FactToWater] = (float)toWater;
+                facts[f + FactOver] = (float)math.min(over, 1e9);
+            }
             if (k != Land)
             {
                 // All water, paler the shallower: the root of its depth, so that the first metres show most.

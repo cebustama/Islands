@@ -9,6 +9,25 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab, reading the map: what a cell is under the pointer, and signs from 20 km out (sample only)
+Date: 2026-12-20 (evening). No runtime code changed. PL-14. Chosen by Claudio the same day. Ways compared, what was measured and limits:
+`research/2026-12-20-reading-the-map.md`; battery in `research/2026-12-20-reading-the-map/`.
+
+**What.**
+- `NoiseLab.Read.cs` (new): button *Tap: moves / Tap: reads*. With *reads*, the pointer or a tap shows what the cell is and what its rules read:
+  ground, thing, sign, biome, temperature, moisture, sun, fog, slope, height, distance to water, and the `x=…;y=…` of a view centred there. From 20
+  to 313 km: biome, temperature, moisture, height. `CellJob` writes those numbers (`facts`, 7 per cell) only while reading is on.
+- *Signs* also at 20, 78 and 313 km: the sea, lakes and rivers, and what covers each biome. A square a river crosses carries the wave, however thin;
+  the fine streams do not count (with them every square of a rainy land carried one).
+- *Signs by default according to the scale*: not done, on purpose.
+
+**Evidence.** Probe: 45 fingerprints of the close pictures identical before and after (3 with signs). Suite 415/415 (21:24, by the bridge).
+**Claudio, editor:** battery `far-signs` 5 of 5 and reading by hand, PASS; the river in pieces at 78 km, seen by him, fixed and PASS. **S22** (build
+of 22:10): *Run all tests* with `cells:` 0 of 262,144 and the battery 5 of 5, read by adb. Also given by Claudio this day: his judgement of how the
+Chilean forms look, «todo OK».
+**Not verified:** the cost of reading and of the extra drawing of the rivers; Claudio's verdict on reading by taps on the S22 (he said «listo»);
+the source of one «Leak Detected» in the editor's console. The app's version not raised (0.14.5).
+
 ## NoiseLab cover, the forms Chile asks for: tussock, cushion, bamboo, tillandsia, nalca and the swamp forest (sample only)
 Date: 2026-12-20. No runtime code changed. PL-14. Chosen by Claudio the same day. Research, rules, what was measured and limits:
 `research/2026-12-20-chilean-forms.md`; battery in `research/2026-12-20-chilean-forms/`. Explained in https://claude.ai/artifact/VxF3pxMBBpjQVWS1ZLhLUn (source: `research/2026-12-20_formas_chile/`).

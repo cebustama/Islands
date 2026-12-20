@@ -1,6 +1,8 @@
 using Unity.Collections;
 using UnityEngine;
 
+using Islands.PCG.Layout.Maps;
+
 // HZa (PL-14): the same world from closer than the view. Design: Documentation~/planning/active/Hydrology_Module_Design.md §5c.
 //
 // - It is one more scale of the big pictures (MakeBigPicture), under 1: 313, 78 and 20 km across.
@@ -81,7 +83,7 @@ public partial class NoiseLab
         if (CellsShown) // PL-14: what each cell is, in place of the biomes and of the water drawn over them
         {
             float[] water = PaintCells(pixels, n, rows, heights);
-            if (cellGlyphs > 0) PaintGlyphs(pixels, n, rows); // step 1b: flat, without shading
+            if (cellGlyphs > 0) PaintGlyphs(pixels, n, rows, cellTypes, cellThings, CloseWave); // step 1b: flat, without shading
             else if (shade) BigShade(pixels, n, rows, Banked(heights, water), relief);
             return;
         }
@@ -90,9 +92,41 @@ public partial class NoiseLab
         PaintMouths(pixels, n, rows, heights); // H5d
         float[] cover = CloseOn && GroundOn && BigRiversShown ? RiverCover(n, rows) : null; // HZc: the banks
         float[] mud = cover != null ? WidenMouths(cover, n, rows, BigRiverFrom()) : null; // before the shading: the wide mouths are water too
+        if (SignsAvailable && cellGlyphs > 0) { PaintFarGlyphs(pixels, n, rows, heights, cover, mud); return; } // flat, without shading
         if (shade) BigShade(pixels, n, rows, cover != null ? Banked(heights, cover) : heights, relief);
         if (BigRiversShown) BigRivers(pixels, n, rows, heights, cover, mud);
     }
+
+    // The signs of a picture from 20 to 313 km (2026-12-20): there are no cells there, so a square is the sea (two waves), a lake or a
+    // river (one), or what covers the biome of the pixel in its middle, by the table of the cells: forest, scrub, grass, bare soil,
+    // snow, sand. A river is thinner than a square: as a stream from close, the square keeps its ground and carries the wave.
+    // The rivers are the ones of the picture without its fine streams, and a square one of them crosses carries the wave.
+    void PaintFarGlyphs(Color32[] pixels, int n, int rows, float[] heights, float[] cover, float[] mud)
+    {
+        var soil = BigSoil();
+        var land = (Color32[])pixels.Clone(); // the ground of a square, without the streams that cross its middle
+        BigRivers(pixels, n, rows, heights, cover, mud);
+        float[] marks = DrawRivers(null, n, rows, bigOrigin.x, bigOrigin.y, bigScale, BigRiverFrom(), true); // the rivers alone: with the fine streams every square of a rainy land carried a wave
+        int tBands = BiomeTable.TemperatureBands, mBands = BiomeTable.MoistureBands;
+        var types = new byte[pixels.Length];
+        for (int i = 0; i < types.Length; i++)
+        {
+            if (heights[i] < threshold) { types[i] = CellJob.Deep; continue; }
+            Color32 now = pixels[i]; // a river: a pixel it covers by a tenth or more (ours)
+            if (now.Equals(LakeBlue) || now.Equals(SaltLake)) { types[i] = CellJob.Shallow; continue; }
+            if (marks[i] >= FarRiverShows) { types[i] = CellJob.Shallow; pixels[i] = RiverBlue; continue; }
+            pixels[i] = land[i];
+            float m = bigInland != null && bigInland[i] > 0 ? BedMoisture(bigInland[i], bigTemp[i]) : bigMoist[i]; // as BigBiomes
+            if (soil != null) m = Watered(m, bigTemp[i], soil[i]);
+            int t = Mathf.Clamp((int)(bigTemp[i] * tBands), 0, tBands - 1), w = Mathf.Clamp((int)(m * mBands), 0, mBands - 1);
+            types[i] = CellCover[(int)BiomeTable.WhittakerTable[t * mBands + w]];
+        }
+        farTypes = types;
+        PaintGlyphs(pixels, n, rows, types, null, CloseWave);
+    }
+
+    const float FarRiverShows = 0.1f;
+    byte[] farTypes; // of the last picture with signs from 20 km out: what Read says of its water
 
     // Burst check, zoom: four near points averaged against the view's point they surround, and the
     // same points read from a window moved a quarter.

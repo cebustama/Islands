@@ -219,7 +219,8 @@ public partial class NoiseLab
     };
     static readonly string[] CellSigns = { "waves", "wave", "dot", "ring", "bars", "reeds", "comma", "blades", "twig", "tree", "peak", "flake", "tufts" };
 
-    void PaintGlyphs(Color32[] pixels, int n, int rows)
+    // types: what each pixel is, as CellJob; things: CoverRule's byte per pixel, or null.
+    void PaintGlyphs(Color32[] pixels, int n, int rows, byte[] types, byte[] things, int least)
     {
         int dot = cellGlyphs, square = GlyphSize * dot;
         for (int ty = 0; ty < rows / square; ty++)
@@ -227,20 +228,10 @@ public partial class NoiseLab
             {
                 int middle = (ty * square + square / 2) * n + tx * square + square / 2;
                 Color32 c = pixels[middle], dark = Color32.Lerp(Color.black, c, 0.55f), light = Color32.Lerp(c, Color.white, 0.45f);
-                ulong sign = CellGlyphs[cellTypes[middle]];
-                if (cellTypes[middle] > 1) // step 3: a stream is thinner than a square and its middle misses it, so it showed as water in
-                {                          // pieces. A square of land that water crosses keeps its ground and carries the wave, in the water's colour
-                    int wet = 0, found = -1;
-                    for (int r = 0; r < square; r++)
-                        for (int b = 0, at = (ty * square + r) * n + tx * square; b < square; b++)
-                            if (cellTypes[at + b] <= 1) { wet++; if (found < 0) found = at + b; }
-                    if (wet * 4 >= square) { sign = CellGlyphs[1]; light = Color32.Lerp(pixels[found], Color.white, 0.45f); }
-                    else if (cellThings != null && SquareThing(tx * square, ty * square, square, n, cellTypes[middle], out int kind))
-                    {
-                        sign = KindGlyphs[kind]; // step 4: a thing that says what its ground does not
-                        light = Color32.Lerp(KindColours[kind], Color.white, 0.45f);
-                    }
-                }
+                int shown = SquareSign(types, things, tx * square, ty * square, square, n, least, out int found);
+                ulong sign = shown < CellJob.Types ? CellGlyphs[shown] : shown == CellJob.Types ? CellGlyphs[1] : KindGlyphs[shown - CellJob.Types];
+                if (shown == CellJob.Types) light = Color32.Lerp(pixels[found], Color.white, 0.45f);
+                else if (shown > CellJob.Types) light = Color32.Lerp(KindColours[shown - CellJob.Types], Color.white, 0.45f);
                 for (int r = 0; r < square; r++)
                 {
                     int line = (int)(sign >> (8 * (GlyphSize - 1 - r / dot))) & 0xFF, at = (ty * square + square - 1 - r) * n + tx * square; // the texture's rows go up
@@ -249,16 +240,35 @@ public partial class NoiseLab
             }
     }
 
+    // What the square of signs whose corner is (left, low) shows. Under CellJob.Types: that ground, the one of the pixel in its
+    // middle. CellJob.Types: the wave of a stream, in the water's colour (step 3: a stream is thinner than a square and its middle
+    // misses it, so it showed as water in pieces; a square of land that water crosses keeps its ground and carries the wave).
+    // Over it: a thing that says what its ground does not (step 4), CellJob.Types + its kind. found: a pixel of that water.
+    // least: the pixels of water that make the wave, a quarter of the side of the square (CloseWave). From 20 km out the water
+    // is the lakes and the rivers alone, without the fine streams: a river that crosses the square, however thin.
+    int SquareSign(byte[] types, byte[] things, int left, int low, int square, int n, int least, out int found)
+    {
+        byte ground = types[(low + square / 2) * n + left + square / 2];
+        found = -1;
+        if (ground <= 1) return ground;
+        int wet = 0;
+        for (int r = 0; r < square; r++)
+            for (int b = 0, at = (low + r) * n + left; b < square; b++)
+                if (types[at + b] <= 1) { wet++; if (found < 0) found = at + b; }
+        if (wet >= least) return CellJob.Types;
+        return things != null && SquareThing(things, left, low, square, n, ground, out int kind) ? CellJob.Types + kind : ground;
+    }
+
     // The thing a square of signs shows: of the largest level there is in it, the kind with most pixels, and only if it says
     // something the sign of its ground does not (a conifer in a forest, a tree on grass, a boulder: D-HZ-30).
-    bool SquareThing(int left, int low, int square, int n, byte ground, out int kind)
+    bool SquareThing(byte[] things, int left, int low, int square, int n, byte ground, out int kind)
     {
         var count = new int[CoverRule.Kinds];
         int level = CoverPointsJob.Levels;
         for (int r = 0; r < square; r++)
             for (int b = 0, at = (low + r) * n + left; b < square; b++)
             {
-                byte t = cellThings[at + b];
+                byte t = things[at + b];
                 if (t == CoverRule.None) continue;
                 int l = t >> CoverRule.LevelShift & 3;
                 if (l > level) continue;
@@ -280,12 +290,14 @@ public partial class NoiseLab
         }
     }
 
+    int CloseWave => GlyphSize * cellGlyphs / 4;
+
     static readonly string[] GlyphNames = { "Signs: off", "Signs: small", "Signs: large" };
 
     void GlyphsButton()
     {
-        if (!CellsShown) return;
-        if (GUILayout.Button(new GUIContent(GlyphNames[cellGlyphs], "Draws the cells as signs, a light sign on a dark square of the colour of the ground: waves (water), dot (sand), ring (gravel), bars (mud), reeds (marsh), comma (bare soil), blades (grass), twig (scrub), tree (forest), peak (rock), flake (snow), tufts (bog). Small: 64 squares across, of 8 pixels; large: 32 across, of 16. Each square is what the pixel in its middle is; a square of land that a stream crosses keeps its ground and carries a blue wave. No shading."),
+        if (!SignsAvailable) return;
+        if (GUILayout.Button(new GUIContent(GlyphNames[cellGlyphs], "Draws the cells as signs, a light sign on a dark square of the colour of the ground: waves (water), dot (sand), ring (gravel), bars (mud), reeds (marsh), comma (bare soil), blades (grass), twig (scrub), tree (forest), peak (rock), flake (snow), tufts (bog). Small: 64 squares across, of 8 pixels; large: 32 across, of 16. Each square is what the pixel in its middle is; a square of land that a stream crosses keeps its ground and carries a blue wave. No shading. From 20 km out: the sea, lakes and rivers, and what covers each biome."),
                 GUILayout.MinWidth(60f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) cellGlyphs = (cellGlyphs + 1) % GlyphNames.Length;
         if (cellGlyphs == 0) return;
         bool before = GUI.changed; // the legend lies over the picture: showing it does not redraw the picture
@@ -305,8 +317,9 @@ public partial class NoiseLab
     Texture2D legendTexture; // the signs, one over another: 8 pixels wide, 8 per sign
     const float LegendRow = 20f, LegendSign = 16f, LegendColumn = 124f;
 
-    bool LegendShown => glyphLegend && CellsShown && cellGlyphs != 0;
-    int LegendCount => CellJob.Types + 1 + (CoverOn ? CoverRule.Kinds - 1 : 0); // step 4: and the things, where there are any
+    bool SignsAvailable => bigColour == BigColour.Ground && bigScale < 1f; // the cells, closer than 20 km; from there to 313 km, what covers each biome
+    bool LegendShown => glyphLegend && SignsAvailable && cellGlyphs != 0;
+    int LegendCount => CellJob.Types + 1 + (CoverOn && CellsShown ? CoverRule.Kinds - 1 : 0); // step 4: and the things, where there are any
 
     static Vector2 LegendSize(int count, int columns) => new Vector2(columns * LegendColumn + 8f, (count + columns - 1) / columns * LegendRow + 8f);
 
@@ -501,6 +514,7 @@ public partial class NoiseLab
         using NativeArray<int> nPointLevel = In(pointLevel ?? new int[1]);
         using NativeArray<Color32> nKindColour = In(KindColours);
         using NativeArray<byte> nThings = Out<byte>(cells);
+        using NativeArray<float> nFacts = Out<float>(cellRead ? cells * CellJob.Facts : 1); // Read: only while it is on
 
         var jobWatch = System.Diagnostics.Stopwatch.StartNew();
         using NativeArray<float> nSmooth = In(smooth), nHeight = In(heights), nTemp = In(temp), nMoist = In(moist),
@@ -517,7 +531,7 @@ public partial class NoiseLab
             table = nTable, cover = nCover, density = nDensity, biomeColour = nBiome, typeColour = nType, typeShare = nShare, types = nTypes, pixels = nPixels, probe = probe,
             bed = nBed, bedDepth = nBedDepth, bedLevee = nBedLevee, depths = nDepths,
             pointX = nPointX, pointY = nPointY, pointNeed = nPointNeed, pointSize = nPointSize, pointStand = nPointStand, pointPick = nPointPick, pointLevel = nPointLevel,
-            kindColour = nKindColour, things = nThings, levels = levels, coverBy = 2.0 * this.cover, paintThings = cellGlyphs == 0, sunTan = nSunTan, aspectBy = AspectBy, soakBy = 2.0 * soak, fogX = nFogX, fogY = nFogY, fogTop = nFogTop, fogBy = 2.0 * fog,
+            kindColour = nKindColour, things = nThings, levels = levels, coverBy = 2.0 * this.cover, paintThings = cellGlyphs == 0, sunTan = nSunTan, aspectBy = AspectBy, soakBy = 2.0 * soak, fogX = nFogX, fogY = nFogY, fogTop = nFogTop, fogBy = 2.0 * fog, facts = nFacts,
             n = n, wide = wide, margin = margin, pixel = pixel, drainW = drainW, drainX = drainX, drainY = drainY, originX = x, originY = y,
             metres = KmPerView * 1000.0 / UnitsPerView, tall = MetresPerHeight, sea = threshold, seed = (uint)seed + 12u * 7919u
         }, rows, burst);
@@ -526,6 +540,7 @@ public partial class NoiseLab
         colours = nPixels.ToArray();
         cellDepths = nDepths.ToArray();
         cellThings = levels > 0 ? nThings.ToArray() : null;
+        cellFacts = cellRead ? nFacts.ToArray() : null;
         cellMs = (float)watch.Elapsed.TotalMilliseconds;
         return nTypes.ToArray();
     }
