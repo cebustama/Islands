@@ -18,7 +18,8 @@ salen demasiado raras, se suben los pesos internos para que se vean. Condiciones
 elementos fantásticos o de ciencia ficción sobre los mismos sistemas.
 
 **Material (leer primero):**
-- `Documentation~/research/2026-12-20-aspect-fog-waterlogging.md`: lo investigado, lo construido y lo medido de los tres campos, con sus límites.
+- `Documentation~/research/2026-12-20-aspect-fog-waterlogging.md`: lo investigado, lo construido y lo medido de los tres campos, con sus límites. Explicado en
+  https://claude.ai/artifact/7gQ7r13Q4c6b8ohtZ7UJq8 (fuente: `research/2026-12-20_campos_chile/`).
 - Capturas con sus dibujos: `C:\Users\cebus\Desktop\Islands\Islands Audiovisual\Capturas\2026-12-20\` (`turbera_1.2km_idea-leyenda-a-la-izquierda.png`,
   `idea_casilla-para-grabar-junto-al-play.png`), descritas en `INDICE.md`.
 - `Samples/0.1.0-preview/NoiseLab/`: `NoiseLab.Play.cs` (el botón de play de cada mando), `NoiseLab.Cells.cs` (`DrawGlyphLegend`, `GlyphsButton`; los tres mandos nuevos),

@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Sol, charco y niebla</title>
+<meta name="claude:search" content="One-pager en español sobre tres campos nuevos de NoiseLab, un generador de mundos: la orientación de la ladera, el encharcamiento y la niebla costera, pensados desde los paisajes de Chile. Un selector compara imágenes de antes y después en cuatro lugares del planeta de prueba, y la página explica las tres reglas, qué se cambió por el camino, qué paisajes chilenos salen ya y cuánto creerse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* Three fields of the test planet: a band of deep forest green for the pictures, a band of bog ochre for the signs, paper for the reading. Type as the other NoiseLab one-pagers. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#11150f);--ink:light-dark(#1f2a1c,#e8efe2);--soft:light-dark(#566650,#a9b8a1);--line:light-dark(#d6dfcf,#2c3828);--wood:light-dark(#24482d,#183020);--bog:light-dark(#efe6c8,#3a321a);--bogink:light-dark(#3a3010,#f1e8c8);--mist:#d9e6ea}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,50px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.wood{background:var(--wood);color:#eef6ea}.bog{background:var(--bog);color:var(--bogink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:1;background:#5d6f4c}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button{font:600 16px "Instrument Sans",sans-serif;min-height:44px;min-width:56px;padding:0 13px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--mist);color:#16303a;border-color:var(--mist)}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.cap{min-height:4.6em;font-weight:600}.small{font-size:14px}.s{color:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0 0 8px}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 12px}dt{font-weight:600}dd{margin:0}
+ul{margin:0 0 12px;padding-left:1.1em}li{margin:0 0 6px}
+@media(max-width:700px){.two,.tri{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}.bog img{order:-1}}
+</style></head><body>
+<section class="band wood"><div class="in two"><div>
+<h1>Sol, charco y niebla: tres campos que pedía Chile</h1>
+<p>La ladera que mira al sol ya es distinta de la que mira a la sombra, el suelo que no drena es <b>turbera</b> o <b>bofedal</b>, y una costa seca con mar frío tiene su <b>franja de niebla</b>. Son tres mandos; cada uno a 0 deja el mapa como estaba.</p>
+<div class="seg" id="ps" aria-label="Lugar"></div><div class="seg" id="ws" aria-label="Apagado o encendido"></div><p class="cap" id="pc" aria-live="polite"></p>
+<p class="small">Imágenes de la sonda, <i>Colour: Ground</i>, <i>Cover</i> 0,5, a 4,9 km, semilla 88775.</p>
+</div><img id="pi" width="512" height="512" alt="Un lugar del planeta de prueba visto desde arriba, con el mando apagado o encendido"></div></section>
+
+<section class="band"><div class="in"><h2>Las tres reglas</h2><div class="tri">
+<div><h3>Orientación · <i>Aspect</i></h3><p>El sol del mediodía contra la inclinación del suelo. La ladera que mira al ecuador pierde humedad y gana temperatura; la que mira al polo, al revés. En el ecuador no hace nada.</p><p class="s small">A 33° de latitud, 10° de pendiente dan +8 % de sol a un lado y −11 % al otro. Nuestro relieve es suave, así que de 0,5 a 1 el mando lo multiplica hasta por cinco.</p></div>
+<div><h3>Encharcamiento · <i>Waterlogging</i></h3><p>Turbera donde el clima es fresco y húmedo, el suelo llano y drena mal. Bofedal donde el clima es seco y frío y el suelo es una hondonada: 0,3 m o más por debajo de sus alrededores.</p><p class="s small">El clima de la turbera sale de una regla publicada: mes más cálido bajo 14,5 °C y lluvia sobre 2,1 veces la evaporación.</p></div>
+<div><h3>Niebla · <i>Fog</i></h3><p>El planeta dice dónde hay mar más frío que su latitud y hacia dónde queda. La celda dice si está a la altitud de la nube y si mira a ese mar. La niebla moja el suelo, no al cactus.</p><p class="s small">El techo de la nube baja de unos 1.100 m a 22° a unos 450 m a 33° (Garreaud y otros, 2008).</p></div></div></div></section>
+
+<section class="band bog"><div class="in two"><img src="img/puyal-signos.jpg" width="582" height="582" alt="Una ladera soleada dibujada con signos en la app: puyas, cactus y rocas, con la leyenda de trece suelos y nueve cosas"><div>
+<h2>Dos cosas nuevas en el mapa</h2>
+<ul>
+<li><b>La puya</b>, novena cosa: crece en laderas soleadas de clima templado y seco. En esta ladera de 36°S es el 84 % de lo que hay.</li>
+<li><b>La turbera</b>, suelo número 13, con su signo de matas sobre agua. Lleva arbustos bajos y alguna conífera pequeña, por el ciprés de las Guaitecas.</li>
+</ul>
+<h3>Lo que cambió por el camino</h3>
+<ul>
+<li>El bofedal pedía un arroyo, y en el altiplano seco de este planeta no hay ninguno a la vista: la regla no podía salir. Ahora busca hondonadas.</li>
+<li>La niebla da bosque, no lomas bajas: en la tabla de biomas, el escalón que sigue al seco es bosque. Se parece más a Fray Jorge que a Alto Patache.</li>
+</ul>
+<p class="small">Captura de Claudio en la app, a 1,2 km, con <i>Signs: large</i> y la leyenda.</p></div></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Paisajes chilenos: qué sale ya</h2><dl>
+<dt>Nuevos</dt><dd>Ladera de sol y ladera de sombra, turbera, bofedal en fondos de valle y bosque de niebla en la costa seca.</dd>
+<dt>Ya salían</dt><dd>Desierto absoluto, cactus de la precordillera, matorral con palmares, bosques de frondosas y bosque con coníferas del sur.</dd>
+<dt>A medias</dt><dd>Lomas del norte (sin tillandsia), bofedal (con juncos, sin cojines), espinal y alta cordillera.</dd>
+<dt>Faltan</dt><dd>Estepa patagónica con coirón, llareta, quila bajo el bosque, ñadi y hualve.</dd></dl>
+<p class="s" style="margin-top:14px">Criterio de Claudio desde hoy: el sistema debe ser expresivo y sorprendente, no la Tierra uno a uno. Se exagera lo que haga falta, con un mando para cada cosa, a la vista y con números.</p></div>
+<div><h2>Cuánto creerse</h2><dl>
+<dt>Sólido</dt><dd>Con los tres mandos a 0, las 70 imágenes de referencia siguen idénticas. C# y Burst dan lo mismo en 262.144 celdas y mover la ventana no cambia nada. Suite 415 de 415.</dd>
+<dt>Visto</dt><dd>Probado por Claudio en el editor y en el S22, con cinco videos. En el móvil, las celdas tardan 42 ms.</dd>
+<dt>Leído</dt><dd>La ley de la nube, las cifras de niebla de Alto Patache, la regla de la turbera y las formas del bofedal, en sus textos originales.</dd>
+<dt>Nuestro</dt><dd>Casi todos los umbrales, la escala de temperatura a grados y cuánto se exagera. De las laderas de Chile central solo se leyeron resúmenes.</dd>
+<dt>Flojo</dt><dd>La niebla sale en el 0,08 % de la tierra. La turbera es un manto donde el llano es muy húmedo. Los bordes de la franja de niebla se ven rectos.</dd></dl>
+<p class="small s" style="margin-top:14px">Parte del detalle que se pisa de NoiseLab. Antes de esta: <a href="https://claude.ai/artifact/CxwZKLJGP3jPpQsUDBMsoy">«Que salga Atacama»</a>. Medido el 20 de diciembre de 2026.</p></div></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const P=[["Ladera","ladera",["Aspect a 0, 38°N: matorral en el 70 % y bosque en el 2 %, sin mirar hacia dónde cae el suelo.","Aspect a 0,75: bosque en el 36 %, en las laderas que miran al polo; el matorral se queda en las soleadas."]],
+["Turbera","turbera",["Waterlogging a 0, 64°S: bosque en todo el llano frío y lluvioso.","Waterlogging a 0,5: turbera en el 87 %, de color pardo; el bosque queda donde el suelo drena mejor."]],
+["Bofedal","bofedal",["Waterlogging a 0, 16°N y 3.700 m: grava y matorral seco.","Waterlogging a 0,5: franjas verdes de pantano en las hondonadas, un 2 % del suelo."]],
+["Niebla","niebla",["Fog a 0, 30°S, costa seca a 490 m: pasto seco en todo.","Fog a 0,5: bosque en el 38 %, en la franja de la nube y en las laderas que miran al mar frío."]]];
+let p=0,w=1;
+const draw=()=>{[...$('ps').children].forEach((x,j)=>x.setAttribute('aria-pressed',j==p));[...$('ws').children].forEach((x,j)=>x.setAttribute('aria-pressed',j==w));
+$('pi').src='img/'+P[p][1]+(w?'-despues':'-antes')+'.jpg';$('pc').textContent=P[p][2][w]};
+$('ps').innerHTML=P.map(x=>`<button type="button">${x[0]}</button>`).join('');$('ws').innerHTML='<button type="button">Apagado</button><button type="button">Encendido</button>';
+[...$('ps').children].forEach((x,j)=>x.onclick=()=>{p=j;draw()});[...$('ws').children].forEach((x,j)=>x.onclick=()=>{w=j;draw()});draw();
+}</script></body></html>

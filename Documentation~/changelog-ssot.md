@@ -11,7 +11,7 @@
 
 ## NoiseLab cells, the fields Chile asks for: aspect, waterlogging and fog (sample only)
 Date: 2026-12-20. No runtime code changed. PL-14. Design: `Hydrology_Module_Design.md` §5c, D-HZ-35 to D-HZ-38. Research, what was built and what was measured:
-`research/2026-12-20-aspect-fog-waterlogging.md`; pictures and scripts in `research/2026-12-20-fields-prototype/`.
+`research/2026-12-20-aspect-fog-waterlogging.md`; pictures and scripts in `research/2026-12-20-fields-prototype/`. Explained in https://claude.ai/artifact/7gQ7r13Q4c6b8ohtZ7UJq8 (source: `research/2026-12-20_campos_chile/`).
 
 **What.** Three controls under *Cover*, in *Colour: Ground* closer than 20 km; each at 0 gives the bits of before, 0.5 is the rule as it is.
 - ***Aspect*** (`as=`): the noon sun of the equinox on the slope over the same sun on flat ground, (1 + rise to the north × 0.85 tan latitude) / the length of the normal; the tangent once per row,
