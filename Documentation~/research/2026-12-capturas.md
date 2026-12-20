@@ -2,6 +2,10 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-20 · Flat Earth simulated by its own rules (link)
+- Main entry: `cuaderno-injusticia/notas/2026-12-capturas.md` (CodingWalaXD, «I Simulated the Flat Earth in C++», https://youtu.be/4nCYmLzEWfk); one-pager https://claude.ai/artifact/4TNULJtJpF2ajAWHedNBkD.
+- 💡 agent · For «Si el mundo es una esfera» (`2026-11-05-mundo-finito-o-infinito.md`): on a 6,371 km ball, at 313 km the curvature hides about 7.7 km of height (d²/2R). Only relevant if NPCs ever read the horizon. Proposal, not planned.
+
 ## 2026-12-13 · The sea used to reach Seville: how the Guadalquivir filled its bay
 - **Type and origin:** article, M. del M. Castro García, «The LiguSTAR Project: Archaeological Survey Techniques as Applied to the Study of Roman Settlement on the Riverbanks of the Lacus Ligustinus», *Theoretical Roman Archaeology Journal* 3(1), 2020, https://traj.openlibhums.org/article/id/4023/ (DOI 10.16995/traj.418). **Only the abstract was read:** the journal's site blocks automated readers. With it, a four-panel map (image kept out of the repo, in `_bandeja/capturas/2026-12-13-guadalquivir/`). It is the same map as figure 4 of Borja Barrera et al. (2018), with Montelirio added; the dates below are that figure's.
 - **What Claudio said:** «Me encantó este paper, muy interesante, no sabía que había cambiado tanto el Guadalquivir.» «actualmente los ríos y lagos no afectan la humedad y los biomas?»
