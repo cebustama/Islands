@@ -16,7 +16,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 0 = apagado), observabilidad y pruebas con números. Más adelante quiere elementos fantásticos o de ciencia ficción sobre los mismos sistemas.
 
 **Material (leer primero):**
-- `Documentation~/research/2026-12-20-cell-view-and-walking.md`: formas comparadas (A, B, C), lo que es exacto a 305 m, lo construido en 5a–5c, lo medido (sonda, editor, S22) y los límites. Batería, trabajos de la sonda e imágenes en `research/2026-12-20-cell-view-and-walking/`.
+- `Documentation~/research/2026-12-20-cell-view-and-walking.md`: formas comparadas (A, B, C), lo que es exacto a 305 m, lo construido en 5a–5c, lo medido (sonda, editor, S22) y los límites. Batería, trabajos de la sonda e imágenes en `research/2026-12-20-cell-view-and-walking/`. Explicado en «Un paso, una celda», https://claude.ai/artifact/XDRz5UYE2vRo8BaUpngnsC (fuente: `research/2026-12-21_caminar/`); «Relieve de NoiseLab» ya lleva su sección.
 - `Samples/0.1.0-preview/NoiseLab/NoiseLab.Walk.cs` (todo el modo caminar: `CellTile`, `MakeCellTile`, `MakeWalkPicture`, `WalkStep`, `WalkCheck`) y `WalkScale` / `WalkN` en `NoiseLab.Ground.cs`.
 - `Documentation~/planning/active/NoiseLab_Migration_Matrix.md` (MD-1 a MD-5), si se elige hablar de la migración.
 - **Usar *Tap: reads*** para saber qué es un punto, también caminando.
@@ -40,8 +40,6 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 **Verificado (2026-12-20 noche y 2026-12-21 mañana):** suite 415/415 (23:20, por el puente, con el código final). Sonda: en 7 ventanas, C# contra Burst 0 de 65.536 y zona movida por celdas 0 cambios; 35 huellas de las imágenes de antes iguales; ventana de caminar contra la zona hecha como imagen, 0 de 4.096 en 5 ventanas. **Claudio, editor:** batería `step-5` 10 de 10 (23:33). **S22** (build de las 08:49 del 21): *Run all tests* de las 08:50 sin fallos (`app: NoiseLab 0.14.5`, `walk:` 0 distintas, un paso 1,0 ms) y batería `step-5` 10 de 10 (09:16), leídas por adb. **Veredicto de Claudio sobre la lectura por toques en el S22 (del paso anterior): «PASS, funciona bien, nada raro».**
 
 **Sin verificar:** el veredicto de Claudio sobre cómo se ven la zona y el paseo, y el uso a mano (flechas, toques, *Tap: reads* caminando): corrió las baterías y no dijo más. Agua pintada con pincel dentro de una zona. Que «las cosas cubren menos celdas que píxeles» (coirón 13,4 % de los píxeles de 1,2 km contra 3,4 % de las celdas) es lectura del agente. De antes: el coste de *reads* y del trazado extra de ríos; el «Leak Detected: Persistent allocates 295»; la línea celeste de la captura de 78 km; la causa de la diferencia entre x64 y ARM; el coste del campo de niebla; la parte del planeta que es turbera; la escala de temperatura a grados es nuestra; las páginas del 18 y el 20-dic, sin revisar en el ancho del móvil; la leyenda de 28 signos dentro del panel del móvil.
-
-**Pendiente del cierre del paso 5 (no hecho el 21-dic; preguntar si se hace):** la página de una hoja del paso 5 con su fila en `_comun/capturas/wrappeds.md`, y actualizar «Relieve de NoiseLab».
 
 **Batería del paso 5** (`research/2026-12-20-cell-view-and-walking/battery-step-5.json`; es la que hay en `NoiseLab-outputs/battery.json` del anfitrión y del S22): diez pruebas. 1–6, fotos: el río `x=5.141;y=0.156` a 1,2 km y a 305 m (con y sin signos), la nalca, el coirón y la llanura `x=5.078;y=0.172` a 305 m. 7–10, paseos (`"walk": "este,norte"` en celdas): río 10,45 con signos pequeños; río 130,0 en colores (cruza el borde de una baldosa en el paso 87–88); nalca −45,20; coirón 30,0 con signos grandes. Salidas: editor `NoiseLab-outputs/2026-12-20/step-5_233306/`, S22 `…/2026-12-21/step-5_091603/`.
 
@@ -154,7 +152,7 @@ Las 75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual
 1. `git log --oneline -5` y `git status`.
 2. Suite: por el puente si el anfitrión está abierto (no arranca si Unity está en *Play*); si no, por línea de comandos. 415/415.
 3. Leer el material.
-4. En **un solo mensaje**: la decisión del punto 1 con una recomendación (y preguntar cómo vio la zona y el paseo, y si hace la página de una hoja del paso 5, que quedó pendiente).
+4. En **un solo mensaje**: la decisión del punto 1 con una recomendación (y preguntar cómo vio la zona y el paseo,).
 5. Si lo elegido es técnica nueva, fase de investigación primero (`project_instructions.md`), con Chile primero y registro de acceso.
 6. Si se toca `CellJob` o lo que pinta el mapa: copiar la sonda con `robocopy /MT`, copiar los `.cs` del repo a `u/Packages/isl` y sacar las 70 huellas **antes** de tocar el código (son con *Cover* a 0: si se toca la cubierta, sacar además el «antes» con *Cover* 0,5 de las ventanas de la batería).
 7. Cada prueba de Claudio, como batería: el JSON en `NoiseLab-outputs/battery.json` (y en el S22 por adb), con su código también pegado en el mensaje; `TestCode`, `TestName` y

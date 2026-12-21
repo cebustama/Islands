@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Un paso, una celda</title>
+<meta name="claude:search" content="One-pager en español sobre el modo caminar de NoiseLab, un generador de mundos: la zona de 305 metros hecha de celdas de 1,2 metros y un caminante que avanza una celda por paso sobre baldosas fijas al mundo. Lleva un vídeo de un paseo, un selector que cambia entre cuatro imágenes a distintas escalas, y explica qué se eligió, cuánto cuesta en el PC y en el móvil y cuánto creerse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* Walking: the dark of the app around the walk, warm paper for the scales, paper for the numbers. Type as the other NoiseLab one-pagers; the one accent is the green of the forest the walker crosses. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#11150f);--ink:light-dark(#1f2a1c,#e8efe2);--soft:light-dark(#566650,#a9b8a1);--line:light-dark(#d6dfcf,#2c3828);--strip:light-dark(#161a20,#0c0f13);--card:light-dark(#efe6c8,#3a321a);--cardink:light-dark(#3a3010,#f1e8c8);--rec:#4fa35a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,50px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.dark{background:var(--strip);color:#eef2f6}.card{background:var(--card);color:var(--cardink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+img,video{display:block;width:100%;max-width:100%;height:auto;background:#20262e}
+figure{margin:0}.pix{image-rendering:pixelated;max-width:512px;margin-inline:auto}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--rec);margin-right:.3em;vertical-align:.05em}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button{font:600 16px "Instrument Sans",sans-serif;min-height:44px;min-width:56px;padding:0 13px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--cardink);color:var(--card);border-color:var(--cardink)}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.cap{min-height:4.6em;font-weight:600}.small{font-size:14px}.s{color:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0 0 8px}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 12px}dt{font-weight:600}dd{margin:0}
+ul{margin:0 0 12px;padding-left:1.1em}li{margin:0 0 6px}
+pre{margin:0 0 12px;padding:12px 14px;background:light-dark(#fffdf2,#241f10);border:1px solid light-dark(#d8cc9c,#5a4d22);border-radius:6px;font:14px/1.45 ui-monospace,Consolas,monospace;overflow-x:auto}
+@media(max-width:700px){.two,.tri{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}}
+</style></head><body>
+<section class="band dark"><div class="in two"><div>
+<h1><span class="dot"></span>Un paso, una celda</h1>
+<p>El planeta de NoiseLab ya se puede pisar. La escala nueva, 305 m, está hecha de celdas de 1,2 m, y con <i>Walk</i> un caminante avanza una celda por paso, con las flechas o tocando adónde ir.</p>
+<p>Cada celda es un signo: árbol, arbusto, junco, agua. El mundo se mueve bajo el caminante, que queda siempre en el centro.</p>
+<p class="small">Paseo grabado por la batería en el editor, 20 de diciembre de 2026, semilla 88775: 45 pasos hacia el norte junto al río.</p>
+</div><figure><video class="pix" src="img/paseo.mp4" poster="img/paseo.png" width="512" height="546" controls loop muted playsinline aria-label="Vídeo: una ventana de signos verdes y ondas azules que se desplaza mientras el caminante, en el centro, sube 45 celdas junto al río"></video></figure></div></section>
+
+<section class="band"><div class="in"><h2>Cómo está hecho</h2><div class="tri">
+<div><h3>Celdas de 1,2 m</h3><p>Un número de 32 bits guarda sin error cada esquina de 1,2 m en todo el planeta; a 0,6 m ya no. Por eso son celdas y no píxeles más finos, y nada de lo pintado tuvo que cambiar.</p></div>
+<div><h3>Baldosas fijas al mundo</h3><p>El suelo se hace en baldosas de 256 × 256 celdas con sitio fijo en el planeta. Se guardan nueve. Caminar solo recorta la ventana: una baldosa nueva se hace al llegar a su borde.</p></div>
+<div><h3>Una ventana de 64 celdas</h3><p>Se ven 76 m alrededor, o 38 m con signos grandes. <i>Tap: reads</i> sigue diciendo qué es cada celda. Todavía nada frena al caminante: cruza el río.</p></div></div></div></section>
+
+<section class="band card"><div class="in two top"><div>
+<h2>Del río entero al matorral</h2>
+<p>El mismo lugar, cada vez más cerca. Las cosas no se mueven al acercarse: el zoom solo añade.</p>
+<div class="seg" id="ps" aria-label="Escala"></div><p class="cap" id="pc" aria-live="polite"></p>
+<h3>La regla que lo hace posible</h3>
+<p>La ventana de caminar y la zona pintada de una vez dan las mismas celdas: 0 distintas de 4.096 en cinco lugares. Moverse no cambia el mundo.</p>
+</div><figure><img class="pix" id="pv" width="512" height="546" alt=""></figure></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Lo elegido y su coste</h2><dl>
+<dt>Elegido</dt><dd>Baldosas guardadas y una ventana recortada. Rehacer la zona en cada paso costaba unos 30 ms; así, un paso cuesta 1 a 2 ms.</dd>
+<dt>PC</dt><dd>La zona, 23 a 38 ms. Un paso, 1,5 a 1,9 ms. Una baldosa nueva, 32 a 43 ms.</dd>
+<dt>S22</dt><dd>La zona, 21 a 34 ms. Un paso, 1,0 ms. Cruzar el borde de una baldosa, un tirón de 77 a 130 ms.</dd>
+<dt>Sin hacer</dt><dd>Que el agua pare, que la pendiente cueste y que el toque busque camino.</dd></dl></div>
+<div><h2>Cuánto creerse</h2><dl>
+<dt>Visto</dt><dd>Batería de diez pruebas, con cuatro paseos, entera en el editor y en el S22. Suite, 415 de 415.</dd>
+<dt>Igual</dt><dd>Las imágenes de antes dan los mismos bits: 35 huellas de 35. C# y Burst, 0 de 65.536 distintas.</dd>
+<dt>Flojo</dt><dd>Editor y móvil no dan el mismo mundo al bit: en un paseo, unas 40 celdas de 4.096 cambian en el borde entre grava y bosque. Causa sin encontrar.</dd>
+<dt>Sin medir</dt><dd>El uso a mano y el veredicto de Claudio. Orillas de lago y bocas anchas dentro de una zona.</dd></dl>
+<p class="small s" style="margin-top:14px">Parte del detalle que se pisa de NoiseLab. Antes de esta: <a href="https://claude.ai/artifact/Qr8DxV9Wzmt3bpzvHbeEVF">«Tocar y leer»</a>. Medido el 20 y el 21 de diciembre de 2026.</p></div></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const P=[["1,2 km","El río y su bosque, con cada píxel de 2,4 m. Hasta ayer era lo más cerca que se llegaba."],
+["305 m","La zona nueva: 256 celdas de 1,2 m por lado. Copas de árbol, arbustos y la orilla, uno por uno."],
+["Caminar","La ventana de 64 celdas en colores, a 40 pasos del inicio, con el caminante en el centro junto al agua."],
+["Signos","Otro lugar, el coironal de altura, con signos grandes: 32 celdas por lado, una mata por celda."]];
+let p=1;
+const draw=()=>{[...$('ps').children].forEach((x,j)=>x.setAttribute('aria-pressed',j==p));$('pv').src='img/z'+(p+1)+'.png';$('pv').alt='Imagen del mapa: '+P[p][0]+'. '+P[p][1];$('pc').textContent=P[p][1]};
+$('ps').innerHTML=P.map(x=>`<button type="button">${x[0]}</button>`).join('');
+[...$('ps').children].forEach((x,j)=>x.onclick=()=>{p=j;draw()});draw();
+}</script></body></html>

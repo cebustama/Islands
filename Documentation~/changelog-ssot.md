@@ -11,7 +11,7 @@
 
 ## NoiseLab, step 5: the zone of 305 m in cells of 1.2 m, and walking (sample only)
 Date: 2026-12-20 (night) and 2026-12-21 (S22). No runtime code changed. PL-14, step 5 (5a–5c). Chosen by Claudio. Ways compared, cost, what was
-measured and limits: `research/2026-12-20-cell-view-and-walking.md`; battery and probe in `research/2026-12-20-cell-view-and-walking/`.
+measured and limits: `research/2026-12-20-cell-view-and-walking.md`; battery and probe in `research/2026-12-20-cell-view-and-walking/`. Explained in https://claude.ai/artifact/XDRz5UYE2vRo8BaUpngnsC (source: `research/2026-12-21_caminar/`).
 
 **What.**
 - A new scale, **305 m** (*Open 305 m*): a picture of 256 × 256 cells of 2 units (1.19 m). Cells and not pixels of 0.6 m because a `float` holds
