@@ -14,6 +14,7 @@ using UnityEngine;
 //       "scale": "4.9 km",                as the Open buttons name them ("1.2 km", "78 km", "x4"…); empty = 4.9 km
 //       "signs": "large",                 off, small, large; empty = off
 //       "walk": "40,-12",                 at 305 m: Walk on, and so many cells east and north on foot, a picture per step (no play then)
+//       "current": "x2",                  on foot: how much the current of a river counts: off, x1, x2; empty = x1
 //       "play": [ { "slider": "Aspect", "from": 0, "to": 0.75, "steps": 15 } ] }   from = to: the whole slider; steps 0: as by hand
 //   ]
 // }
@@ -26,7 +27,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
-    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current; public BatteryPlay[] play; }
     [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
 
     BatteryFile battery;              // the one running, null = none
@@ -161,6 +162,8 @@ public partial class NoiseLab
                 bigColour = colour;
                 cellGlyphs = signs;
                 walking = !string.IsNullOrWhiteSpace(test.walk);
+                walkCurrent = System.Array.IndexOf(CurrentNames, (test.current ?? "").Trim()); // step 5d
+                if (walkCurrent < 0) walkCurrent = 1;
                 walkGoing = false;
                 dirty = true;
                 batteryPhase = 1;
@@ -196,11 +199,14 @@ public partial class NoiseLab
                     }
                     recordName = $"{Application.version}_{batteryTest + 1:00}-{testName}_walk";
                     walkSteps = 0;
+                    walkSeconds = 0.0;
+                    walkDriftX = walkDriftY = 0.0;
                     playValue = 0f;
                     StartRecording("Step", 0f, Mathf.Max(Mathf.Abs(east), Mathf.Abs(north)), "0");
                     walkToX = WalkX + east;
                     walkToY = WalkY + north;
                     walkGoing = true;
+                    walkLeft = 64 + 4 * Mathf.Max(Mathf.Abs(east), Mathf.Abs(north));
                     batteryPhase = 5;
                     return;
                 }

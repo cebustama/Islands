@@ -9,6 +9,33 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab, step 5d: the ground counts on foot (sample only)
+Date: 2026-12-21. No runtime code changed. PL-14, step 5d; it is the milestone H0 of `mundo-islas` (D16). Chosen by Claudio, with three asks of
+his: deep water is swum and does not block, a strong current pushes who swims, large trees block. Research, numbers, access log, what was
+measured and limits: `research/2026-12-21-walking-cost-water-and-current.md`; battery and probe outputs in the folder of the same name.
+
+**What.**
+- **`NoiseLab.StepRule.cs` (new):** the one place that says how one is on a cell (walking, wading, swimming, blocked) and the milliseconds of
+  a step, from what a tile keeps: type, thing, depth of water, current, height. On land Tobler's hiking function off a path times the ground
+  (de Gruchy et al. 2017) and the thing; water under 1.2 m is waded; from 1.2 m, or from depth x speed 0.8 m2/s (Cox, Shand & Blacka 2010), it
+  is swum at 0.4 m/s. The trunk of a large tree (one cell) and a large boulder block. Only + - x / in double and whole milliseconds out.
+- **The current of a river:** `RiverBedJob` gives, where a tile of cells asks, the speed of each cell of a river or a stream (m/s east and
+  north): the mean Q / (w H), faster where deeper by the root of the depth. Nothing is simulated. The pictures do not ask: their bits are the same.
+- **Walking by the rule** (`NoiseLab.Walk.cs`): a tap looks for the quickest way over the window (A*, planned again at each step, drawn as
+  dots); an arrow key stops at what blocks; who swims is carried downstream by the current times the seconds of the stroke. Button *Current*
+  (off, x1, x2; not in the code of a map). The summary gives the time on foot. A swimmer's sign; a sign on every cell that blocks; *Tap: reads*
+  has a line «on foot» while walking (asked by Claudio: a trunk blocked and nothing said so).
+- Batteries: `"current": "off" | "x1" | "x2"`. `WalkCheck` adds a line `step:`.
+
+**Evidence.** Probe: 34 fingerprints of the pictures identical before and after. Suite 415/415 (command line 11:19; by the bridge 13:22, with
+the last change). The same walk across a river almost 1 m deep at 1.18 m/s: 65 steps and 2 min 39 s with the current off, 95 and 3 min 24 s
+at x1 (carried 42 cells), 131 and 4 min 47 s at x2. Looking for the way, 0.2-1.7 ms a step in the editor's C#. **Claudio, editor:** battery
+`step-5d` 8 of 8 (13:06), the same numbers to the tenth of a second; by hand: «es justo lo que quería», *Current* works.
+**Not verified:** the S22 (no build yet). The sign of what blocks and the line «on foot», on a screen (the sign was seen by the agent in two
+pictures of the probe). **Known limits:** the sea, lakes, wide mouths and oxbows are still water; the speed does not read the slope of the
+river; the way is looked for inside the window (76 m); no speed of a Chilean river was found to check ours; the factors of forest, rock, snow
+and of each plant are ours.
+
 ## NoiseLab, step 5: the zone of 305 m in cells of 1.2 m, and walking (sample only)
 Date: 2026-12-20 (night) and 2026-12-21 (S22). No runtime code changed. PL-14, step 5 (5a–5c). Chosen by Claudio. Ways compared, cost, what was
 measured and limits: `research/2026-12-20-cell-view-and-walking.md`; battery and probe in `research/2026-12-20-cell-view-and-walking/`. Explained in https://claude.ai/artifact/XDRz5UYE2vRo8BaUpngnsC (source: `research/2026-12-21_caminar/`).

@@ -122,8 +122,9 @@ public partial class NoiseLab
             if (type <= CellJob.Shallow) what += $", {depth:0.0} m deep";
             else if (depth < 0f) what += $": a bar of the river, {-depth:0.0} m over its water";
             byte thing = cellThings != null ? cellThings[i] : CoverRule.None;
-            if (thing != CoverRule.None) what += $" · {KindNames[thing & CoverRule.KindBits]} ({LevelNames[thing >> CoverRule.LevelShift & 3]})";
+            if (thing != CoverRule.None) what += $" · {KindNames[thing & CoverRule.KindBits]} ({LevelNames[thing >> CoverRule.LevelShift & 3]}{((thing & CoverRule.Middle) != 0 ? ", its middle" : "")})";
             lines.Add(what);
+            if (WalkOn && WalkReads(i) is string onFoot) lines.Add(onFoot); // step 5d
             if (signs)
             {
                 int shown = SquareSign(cellTypes, cellThings, left, low, side, n, CloseWave, out _);

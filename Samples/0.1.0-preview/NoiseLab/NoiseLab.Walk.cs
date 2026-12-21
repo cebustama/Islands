@@ -12,7 +12,9 @@ using UnityEngine;
 //   Tap: reads on or off makes them again.
 // - While walking, the arrays of a picture (cellTypes, cellThings, cellDepths, cellFacts, bigTemp, bigMoist, bigHeights) are the
 //   window's, and bigW × bigH its cells: so Tap: reads and the summaries read it with no change of theirs.
-// - Nothing blocks the way: gameplay is not here. Nothing of this is in the code of a map.
+// - Step 5d: the ground counts. StepRule (NoiseLab.StepRule) says how one is on each cell (walking, wading, swimming, blocked)
+//   and the seconds of a step; a tap looks for the quickest way over the window (A*, planned again at every step); the current
+//   of a river carries who swims. Nothing of this is in the code of a map.
 public partial class NoiseLab
 {
     const int WalkCell = (int)(UnitsPerView / 4096 / WalkN);   // 2 units, 1.19 m: WalkScale is 1 / 4096
@@ -21,11 +23,15 @@ public partial class NoiseLab
     const long WalkTilesAround = (long)PlanetPeriod * UnitsPerView / (WalkN * WalkCell);
     const float WalkStepsPerSecond = 12f;                      // after a tap, by hand; a battery walks a step per picture
     const ulong WalkerGlyph = 0x18183C5A18242400UL;
+    const ulong SwimmerGlyph = 0x0000185A3C00A55AUL;           // head and arms over two waves
+    const ulong BlockGlyph = 0x003C7E7E7E7E3C00UL;             // step 5d: a cell that blocks the way: a trunk seen from above, a stone
+    static readonly string[] CurrentNames = { "off", "x1", "x2" };
 
     sealed class CellTile
     {
         public byte[] types, things;                   // things: null with Cover at 0
         public float[] depths, facts, temp, moist, heights; // facts: null while Tap: reads is off
+        public float[] flowX, flowY;                   // step 5d: the current, m/s east and north; null = no river near
         public Color32[] colours;
         public int used;
     }
@@ -39,6 +45,17 @@ public partial class NoiseLab
     bool walkGoing;
     long walkToX, walkToY;  // the cell a tap asked for
     float walkDue;
+    // Step 5d
+    int walkCurrent = 1;                 // how much of the current counts: 0 = none (nothing carries the swimmer), 1 = as the river gives it, 2 = twice
+    byte[] walkMode;                     // of each cell of the window, as StepRule
+    float[] walkFlowX, walkFlowY;        // of the window; null = no river
+    double walkSeconds, walkDriftX, walkDriftY; // on foot since Walk was turned on; cells the current has carried and no step has shown yet
+    int walkLastMs, walkCarried, walkLeft;      // of the last step: its milliseconds and the cells the current carried; steps a walk may still take
+    float walkPlanMs;
+    string walkNote = "";
+    readonly List<long> walkPath = new List<long>(); // the way last planned: x, y of each cell
+    int[] planCost, planFrom;
+    long[] planHeap;
 
     bool WalkAvailable => bigScale == WalkScale && bigColour == BigColour.Ground && RiversAvailable;
     bool WalkOn => walking && WalkAvailable && !makingTile;
@@ -53,6 +70,16 @@ public partial class NoiseLab
             walking = !walking;
             walkGoing = false;
             readPinned = false;
+            walkSeconds = walkDriftX = walkDriftY = 0.0;
+            walkSteps = 0;
+            walkPath.Clear();
+            walkNote = "";
+        }
+        if (walking && GUILayout.Button(new GUIContent("Current: " + CurrentNames[walkCurrent], "How much the current of a river counts on foot. x1 = as the river gives it: who swims is carried downstream, and fast shallow water takes the footing (depth × speed over 0.8 m²/s). x2 = twice as fast. off = still water: nothing carries."),
+                GUILayout.MinWidth(60f), GUILayout.MaxWidth(130f), GUILayout.Height(30f)))
+        {
+            walkCurrent = (walkCurrent + 1) % CurrentNames.Length;
+            bigDirty = true;
         }
     }
 
@@ -67,6 +94,7 @@ public partial class NoiseLab
         walkToY = closeY / WalkCell + Mathf.Clamp((int)(fy * walkAcross), 0, walkAcross - 1);
         walkGoing = true;
         walkDue = 0f;
+        walkLeft = 64 + 4 * (int)System.Math.Max(System.Math.Abs(walkToX - WalkX), System.Math.Abs(walkToY - WalkY)); // a walk that does not arrive ends
     }
 
     // Update, before the picture is made again: one step towards where a tap asked, once the last one has been drawn.
@@ -75,14 +103,9 @@ public partial class NoiseLab
         if (!walkGoing) return;
         if (!WalkOn || bigPicture == null) { walkGoing = false; return; }
         if (bigDirty || dirty || recordWant || (battery == null && Time.unscaledTime < walkDue)) return;
-        long dx = walkToX - WalkX, dy = walkToY - WalkY, ax = System.Math.Abs(dx), ay = System.Math.Abs(dy);
-        if (dx == 0 && dy == 0) { walkGoing = false; return; }
-        // Straight or diagonal, whichever is nearer to the line to the cell asked for.
-        int sx = ax * 2 > ay ? System.Math.Sign(dx) : 0, sy = ay * 2 > ax ? System.Math.Sign(dy) : 0;
-        long beforeX = ViewX, beforeY = ViewY;
-        SetView(ViewX + sx * WalkCell, ViewY + sy * WalkCell);
-        if (ViewX == beforeX && ViewY == beforeY) { walkGoing = false; return; } // a pole
-        walkSteps++;
+        if (walkToX == WalkX && walkToY == WalkY) { walkGoing = false; walkPath.Clear(); return; }
+        // Step 5d: the quickest way over the window, looked for again at every step (the current may have carried the walker).
+        if (walkLeft-- <= 0 || !WalkPlan(out int sx, out int sy) || !WalkOneStep(sx, sy)) { walkGoing = false; return; }
         walkDue = Time.unscaledTime + 1f / WalkStepsPerSecond;
         viewStale = true;
         bigDirty = true;
@@ -116,12 +139,13 @@ public partial class NoiseLab
         {
             cellGlyphs = 0; // the colours of the cells, things and all, flat
             shade = false;
+            bedFlowWanted = true; // step 5d: the current of the rivers, kept with the tile
             SetView(x + half - UnitsPerView / 2, y + half - UnitsPerView / 2);
             MakeBigPicture(WalkScale);
             if (closeX != x || closeY != y) Debug.LogWarning($"[NoiseLab] walk: the tile {tx}, {ty} was made at {closeX}, {closeY} and not at {x}, {y}");
             return new CellTile
             {
-                types = cellTypes, things = cellThings, depths = cellDepths, facts = cellFacts,
+                types = cellTypes, things = cellThings, depths = cellDepths, facts = cellFacts, flowX = cellFlowX, flowY = cellFlowY,
                 temp = (float[])bigTemp.Clone(), moist = (float[])bigMoist.Clone(), heights = (float[])bigHeights.Clone(),
                 colours = bigPicture.GetPixels32()
             };
@@ -130,6 +154,8 @@ public partial class NoiseLab
         {
             cellGlyphs = keepGlyphs;
             shade = keepShade;
+            bedFlowWanted = false;
+            cellFlowX = cellFlowY = null;
             makingTile = false;
         }
     }
@@ -212,6 +238,11 @@ public partial class NoiseLab
         bigTemp = CutTiles(cellTiles, x0, y0, across, t => t.temp);
         bigMoist = CutTiles(cellTiles, x0, y0, across, t => t.moist);
         bigHeights = CutTiles(cellTiles, x0, y0, across, t => t.heights);
+        walkFlowX = CutTiles(cellTiles, x0, y0, across, t => t.flowX);
+        walkFlowY = CutTiles(cellTiles, x0, y0, across, t => t.flowY);
+        if (walkMode == null || walkMode.Length != across * across) walkMode = new byte[across * across];
+        for (int k = 0; k < walkMode.Length; k++)
+            walkMode[k] = StepRule.Mode(cellTypes[k], cellThings != null ? cellThings[k] : CoverRule.None, cellDepths[k], WalkSpeedAt(k));
         Color32[] colours = CutTiles(cellTiles, x0, y0, across, t => t.colours);
         bigHeightsKey = bigClimateKey = null; // the next picture that is not a window makes its own
         bigInland = null;
@@ -241,9 +272,16 @@ public partial class NoiseLab
                         light = Color32.Lerp(KindColours[kind], Color.white, 0.45f);
                     }
                 }
+                if (walkMode[k] == StepRule.Blocked) // step 5d: what blocks is seen, in colours and with signs
+                {
+                    bool stone = cellThings != null && (cellThings[k] & CoverRule.KindBits) == CoverRule.Boulder;
+                    sign = BlockGlyph;
+                    light = stone ? new Color32(0xD8, 0xD8, 0xD0, 255) : new Color32(0x6E, 0x44, 0x22, 255);
+                    dark = stone ? new Color32(0x50, 0x50, 0x4C, 255) : new Color32(0x1C, 0x12, 0x08, 255);
+                }
                 if (k == walker)
                 {
-                    sign = WalkerGlyph;
+                    sign = walkMode[k] == StepRule.Swim ? SwimmerGlyph : WalkerGlyph;
                     dark = new Color32(0, 0, 0, 255);
                     light = new Color32(255, 255, 255, 255);
                 }
@@ -263,11 +301,203 @@ public partial class NoiseLab
         walkStepMs = (float)stepWatch.Elapsed.TotalMilliseconds;
     }
 
+    // ---------------------------------------------------------------------------------
+    // Step 5d: the rule of the step, the current and the way
+    // ---------------------------------------------------------------------------------
+
+    static double WalkMetres => KmPerView * 1000.0 * WalkCell / UnitsPerView; // 1.19 m
+
+    // m/s of the current at a cell of the window, as Current counts it.
+    double WalkSpeedAt(int k)
+    {
+        if (walkFlowX == null || walkFlowY == null || walkCurrent == 0) return 0.0;
+        double x = walkFlowX[k], y = walkFlowY[k];
+        return walkCurrent * System.Math.Sqrt(x * x + y * y);
+    }
+
+    // For Tap: reads, while walking: how one would be on this cell of the window, and what a step onto it costs on the level.
+    string WalkReads(int k)
+    {
+        if (!WalkWindowReady || k < 0 || k >= walkMode.Length) return null;
+        byte mode = walkMode[k], thing = cellThings != null ? cellThings[k] : CoverRule.None;
+        double speed = WalkSpeedAt(k);
+        if (mode == StepRule.Blocked)
+            return "on foot: BLOCKED, " + ((thing & CoverRule.KindBits) == CoverRule.Boulder ? "a large boulder" : $"the trunk of this large {KindNames[thing & CoverRule.KindBits]}");
+        int ms = StepRule.Milliseconds(mode, cellTypes[k], thing, cellDepths[k], speed, 0.0, WalkMetres);
+        string water = mode == StepRule.Walk ? "" : speed > 0.0 ? $", current {speed:0.00} m/s to {Mathf.Atan2(walkFlowY[k], walkFlowX[k]) * Mathf.Rad2Deg:0}° (0 = east, 90 = north), depth × speed {cellDepths[k] * speed:0.00} m²/s" : ", still water";
+        return $"on foot: {StepRule.Names[mode]}, {ms / 1000f:0.00} s a step on the level{water}";
+    }
+
+    // Milliseconds of the step between two neighbours of the window, by StepRule. 0 = blocked.
+    int WalkMs(int from, int to, out byte mode)
+    {
+        mode = walkMode[to];
+        int by = to > from ? to - from : from - to;
+        double run = WalkMetres * (by == 1 || by == walkAcross ? 1.0 : 1.4142135623730951);
+        double rise = bigHeights != null ? ((double)bigHeights[to] - bigHeights[from]) * MetresPerHeight : 0.0;
+        return StepRule.Milliseconds(mode, cellTypes[to], cellThings != null ? cellThings[to] : CoverRule.None, cellDepths[to], WalkSpeedAt(to), rise, run);
+    }
+
+    bool WalkWindowReady => walkMode != null && cellTypes != null && cellDepths != null && walkMode.Length == walkAcross * walkAcross && cellTypes.Length == walkMode.Length;
+
+    // One step to a neighbour: an arrow key, or a step of the way to where a tap asked. False: no step (blocked, or the edge of the world).
+    // Who swims is carried: the current times the seconds of the step, in cells; what does not make a whole cell is kept for the next.
+    bool WalkOneStep(int sx, int sy)
+    {
+        if (!WalkWindowReady || (sx == 0 && sy == 0)) return false;
+        int across = walkAcross, ci = (int)(WalkX - closeX / WalkCell), cj = (int)(WalkY - closeY / WalkCell), i = ci + sx, j = cj + sy;
+        if (ci < 0 || cj < 0 || ci >= across || cj >= across || i < 0 || j < 0 || i >= across || j >= across) return false;
+        int to = j * across + i, ms = WalkMs(cj * across + ci, to, out byte mode), carried = 0;
+        if (ms == 0)
+        {
+            byte thing = cellThings != null ? cellThings[to] : CoverRule.None;
+            walkNote = $"blocked by a large {KindNames[thing & CoverRule.KindBits]}";
+            return false;
+        }
+        if (mode == StepRule.Swim && walkFlowX != null && walkCurrent > 0)
+        {
+            walkDriftX += walkCurrent * walkFlowX[to] * ms / 1000.0 / WalkMetres;
+            walkDriftY += walkCurrent * walkFlowY[to] * ms / 1000.0 / WalkMetres;
+            while (true)
+            {
+                int hx = (int)walkDriftX, hy = (int)walkDriftY, ax = System.Math.Abs(hx), ay = System.Math.Abs(hy);
+                if (hx == 0 && hy == 0) break;
+                int mx = ax >= ay ? System.Math.Sign(hx) : 0, my = ay >= ax ? System.Math.Sign(hy) : 0, ni = i + mx, nj = j + my;
+                byte next = ni < 0 || nj < 0 || ni >= across || nj >= across ? StepRule.Blocked : walkMode[nj * across + ni];
+                if (next == StepRule.Walk || next == StepRule.Blocked) { walkDriftX = walkDriftY = 0.0; break; } // against the bank, or out of what is seen
+                i = ni;
+                j = nj;
+                carried++;
+                walkDriftX -= mx;
+                walkDriftY -= my;
+                if (next == StepRule.Wade) { walkDriftX = walkDriftY = 0.0; break; } // the feet touch the bed
+            }
+        }
+        else walkDriftX = walkDriftY = 0.0;
+        long beforeX = ViewX, beforeY = ViewY;
+        SetView(ViewX + (long)(i - ci) * WalkCell, ViewY + (long)(j - cj) * WalkCell);
+        if (ViewX == beforeX && ViewY == beforeY) return false; // a pole
+        walkSteps++;
+        walkSeconds += ms / 1000.0;
+        walkLastMs = ms;
+        walkCarried = carried;
+        walkNote = "";
+        viewStale = true;
+        bigDirty = true;
+        if (rec != null) { playValue = walkSteps; recordWant = true; } // NoiseLab.Record: a picture per step
+        return true;
+    }
+
+    // The quickest way over the window from where one stands to the cell a tap asked for (the nearest of the window, if it lies
+    // outside), and its first step. A*: each step costs what StepRule says, so going up is not going down; the least a metre
+    // takes anywhere, a second, times the distance left is never more than the truth. Where no way reaches, to the cell reached
+    // that lies nearest. False: there is no step to take.
+    bool WalkPlan(out int sx, out int sy)
+    {
+        sx = sy = 0;
+        if (!WalkWindowReady) return false;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        int across = walkAcross, count = across * across;
+        long x0 = closeX / WalkCell, y0 = closeY / WalkCell;
+        int si = (int)(WalkX - x0), sj = (int)(WalkY - y0);
+        if (si < 0 || sj < 0 || si >= across || sj >= across) return false;
+        int ti = (int)System.Math.Min(System.Math.Max(walkToX - x0, 0L), across - 1L), tj = (int)System.Math.Min(System.Math.Max(walkToY - y0, 0L), across - 1L);
+        int start = sj * across + si, goal = tj * across + ti;
+        if (planCost == null || planCost.Length != count) { planCost = new int[count]; planFrom = new int[count]; }
+        if (planHeap == null || planHeap.Length < 8 * count + 8) planHeap = new long[8 * count + 8];
+        for (int k = 0; k < count; k++) planCost[k] = int.MaxValue;
+        double metres = WalkMetres;
+        int Left(int k)
+        {
+            int dx = System.Math.Abs(k % across - ti), dy = System.Math.Abs(k / across - tj);
+            return (int)(metres * (System.Math.Max(dx, dy) + 0.41421356 * System.Math.Min(dx, dy)) * StepRule.LeastMs);
+        }
+        long[] heap = planHeap;
+        int size = 0;
+        void Push(long key)
+        {
+            int at = size++;
+            while (at > 0 && heap[(at - 1) / 2] > key) { heap[at] = heap[(at - 1) / 2]; at = (at - 1) / 2; }
+            heap[at] = key;
+        }
+        long Pop()
+        {
+            long top = heap[0], last = heap[--size];
+            int at = 0;
+            while (true)
+            {
+                int child = 2 * at + 1;
+                if (child >= size) break;
+                if (child + 1 < size && heap[child + 1] < heap[child]) child++;
+                if (heap[child] >= last) break;
+                heap[at] = heap[child];
+                at = child;
+            }
+            heap[at] = last;
+            return top;
+        }
+        planCost[start] = 0;
+        planFrom[start] = -1;
+        Push((long)Left(start) << 12 | (uint)start);
+        int best = start, bestLeft = Left(start);
+        bool reached = false;
+        while (size > 0)
+        {
+            long key = Pop();
+            int k = (int)(key & 4095), left = Left(k), cost = planCost[k];
+            if (key >> 12 != (long)cost + left) continue; // an older, dearer way to this cell
+            if (k == goal) { reached = true; break; }
+            if (left < bestLeft) { best = k; bestLeft = left; }
+            int i = k % across, j = k / across;
+            for (int d = 0; d < 8; d++)
+            {
+                int ni = i + (d == 0 || d == 3 || d == 5 ? -1 : d == 2 || d == 4 || d == 7 ? 1 : 0), nj = j + (d < 3 ? -1 : d < 5 ? 0 : 1);
+                if (ni < 0 || nj < 0 || ni >= across || nj >= across) continue;
+                int n = nj * across + ni, ms = WalkMs(k, n, out byte mode);
+                if (ms == 0) continue;
+                int there = cost + StepRule.PlanMilliseconds(mode, ms, WalkSpeedAt(n));
+                if (there >= planCost[n]) continue;
+                planCost[n] = there;
+                planFrom[n] = k;
+                Push((long)(there + Left(n)) << 12 | (uint)n);
+            }
+        }
+        int end = reached ? goal : best;
+        walkPath.Clear();
+        walkPlanMs = (float)watch.Elapsed.TotalMilliseconds;
+        if (end == start)
+        {
+            if (goal != start) walkNote = "no way from here to there";
+            return false;
+        }
+        int first = end;
+        for (int k = end; k != start; k = planFrom[k])
+        {
+            walkPath.Add(x0 + k % across);
+            walkPath.Add(y0 + k / across);
+            first = k;
+        }
+        sx = first % across - si;
+        sy = first / across - sj;
+        walkPlanMs = (float)watch.Elapsed.TotalMilliseconds;
+        return true;
+    }
+
     // Over the window: the cell one stands on, outlined, no smaller than 9 units (a sign of 8 pixels is hard to find among 4,096).
     void DrawWalker(Rect r)
     {
         if (!WalkOn || Event.current.type != EventType.Repaint) return;
         float unit = r.width / walkAcross, w = Mathf.Max(9f, unit) + 4f;
+        if (walkGoing) // step 5d: the way planned, a dot per cell
+        {
+            float dot = Mathf.Max(2f, 0.35f * unit);
+            for (int p = 0; p + 1 < walkPath.Count; p += 2)
+            {
+                float px = r.x + (walkPath[p] - closeX / WalkCell + 0.5f) * unit, py = r.yMax - (walkPath[p + 1] - closeY / WalkCell + 0.5f) * unit;
+                if (px < r.x || py < r.y || px > r.xMax || py > r.yMax) continue;
+                DrawRect(new Rect(px - 0.5f * dot, py - 0.5f * dot, dot, dot), new Color(1f, 1f, 1f, 0.85f));
+            }
+        }
         float cx = r.x + (WalkX - closeX / WalkCell + 0.5f) * unit, cy = r.yMax - (WalkY - closeY / WalkCell + 0.5f) * unit;
         var mark = new Rect(cx - 0.5f * w, cy - 0.5f * w, w, w);
         Outline(new Rect(mark.x - 1f, mark.y - 1f, mark.width + 2f, mark.height + 2f), new Color(0f, 0f, 0f, 0.8f));
@@ -287,6 +517,15 @@ public partial class NoiseLab
         {
             byte thing = cellThings != null ? cellThings[k] : CoverRule.None;
             on = $"standing on {CellNames[cellTypes[k]]}" + (thing != CoverRule.None ? $", under a {KindNames[thing & CoverRule.KindBits]}" : "") + "; ";
+            if (WalkWindowReady) // step 5d
+            {
+                double speed = WalkSpeedAt(k);
+                on = $"{StepRule.Names[walkMode[k]]}, " + on;
+                if (cellDepths[k] > 0f && cellTypes[k] <= CellJob.Shallow)
+                    on += $"water {cellDepths[k]:0.00} m deep" + (speed > 0.0 ? $", current {speed:0.00} m/s to {Mathf.Atan2(walkFlowY[k], walkFlowX[k]) * Mathf.Rad2Deg:0}° (0 = east, 90 = north)" : ", still") + "; ";
+                on += $"{(int)(walkSeconds / 60.0)} min {walkSeconds % 60.0:00.0} s on foot, the last step {walkLastMs / 1000f:0.00} s" + (walkCarried > 0 ? $" and {walkCarried} cells carried by the current" : "") + "; "
+                    + (walkNote != "" ? walkNote + "; " : "") + (walkPlanMs > 0f ? $"the way looked for in {walkPlanMs:0.00} ms; " : "") + $"current {CurrentNames[walkCurrent]}; ";
+            }
         }
         return $"walk: {on}{walkSteps} steps; a window of {walkAcross} cells of {KmPerView * 1000f * WalkCell / UnitsPerView:0.00} m; the last step {walkStepMs:0.0} ms; " +
                $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms";
@@ -323,6 +562,25 @@ public partial class NoiseLab
                     if (cellTypes[a] != types[b]) differ++;
                     if (things != null && cellThings != null && cellThings[a] != things[b]) thingsDiffer++;
                 }
+            // Step 5d: how one is on the cells of the window, and the way to its far corner.
+            var modes = new int[4];
+            foreach (byte m in walkMode) modes[m]++;
+            float fastest = 0f;
+            if (walkFlowX != null) for (int k = 0; k < walkFlowX.Length; k++) fastest = Mathf.Max(fastest, (float)WalkSpeedAt(k));
+            long keepToX = walkToX, keepToY = walkToY;
+            walkToX = closeX / WalkCell + across - 1;
+            walkToY = closeY / WalkCell + across - 1;
+            var planMs = new float[9];
+            bool found = false;
+            for (int s = 0; s < planMs.Length; s++) { found = WalkPlan(out _, out _); planMs[s] = walkPlanMs; }
+            System.Array.Sort(planMs);
+            int wayCells = walkPath.Count / 2;
+            walkToX = keepToX;
+            walkToY = keepToY;
+            walkPath.Clear();
+            walkNote = "";
+            string ground = $"\nstep: of {across * across} cells, {modes[StepRule.Walk]} walked, {modes[StepRule.Wade]} waded, {modes[StepRule.Swim]} swum, {modes[StepRule.Blocked]} blocked; the fastest current {fastest:0.00} m/s; " +
+                            $"a way to the far corner: {(found ? $"{wayCells} steps" : "none")}, looked for in {planMs[planMs.Length / 2]:0.00} ms (median of {planMs.Length}); e^3.5 by our own sum {StepRule.Exp(3.5):R}, by the machine's {System.Math.Exp(3.5):R}";
             const int steps = 32;
             var ms = new float[steps];
             int newTiles = 0;
@@ -336,7 +594,7 @@ public partial class NoiseLab
             }
             System.Array.Sort(ms);
             return $"\nwalk: a window of {across} cells from {tiles} tiles of {WalkN} made in {tileMs:0} ms; against the zone made as a picture: {differ} types and {thingsDiffer} things differ of {seen} cells; " +
-                   $"{steps} steps to the east: median {ms[steps / 2]:0.0} ms, the slowest {ms[steps - 1]:0.0} ms, {newTiles} new tiles";
+                   $"{steps} steps to the east: median {ms[steps / 2]:0.0} ms, the slowest {ms[steps - 1]:0.0} ms, {newTiles} new tiles" + ground;
         }
         finally
         {

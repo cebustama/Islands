@@ -33,8 +33,9 @@ public partial class NoiseLab
         if (dirty || bigDirty) return false;
         if (span < 1f) // HZc: from closer than the view, a whole number of units
         {
-            long by = WalkOn ? WalkCell : (long)System.Math.Round(0.125 * span * UnitsPerView); // step 5c: walking, one cell
             walkGoing = false;
+            if (WalkOn) return WalkOneStep((int)way.x, (int)way.y); // step 5c: walking, one cell; 5d: by the rule of the step
+            long by = (long)System.Math.Round(0.125 * span * UnitsPerView);
             SetView(ViewX + by * (long)way.x, ViewY + by * (long)way.y);
             return true;
         }

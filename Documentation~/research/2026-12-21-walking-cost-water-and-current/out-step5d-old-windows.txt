@@ -1,0 +1,27 @@
+## river_x1 step5d err= unread=
+step: of 4096 cells, 3729 walked, 358 waded, 0 swum, 9 blocked; the fastest current 1.07 m/s; a way to the far corner: 32 steps, looked for in 0.77 ms (median of 9); e^3.5 by our own sum 33.115451922911809, by the machine's 33.115451958692312
+step5d river_x1 to 10,45 current 1: 56 steps, ended at 10,45; swum 0, waded 14, carried 0 cells; plan mean 0.80 ms, max 2.82
+trail: 1,1 2,2 2,3 2,4 2,5 3,6 3,7 3,8 3,9 3,10 3,11 3,12 3,13 4,14 5,15 6,16 7,17 8,18 9,19 10,20 11,21 12,22 13,23 13,24 14,25 15,26 16,27 17,28 18,29 19,30 20,31 21,32 22,33 23,34- 24,35- 24,36- 25,37- 25,38- 25,39- 25,40- 25,41- 24,42- 23,43- 22,43- 21,44- 20,44- 19,45- 18,45 17,45 16,45 15,45 14,45 13,45 12,45 11,45 10,45 
+end: walk: walking, standing on forest, under a broadleaf; 2 min 00.5 s on foot, the last step 1.72 s; the way looked for in 0.01 ms; current x1; 56 steps; a window of 64 cells of 1.19 m; the last step 2.4 ms; 2 tiles of 256 cells kept, the last 2 new in 110 ms
+## river_off step5d err= unread=
+step5d river_off to 10,45 current 0: 45 steps, ended at 10,45; swum 0, waded 14, carried 0 cells; plan mean 0.50 ms, max 1.03
+trail: 1,1 2,2 2,3 2,4 2,5 3,6 3,7 3,8 3,9 3,10 3,11 3,12 3,13 3,14 3,15 3,16 3,17 3,18 3,19 3,20 4,21 4,22 4,23 4,24 5,25- 5,26- 5,27- 5,28- 5,29- 5,30- 5,31- 5,32- 5,33- 5,34- 5,35- 5,36- 5,37- 6,38- 6,39 7,40 8,41 8,42 9,43 9,44 10,45 
+end: walk: walking, standing on forest, under a broadleaf; 1 min 39.0 s on foot, the last step 2.40 s; the way looked for in 0.01 ms; current off; 45 steps; a window of 64 cells of 1.19 m; the last step 2.4 ms; 2 tiles of 256 cells kept, the last 2 new in 949 ms
+## river_x2 step5d err= unread=
+step5d river_x2 to 10,45 current 2: 56 steps, ended at 10,45; swum 0, waded 14, carried 0 cells; plan mean 1.08 ms, max 4.17
+trail: 1,1 2,2 2,3 2,4 2,5 3,6 3,7 3,8 3,9 3,10 3,11 4,12 5,13 6,14 7,15 7,16 8,17 9,18 10,19 11,20 12,21 13,22 14,23 15,24 16,25 17,26 18,27 19,28 20,29 21,30 21,31 21,32 22,33 23,34- 24,35- 24,36- 25,37- 25,38- 25,39- 25,40- 25,41- 24,42- 23,43- 22,43- 21,44- 20,44- 19,45- 18,45 17,45 16,45 15,45 14,45 13,45 12,45 11,45 10,45 
+end: walk: walking, standing on forest, under a broadleaf; 2 min 04.3 s on foot, the last step 1.72 s; the way looked for in 0.01 ms; current x2; 56 steps; a window of 64 cells of 1.19 m; the last step 1.8 ms; 2 tiles of 256 cells kept, the last 2 new in 970 ms
+## river_far step5d err= unread=
+step5d river_far to 130,0 current 1: 130 steps, ended at 130,0; swum 0, waded 8, carried 0 cells; plan mean 0.49 ms, max 1.66
+trail: 1,0 2,0 3,0 4,0 5,0 6,0 7,0 8,0 9,0 10,0 11,0 12,0 13,0 14,0 15,0 16,0 17,0 18,0 19,0 20,0 21,0 22,0 23,0 24,0 25,0 26,0 27,0 28,0 29,0 30,0 31,0 32,0 33,0 34,0 35,0 36,0 37,0 38,0 39,0 40,1 41,1 42,1 43,1 44,1 45,1 46,1 47,1 48,1 49,1 50,1 51,1 52,1 53,1 54,1 55,1 56,1 57,1 58,1 59,1 60,1 61,1 62,1 63,1 64,1 65,1 66,1 67,1 68,1 69,1 70,1 71,1 72,1 73,1 74,1 75,1 76,0 77,-1 78,-1 79,-1 80,-1 81,-1 82,-1 83,-1 84,-2 85,-2 86,-3 87,-3- 88,-4 89,-5 90,-5 91,-5 92,-5 93,-5- 94,-6 95,-6 96,-6 97,-6 98,-6 99,-6 100,-6 101,-6 102,-6 103,-5- 104,-5 105,-5 106,-5 107,-4- 108,-4 109,-4 110,-3- 111,-3 112,-3 113,-2- 114,-2 115,-1- 116,-1 117,0- 118,0 119,0 120,0 121,0 122,0 123,0 124,0 125,0 126,0 127,0 128,0 129,0 130,0 
+end: walk: walking, standing on forest, under a riverside tree; 3 min 48.5 s on foot, the last step 1.74 s; the way looked for in 0.05 ms; current x1; 130 steps; a window of 64 cells of 1.19 m; the last step 4.8 ms; 4 tiles of 256 cells kept, the last 2 new in 305 ms
+## nalca step5d err= unread=
+step: of 4096 cells, 4087 walked, 0 waded, 0 swum, 9 blocked; the fastest current 0.00 m/s; a way to the far corner: 33 steps, looked for in 1.17 ms (median of 9); e^3.5 by our own sum 33.115451922911809, by the machine's 33.115451958692312
+step5d nalca to -45,20 current 1: 45 steps, ended at -45,20; swum 0, waded 0, carried 0 cells; plan mean 0.73 ms, max 1.94
+trail: -1,0 -2,0 -3,0 -4,0 -5,0 -6,1 -7,2 -8,3 -9,4 -10,5 -11,6 -12,7 -13,8 -14,9 -15,10 -16,11 -17,12 -18,12 -19,12 -20,12 -21,12 -22,12 -23,13 -24,14 -25,15 -26,16 -27,17 -28,17 -29,17 -30,17 -31,18 -32,19 -33,20 -34,20 -35,20 -36,20 -37,20 -38,20 -39,20 -40,20 -41,20 -42,20 -43,20 -44,20 -45,20 
+end: walk: walking, standing on gravel; 1 min 55.6 s on foot, the last step 2.18 s; the way looked for in 0.01 ms; current x1; 45 steps; a window of 64 cells of 1.19 m; the last step 4.1 ms; 4 tiles of 256 cells kept, the last 2 new in 119 ms
+## coiron step5d err= unread=
+step: of 1024 cells, 1024 walked, 0 waded, 0 swum, 0 blocked; the fastest current 0.00 m/s; a way to the far corner: 15 steps, looked for in 0.36 ms (median of 9); e^3.5 by our own sum 33.115451922911809, by the machine's 33.115451958692312
+step5d coiron to 30,0 current 1: 30 steps, ended at 30,0; swum 0, waded 0, carried 0 cells; plan mean 0.18 ms, max 0.28
+trail: 1,0 2,0 3,0 4,0 5,0 6,0 7,0 8,0 9,0 10,0 11,0 12,0 13,0 14,0 15,0 16,0 17,0 18,0 19,0 20,0 21,0 22,0 23,0 24,0 25,0 26,0 27,0 28,0 29,0 30,0 
+end: walk: walking, standing on scrub; 1 min 23.2 s on foot, the last step 2.97 s; the way looked for in 0.00 ms; current x1; 30 steps; a window of 32 cells of 1.19 m; the last step 3.1 ms; 1 tiles of 256 cells kept, the last 1 new in 53 ms

@@ -21,6 +21,7 @@ public partial class NoiseLab
 {
     const int CellReach = 128;               // units, 76 m: farther from the water than this, a cell only knows that it is far. No rule reads beyond 40 m; with 512 a picture took twice as long
     const double MetresPerHeight = 8800.0;
+    float[] cellFlowX, cellFlowY; // step 5d: the current of each cell, m/s east and north; null = not asked, or no river near
     const int CellFineUnits = (int)(UnitsPerView / FinePerView); // 1024: units in a cell of the gullies
 
     static readonly string[] CellNames = { "deep water", "shallow water", "sand", "gravel", "mud", "marsh", "bare soil", "grass", "scrub", "forest", "rock", "snow", "bog" };
@@ -547,6 +548,18 @@ public partial class NoiseLab
         cellDepths = nDepths.ToArray();
         cellThings = levels > 0 ? nThings.ToArray() : null;
         cellFacts = cellRead ? nFacts.ToArray() : null;
+        // Step 5d: the current of the picture's own pixels, out of the rivers' rectangle (wider by the margin).
+        cellFlowX = cellFlowY = null;
+        if (bedFlowWanted && bedFlowX != null)
+        {
+            cellFlowX = new float[cells];
+            cellFlowY = new float[cells];
+            for (int j = 0; j < rows; j++)
+            {
+                System.Array.Copy(bedFlowX, (j + margin) * wide + margin, cellFlowX, j * n, n);
+                System.Array.Copy(bedFlowY, (j + margin) * wide + margin, cellFlowY, j * n, n);
+            }
+        }
         cellMs = (float)watch.Elapsed.TotalMilliseconds;
         return nTypes.ToArray();
     }

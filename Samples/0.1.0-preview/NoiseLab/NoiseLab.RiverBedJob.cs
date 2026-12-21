@@ -87,6 +87,8 @@ struct RiverBedJob : IJobFor
     public float sea;
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<byte> what;
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> depth, levee; // m of water (a bar: under 0, its height); m of levee
+    // Step 5d: the current, m/s to the east and to the north, where the water of a river or a stream runs. One value = not kept.
+    [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> flowX, flowY;
     [NativeDisableParallelForRestriction] public NativeArray<int> probe;
     public int wide, pixel, bin, across;                        // bin: pixels in a square; across: squares in a row
     public double originX, originY, metres;                     // the corner, in units; metres in a unit
@@ -115,9 +117,11 @@ struct RiverBedJob : IJobFor
         for (int x = 0; x < wide; x++)
         {
             int i = y * wide + x, b = y / bin * across + x / bin, k = first[b], end = first[b + 1];
+            if (flowX.Length > 1) { flowX[i] = 0f; flowY[i] = 0f; }
             if (k == end || ground[i] < sea) { what[i] = None; depth[i] = 0f; levee[i] = 0f; continue; }
             double px = originX + pixel * (x + 0.5);
             bool inside = false, pond = false, wet = false;
+            double runX = 0.0, runY = 0.0; // step 5d: the current of the water that gave `deep`
             double deep = 0.0, bank = 0.0, pool = 0.0, loose = 2.0; // loose: how much the edge of wet ground wanders here; 2 = not asked yet
             while (k < end)
             {
@@ -152,7 +156,7 @@ struct RiverBedJob : IJobFor
                     if (far < half)
                     {
                         double u = far / half, u2 = u * u, d = math.max(StreamLeast, h * 1.25 * (1.0 - u2 * u2));
-                        if (!inside || d > deep) deep = d;
+                        if (!inside || d > deep) { deep = d; Run(best, q, w, h, d, out runX, out runY); }
                         inside = true;
                     }
                     continue;
@@ -173,7 +177,7 @@ struct RiverBedJob : IJobFor
                 {
                     double felt = bend + Bars / w * Cos(0.5 * p - 0.25) * straight, u = 2.0 * n / width, u2 = u * u;
                     double d = math.min(2.0 * h, h * 1.25 * (1.0 - u2 * u2) * math.clamp(1.0 - Tilt * felt * n, 0.0, 2.0) * (1.0 - (1.0 - Riffle) * straight * (0.5 + 0.5 * wave))) - Low * h;
-                    if (!inside || d > deep) deep = d;
+                    if (!inside || d > deep) { deep = d; Run(best, q, w, h, d, out runX, out runY); }
                     inside = true;
                 }
                 else if (off < LeveeFar * w)
@@ -185,7 +189,18 @@ struct RiverBedJob : IJobFor
             what[i] = inside ? (deep > 0.0 ? Water : Bar) : pond ? Pond : wet ? Soaked : None;
             depth[i] = (float)(inside ? deep : pond ? pool : 0.0);
             levee[i] = (float)(inside || pond ? 0.0 : bank);
+            if (flowX.Length > 1 && inside && deep > 0.0) { flowX[i] = (float)runX; flowY[i] = (float)runY; }
         }
+    }
+
+    // Step 5d: the current where the water is d metres deep, along the piece that starts at point a. The mean speed is the water
+    // over the section, Q / (w H); where it is deeper it runs faster, by the root of the depth (Chézy). Nothing is simulated.
+    void Run(int a, double q, double w, double h, double d, out double x, out double y)
+    {
+        double ex = vx[a + 1] - vx[a], ey = vy[a + 1] - vy[a], length = math.sqrt(ex * ex + ey * ey);
+        double speed = length > 0.0 && d > 0.0 && w > 0.0 && h > 0.0 ? q / (w * h) * math.sqrt(d / h) / length : 0.0;
+        x = ex * speed;
+        y = ey * speed;
     }
 
     public static double Deep(double q)

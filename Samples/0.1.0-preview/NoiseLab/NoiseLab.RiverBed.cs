@@ -157,9 +157,14 @@ public partial class NoiseLab
 
     // What the rivers make of each pixel of a rectangle whose corner is (x, y), in units: water, bar, pond or wet ground, the
     // depth of the water and the height of the levee. Null = no river near.
+    // Step 5d: with bedFlowWanted, the current of each pixel too (m/s east and north), in bedFlowX and bedFlowY; null = no river near.
+    bool bedFlowWanted;
+    float[] bedFlowX, bedFlowY;
+
     byte[] RiverBed(long x, long y, int pixel, int n, int rows, bool burst, float[] ground, out float[] depth, out float[] levee)
     {
         depth = levee = null;
+        bedFlowX = bedFlowY = null;
         bedPiecesMade = 0;
         bedLinesMs = bedSquaresMs = bedNewMs = streamMs = 0f;
         streamPieces = streamPoints = 0;
@@ -324,8 +329,10 @@ public partial class NoiseLab
             using NativeArray<byte> nWhat = Out<byte>(n * rows);
             using NativeArray<float> nDepth = Out<float>(n * rows), nLevee = Out<float>(n * rows), nGround = In(ground);
             using var probe = new NativeArray<int>(1, Allocator.TempJob);
+            using NativeArray<float> nFlowX = Out<float>(bedFlowWanted ? n * rows : 1), nFlowY = Out<float>(bedFlowWanted ? n * rows : 1);
             Rows(new RiverBedJob
             {
+                flowX = nFlowX, flowY = nFlowY,
                 vx = nx, vy = ny, vq = nq, vc = nc, vp = np, chainKind = nKind, chainSize = nSize, chainSalt = nSalt, first = binFirst, piece = piece, of = of,
                 what = nWhat, depth = nDepth, levee = nLevee, probe = probe, ground = nGround, sea = threshold, wide = n, pixel = pixel, bin = BedBin, across = across,
                 originX = x0, originY = y0, metres = metres, seed = (uint)seed + 13u * 7919u
@@ -333,6 +340,7 @@ public partial class NoiseLab
             bedState = !burst ? GridNoiseJob<Simplex2D<Simplex>>.Off : probe[0] != 0 ? GridNoiseJob<Simplex2D<Simplex>>.Managed : GridNoiseJob<Simplex2D<Simplex>>.Compiled;
             depth = nDepth.ToArray();
             levee = nLevee.ToArray();
+            if (bedFlowWanted) { bedFlowX = nFlowX.ToArray(); bedFlowY = nFlowY.ToArray(); }
             return nWhat.ToArray();
         }
         finally
