@@ -3687,6 +3687,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUILayout.BeginHorizontal();
         ReadButton(); // what the cell under the pointer is (NoiseLab.Read)
         GlyphsButton(); // PL-14 cells, step 1b
+        GUILayout.EndHorizontal();
+        GUILayout.BeginHorizontal(); // a row of its own: with Walk and Current, five buttons did not fit the phone (373 units)
         WalkButton(); // step 5c
         GUILayout.EndHorizontal();
         if (legendColumns == 0) GlyphLegendInPanel(inner.width - 20f); // no room beside the picture: here, and it scrolls with the rest

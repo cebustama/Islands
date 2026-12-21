@@ -4,11 +4,11 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-21 (tarde), con el paso 5d (el suelo cuenta al caminar) hecho y probado por Claudio en el editor; falta el S22 y cerrar con las páginas.
+Escrito: 2026-12-21 (tarde), con el paso 5d (el suelo cuenta al caminar) hecho y probado por Claudio en el editor y en el S22 (build 0.14.6); falta cerrar con las páginas.
 
 ---
 
-Proyecto Islands.PCG — PL-14: el detalle que se pisa. El paso 5d está hecho en el editor (commit local del 21-dic). Toca **terminarlo en el S22 y cerrarlo**, y después **H0b, la puerta** para `mundo-islas`.
+Proyecto Islands.PCG — PL-14: el detalle que se pisa. El paso 5d está hecho (editor y S22, commits locales del 21-dic). Toca **cerrarlo con sus páginas**, y después **H0b, la puerta** para `mundo-islas`.
 
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.
 
@@ -29,7 +29,9 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 
 **0. Terminar el 5d (lo primero):**
 - **Hecho el 21-dic por la tarde:** Claudio vio los troncos («se ve bien») y dio **PASS a la línea «on foot»**; *Current* cabe en la fila del editor. **Build 0.14.6 (código 6) hecha por el agente e instalada en el S22 por adb a las 14:22**, con la batería `step-5d` ya en el móvil.
-- **Falta en el S22:** que Claudio corra *Run all tests* y *Run battery*; el agente lee los informes por adb (líneas `app: NoiseLab 0.14.6`, `cells:`, `code:`, y las nuevas `walk:` y `step:`) y compara los paseos con los del editor (`NoiseLab-outputs/2026-12-21/step-5d_130616/`: 65, 95, 131, 56, 45, 45 y 30 pasos). Si el S22 da otros pasos, mirar primero si es la diferencia x64/ARM en las celdas. Y si *Current* cabe en la fila del móvil.
+- **S22, hecho (15:03):** *Run all tests* sin fallos (`step:` con las mismas celdas que el PC) y batería `step-5d` 8 de 8 con los mismos pasos que el editor (0,1 s de diferencia en un paseo). Detalle en la nota.
+- **Sin ver en el S22:** *Walk* y *Current* pasaron a una fila propia (en el móvil la fila de cinco botones se cortaba); cambio compilado, **sin build**: entra en la próxima build, y se comprueba con un pantallazo (`adb exec-out screencap -p > archivo.png`).
+- **Rediseño de esa zona del panel, pedido por Claudio:** que todo quepa mejor en el móvil (373 unidades). Empezar por pantallazos del S22 en cada estado (con y sin *Walk*, con *Legend*).
 - **Idea de Claudio (21-dic), pequeña y buena para empezar:** mostrar en pantalla, sobre la imagen o junto a ella, **qué pisa el caminante en cada paso** (suelo, cosa, cómo va, agua y corriente). Hoy está en la línea `walk:` del panel, que queda abajo y hay que desplazar.
 - **Cerrar:** página nueva del paso con la receta de one-pager (el vídeo `0.14.5_03-cross-current-x1_walk.mp4` de la batería es el mejor material), su fila en `_comun/capturas/wrappeds.md`, la sección en «Relieve de NoiseLab» y la página de frentes.
 - **El agente puede hacer la build** (desde el 21-dic): `Assets/Editor/ClaudeBuildBridge.cs` del anfitrión. Con Unity abierto y fuera de *Play*, escribir `ClaudeTests/build.trigger` (líneas opcionales `version=0.14.7` y `code=7`); el resultado sale en `ClaudeTests/build.txt` y el apk en `Builds/NoiseLab-claude.apk`; luego `adb install -r`. Es una build entera (con Burst), **tarda unos 20 minutos** y el editor queda ocupado. El anfitrión no tiene git: el script solo está ahí.
@@ -68,7 +70,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 | 8, 9 | `x=-4.363;y=-6.605` (69°S, ladera) | 1,2 km; con signos | *Cover* 0 → 0,5; foto fija | nalca 45 % |
 
 **Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ ·
-herramientas de prueba ✔ · formas de Chile ✔ · leer el mapa ✔ · 5 la zona de 305 m y caminar ✔ (5a–5c) · 5d el suelo cuenta al caminar ✔ en el editor (falta el S22) · 6 patrones por bioma, a elegir.
+herramientas de prueba ✔ · formas de Chile ✔ · leer el mapa ✔ · 5 la zona de 305 m y caminar ✔ (5a–5c) · 5d el suelo cuenta al caminar ✔ · 6 patrones por bioma, a elegir.
 
 **Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.6, código de Android 6 (lo sube el puente de build).
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.

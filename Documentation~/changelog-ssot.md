@@ -31,8 +31,10 @@ measured and limits: `research/2026-12-21-walking-cost-water-and-current.md`; ba
 the last change). The same walk across a river almost 1 m deep at 1.18 m/s: 65 steps and 2 min 39 s with the current off, 95 and 3 min 24 s
 at x1 (carried 42 cells), 131 and 4 min 47 s at x2. Looking for the way, 0.2-1.7 ms a step in the editor's C#. **Claudio, editor:** battery
 `step-5d` 8 of 8 (13:06), the same numbers to the tenth of a second; by hand: «es justo lo que quería», *Current* works.
-**Not verified:** the S22 (no build yet). The sign of what blocks and the line «on foot», on a screen (the sign was seen by the agent in two
-pictures of the probe). **Known limits:** the sea, lakes, wide mouths and oxbows are still water; the speed does not read the slope of the
+**Claudio, later:** the trunks «se ve bien», the line «on foot» PASS. **S22** (build 0.14.6, made and installed by the agent, 14:22): *Run all
+tests* of 15:03 without failures, `step:` the same cells as the PC; battery `step-5d` 8 of 8 with the same steps as the editor in the seven
+walks (0.1 s apart in one). *Walk* and *Current* moved to a row of their own after a screenshot of the phone (not built for the S22 yet).
+**Not verified:** that new row on the phone. **Known limits:** the sea, lakes, wide mouths and oxbows are still water; the speed does not read the slope of the
 river; the way is looked for inside the window (76 m); no speed of a Chilean river was found to check ours; the factors of forest, rock, snow
 and of each plant are ours.
 

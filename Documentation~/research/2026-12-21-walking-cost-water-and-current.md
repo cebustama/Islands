@@ -192,3 +192,19 @@ one for a boulder); *Tap: reads*, while walking, has a line «on foot» (blocked
 the level and, in water, the current and depth × speed); a thing's line says «its middle» on that cell.
 Suite 415/415 by the bridge (13:22). Seen by the agent in two pictures of the probe (the river window, colours and small signs): a
 brown dot in the middle of each large crown. Not seen by Claudio yet.
+
+## The S22 (2026-12-21, afternoon)
+
+Build 0.14.6 (code 6) made by the agent through the new build bridge of the host (`Assets/Editor/ClaudeBuildBridge.cs`; a whole
+build, 20 minutes) and installed by adb at 14:22; the battery pushed by adb before. Read by adb.
+- Claudio saw the sign of the trunks in the editor («se ve bien») and gave **PASS to the line «on foot»**.
+- ***Run all tests*** of 15:03 (`app: NoiseLab 0.14.6`, the code of the test): every Burst check 0 differences. `walk:` 0 types
+  and 0 things differ of 4,096, a step 1.0 ms (the slowest 2.8). `step:` **the same cells as the PC**: 3,412 walked, 204 waded,
+  469 swum, 11 blocked; the fastest current 1.18 m/s; the way to the far corner 46 steps, looked for in 1.61 ms; e^3.5 by our
+  sum, the same digits as on the PC.
+- **Battery `step-5d`** of 15:03 (`2026-12-21/step-5d_150356`): 8 of 8, «done». **The same steps as the editor in the seven walks**
+  (65, 95, 131, 56, 45, 45, 30) and the same time on foot, but for 0.1 s in the walk with the current at x2 (4 min 46.6 s
+  against 46.5; cause not looked for: the current is kept as `float` and the cells of x64 and ARM differ at some thresholds).
+  The last step with its picture, 0.8–1.1 ms.
+- Seen in a screenshot of the phone (the agent can take them: `adb exec-out screencap -p`): with *Walk* on, the row had five
+  buttons and they were cut («ap: move», «urrent:»). *Walk* and *Current* now have a row of their own; not built for the S22 yet.

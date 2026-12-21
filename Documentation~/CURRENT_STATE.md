@@ -97,7 +97,7 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   (`NoiseLab.Read.cs`; `CellJob.facts` only while it is on); *Signs* also at 20, 78 and 313 km (sea, lakes, rivers, the cover of each biome). Close pictures: same bits.
   **Step 5 DONE 2026-12-21** (editor and S22): the scale of 305 m as 256 × 256 cells of 1.19 m, and *Walk* (`NoiseLab.Walk.cs`): a walker that steps cell by cell over a window of
   64 cells cut from tiles of 256 cells fixed to the world; batteries can walk. Pictures of before: same bits. Editor and S22 differ in about 1 % of the cells of one walk (x64 against ARM, cause not known).
-  **Step 5d DONE in the editor 2026-12-21** (the S22 waits for a build): the ground counts on foot. `NoiseLab.StepRule.cs` decides how one is on a cell (walking, wading,
+  **Step 5d DONE 2026-12-21** (editor and S22): the ground counts on foot. `NoiseLab.StepRule.cs` decides how one is on a cell (walking, wading,
   swimming, blocked) and the milliseconds of a step; the tiles of cells keep the current of the rivers (`RiverBedJob`, only when a tile asks); a tap looks for the
   quickest way (A* over the window), who swims is carried by the current, the trunk of a large tree and a large boulder block. Button *Current*. Research and what was
   measured: `research/2026-12-21-walking-cost-water-and-current.md`.
