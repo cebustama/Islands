@@ -1,0 +1,57 @@
+
+    // 5a: a zone of 256 cells of 2 units against the 1.2 km picture around the same middle.
+    static string Walk(object nl, string dir, string name)
+    {
+        var bc = typeof(NoiseLab).GetField("bigColour", B); bc.SetValue(nl, Enum.Parse(bc.FieldType, "Ground")); Set(nl, "shade", false);
+        var fN = typeof(NoiseLab).GetField("ProbeN", B);
+        Func<long> VX = () => (long)typeof(NoiseLab).GetProperty("ViewX", B).GetValue(nl), VY = () => (long)typeof(NoiseLab).GetProperty("ViewY", B).GetValue(nl);
+        string[] parts = { "bigMs", "cellMs", "cellAroundMs", "cellBedMs", "cellFarMs", "cellJobMs", "coverMs", "groundReadMs" };
+        Func<float, string> Times = z => { var t = new float[7][]; for (int k = 0; k < 7; k++) { Call(nl, "MakeBigPicture", z); t[k] = parts.Select(q => (float)Get(nl, q)).ToArray(); }
+            return string.Join(" ", parts.Select((q, i) => q + " " + t.Select(r => r[i]).OrderBy(v => v).ElementAt(3).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))); };
+        string s = "";
+        const float zFar = 1f / 1024f, zNear = 1f / 4096f;
+        fN.SetValue(null, 512); Call(nl, "MakeBigPicture", zFar);
+        var T1 = (byte[])((byte[])Get(nl, "cellTypes")).Clone(); var H1 = (Get(nl, "cellThings") as byte[])?.Clone() as byte[]; long X1 = (long)Get(nl, "closeX"), Y1 = (long)Get(nl, "closeY");
+        File.WriteAllBytes(Path.Combine(dir, name + "_1200.png"), ((Texture2D)Get(nl, "bigPicture")).EncodeToPNG());
+        s += $"walk {name} 1.2km x {X1} y {Y1} pixel {Get(nl, "closePixel")}: {Times(zFar)}\n";
+        fN.SetValue(null, 256);
+        try
+        {
+            Set(nl, "bigHeightsKey", null); Call(nl, "MakeBigPicture", zNear); float first = (float)Get(nl, "bigMs");
+            int pix = (int)Get(nl, "closePixel"); long X0 = (long)Get(nl, "closeX"), Y0 = (long)Get(nl, "closeY");
+            var T0 = (byte[])((byte[])Get(nl, "cellTypes")).Clone(); var H0 = (Get(nl, "cellThings") as byte[])?.Clone() as byte[]; var C0 = ((Texture2D)Get(nl, "bigPicture")).GetPixels32();
+            File.WriteAllBytes(Path.Combine(dir, name + "_305.png"), ((Texture2D)Get(nl, "bigPicture")).EncodeToPNG());
+            File.WriteAllBytes(Path.Combine(dir, name + "_305_types.bin"), T0); if (H0 != null) File.WriteAllBytes(Path.Combine(dir, name + "_305_things.bin"), H0);
+            s += $"walk {name} 305m x {X0} y {Y0} pixel {pix} n {T0.Length}: first {first:0.0}; {Times(zNear)}\n" + Call(nl, "CellSummary") + "\n";
+            Set(nl, "useBurst", false); Set(nl, "bigHeightsKey", null); Call(nl, "MakeBigPicture", zNear);
+            var Tb = (byte[])Get(nl, "cellTypes"); var Hb = Get(nl, "cellThings") as byte[]; var Cb = ((Texture2D)Get(nl, "bigPicture")).GetPixels32(); int dt = 0, dh = 0, dc = 0;
+            for (int i = 0; i < T0.Length; i++) { if (T0[i] != Tb[i]) dt++; if (H0 != null && H0[i] != Hb[i]) dh++; if (!C0[i].Equals(Cb[i])) dc++; }
+            s += $"walk {name} plain C# against Burst: {dt} types, {dh} things, {dc} colours differ of {T0.Length}; plain {Get(nl, "bigMs"):0} ms\n";
+            Set(nl, "useBurst", true);
+            long x0 = VX(), y0 = VY();
+            foreach (var mv in new[] { new[] { 64, 0 }, new[] { 0, 64 }, new[] { -48, 80 }, new[] { 1, 1 } })
+            {
+                Call(nl, "SetView", x0 + (long)mv[0] * pix, y0 + (long)mv[1] * pix); Set(nl, "bigHeightsKey", null); Call(nl, "MakeBigPicture", zNear);
+                var t1 = (byte[])Get(nl, "cellTypes"); var h1 = Get(nl, "cellThings") as byte[]; var c1 = ((Texture2D)Get(nl, "bigPicture")).GetPixels32(); int td = 0, hd = 0, pd = 0, all = 0;
+                long mx = ((long)Get(nl, "closeX") - X0) / pix, my = ((long)Get(nl, "closeY") - Y0) / pix;
+                for (int j = 0; j < 256; j++) for (int i = 0; i < 256; i++) { long i2 = i - mx, j2 = j - my; if (i2 < 0 || j2 < 0 || i2 >= 256 || j2 >= 256) continue; all++; int a = j * 256 + i, b = (int)(j2 * 256 + i2);
+                    if (T0[a] != t1[b]) td++; if (H0 != null && H0[a] != h1[b]) hd++; if (!C0[a].Equals(c1[b])) pd++; }
+                s += $"walk {name} moved {mx},{my} cells: of {all} shared, {td} types, {hd} things, {pd} colours differ\n";
+            }
+            Call(nl, "SetView", x0, y0);
+            int blocks = 0, among = 0, same = 0, cellsSeen = 0, thingFar = 0, thingNear = 0; var hf = new int[16]; var hn = new int[16]; var kf = new int[16]; var kn = new int[16];
+            for (int j = 0; j < 512; j++) for (int i = 0; i < 512; i++)
+            {
+                long cx = (X1 + 4L * i - X0) / 2, cy = (Y1 + 4L * j - Y0) / 2; if (X1 + 4L * i < X0 || Y1 + 4L * j < Y0 || cx > 254 || cy > 254) continue;
+                byte t = T1[j * 512 + i]; blocks++; hf[t]++; bool any = false;
+                if (H1 != null && H1[j * 512 + i] != 0) { thingFar++; kf[H1[j * 512 + i] & 15]++; }
+                for (int q = 0; q < 4; q++) { int c = (int)((cy + q / 2) * 256 + cx + q % 2); cellsSeen++; hn[T0[c]]++; if (T0[c] == t) { same++; any = true; } if (H0 != null && H0[c] != 0) { thingNear++; kn[H0[c] & 15]++; } }
+                if (any) among++;
+            }
+            s += $"walk {name} against 1.2 km: {blocks} pixels of it; its type is among its 4 cells in {100.0 * among / Math.Max(1, blocks):0.00}%; {100.0 * same / Math.Max(1, cellsSeen):0.00}% of the cells have their pixel's type; under a thing: {100.0 * thingFar / Math.Max(1, blocks):0.00}% of the pixels, {100.0 * thingNear / Math.Max(1, cellsSeen):0.00}% of the cells\n";
+            s += "  types far  " + string.Join(" ", hf.Select((v, k) => v > 0 ? $"{k}:{100.0 * v / blocks:0.0}" : "").Where(v => v != "")) + "\n  types near " + string.Join(" ", hn.Select((v, k) => v > 0 ? $"{k}:{100.0 * v / cellsSeen:0.0}" : "").Where(v => v != "")) + "\n";
+            s += "  kinds far  " + string.Join(" ", kf.Select((v, k) => v > 0 ? $"{k}:{100.0 * v / blocks:0.0}" : "").Where(v => v != "")) + "\n  kinds near " + string.Join(" ", kn.Select((v, k) => v > 0 ? $"{k}:{100.0 * v / cellsSeen:0.0}" : "").Where(v => v != "")) + "\n";
+        }
+        finally { fN.SetValue(null, 512); }
+        return s;
+    }

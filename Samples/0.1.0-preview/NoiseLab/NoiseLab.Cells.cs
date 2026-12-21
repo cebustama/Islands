@@ -279,6 +279,12 @@ public partial class NoiseLab
         for (int k = 1; k < CoverRule.Kinds; k++)
             if (count[k] > count[kind]) kind = k;
         if (kind == 0) return false;
+        return ThingSays(kind, level, ground);
+    }
+
+    // Whether a thing of this kind and level says something the sign of its ground does not (D-HZ-30).
+    static bool ThingSays(int kind, int level, byte ground)
+    {
         switch (kind)
         {
             case CoverRule.Broadleaf: case CoverRule.Riverside: return ground != CellJob.Forest;

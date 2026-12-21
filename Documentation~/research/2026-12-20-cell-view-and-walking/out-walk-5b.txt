@@ -1,0 +1,56 @@
+walk coiron 1.2km x -2876220 y 19814964 pixel 4: bigMs 62.4 cellMs 38.4 cellAroundMs 10.3 cellBedMs 1.5 cellFarMs 3.7 cellJobMs 20.4 coverMs 1.2 groundReadMs 10.6
+walk coiron 305m x -2875452 y 19815732 pixel 2 n 65536: first 32.4; bigMs 22.8 cellMs 14.4 cellAroundMs 6.5 cellBedMs 1.3 cellFarMs 1.3 cellJobMs 4.7 coverMs 0.3 groundReadMs 3.6
+walk coiron plain C# against Burst: 0 types, 0 things, 0 colours differ of 65536; plain 657 ms
+walk coiron moved 64,0 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk coiron moved 0,64 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk coiron moved -48,80 cells: of 36608 shared, 0 types, 0 things, 0 colours differ
+walk coiron moved 1,1 cells: of 65025 shared, 0 types, 0 things, 0 colours differ
+walk coiron against 1.2 km: 16384 pixels of it; its type is among its 4 cells in 100.00%; 100.00% of the cells have their pixel's type; under a thing: 18.68% of the pixels, 8.54% of the cells
+walk river 1.2km x 11829008 y 18151924 pixel 4: bigMs 66.3 cellMs 41.6 cellAroundMs 10.9 cellBedMs 3.0 cellFarMs 5.6 cellJobMs 19.4 coverMs 1.2 groundReadMs 13.6
+walk river 305m x 11829778 y 18152692 pixel 2 n 65536: first 35.7; bigMs 24.6 cellMs 15.7 cellAroundMs 6.4 cellBedMs 2.4 cellFarMs 2.1 cellJobMs 4.1 coverMs 0.3 groundReadMs 3.9
+walk river plain C# against Burst: 0 types, 0 things, 0 colours differ of 65536; plain 475 ms
+walk river moved 64,0 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk river moved 0,64 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk river moved -48,80 cells: of 36608 shared, 0 types, 0 things, 0 colours differ
+walk river moved 1,1 cells: of 65025 shared, 0 types, 0 things, 0 colours differ
+walk river against 1.2 km: 16256 pixels of it; its type is among its 4 cells in 99.99%; 99.38% of the cells have their pixel's type; under a thing: 49.27% of the pixels, 48.98% of the cells
+walk nalca 1.2km x -8102324 y 3973076 pixel 4: bigMs 62.0 cellMs 39.4 cellAroundMs 10.6 cellBedMs 2.5 cellFarMs 5.5 cellJobMs 17.0 coverMs 1.2 groundReadMs 11.0
+walk nalca 305m x -8101554 y 3973846 pixel 2 n 65536: first 33.1; bigMs 22.9 cellMs 14.3 cellAroundMs 6.5 cellBedMs 1.9 cellFarMs 1.3 cellJobMs 4.1 coverMs 0.4 groundReadMs 4.5
+walk nalca plain C# against Burst: 0 types, 0 things, 0 colours differ of 65536; plain 402 ms
+walk nalca moved 64,0 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk nalca moved 0,64 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk nalca moved -48,80 cells: of 36608 shared, 0 types, 0 things, 0 colours differ
+walk nalca moved 1,1 cells: of 65025 shared, 0 types, 0 things, 0 colours differ
+walk nalca against 1.2 km: 16129 pixels of it; its type is among its 4 cells in 99.99%; 99.66% of the cells have their pixel's type; under a thing: 35.17% of the pixels, 35.31% of the cells
+walk farwest 1.2km x -31596716 y 3710932 pixel 4: bigMs 60.1 cellMs 37.0 cellAroundMs 11.4 cellBedMs 2.6 cellFarMs 5.4 cellJobMs 14.5 coverMs 1.2 groundReadMs 11.0
+walk farwest 305m x -31595948 y 3711702 pixel 2 n 65536: first 32.9; bigMs 23.7 cellMs 15.2 cellAroundMs 6.3 cellBedMs 2.2 cellFarMs 2.1 cellJobMs 3.5 coverMs 0.3 groundReadMs 4.0
+walk farwest plain C# against Burst: 0 types, 0 things, 0 colours differ of 65536; plain 410 ms
+walk farwest moved 64,0 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk farwest moved 0,64 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk farwest moved -48,80 cells: of 36608 shared, 0 types, 0 things, 0 colours differ
+walk farwest moved 1,1 cells: of 65025 shared, 0 types, 0 things, 0 colours differ
+walk farwest against 1.2 km: 16256 pixels of it; its type is among its 4 cells in 100.00%; 99.87% of the cells have their pixel's type; under a thing: 6.40% of the pixels, 4.47% of the cells
+walk fareast 1.2km x 31710012 y 23862468 pixel 4: bigMs 108.6 cellMs 73.7 cellAroundMs 16.0 cellBedMs 3.8 cellFarMs 8.0 cellJobMs 38.8 coverMs 1.9 groundReadMs 13.3
+walk fareast 305m x 31710780 y 23863236 pixel 2 n 65536: first 52.9; bigMs 35.8 cellMs 24.0 cellAroundMs 13.2 cellBedMs 1.9 cellFarMs 1.7 cellJobMs 6.2 coverMs 0.2 groundReadMs 4.8
+walk fareast plain C# against Burst: 0 types, 0 things, 0 colours differ of 65536; plain 525 ms
+walk fareast moved 64,0 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk fareast moved 0,64 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk fareast moved -48,80 cells: of 36608 shared, 0 types, 0 things, 0 colours differ
+walk fareast moved 1,1 cells: of 65025 shared, 0 types, 0 things, 0 colours differ
+walk fareast against 1.2 km: 16384 pixels of it; its type is among its 4 cells in 100.00%; 99.75% of the cells have their pixel's type; under a thing: 18.33% of the pixels, 14.18% of the cells
+walk mouth 1.2km x 13890508 y 30007124 pixel 4: bigMs 70.2 cellMs 45.7 cellAroundMs 28.8 cellBedMs 4.1 cellFarMs 6.9 cellJobMs 4.3 coverMs 1.3 groundReadMs 6.0
+walk mouth 305m x 13891278 y 30007892 pixel 2 n 65536: first 42.0; bigMs 38.2 cellMs 26.2 cellAroundMs 19.3 cellBedMs 2.6 cellFarMs 2.4 cellJobMs 1.1 coverMs 0.2 groundReadMs 2.1
+walk mouth plain C# against Burst: 0 types, 0 things, 0 colours differ of 65536; plain 372 ms
+walk mouth moved 64,0 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk mouth moved 0,64 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk mouth moved -48,80 cells: of 36608 shared, 0 types, 0 things, 0 colours differ
+walk mouth moved 1,1 cells: of 65025 shared, 0 types, 0 things, 0 colours differ
+walk mouth against 1.2 km: 16256 pixels of it; its type is among its 4 cells in 100.00%; 100.00% of the cells have their pixel's type; under a thing: 0.00% of the pixels, 0.00% of the cells
+walk plain 1.2km x 11696888 y 18185476 pixel 4: bigMs 92.2 cellMs 62.5 cellAroundMs 14.2 cellBedMs 12.6 cellFarMs 7.2 cellJobMs 27.1 coverMs 1.6 groundReadMs 13.3
+walk plain 305m x 11697658 y 18186246 pixel 2 n 65536: first 44.0; bigMs 31.8 cellMs 22.3 cellAroundMs 7.6 cellBedMs 5.7 cellFarMs 1.6 cellJobMs 6.0 coverMs 0.2 groundReadMs 4.6
+walk plain plain C# against Burst: 0 types, 0 things, 0 colours differ of 65536; plain 701 ms
+walk plain moved 64,0 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk plain moved 0,64 cells: of 49152 shared, 0 types, 0 things, 0 colours differ
+walk plain moved -48,80 cells: of 36608 shared, 0 types, 0 things, 0 colours differ
+walk plain moved 1,1 cells: of 65025 shared, 0 types, 0 things, 0 colours differ
+walk plain against 1.2 km: 16129 pixels of it; its type is among its 4 cells in 100.00%; 99.71% of the cells have their pixel's type; under a thing: 23.24% of the pixels, 17.85% of the cells

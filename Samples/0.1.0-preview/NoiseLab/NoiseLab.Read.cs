@@ -91,7 +91,7 @@ public partial class NoiseLab
         ix = Mathf.Clamp((int)(fx * bigW), 0, bigW - 1);
         iy = Mathf.Clamp((int)(fy * bigH), 0, bigH - 1);
         int side = 1, left = ix, low = iy;
-        if (SignsAvailable && cellGlyphs > 0)
+        if (SignsAvailable && cellGlyphs > 0 && !WalkOn) // walking, a sign is one cell
         {
             side = GlyphSize * cellGlyphs;
             left = Mathf.Min(ix / side, bigW / side - 1) * side;
@@ -112,7 +112,7 @@ public partial class NoiseLab
         var lines = new System.Collections.Generic.List<string>();
         double high = ((double)bigHeights[i] - threshold) * MetresPerHeight;
         int tBands = BiomeTable.TemperatureBands, mBands = BiomeTable.MoistureBands;
-        bool signs = SignsAvailable && cellGlyphs > 0;
+        bool signs = SignsAvailable && cellGlyphs > 0 && !WalkOn;
         int side = GlyphSize * cellGlyphs, left = signs ? ix - side / 2 : 0, low = signs ? iy - side / 2 : 0;
         if (CellsShown && cellTypes != null && cellTypes.Length == n * bigH)
         {

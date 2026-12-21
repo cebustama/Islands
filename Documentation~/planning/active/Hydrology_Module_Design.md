@@ -252,7 +252,7 @@ Nació de la pregunta de Claudio del 2026-12-16 (¿por qué el verde se ve plano
   256 celdas con margen de 16, fijas al mundo; se guardan 16. Las imágenes cercanas se leen de ahí con una curva B-spline. La costa se lee aparte (tierra o agua) para que no salga en escalera.
 - **Relieve de *Ground*:** ruido de gradiente sobre la rejilla entera del mundo, de ondas de 1,2 km hasta 8 píxeles, más alto en las laderas y nulo bajo el agua. Es ruido, no erosión.
 - **Orillas:** solo en el sombreado; la tierra queda por encima del agua del río, que se ve lisa.
-- **Escalas:** 4,9 km (píxel de 9,5 m) y 1,2 km (píxel de 2,4 m). La de 305 m no está abierta: ahí el centro del píxel no cabe en `float` y lo pintado (ríos, meandros, bocas, clima) debe pasar antes a unidades enteras.
+- **Escalas:** 4,9 km (píxel de 9,5 m) y 1,2 km (píxel de 2,4 m). La de 305 m se abrió el 20-dic (paso 5) como **256 celdas de 2 unidades (1,19 m)**, que sí caben en `float`, sin pasar lo pintado a unidades enteras; con *Walk*, una ventana de 64 celdas cortada de baldosas de 256 fijas al mundo ([`../../research/2026-12-20-cell-view-and-walking.md`](../../research/2026-12-20-cell-view-and-walking.md)). Píxeles de 0,6 m siguen sin caber.
 - **Medido:** 31 imágenes de referencia de las vistas de antes, idénticas. C# contra Burst, 0 de 262.144 puntos; mover un cuarto con las baldosas rehechas, 0 cambios; sin escalón en el borde de baldosa.
   PC: una baldosa 15–30 ms, leer la imagen 10 ms. S22: baldosa 19–23 ms, lectura 12–14 ms. Un paso de flecha a 1,2 km junto a un río ancho, 140–200 ms en el PC (sin desglosar).
 - **Límites:** no hay contenido nuevo, solo forma: el verde sigue plano y el río tiene ancho constante. Los cauces viejos enseñan lados rectos a 1,2 km.

@@ -24,7 +24,7 @@ public partial class NoiseLab
     int streamPieces, streamPoints;
 
     // m³/s from which a stream is drawn: about half a pixel wide (1 at 4.9 km, 0.1 at 1.2 km).
-    static double StreamFrom(int pixel) => pixel >= 16 ? 1.0 : pixel >= 4 ? 0.1 : 0.01;
+    static double StreamFrom(int pixel) => pixel >= 16 ? 1.0 : pixel >= 2 ? 0.1 : 0.01; // the zone of 305 m (2 units) keeps the 0.1 of 1.2 km: smaller ones came out as ruler lines across a cell of the gullies (5a, 2026-12-20)
 
     struct StreamPiece
     {

@@ -17,7 +17,7 @@ public partial class NoiseLab
 {
     const float NearScale = 0.25f, NearestScale = 0.0625f, ClosestScale = 0.015625f; // of a view: 313, 78 and 19.5 km; four times closer each
 
-    static string ScaleName(float scale) => scale >= 1f ? $"×{scale:0}" : KmPerView * scale < 10f ? (KmPerView * scale).ToString("0.0", Inv) + " km" : $"{KmPerView * scale:0} km";
+    static string ScaleName(float scale) => scale >= 1f ? $"×{scale:0}" : KmPerView * scale < 1f ? $"{KmPerView * scale * 1000f:0} m" : KmPerView * scale < 10f ? (KmPerView * scale).ToString("0.0", Inv) + " km" : $"{KmPerView * scale:0} km";
 
     // The arrow keys move the map an eighth of what is on screen: the view, and any picture. Not while a text is being written, nor
     // before the last step has been drawn.
@@ -33,7 +33,8 @@ public partial class NoiseLab
         if (dirty || bigDirty) return false;
         if (span < 1f) // HZc: from closer than the view, a whole number of units
         {
-            long by = (long)System.Math.Round(0.125 * span * UnitsPerView);
+            long by = WalkOn ? WalkCell : (long)System.Math.Round(0.125 * span * UnitsPerView); // step 5c: walking, one cell
+            walkGoing = false;
             SetView(ViewX + by * (long)way.x, ViewY + by * (long)way.y);
             return true;
         }

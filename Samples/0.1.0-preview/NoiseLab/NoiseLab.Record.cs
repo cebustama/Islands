@@ -82,7 +82,7 @@ public partial class NoiseLab
         {
             name = name, label = label ?? "Picture", still = label == null, format = format, min = min, max = max,
             dir = System.IO.Path.Combine(asked ? recordFolder : System.IO.Path.Combine(OutputsDir(), now.ToString("yyyy-MM-dd")), name),
-            source = bigPicture != null ? $"{BigColourNames[(int)bigColour]} {ScaleName(bigScale)}" : "View",
+            source = bigPicture != null ? $"{BigColourNames[(int)bigColour]} {ScaleName(BigSpan)}" : "View",
             app = $"{Application.productName} {Application.version}",
             lastAt = Time.realtimeSinceStartup
         };
@@ -100,7 +100,7 @@ public partial class NoiseLab
             recordWant = false;
             KeepFrame();
         }
-        if (!recordWant && playing == null) EndRecording();
+        if (!recordWant && playing == null && !walkGoing) EndRecording(); // a walk is recorded step by step, as a play
     }
 
     void KeepFrame()

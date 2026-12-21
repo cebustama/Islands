@@ -1,0 +1,63 @@
+{
+ "name": "step-5",
+ "code": "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-1.871;y=0.949;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;sh=1;ov=rivers:1;v=2:relief,waves",
+ "tests": [
+  {
+   "name": "river-1.2-km",
+   "set": "x=5.141;y=0.156",
+   "scale": "1.2 km"
+  },
+  {
+   "name": "river-305-m",
+   "set": "x=5.141;y=0.156",
+   "scale": "305 m"
+  },
+  {
+   "name": "river-305-m-signs",
+   "set": "x=5.141;y=0.156",
+   "scale": "305 m",
+   "signs": "small"
+  },
+  {
+   "name": "nalca-305-m",
+   "set": "x=-4.363;y=-6.605",
+   "scale": "305 m"
+  },
+  {
+   "name": "coiron-305-m",
+   "set": "x=-1.871;y=0.949",
+   "scale": "305 m"
+  },
+  {
+   "name": "plain-305-m",
+   "set": "x=5.078;y=0.172",
+   "scale": "305 m"
+  },
+  {
+   "name": "river-walk-north-small",
+   "set": "x=5.141;y=0.156",
+   "scale": "305 m",
+   "signs": "small",
+   "walk": "10,45"
+  },
+  {
+   "name": "river-walk-east-130-colours",
+   "set": "x=5.141;y=0.156",
+   "scale": "305 m",
+   "walk": "130,0"
+  },
+  {
+   "name": "nalca-walk-colours",
+   "set": "x=-4.363;y=-6.605",
+   "scale": "305 m",
+   "walk": "-45,20"
+  },
+  {
+   "name": "coiron-walk-large",
+   "set": "x=-1.871;y=0.949",
+   "scale": "305 m",
+   "signs": "large",
+   "walk": "30,0"
+  }
+ ]
+}

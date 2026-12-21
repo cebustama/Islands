@@ -9,6 +9,28 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab, step 5: the zone of 305 m in cells of 1.2 m, and walking (sample only)
+Date: 2026-12-20 (night) and 2026-12-21 (S22). No runtime code changed. PL-14, step 5 (5a–5c). Chosen by Claudio. Ways compared, cost, what was
+measured and limits: `research/2026-12-20-cell-view-and-walking.md`; battery and probe in `research/2026-12-20-cell-view-and-walking/`.
+
+**What.**
+- A new scale, **305 m** (*Open 305 m*): a picture of 256 × 256 cells of 2 units (1.19 m). Cells and not pixels of 0.6 m because a `float` holds
+  every multiple of 2 units up to x = 16; nothing painted had to move to whole units. Streams keep the 0.1 m³/s of 1.2 km.
+- **Walking** (`NoiseLab.Walk.cs`, new; button *Walk* at 305 m with *Colour: Ground*): the walker is the middle of the view, a step is one cell
+  (arrows, or a tap and it walks there in a line). The picture is a window of 64 × 64 cells (32 with large signs), one sign or block of colour
+  per cell, cut from tiles of 256 × 256 cells fixed to the world (9 kept). *Tap: reads* works on the window. Nothing blocks the walker yet.
+- Batteries can walk (`"walk": "east,north"`) and record a picture per step. `ScaleName` writes metres under 1 km.
+
+**Evidence.** Probe, 7 windows: C# against Burst 0 of 65,536; zone moved by cells 0 change; 35 fingerprints of the pictures of before identical;
+window against the zone as a picture 0 of 4,096 (5 windows). Suite 415/415 (23:20, by the bridge). PC: zone 23–38 ms, a step 1.5–1.9 ms, a new
+tile 32–43 ms. **Claudio, editor:** battery `step-5` 10 of 10 (23:33). **S22** (build of 08:49): *Run all tests* without failures, `walk:` 0
+differ, a step 1.0 ms; battery `step-5` 10 of 10 (09:16); a step that makes two tiles, 77–130 ms. Also given by Claudio: reading by taps on the
+S22 (of the step before), «PASS, funciona bien, nada raro».
+**Not verified:** Claudio's verdict on how the zone and the walk look, and the steps by hand; water painted by brushes inside a zone (lake
+shore, wide mouth, old course). **Known:** editor and S22 differ in about 1 % of the cells of one walk, on the edge between two types (x64
+against ARM, cause not known). Cosmetic: a hard line of shade on the south bank at 305 m; with signs and *Walk* off, a square is 8 cells.
+The app's version not raised (0.14.5).
+
 ## NoiseLab, reading the map: what a cell is under the pointer, and signs from 20 km out (sample only)
 Date: 2026-12-20 (evening). No runtime code changed. PL-14. Chosen by Claudio the same day. Ways compared, what was measured and limits:
 `research/2026-12-20-reading-the-map.md`; battery in `research/2026-12-20-reading-the-map/`. Explained in https://claude.ai/artifact/Qr8DxV9Wzmt3bpzvHbeEVF (source: `research/2026-12-20_leer_el_mapa/`).

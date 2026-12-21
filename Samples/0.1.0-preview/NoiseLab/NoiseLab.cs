@@ -315,6 +315,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
         StopPlayOutOfSight(); // NoiseLab.Play
 
+        WalkStep(); // NoiseLab.Walk: a step towards where a tap asked
+
         // 2b: a slider inside the ×4 / ×16 picture moved: redraw it (once per frame at most).
         if (bigPicture != null && bigDirty)
         {
@@ -1283,7 +1285,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + WalkCheck() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -3136,7 +3138,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (GUILayout.Button("<", GUILayout.Width(36f), GUILayout.Height(30f))) k--;
         GUI.enabled = enabled;
         GUILayout.Label(new GUIContent(ScaleName(Scales[k]),
-            "How much of the world you see. 1.2 km to 313 km: closer than the view (tap the picture to move). ×1: the view. ×4: 4×4 view widths around it. ×16: the whole latitude range, pole to pole. ×32 (Planet only): the whole planet."),
+            "How much of the world you see. 305 m to 313 km: closer than the view (tap the picture to move). ×1: the view. ×4: 4×4 view widths around it. ×16: the whole latitude range, pole to pole. ×32 (Planet only): the whole planet."),
             CentredLabel(), GUILayout.Width(60f), GUILayout.Height(30f));
         GUI.enabled = enabled && k < last;
         if (GUILayout.Button(">", GUILayout.Width(36f), GUILayout.Height(30f))) k++;
@@ -3144,8 +3146,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         return Scales[k];
     }
 
-    static readonly float[] Scales = { CloserScale, CloseScale, ClosestScale, NearestScale, NearScale, 1f, 4f, WorldScale, PlanetScale }; // HZc: 1.2 and 4.9 km
-    const int FirstFar = 6; // index of the first one farther than the view
+    static readonly float[] Scales = { WalkScale, CloserScale, CloseScale, ClosestScale, NearestScale, NearScale, 1f, 4f, WorldScale, PlanetScale }; // HZc: 1.2 and 4.9 km; step 5: 305 m
+    const int FirstFar = 7; // index of the first one farther than the view
     GUIStyle centredLabel;
     GUIStyle CentredLabel() => centredLabel ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
 
@@ -3179,7 +3181,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                 if (GUILayout.Button(new GUIContent($"Open {ScaleName(scale)}", "The same land from nearer: coast, rivers and climate stay where they are. Tap the picture to move."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) chosen = scale; // narrower on the phone: the three have to fit
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal(GUILayout.Height(30f)); // HZc: a row of its own, for the ones to come
-            foreach (float scale in new[] { CloseScale, CloserScale })
+            foreach (float scale in new[] { CloseScale, CloserScale, WalkScale })
                 if (GUILayout.Button(new GUIContent($"Open {ScaleName(scale)}", "Closer than 20 km: the ground of the 20 km picture read at more points, with the relief of Ground over it. Tap the picture or use the arrow keys to move."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) chosen = scale;
             GUILayout.EndHorizontal();
         }
@@ -3235,7 +3237,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (!BigAvailable(bigColour)) bigColour = BigColour.Speed;
         SetSeaLevel(); // H2c-b: its slider is also beside the picture
         bigWanted = scale;
-        int n = BigN, bh = bigScale == PlanetScale ? BigN / 2 : BigN, cells = n * bh;
+        if (WalkOn) { MakeWalkPicture(watch); return; } // step 5c: a window cut out of the tiles of cells (NoiseLab.Walk)
+        int n = bigScale == WalkScale ? WalkN : BigN, bh = bigScale == PlanetScale ? BigN / 2 : n, cells = n * bh; // step 5: the zone of 305 m is 256 cells
         bigW = n;
         bigH = bh;
         float step = (float)bigScale / n;
@@ -3282,7 +3285,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             if (bigPicture != null && (bigPicture.width != n || bigPicture.height != bh)) { Destroy(bigPicture); bigPicture = null; }
             if (bigPicture == null)
                 bigPicture = new Texture2D(n, bh, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            bigPicture.filterMode = nearLand && SignsAvailable && cellGlyphs > 0 ? FilterMode.Point : FilterMode.Bilinear; // PL-14 cells: the signs, sharp
+            bigPicture.filterMode = nearLand && (bigScale == WalkScale || (SignsAvailable && cellGlyphs > 0)) ? FilterMode.Point : FilterMode.Bilinear; // PL-14 cells: the signs, sharp; and the cells of the zone of 305 m, each a square
             bigPicture.SetPixels32(plates);
             bigPicture.Apply();
             bigMs = (float)watch.Elapsed.TotalMilliseconds;
@@ -3645,17 +3648,18 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             DrawRect(new Rect(view.x, view.y, 2f, view.height), line);
             DrawRect(new Rect(view.xMax - 2f, view.y, 2f, view.height), line);
         }
-        string name = $"{BigColourNames[(int)bigColour]} {ScaleName(bigScale)}: lat {LatitudeName(bigOrigin.y)} – {LatitudeName(bigOrigin.y + bigScale * aspect)}, " +
+        string name = $"{BigColourNames[(int)bigColour]} {ScaleName(BigSpan)}{(WalkOn ? ", walking" : "")}: lat {LatitudeName(bigOrigin.y)} – {LatitudeName(bigOrigin.y + BigSpan * aspect)}, " +
                       $"{(bigScale > 1f ? "the view outlined" : "tap or arrow keys to move")}; {bigMs:0} ms" + (BigLand ? $" (climate {bigClimateMs:0} ms)" : "");
         DrawRect(new Rect(r.x, r.y, Mathf.Min(8.5f * name.Length + 8f, r.width), 22f), new Color(0f, 0f, 0f, 0.5f));
         GUI.Label(new Rect(r.x + 4f, r.y + 1f, r.width - 4f, 22f), name);
-        DrawScaleBar(r, r.y + 26f, KmPerView * bigScale);
+        DrawScaleBar(r, r.y + 26f, KmPerView * BigSpan);
         if (legendColumns > 0) // PL-14: what each sign means, to the left of the picture
         {
             Vector2 legend = LegendSize(LegendCount, legendColumns);
             DrawGlyphLegend(new Rect(r.x - legendWide, r.y, legend.x, legend.y), legendColumns);
         }
 
+        DrawWalker(r); // NoiseLab.Walk: where one stands
         DrawRead(r, width, height); // NoiseLab.Read: the cell under the pointer
         // The sliders first: a slider uses its own mouse-up, so releasing it never closes.
         DrawRect(panel, new Color(0f, 0f, 0f, 0.35f));
@@ -3683,6 +3687,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUILayout.BeginHorizontal();
         ReadButton(); // what the cell under the pointer is (NoiseLab.Read)
         GlyphsButton(); // PL-14 cells, step 1b
+        WalkButton(); // step 5c
         GUILayout.EndHorizontal();
         if (legendColumns == 0) GlyphLegendInPanel(inner.width - 20f); // no room beside the picture: here, and it scrolls with the rest
         CoverSlider(); // PL-14 cells, step 4: it only redraws the picture
@@ -3724,7 +3729,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (GUILayout.Button("Random", GUILayout.MinWidth(60f), GUILayout.MaxWidth(90f), GUILayout.Height(30f))) seed = UnityEngine.Random.Range(0, 100000); // UI only
         GUILayout.EndHorizontal();
         if (GUI.changed && !close) { dirty = true; bigDirty = true; }
-        GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MouthsOn ? MouthSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (CloseOn ? GroundSummary() + "\n" : "") + (CellsShown ? CellSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
+        GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MouthsOn ? MouthSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (CloseOn ? GroundSummary() + "\n" : "") + (CellsShown ? CellSummary() + "\n" : "") + (WalkOn ? WalkSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
         GUI.changed = before;
         GUILayout.EndScrollView();
         GUILayout.EndArea();
@@ -3736,7 +3741,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             // v7 (1c): a tap on the picture takes the view there (centred on the point) and
             // closes it. Rounded to 1/1000 of a view, so the code stays short; on a planet x is
             // brought back into [−16, 16) (the same place, one turn away).
-            if (bigScale < 1f) TapNear((e.mousePosition.x - r.x) / r.width, (r.yMax - e.mousePosition.y) / r.width); // HZc: from closer, to the unit
+            if (WalkOn) WalkTap((e.mousePosition.x - r.x) / r.width, (r.yMax - e.mousePosition.y) / r.width); // step 5c: walk to that cell
+            else if (bigScale < 1f) TapNear((e.mousePosition.x - r.x) / r.width, (r.yMax - e.mousePosition.y) / r.width); // HZc: from closer, to the unit
             else
             {
                 float px = bigOrigin.x + (e.mousePosition.x - r.x) / w;

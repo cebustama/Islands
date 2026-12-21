@@ -20,6 +20,11 @@ using static Islands.Noise;
 public partial class NoiseLab
 {
     const float CloseScale = 1f / 256f, CloserScale = 1f / 1024f; // 4.9 and 1.2 km across; 512 pixels of 9.5 and 2.4 m
+    // Step 5 (PL-14): the zone one walks in, 305 m across. Its picture is 256 cells of 2 units (1.19 m), not 512 pixels of 1: a
+    // float holds the corner of every cell of 2 units up to x = 16, and a cell is what is walked on. Measured in the probe (5a):
+    // the same cells from any window and with or without Burst. Documentation~/research/2026-12-20-cell-view-and-walking.md.
+    const float WalkScale = 1f / 4096f;
+    const int WalkN = 256;
     const int UnitBits = 21;
     const long UnitsPerView = 1L << UnitBits;                    // 0.6 m each
     internal const int GroundUnits = 64;                         // a cell of the ground: 38 m, a pixel of the 20 km picture

@@ -95,6 +95,8 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   hollows of high dry land) and *Fog* (a field of the planet: land beside a cold sea; the band of the cloud deck). Each at 0 = the bits of before. App 0.14.5.
   **Reading the map DONE 2026-12-20** (editor and S22): *Tap: reads* shows what the cell under the pointer or a tap is and what its rules read
   (`NoiseLab.Read.cs`; `CellJob.facts` only while it is on); *Signs* also at 20, 78 and 313 km (sea, lakes, rivers, the cover of each biome). Close pictures: same bits.
+  **Step 5 DONE 2026-12-21** (editor and S22): the scale of 305 m as 256 × 256 cells of 1.19 m, and *Walk* (`NoiseLab.Walk.cs`): a walker that steps cell by cell over a window of
+  64 cells cut from tiles of 256 cells fixed to the world; batteries can walk. Pictures of before: same bits. Editor and S22 differ in about 1 % of the cells of one walk (x64 against ARM, cause not known).
   **HZc DONE 2026-12-17**: positions in whole units of 0.6 m beside the `float` offset, ground tiles of 38 m cells fixed to the world,
   pictures of 4.9 and 1.2 km, and *Ground* (`gd=`), fine relief and river banks in the shading; the pictures of before give the same bits
   (editor and S22 PASS). Next on this track: a legend for the signs, a page on the parameters of rivers and streams, then step 4, cover and objects (`planning/active/NEXT_SESSION.md`).
