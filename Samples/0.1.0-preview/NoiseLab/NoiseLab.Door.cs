@@ -43,6 +43,14 @@ public static class GroundCell
     public static int Kind(byte thing) => thing & CoverRule.KindBits;          // an index of KindNames; 0 = nothing
     public static int Level(byte thing) => thing >> CoverRule.LevelShift & 3;  // 0 = large, 1 = medium, 2 = small
     public static bool Middle(byte thing) => (thing & CoverRule.Middle) != 0;  // the cell that holds its trunk
+
+    // The thing is over the head of who stands on the cell: one is under it, not among it. Today the crown of a tree; the place
+    // for a cave, an overhang or a roof when there are any. The rest (shrubs, reeds, bamboo, nalca) is walked through.
+    public static bool Overhead(byte thing)
+    {
+        int kind = thing & CoverRule.KindBits;
+        return kind == CoverRule.Broadleaf || kind == CoverRule.Conifer || kind == CoverRule.Palm || kind == CoverRule.Riverside;
+    }
 }
 
 public partial class NoiseLab : IGroundSource

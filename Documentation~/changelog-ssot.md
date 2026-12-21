@@ -25,12 +25,20 @@ the S22 too; a tile carries no colours.
 - **What one stands on** (asked by Claudio): two short lines at the foot of the window while walking, new at every step: how one is, the
   ground and the thing; the water, its current with a compass point, the last step and the cells carried; or what stopped the walker.
 - `TrimCellTiles` is the loop that was inside `MakeWalkPicture`, now shared with the door.
+- **Under a crown** (idea of Claudio's, after the commit of the door): the crowns of trees (broadleaf, conifer, palm, riverside tree) within
+  4 cells (4.8 m) of the walker are painted mixed with the flat colour of their ground, the more the nearer (0.8 to 0.4); with signs, they
+  show the sign of the ground. Always, under a crown or beside it (asked by Claudio after seeing it start only once inside). Trunks that
+  block stay. The first line at the foot says «under a conifer». Only the picture of the window: cells, rules and the far pictures are the
+  same. No button. `GroundCell.Overhead(thing)` says it through the door: the place for caves, overhangs and roofs later (his note).
 
 **Evidence.** Suite 415/415 by the bridge (16:44). **Claudio, editor** (*Run all tests* of 16:50, `app: NoiseLab 0.14.6`): `door:` 1 tile
 asked through `IGroundSource`; against the window of *Walk*, of 4,096 cells, 0 types, 0 things, 0 depths, 0 heights and 0 currents differ, 0
 cells without a tile; by `StepRule` 3,412 walked, 204 waded, 469 swum, 11 blocked, the same as the line `step:`; asked in 44 ms; the view
 where it was. The two lines on screen: «funciona excelente». **Not verified:** the S22; a window over more than one tile through the door;
-a tile asked while a picture is open. **Known limits:** a new tile is made in the main thread (77-130 ms on the PC); the half view next to each pole
+a tile asked while a picture is open. **S22** (build 0.14.7, code 7, made by the bridge in 317 s and installed by adb at 17:07; *Run all
+tests* of 17:08, 19 lines with «(Burst)»): `door:` 0 of 4,096 cells differ, the view where it was, asked in 47 ms; `step:` the same cells
+as the PC. **Claudio, S22:** PASS; the buttons and the two lines fit, the clearing reads as «I am under it». That build had the clearing
+only once under a crown; the change to «always» came after it. **Known limits:** a new tile is made in the main thread (77-130 ms on the PC); the half view next to each pole
 has no tiles; whoever keeps tiles must watch `Key`; x64 and ARM still differ in about 1 % of the cells of a walk.
 
 ## NoiseLab, step 5d: the ground counts on foot (sample only)

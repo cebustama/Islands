@@ -26,6 +26,7 @@ public partial class NoiseLab
     const ulong SwimmerGlyph = 0x0000185A3C00A55AUL;           // head and arms over two waves
     const ulong BlockGlyph = 0x003C7E7E7E7E3C00UL;             // step 5d: a cell that blocks the way: a trunk seen from above, a stone
     static readonly string[] CurrentNames = { "off", "x1", "x2" };
+    const int WalkCrownRadius = 4;                             // cells (4.8 m) around who walks where what is overhead is seen through
 
     sealed class CellTile
     {
@@ -247,11 +248,24 @@ public partial class NoiseLab
 
         var pixels = new Color32[WalkPixels * WalkPixels];
         int walker = (int)(wy - y0) * across + (int)(wx - x0);
+        // What is overhead (today the crown of a tree) lets the ground show through around the walker, the more the nearer, under it or not
+        // yet: one sees where one is about to go in. Only the picture: the cells are the same.
         for (int j = 0; j < across; j++)
             for (int i = 0; i < across; i++)
             {
                 int k = j * across + i;
-                Color32 c = colours[k], dark = c, light = c;
+                Color32 c = colours[k];
+                bool seenThrough = false;
+                if (cellThings != null && walkMode[k] != StepRule.Blocked && GroundCell.Overhead(cellThings[k]))
+                {
+                    int di = i - walker % across, dj = j - walker / across, far = di * di + dj * dj;
+                    if (far <= WalkCrownRadius * WalkCrownRadius)
+                    {
+                        seenThrough = true;
+                        c = Color32.Lerp(c, CellColours[cellTypes[k]], 0.8f - 0.4f * far / (WalkCrownRadius * WalkCrownRadius));
+                    }
+                }
+                Color32 dark = c, light = c;
                 ulong sign = 0UL;
                 if (cellGlyphs > 0)
                 {
@@ -260,7 +274,7 @@ public partial class NoiseLab
                     byte type = cellTypes[k], thing = cellThings != null ? cellThings[k] : CoverRule.None;
                     int kind = thing & CoverRule.KindBits;
                     sign = CellGlyphs[type];
-                    if (kind != 0 && ThingSays(kind, thing >> CoverRule.LevelShift & 3, type))
+                    if (kind != 0 && !seenThrough && ThingSays(kind, thing >> CoverRule.LevelShift & 3, type)) // under a crown, the sign of the ground
                     {
                         sign = KindGlyphs[kind];
                         light = Color32.Lerp(KindColours[kind], Color.white, 0.45f);
@@ -515,7 +529,7 @@ public partial class NoiseLab
         int k = (int)(WalkY - closeY / WalkCell) * walkAcross + (int)(WalkX - closeX / WalkCell);
         if (k < 0 || k >= walkMode.Length) return null;
         byte type = cellTypes[k], thing = cellThings != null ? cellThings[k] : CoverRule.None;
-        string first = $"{StepRule.Names[walkMode[k]]} · {CellNames[type]}" + (thing != CoverRule.None ? $" · {KindNames[thing & CoverRule.KindBits]}" : "");
+        string first = $"{StepRule.Names[walkMode[k]]} · {CellNames[type]}" + (thing != CoverRule.None ? $" · {(GroundCell.Overhead(thing) ? "under a " : "")}{KindNames[thing & CoverRule.KindBits]}" : "");
         string second;
         if (cellDepths[k] > 0f && type <= CellJob.Shallow)
         {
