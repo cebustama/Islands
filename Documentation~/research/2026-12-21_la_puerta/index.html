@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>La puerta y la copa</title>
+<meta name="claude:search" content="One-pager en español sobre la puerta de NoiseLab, un generador de mundos: una interfaz por la que otro programa pide un trozo de suelo de 305 m y sabe qué es cada celda y cuánto cuesta pisarla. Muestra también la vista al caminar bajo los árboles, con la hojarasca y el borde de la copa, en capturas de un móvil.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+/* The ground counts: the dark of the app around the crossing, warm paper for the rule, paper for the numbers. Type as the other NoiseLab one-pagers; the one accent is the blue of the river that carries the walker. */
+:root{color-scheme:light dark;--bg:light-dark(#f9fbfc,#0f1418);--ink:light-dark(#1b2730,#e4edf3);--soft:light-dark(#506470,#a3b6c2);--line:light-dark(#cfdbe3,#27343d);--strip:light-dark(#161a20,#0c0f13);--card:light-dark(#efe6c8,#3a321a);--cardink:light-dark(#3a3010,#f1e8c8);--rec0:#5b9fd0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,50px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.dark{background:var(--strip);color:#eef2f6}.card{background:var(--card);color:var(--cardink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.top{align-items:start}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 14px}h2{font-size:clamp(27px,3vw,36px);line-height:1.05;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:64ch}a{color:inherit}
+img,video{display:block;width:100%;max-width:100%;height:auto;background:#20262e}
+figure{margin:0}.pix{image-rendering:pixelated;max-width:512px;margin-inline:auto}figcaption{font-size:14px;margin-top:6px}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--rec);margin-right:.3em;vertical-align:.05em}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button{font:600 16px "Instrument Sans",sans-serif;min-height:44px;min-width:56px;padding:0 13px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:#eef2f6;color:#161a20;border-color:#eef2f6}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.cap{min-height:4.6em;font-weight:600}.small{font-size:14px}.s{color:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}.tri p{margin:0 0 8px}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 12px}dt{font-weight:600}dd{margin:0}
+table{border-collapse:collapse;width:100%;margin:0 0 12px}th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}th{font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.two,.tri{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}}
+</style>
+<style>:root{--rec:#5C462E}pre{overflow-x:auto;background:#161a20;color:#e6eef2;padding:14px 16px;border-radius:6px;font:14px/1.5 ui-monospace,Consolas,monospace;margin:0 0 12px}</style></head><body>
+<section class="band dark"><div class="in two"><div>
+<h1><span class="dot"></span>La puerta y la copa</h1>
+<p>Otro programa ya puede pedirle a NoiseLab un trozo de suelo y saber qué es cada celda y cuánto cuesta pisarla. Es la puerta por la que el juego de mundo-islas caminará sobre este planeta, sin mover código.</p>
+<p>Y al caminar, ahora se ve qué se pisa: dos renglones al pie y, bajo los árboles, la hojarasca con el borde de la copa.</p>
+<p class="small">Captura del S22, build 0.14.9, 21 de diciembre de 2026. Un bosque a 55° sur, junto al río.</p>
+</div><figure><img class="pix" src="img/despues_cerca.png" width="512" height="512" alt="Bosque visto desde arriba en celdas con signos: alrededor del caminante, un claro marrón de hojarasca dentro de una copa verde clara, con una línea clara donde la copa termina y dos puntos marrones de troncos"><figcaption>Bajo la copa de un árbol de ribera: hojarasca, y una línea clara donde la copa termina.</figcaption></figure></div></section>
+
+<section class="band"><div class="in"><h2>Cómo está hecho</h2><div class="tri">
+<div><h3>Una interfaz</h3><p>El juego pide la baldosa (tx, ty): 256 × 256 celdas de 1,19 m con su suelo, lo que tienen encima, el agua, la altura y la corriente. Con la regla del paso sabe si se camina, se vadea, se nada o bloquea.</p></div>
+<div><h3>Sin mover código</h3><p>NoiseLab hace la baldosa como siempre y devuelve la vista a su sitio. Separar el cálculo de la vista toca lo que pinta el mapa; eso queda para la migración al motor, y con la interfaz delante el juego no lo notará.</p></div>
+<div><h3>Algo encima</h3><p>Una sola pregunta dice si hay algo sobre la cabeza. Hoy contesta con copas de árbol. Cuando haya cuevas, aleros o techos, entran ahí, y el dibujo y los renglones los heredan.</p></div></div>
+<pre>IGroundSource ground = noiseLab;
+GroundCellTile tile = ground.Tile(tx, ty);        // 256 × 256 celdas
+byte mode = StepRule.Mode(tile.types[k], tile.things[k], tile.depths[k], speed);
+bool under = GroundCell.Overhead(tile.things[k]); // ¿hay algo encima?</pre></div></section>
+
+<section class="band card"><div class="in two top"><div>
+<h2>Bajo la copa, antes y después</h2>
+<p>La primera versión aclaraba la copa con el color del suelo. Pero el suelo «bosque» ya es verde, así que en el bosque casi no cambiaba: lo viste en el móvil y lo rodeaste en rojo.</p>
+<p>Ahora, a 4 celdas del caminante, se ve la hojarasca marrón oscura (en otros suelos, su color en sombra) y una línea clara donde la copa termina. Siempre, estés debajo o al lado: ves dónde vas a entrar. El renglón dice «under a riverside tree».</p>
+<p>Solo cambia el dibujo de la ventana: las celdas, la regla y las imágenes de lejos son las mismas.</p>
+</div><div class="two top"><figure><img class="pix" src="img/antes.png" width="408" height="406" alt="Bosque verde con signos y el caminante; un círculo rojo dibujado a mano marca la zona bajo la copa, que apenas se distingue del resto"><figcaption>Antes (0.14.8): verde sobre verde.</figcaption></figure>
+<figure><img class="pix" src="img/despues.png" width="988" height="988" alt="Ventana de 76 m del bosque junto al río azul: un claro marrón alrededor del caminante, con el borde claro de la copa y dos renglones al pie: «walking · forest · under a riverside tree» y «dry · step 2.34 s»"><figcaption>Después (0.14.9): hojarasca y borde.</figcaption></figure></div></div></section>
+
+<section class="band"><div class="in two top"><div><h2>Lo medido</h2>
+<table><thead><tr><th>Dónde</th><th>Celdas comparadas</th><th>Distintas</th><th>Una baldosa</th></tr></thead><tbody>
+<tr><td>Editor</td><td class="num">4.096</td><td class="num">0</td><td class="num">44 ms</td></tr>
+<tr><td>S22, 0.14.7</td><td class="num">4.096</td><td class="num">0</td><td class="num">47 ms</td></tr>
+<tr><td>S22, 0.14.8</td><td class="num">1.024</td><td class="num">0</td><td class="num">49 ms</td></tr></tbody></table>
+<p>Se comparan suelo, cosa, profundidad, altura y corriente de cada celda. La prueba la hace una clase que no es NoiseLab, por la interfaz, como lo hará el juego. La vista queda donde estaba.</p>
+<dl><dt>Sin hacer</dt><dd>Una ventana sobre varias baldosas por la puerta. Pedir una baldosa con una imagen abierta. Que el juego la use fuera de NoiseLab, que es el siguiente hito (H1).</dd></dl></div>
+<div><h2>Cuánto creerse</h2><dl>
+<dt>Visto</dt><dd>Por ti en el editor y en el S22: los dos renglones («funciona excelente»), los botones que caben, el claro que se entiende como «estoy debajo» y la hojarasca («mucho mejor»).</dd>
+<dt>Igual</dt><dd>0 celdas distintas en tres pruebas, en el PC y en el móvil, con Burst. Suite, 415 de 415.</dd>
+<dt>Límite</dt><dd>Una baldosa nueva se hace en el hilo principal: 44 a 49 ms medidos, hasta 130 en otras ventanas. El juego tendrá que pedirlas antes de llegar.</dd>
+<dt>Límite</dt><dd>La media vista junto a cada polo no tiene baldosas. Los arreglos no se copian: quien los reciba no debe escribirlos.</dd>
+<dt>Nuestro</dt><dd>El color de la hojarasca y el radio de 4 celdas, elegidos a ojo.</dd></dl>
+<p class="small s" style="margin-top:14px">Parte del detalle que se pisa de NoiseLab. Antes de esta: <a href="https://claude.ai/artifact/MBmRfwXxFskkuyauJZwP6t">«El río te lleva»</a>. Medido el 21 de diciembre de 2026.</p></div></div></section>
+</body></html>

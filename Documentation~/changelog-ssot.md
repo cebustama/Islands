@@ -10,7 +10,8 @@
 > it was not in scope for the documentation-application session.
 
 ## NoiseLab: the door (H0b of mundo-islas) and what one stands on (sample only)
-Date: 2026-12-21. No runtime code changed. PL-14; the door is the milestone H0b of `mundo-islas`. Three choices of Claudio's, as recommended:
+Date: 2026-12-21. No runtime code changed. PL-14; the door is the milestone H0b of `mundo-islas`. Explained in https://claude.ai/artifact/Mzk1AW9dK9tZUk5GSxzuX2 (source:
+`research/2026-12-21_la_puerta/`). Three choices of Claudio's, as recommended:
 the interface lives in `Islands.Samples` until the migration (H6); the proof is a class of its own inside *Run all tests*, so that it runs on
 the S22 too; a tile carries no colours.
 
@@ -32,7 +33,8 @@ the S22 too; a tile carries no colours.
   same. No button. `GroundCell.Overhead(thing)` says it through the door: the place for caves, overhangs and roofs later (his note).
   On the S22 (0.14.8) Claudio saw it too alike: the type «forest» is green, so the ground under a crown hardly differed from the crown. So
   (his choice of A + B): under a crown one sees leaf litter (#5C462E) on a forest and any other ground in its own colour in shade (0.95 to
-  0.6 of it), and a light line (#E6EEB4) where what is overhead ends. Editor: «Excelente! Mucho mejor». Suite 415/415 (17:31).
+  0.6 of it), and a light line (#E6EEB4) where what is overhead ends. Editor: «Excelente! Mucho mejor». Suite 415/415 (17:31). **S22** (0.14.9, installed 17:41; *Run all tests* of 17:44, «(Burst)»,
+  `door:` 0 of 4,096): the litter and the edge seen in a screenshot taken by adb.
 
 **Evidence.** Suite 415/415 by the bridge (16:44). **Claudio, editor** (*Run all tests* of 16:50, `app: NoiseLab 0.14.6`): `door:` 1 tile
 asked through `IGroundSource`; against the window of *Walk*, of 4,096 cells, 0 types, 0 things, 0 depths, 0 heights and 0 currents differ, 0
