@@ -4,11 +4,11 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-21 (tarde), con el paso 5d (el suelo cuenta al caminar) hecho y probado por Claudio en el editor y en el S22 (build 0.14.6); y cerrado con sus páginas.
+Escrito: 2026-12-21 (noche), con **H0b, la puerta, hecha** (editor y S22) y la vista bajo la copa al caminar; commits locales del 21-dic.
 
 ---
 
-Proyecto Islands.PCG — PL-14: el detalle que se pisa. El paso 5d está hecho (editor y S22, commits locales del 21-dic). El 5d está cerrado. Toca lo pequeño que quedó (punto 0) y **H0b, la puerta** para `mundo-islas`.
+Proyecto Islands.PCG — PL-14: el detalle que se pisa. El 5d y H0b (la puerta de `mundo-islas`) están hechos. El siguiente hito del juego, H1, ya **no es de Islands**: se hace en `D:\Projects\mundo-islas` («continuemos mundo-islas» abre su `ARRANQUE.md`). Aquí toca elegir (punto 1).
 
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.
 
@@ -16,39 +16,38 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 0 = apagado), observabilidad y pruebas con números. Más adelante quiere elementos fantásticos o de ciencia ficción sobre los mismos sistemas.
 
 **Material (leer primero):**
-- `Documentation~/research/2026-12-20-cell-view-and-walking.md`: formas comparadas (A, B, C), lo que es exacto a 305 m, lo construido en 5a–5c, lo medido (sonda, editor, S22) y los límites. Batería, trabajos de la sonda e imágenes en `research/2026-12-20-cell-view-and-walking/`. Explicado en «Un paso, una celda», https://claude.ai/artifact/XDRz5UYE2vRo8BaUpngnsC (fuente: `research/2026-12-21_caminar/`); «Relieve de NoiseLab» ya lleva su sección.
-- `Samples/0.1.0-preview/NoiseLab/NoiseLab.Walk.cs` (todo el modo caminar: `CellTile`, `MakeCellTile`, `MakeWalkPicture`, `WalkStep`, `WalkCheck`) y `WalkScale` / `WalkN` en `NoiseLab.Ground.cs`.
+- `Samples/0.1.0-preview/NoiseLab/NoiseLab.Door.cs`: la puerta (`IGroundSource`, `GroundCellTile`, `GroundCell` con `Overhead`, `DoorCheck`). Diseño: `Hydrology_Module_Design.md` §5c, paso 5, «La puerta».
+- `Samples/0.1.0-preview/NoiseLab/NoiseLab.Walk.cs` (modo caminar, renglones al pie, la vista bajo la copa) y `NoiseLab.StepRule.cs`.
+- `Documentation~/research/2026-12-21-walking-cost-water-and-current.md` y `research/2026-12-20-cell-view-and-walking.md`.
 - `Documentation~/planning/active/NoiseLab_Migration_Matrix.md` (MD-1 a MD-5), si se elige hablar de la migración.
-- **Usar *Tap: reads*** para saber qué es un punto, también caminando.
 
 **Las herramientas, en dos líneas (para usarlas desde ya en cada prueba):**
-- **Grabar:** botón redondo junto a cada play (un solo interruptor). Deja `NoiseLab-outputs/<fecha>/<versión>_<mando>_<hora>/` con las fotos, `list.txt` e `info.txt`, y en el editor el `.mp4`.
-- **Batería:** *Run battery* (página de *Run all tests*) lee el JSON del portapapeles o `NoiseLab-outputs/battery.json`. **El agente escribe el JSON de cada tanda de pruebas y lo deja en
-  ese archivo** (en el S22, con `adb push` a `…/files/NoiseLab-outputs/battery.json`); Claudio solo pulsa el botón y dice «listo»; el agente lee `battery.txt` y los fotogramas.
-  Las carpetas del S22 se sacan con `adb pull` y se unen con la orden de `ffmpeg` de la nota.
+- **Grabar:** botón redondo junto a cada play. Deja `NoiseLab-outputs/<fecha>/<versión>_<mando>_<hora>/` con las fotos, `list.txt` e `info.txt`, y en el editor el `.mp4`.
+- **Batería:** *Run battery* lee el JSON del portapapeles o `NoiseLab-outputs/battery.json`. **El agente escribe el JSON de cada tanda y lo deja en ese archivo** (en el S22, con `adb push` a `…/files/NoiseLab-outputs/battery.json`); Claudio pulsa y dice «listo»; el agente lee `battery.txt` y los fotogramas.
+- **Informes de *Run all tests*:** en el editor, `<anfitrión>/NoiseLabPerf/noiselab-tests-<fecha>.txt`; en el S22, `…/files/noiselab-tests-*.txt` (con adb).
+- **Build:** el agente la hace con `ClaudeTests/build.trigger` (`version=0.14.10`, `code=10`), con Unity abierto y fuera de *Play*; las del 21-dic tardaron de 2 a 20 minutos. Después, `adb install -r Builds/NoiseLab-claude.apk` y comprobar `versionName` y «(Burst)» en el informe.
+- **adb por wifi:** Claudio enciende *Depuración inalámbrica* y da la `IP:puerto` (cambia cada vez; el 21-dic, `192.168.0.20:46379`); `adb connect`. Se desconecta solo si el móvil se bloquea mucho rato.
 
-**0. Lo que quedó del 5d (pequeño, lo primero):**
-- **Hecho el 21-dic por la tarde:** Claudio vio los troncos («se ve bien») y dio **PASS a la línea «on foot»**; *Current* cabe en la fila del editor. **Build 0.14.6 (código 6) hecha por el agente e instalada en el S22 por adb a las 14:22**, con la batería `step-5d` ya en el móvil.
-- **S22, hecho (15:03):** *Run all tests* sin fallos (`step:` con las mismas celdas que el PC) y batería `step-5d` 8 de 8 con los mismos pasos que el editor (0,1 s de diferencia en un paseo). Detalle en la nota.
-- **Sin ver en el S22:** *Walk* y *Current* pasaron a una fila propia (en el móvil la fila de cinco botones se cortaba); cambio compilado, **sin build**: entra en la próxima build, y se comprueba con un pantallazo (`adb exec-out screencap -p > archivo.png`).
-- **Rediseño de esa zona del panel, pedido por Claudio:** que todo quepa mejor en el móvil (373 unidades). Empezar por pantallazos del S22 en cada estado (con y sin *Walk*, con *Legend*).
-- **Idea de Claudio (21-dic), pequeña y buena para empezar:** mostrar en pantalla, sobre la imagen o junto a ella, **qué pisa el caminante en cada paso** (suelo, cosa, cómo va, agua y corriente). Hoy está en la línea `walk:` del panel, que queda abajo y hay que desplazar.
-- **Cierre, hecho (21-dic):** la página del paso, «El río te lleva», https://claude.ai/artifact/MBmRfwXxFskkuyauJZwP6t (fuente: `research/2026-12-21_el_suelo_cuenta/`), su fila en el catálogo, la sección «A pie: el suelo cuenta» en «Relieve de NoiseLab» y la página de frentes.
-- **adb por wifi (21-dic):** el S22 está emparejado con este PC (`adb pair`, hecho una vez). Para conectar: Claudio enciende *Depuración inalámbrica* y da la `IP:puerto` de esa pantalla (o sale en `adb mdns services` como `_adb-tls-connect`); luego `adb connect IP:puerto`. La IP era 192.168.0.20.
-- **El agente puede hacer la build** (desde el 21-dic): `Assets/Editor/ClaudeBuildBridge.cs` del anfitrión. Con Unity abierto y fuera de *Play*, escribir `ClaudeTests/build.trigger` (líneas opcionales `version=0.14.7` y `code=7`); el resultado sale en `ClaudeTests/build.txt` y el apk en `Builds/NoiseLab-claude.apk`; luego `adb install -r`. Es una build entera (con Burst), **tarda unos 20 minutos** y el editor queda ocupado. El anfitrión no tiene git: el script solo está ahí.
+**0. Lo que quedó (pequeño):**
+- **La 0.14.9 en el S22** (instalada al cerrar el 21-dic): la hojarasca y el borde de la copa no los ha visto Claudio en el móvil. Pedirle una mirada y *Run all tests* («(Burst)», `door:`).
+- **Rediseño del panel en el móvil** (pedido el 21-dic): con la fila propia de *Walk* ya cabe; queda ordenar el resto. Pantallazo de partida: `Islands Audiovisual/Capturas/2026-12-21/h0b_s22_fila-walk-y-renglones.png`.
+- **Casos que `DoorCheck` no cubre:** una ventana sobre varias baldosas por la puerta; pedir una baldosa con una imagen abierta.
 
-**1. Después, elegir (pedir la decisión a Claudio, con una recomendación):**
-- **H0b, la puerta (recomendado; hito de `mundo-islas`):** que NoiseLab entregue a otro ensamblado «la baldosa (tx, ty)», «qué es esta celda» y «se pisa y cuánto cuesta», sin mover código. `StepRule` ya es una clase pública y estática que no lee el estado de NoiseLab; `CellTile` y `MakeCellTile` son privados y hacen la baldosa moviendo la vista (hay que hablar de eso: es el punto feo). Sesión de diseño corta primero.
-- **Rematar el 5d** (pequeño): corriente en lagos, mar y bocas anchas (hoy agua quieta); que la velocidad lea la pendiente del río; un camino más allá de la ventana de 76 m; cansancio, frío y carga son de `mundo-islas`. Comprobar nuestra velocidad con aforos de la DGA (no se encontró ninguna de un río chileno).
-- **Rematar el paso 5** (cosmético): la línea negra de sombra en la orilla sur a 305 m; con signos y *Walk* apagado un cuadro son 8 celdas; arroyos de 0,01 m³/s con curva (hoy salen rectos y por eso se quedan en 0,1); hacer las baldosas vecinas por adelantado para quitar el tirón de 77–130 ms al cruzar; ventanas con orilla de lago, boca ancha y cauce viejo dentro de una zona (sin medir).
-- **La causa de x64 contra ARM** (ahora importa más: a 1,2 m son unas 40 celdas de 4.096 en un paseo, y el motor promete «misma semilla, mismo mundo»). Buscar qué función da otro último bit. Es el primer paso sensato antes de cualquier migración. No tocar `Runtime/` sin hablarlo.
-- **Sesión de diseño de la migración** (sin código): qué pide el juego al planeta (una baldosa de celdas por coordenada) y por dónde se corta NoiseLab. Acordado con Claudio el 21-dic: la migración va al final (H6 de `mundo-islas`), detrás de la interfaz de H0b y con las huellas como prueba; antes, solo x64/ARM y esta sesión de diseño.
+**1. Elegir (pedir la decisión a Claudio, con una recomendación):**
+- **Ir a `mundo-islas` (H1, recomendado si Claudio quiere seguir con el juego):** proyecto Unity 6 nuevo, núcleo de turnos que lee el suelo por la puerta. Allí está el arranque.
+- **Cuevas, aleros y techos** (idea de Claudio del 21-dic): `GroundCell.Overhead` ya es el sitio; la vista bajo la copa y el renglón «under a …» los heredan. Falta decidir de dónde salen (relieve, cosas nuevas o estructuras). Fase de investigación primero, con Chile primero (aleros rocosos, cuevas de basalto, rukas).
+- **Rematar el 5d** (pequeño): corriente en lagos, mar y bocas anchas (hoy agua quieta); que la velocidad lea la pendiente del río; un camino más allá de la ventana de 76 m. Comprobar la velocidad con aforos de la DGA.
+- **Rematar el paso 5** (cosmético): la línea negra de sombra en la orilla sur a 305 m; arroyos de 0,01 m³/s con curva; baldosas vecinas por adelantado para quitar el tirón de 45–130 ms (lo nota también la puerta); ventanas con orilla de lago, boca ancha y cauce viejo dentro de una zona.
+- **La causa de x64 contra ARM** (unas 40 celdas de 4.096 en un paseo): primer paso sensato antes de la migración. No tocar `Runtime/` sin hablarlo.
+- **Sesión de diseño de la migración** (sin código; va al final, H6 de `mundo-islas`): por dónde se corta NoiseLab detrás de la puerta.
 - **Paso 6, patrones por bioma**, o **más paisaje chileno:** el campo de la estación seca (ñadi, matorral esclerófilo); pomponal; helecho arborescente (queda el tipo de cosa 15); quila contra colihue; derrumbes para la nalca.
-- **Rematar la lectura** (pequeño): medir lo que cuesta *reads* y el trazado extra de ríos; que una batería pueda pedir una lectura; la leyenda de lejos solo con los signos que salen; el «Leak Detected» y la línea celeste de la captura de 78 km.
-- Además en cola: la ladera soleada de matorral cae directo a suelo desnudo y la niebla da bosque y no lomas bajas; agua subterránea, viento, sal, suelo volcánico, nieve que dura; un cuarto nivel de cosas pequeñas a 2,4 m; elementos fantásticos (idea de Claudio, sin fecha).
-- Mejoras posibles de las herramientas, solo si las pide: una lámina con el primer y el último fotograma de cada prueba; borrar salidas viejas; grabar la vista de paneles con su leyenda; subir la versión de la app (sigue 0.14.5: hacerlo con Unity cerrado).
+- **Rematar la lectura** (pequeño): medir *reads* y el trazado extra de ríos; que una batería pueda pedir una lectura; la leyenda de lejos solo con los signos que salen; el «Leak Detected» y la línea celeste de la captura de 78 km.
+- Además en cola: la ladera soleada de matorral cae directo a suelo desnudo y la niebla da bosque y no lomas bajas; agua subterránea, viento, sal, suelo volcánico, nieve que dura; un cuarto nivel de cosas pequeñas a 2,4 m; elementos fantásticos.
+- Mejoras de las herramientas, solo si las pide: lámina con el primer y el último fotograma; borrar salidas viejas; grabar la vista de paneles con su leyenda.
 
-**Verificado del 5d (2026-12-21):** sonda, 34 huellas de las imágenes iguales antes y después; suite 415/415 (11:19 por línea de comandos; 13:22 por el puente, con el último cambio). El mismo paseo cruzando un río de casi 1 m a 1,18 m/s: 65 pasos y 2 min 39 s sin corriente, 95 y 3 min 24 s con x1 (42 celdas arrastrado), 131 y 4 min 47 s con x2. **Claudio, editor:** batería `step-5d` 8 de 8 (13:06), los mismos números; a mano: «es justo lo que quería», *Current* funciona. **Sin verificar del 5d:** el S22; el signo de bloqueo y la línea «on foot» en pantalla; un paseo con *Tap: reads* encendido; arroyos; el coste de los dos arreglos de corriente en una baldosa nueva.
+**Verificado de H0b y la copa (2026-12-21):** suite 415/415 (16:44, 16:59, 17:14 y 17:31, por el puente). **Editor**, *Run all tests* de 16:50: `door:` 0 de 4.096 celdas distintas (tipos, cosas, profundidades, alturas, corrientes), la vista en su sitio, 44 ms. **S22**, 0.14.7 (17:08) y 0.14.8 (17:20), con «(Burst)»: `door:` 0 distintas en 4.096 y en 1.024 celdas; `step:` las mismas que el PC. **Claudio:** los dos renglones «funciona excelente»; botones y renglones caben en el móvil; el claro «se entiende como estoy debajo»; pidió el radio siempre activo y «under a …» en el renglón (hecho, 0.14.8); vio poco contraste en el bosque (captura `h0b_s22_bajo-la-copa-poco-contraste.png`) y eligió hojarasca + borde: en el editor, «Excelente! Mucho mejor». **Sin verificar:** la 0.14.9 en el S22.
+
+**Verificado del 5d (2026-12-21):** sonda, 34 huellas de las imágenes iguales antes y después; suite 415/415 (11:19 por línea de comandos; 13:22 por el puente, con el último cambio). El mismo paseo cruzando un río de casi 1 m a 1,18 m/s: 65 pasos y 2 min 39 s sin corriente, 95 y 3 min 24 s con x1 (42 celdas arrastrado), 131 y 4 min 47 s con x2. **Claudio, editor:** batería `step-5d` 8 de 8 (13:06), los mismos números; a mano: «es justo lo que quería», *Current* funciona. **S22 (0.14.6):** sin fallos y batería 8 de 8; Claudio dio PASS a los troncos y a «on foot». **Sin verificar del 5d:** un paseo con *Tap: reads* encendido; arroyos; el coste de los dos arreglos de corriente en una baldosa nueva.
 
 **Verificado del paso 5 (2026-12-20 noche y 2026-12-21 mañana):** suite 415/415 (23:20, por el puente, con el código final). Sonda: en 7 ventanas, C# contra Burst 0 de 65.536 y zona movida por celdas 0 cambios; 35 huellas de las imágenes de antes iguales; ventana de caminar contra la zona hecha como imagen, 0 de 4.096 en 5 ventanas. **Claudio, editor:** batería `step-5` 10 de 10 (23:33). **S22** (build de las 08:49 del 21): *Run all tests* de las 08:50 sin fallos (`app: NoiseLab 0.14.5`, `walk:` 0 distintas, un paso 1,0 ms) y batería `step-5` 10 de 10 (09:16), leídas por adb. **Veredicto de Claudio sobre la lectura por toques en el S22 (del paso anterior): «PASS, funciona bien, nada raro».**
 
@@ -73,7 +72,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 **Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ ·
 herramientas de prueba ✔ · formas de Chile ✔ · leer el mapa ✔ · 5 la zona de 305 m y caminar ✔ (5a–5c) · 5d el suelo cuenta al caminar ✔ · 6 patrones por bioma, a elegir.
 
-**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.6, código de Android 6 (lo sube el puente de build).
+**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.9, código de Android 9 (lo sube el puente de build).
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.
 
 **Pendiente menor (medido, sin arreglar):** un cactus mide menos que un píxel a 1,2 km. Bosque con 240 cosas por hectárea (380 buscadas). Un arroyo que acaba en mar o lago puede
