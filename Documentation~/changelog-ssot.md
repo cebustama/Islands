@@ -30,6 +30,9 @@ the S22 too; a tile carries no colours.
   show the sign of the ground. Always, under a crown or beside it (asked by Claudio after seeing it start only once inside). Trunks that
   block stay. The first line at the foot says «under a conifer». Only the picture of the window: cells, rules and the far pictures are the
   same. No button. `GroundCell.Overhead(thing)` says it through the door: the place for caves, overhangs and roofs later (his note).
+  On the S22 (0.14.8) Claudio saw it too alike: the type «forest» is green, so the ground under a crown hardly differed from the crown. So
+  (his choice of A + B): under a crown one sees leaf litter (#5C462E) on a forest and any other ground in its own colour in shade (0.95 to
+  0.6 of it), and a light line (#E6EEB4) where what is overhead ends. Editor: «Excelente! Mucho mejor». Suite 415/415 (17:31).
 
 **Evidence.** Suite 415/415 by the bridge (16:44). **Claudio, editor** (*Run all tests* of 16:50, `app: NoiseLab 0.14.6`): `door:` 1 tile
 asked through `IGroundSource`; against the window of *Walk*, of 4,096 cells, 0 types, 0 things, 0 depths, 0 heights and 0 currents differ, 0

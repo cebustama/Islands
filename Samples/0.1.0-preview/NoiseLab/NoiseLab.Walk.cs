@@ -27,6 +27,11 @@ public partial class NoiseLab
     const ulong BlockGlyph = 0x003C7E7E7E7E3C00UL;             // step 5d: a cell that blocks the way: a trunk seen from above, a stone
     static readonly string[] CurrentNames = { "off", "x1", "x2" };
     const int WalkCrownRadius = 4;                             // cells (4.8 m) around who walks where what is overhead is seen through
+    static readonly Color32 ForestFloor = new Color32(0x5C, 0x46, 0x2E, 255); // leaf litter: what the floor of a Valdivian forest is under its crowns
+    static readonly Color32 CanopyEdge = new Color32(0xE6, 0xEE, 0xB4, 255);  // where what is overhead ends
+
+    // The floor under what is overhead: leaf litter under a forest, any other ground in its own colour, in shade.
+    static Color32 UnderFloor(byte type) => type == CellJob.Forest ? ForestFloor : Color32.Lerp(Color.black, CellColours[type], 0.8f);
 
     sealed class CellTile
     {
@@ -262,7 +267,7 @@ public partial class NoiseLab
                     if (far <= WalkCrownRadius * WalkCrownRadius)
                     {
                         seenThrough = true;
-                        c = Color32.Lerp(c, CellColours[cellTypes[k]], 0.8f - 0.4f * far / (WalkCrownRadius * WalkCrownRadius));
+                        c = Color32.Lerp(c, UnderFloor(cellTypes[k]), 0.95f - 0.35f * far / (WalkCrownRadius * WalkCrownRadius));
                     }
                 }
                 Color32 dark = c, light = c;
@@ -297,6 +302,21 @@ public partial class NoiseLab
                 {
                     int line = (int)(sign >> (8 * (GlyphSize - 1 - r / dot))) & 0xFF, at = (j * block + block - 1 - r) * WalkPixels + i * block; // the texture's rows go up
                     for (int b = 0; b < block; b++) pixels[at + b] = (line >> (GlyphSize - 1 - b / dot) & 1) != 0 ? light : dark;
+                }
+                if (seenThrough) // the edge of what is overhead: a light line on each side where it ends
+                {
+                    int edge = Mathf.Max(1, dot), x = i * block, y = j * block;
+                    for (int side = 0; side < 4; side++)
+                    {
+                        int ni = i + (side == 0 ? 1 : side == 1 ? -1 : 0), nj = j + (side == 2 ? 1 : side == 3 ? -1 : 0);
+                        if (ni >= 0 && nj >= 0 && ni < across && nj < across && GroundCell.Overhead(cellThings[nj * across + ni])) continue;
+                        for (int r = 0; r < block; r++)
+                            for (int e = 0; e < edge; e++)
+                            {
+                                int px = side == 0 ? x + block - 1 - e : side == 1 ? x + e : x + r, py = side == 2 ? y + block - 1 - e : side == 3 ? y + e : y + r;
+                                pixels[py * WalkPixels + px] = CanopyEdge;
+                            }
+                    }
                 }
             }
         if (bigPicture != null && (bigPicture.width != WalkPixels || bigPicture.height != WalkPixels)) { Destroy(bigPicture); bigPicture = null; }
