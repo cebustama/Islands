@@ -1285,7 +1285,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + WalkCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + WalkCheck() + DoorCheckLine() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }

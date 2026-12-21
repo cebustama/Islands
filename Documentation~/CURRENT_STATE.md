@@ -101,6 +101,9 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   swimming, blocked) and the milliseconds of a step; the tiles of cells keep the current of the rivers (`RiverBedJob`, only when a tile asks); a tap looks for the
   quickest way (A* over the window), who swims is carried by the current, the trunk of a large tree and a large boulder block. Button *Current*. Research and what was
   measured: `research/2026-12-21-walking-cost-water-and-current.md`.
+  **The door (H0b of `mundo-islas`) DONE 2026-12-21 in the editor (`door:` 0 of 4,096 cells differ; S22 pending):** `NoiseLab.Door.cs` gives another assembly the tiles of cells through `IGroundSource`
+  (`Tile(tx, ty)`, `Key`; `GroundCellTile`, `GroundCell`), with `StepRule` for what a step costs. No code moved; the interface lives in `Islands.Samples` until the migration.
+  While walking, two lines at the foot of the window say what one stands on.
   **HZc DONE 2026-12-17**: positions in whole units of 0.6 m beside the `float` offset, ground tiles of 38 m cells fixed to the world,
   pictures of 4.9 and 1.2 km, and *Ground* (`gd=`), fine relief and river banks in the shading; the pictures of before give the same bits
   (editor and S22 PASS). Next on this track: a legend for the signs, a page on the parameters of rivers and streams, then step 4, cover and objects (`planning/active/NEXT_SESSION.md`).

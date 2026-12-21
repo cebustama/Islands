@@ -9,6 +9,30 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: the door (H0b of mundo-islas) and what one stands on (sample only)
+Date: 2026-12-21. No runtime code changed. PL-14; the door is the milestone H0b of `mundo-islas`. Three choices of Claudio's, as recommended:
+the interface lives in `Islands.Samples` until the migration (H6); the proof is a class of its own inside *Run all tests*, so that it runs on
+the S22 too; a tile carries no colours.
+
+**What.**
+- **`NoiseLab.Door.cs` (new):** `IGroundSource` (`Tile(tx, ty)`, `Key`, cells across a tile, metres across a cell, tiles round the planet and
+  from pole to pole, metres of a unit of height, names of types and of things), `GroundCellTile` (types, things, depths, heights, the current:
+  the arrays *Walk* reads, not copied) and `GroundCell` (kind, level and middle of a thing's byte). `NoiseLab` implements it explicitly: the
+  tile comes from the tiles *Walk* keeps; a missing one is made as always (the view is taken to its corner) and the view, the colour, the
+  scale and the picture are put back. No code moved: splitting «make a tile» from «the view» belongs to the migration.
+- **`DoorCheck`** (same file, not part of `NoiseLab`): asks through the interface the cells of the window of *Walk*, made again, and compares
+  types, things, depths, heights and currents; counts how one is on each by `StepRule`. Line `door:` of *Run all tests*.
+- **What one stands on** (asked by Claudio): two short lines at the foot of the window while walking, new at every step: how one is, the
+  ground and the thing; the water, its current with a compass point, the last step and the cells carried; or what stopped the walker.
+- `TrimCellTiles` is the loop that was inside `MakeWalkPicture`, now shared with the door.
+
+**Evidence.** Suite 415/415 by the bridge (16:44). **Claudio, editor** (*Run all tests* of 16:50, `app: NoiseLab 0.14.6`): `door:` 1 tile
+asked through `IGroundSource`; against the window of *Walk*, of 4,096 cells, 0 types, 0 things, 0 depths, 0 heights and 0 currents differ, 0
+cells without a tile; by `StepRule` 3,412 walked, 204 waded, 469 swum, 11 blocked, the same as the line `step:`; asked in 44 ms; the view
+where it was. The two lines on screen: «funciona excelente». **Not verified:** the S22; a window over more than one tile through the door;
+a tile asked while a picture is open. **Known limits:** a new tile is made in the main thread (77-130 ms on the PC); the half view next to each pole
+has no tiles; whoever keeps tiles must watch `Key`; x64 and ARM still differ in about 1 % of the cells of a walk.
+
 ## NoiseLab, step 5d: the ground counts on foot (sample only)
 Date: 2026-12-21. No runtime code changed. PL-14, step 5d; it is the milestone H0 of `mundo-islas` (D16). Chosen by Claudio, with three asks of
 his: deep water is swum and does not block, a strong current pushes who swims, large trees block. Research, numbers, access log, what was

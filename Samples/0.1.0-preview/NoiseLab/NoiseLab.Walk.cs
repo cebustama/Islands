@@ -34,6 +34,7 @@ public partial class NoiseLab
         public float[] flowX, flowY;                   // step 5d: the current, m/s east and north; null = no river near
         public Color32[] colours;
         public int used;
+        public GroundCellTile ground;                      // H0b: the same arrays, as the door gives them (NoiseLab.Door)
     }
 
     bool walking;
@@ -213,14 +214,7 @@ public partial class NoiseLab
             SetView(keepX, keepY);
             walkTilesMade = made;
             walkTileMs = (float)watch.Elapsed.TotalMilliseconds;
-            while (cellTiles.Count > WalkTilesKept) // the one not looked at for longest
-            {
-                long oldest = -1;
-                foreach (var pair in cellTiles)
-                    if (pair.Value.used < cellTileClock && (oldest < 0 || pair.Value.used < cellTiles[oldest].used)) oldest = pair.Key;
-                if (oldest < 0) break;
-                cellTiles.Remove(oldest);
-            }
+            TrimCellTiles(); // the one not looked at for longest goes (NoiseLab.Door)
         }
         var stepWatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -502,6 +496,36 @@ public partial class NoiseLab
         var mark = new Rect(cx - 0.5f * w, cy - 0.5f * w, w, w);
         Outline(new Rect(mark.x - 1f, mark.y - 1f, mark.width + 2f, mark.height + 2f), new Color(0f, 0f, 0f, 0.8f));
         Outline(mark, Color.white);
+
+        // What one stands on, at the foot of the window and new at every step: two short lines (43 letters fit the phone's 373 units).
+        string[] lines = WalkLines();
+        if (lines == null) return;
+        const float lineHigh = 20f;
+        DrawRect(new Rect(r.x, r.yMax - 2f * lineHigh - 4f, Mathf.Min(8.5f * Mathf.Max(lines[0].Length, lines[1].Length) + 8f, r.width), 2f * lineHigh + 4f), new Color(0f, 0f, 0f, 0.6f));
+        GUI.Label(new Rect(r.x + 4f, r.yMax - 2f * lineHigh - 3f, r.width - 4f, lineHigh + 2f), lines[0]);
+        GUI.Label(new Rect(r.x + 4f, r.yMax - lineHigh - 3f, r.width - 4f, lineHigh + 2f), lines[1]);
+    }
+
+    static readonly string[] CompassNames = { "E", "NE", "N", "NW", "W", "SW", "S", "SE" };
+
+    // The cell under the walker in two lines: how one is and on what; then the water and its current, the last step and what stopped it.
+    string[] WalkLines()
+    {
+        if (!WalkWindowReady) return null;
+        int k = (int)(WalkY - closeY / WalkCell) * walkAcross + (int)(WalkX - closeX / WalkCell);
+        if (k < 0 || k >= walkMode.Length) return null;
+        byte type = cellTypes[k], thing = cellThings != null ? cellThings[k] : CoverRule.None;
+        string first = $"{StepRule.Names[walkMode[k]]} · {CellNames[type]}" + (thing != CoverRule.None ? $" · {KindNames[thing & CoverRule.KindBits]}" : "");
+        string second;
+        if (cellDepths[k] > 0f && type <= CellJob.Shallow)
+        {
+            double speed = WalkSpeedAt(k);
+            second = $"water {cellDepths[k]:0.00} m · " + (speed > 0.0 ? $"{speed:0.00} m/s {CompassNames[(Mathf.RoundToInt(Mathf.Atan2(walkFlowY[k], walkFlowX[k]) * Mathf.Rad2Deg / 45f) + 8) % 8]}" : "still");
+        }
+        else second = "dry";
+        if (walkSteps > 0) second += $" · step {walkLastMs / 1000f:0.00} s" + (walkCarried > 0 ? $" · carried {walkCarried}" : "");
+        if (walkNote != "") second = walkNote;
+        return new[] { first, second };
     }
 
     // ---------------------------------------------------------------------------------
