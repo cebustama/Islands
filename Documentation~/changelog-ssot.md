@@ -13,6 +13,7 @@
 Date: 2026-12-21. No runtime code changed. PL-14, step 5d; it is the milestone H0 of `mundo-islas` (D16). Chosen by Claudio, with three asks of
 his: deep water is swum and does not block, a strong current pushes who swims, large trees block. Research, numbers, access log, what was
 measured and limits: `research/2026-12-21-walking-cost-water-and-current.md`; battery and probe outputs in the folder of the same name.
+Explained in https://claude.ai/artifact/MBmRfwXxFskkuyauJZwP6t (source: `research/2026-12-21_el_suelo_cuenta/`).
 
 **What.**
 - **`NoiseLab.StepRule.cs` (new):** the one place that says how one is on a cell (walking, wading, swimming, blocked) and the milliseconds of

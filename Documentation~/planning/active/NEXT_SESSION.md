@@ -4,11 +4,11 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-21 (tarde), con el paso 5d (el suelo cuenta al caminar) hecho y probado por Claudio en el editor y en el S22 (build 0.14.6); falta cerrar con las páginas.
+Escrito: 2026-12-21 (tarde), con el paso 5d (el suelo cuenta al caminar) hecho y probado por Claudio en el editor y en el S22 (build 0.14.6); y cerrado con sus páginas.
 
 ---
 
-Proyecto Islands.PCG — PL-14: el detalle que se pisa. El paso 5d está hecho (editor y S22, commits locales del 21-dic). Toca **cerrarlo con sus páginas**, y después **H0b, la puerta** para `mundo-islas`.
+Proyecto Islands.PCG — PL-14: el detalle que se pisa. El paso 5d está hecho (editor y S22, commits locales del 21-dic). El 5d está cerrado. Toca lo pequeño que quedó (punto 0) y **H0b, la puerta** para `mundo-islas`.
 
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.
 
@@ -27,13 +27,14 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
   ese archivo** (en el S22, con `adb push` a `…/files/NoiseLab-outputs/battery.json`); Claudio solo pulsa el botón y dice «listo»; el agente lee `battery.txt` y los fotogramas.
   Las carpetas del S22 se sacan con `adb pull` y se unen con la orden de `ffmpeg` de la nota.
 
-**0. Terminar el 5d (lo primero):**
+**0. Lo que quedó del 5d (pequeño, lo primero):**
 - **Hecho el 21-dic por la tarde:** Claudio vio los troncos («se ve bien») y dio **PASS a la línea «on foot»**; *Current* cabe en la fila del editor. **Build 0.14.6 (código 6) hecha por el agente e instalada en el S22 por adb a las 14:22**, con la batería `step-5d` ya en el móvil.
 - **S22, hecho (15:03):** *Run all tests* sin fallos (`step:` con las mismas celdas que el PC) y batería `step-5d` 8 de 8 con los mismos pasos que el editor (0,1 s de diferencia en un paseo). Detalle en la nota.
 - **Sin ver en el S22:** *Walk* y *Current* pasaron a una fila propia (en el móvil la fila de cinco botones se cortaba); cambio compilado, **sin build**: entra en la próxima build, y se comprueba con un pantallazo (`adb exec-out screencap -p > archivo.png`).
 - **Rediseño de esa zona del panel, pedido por Claudio:** que todo quepa mejor en el móvil (373 unidades). Empezar por pantallazos del S22 en cada estado (con y sin *Walk*, con *Legend*).
 - **Idea de Claudio (21-dic), pequeña y buena para empezar:** mostrar en pantalla, sobre la imagen o junto a ella, **qué pisa el caminante en cada paso** (suelo, cosa, cómo va, agua y corriente). Hoy está en la línea `walk:` del panel, que queda abajo y hay que desplazar.
-- **Cerrar:** página nueva del paso con la receta de one-pager (el vídeo `0.14.5_03-cross-current-x1_walk.mp4` de la batería es el mejor material), su fila en `_comun/capturas/wrappeds.md`, la sección en «Relieve de NoiseLab» y la página de frentes.
+- **Cierre, hecho (21-dic):** la página del paso, «El río te lleva», https://claude.ai/artifact/MBmRfwXxFskkuyauJZwP6t (fuente: `research/2026-12-21_el_suelo_cuenta/`), su fila en el catálogo, la sección «A pie: el suelo cuenta» en «Relieve de NoiseLab» y la página de frentes.
+- **adb por wifi (21-dic):** el S22 está emparejado con este PC (`adb pair`, hecho una vez). Para conectar: Claudio enciende *Depuración inalámbrica* y da la `IP:puerto` de esa pantalla (o sale en `adb mdns services` como `_adb-tls-connect`); luego `adb connect IP:puerto`. La IP era 192.168.0.20.
 - **El agente puede hacer la build** (desde el 21-dic): `Assets/Editor/ClaudeBuildBridge.cs` del anfitrión. Con Unity abierto y fuera de *Play*, escribir `ClaudeTests/build.trigger` (líneas opcionales `version=0.14.7` y `code=7`); el resultado sale en `ClaudeTests/build.txt` y el apk en `Builds/NoiseLab-claude.apk`; luego `adb install -r`. Es una build entera (con Burst), **tarda unos 20 minutos** y el editor queda ocupado. El anfitrión no tiene git: el script solo está ahí.
 
 **1. Después, elegir (pedir la decisión a Claudio, con una recomendación):**
