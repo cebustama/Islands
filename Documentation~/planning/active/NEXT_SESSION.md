@@ -28,9 +28,11 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
   Las carpetas del S22 se sacan con `adb pull` y se unen con la orden de `ffmpeg` de la nota.
 
 **0. Terminar el 5d (lo primero):**
-- **S22:** Claudio hace *Build And Run*; el agente pasa `research/2026-12-21-walking-cost-water-and-current/battery-step-5d.json` por adb a `…/files/NoiseLab-outputs/battery.json` **antes** de pedir la batería; Claudio corre *Run all tests* y *Run battery*; el agente lee los informes (líneas `app:`, `cells:`, `code:`, y las nuevas `walk:` y `step:`) y compara los paseos con los del editor (`NoiseLab-outputs/2026-12-21/step-5d_130616/`: 65, 95, 131, 56, 45, 45 y 30 pasos). Ojo: los milisegundos del paso salen de sumas en `double` y enteros; si el S22 da otros pasos, es la diferencia x64/ARM en las celdas, no en la regla.
-- **Preguntar a Claudio** si ve el signo de lo que bloquea (círculo marrón = tronco, gris = peñasco) y la línea «on foot» de *Tap: reads* caminando: se hicieron tras su aviso y solo las vio el agente en dos imágenes de la sonda. Y si el botón *Current* cabe en la fila del móvil.
-- **Cerrar:** página nueva del paso con la receta de one-pager (el vídeo `0.14.5_03-cross-current-x1_walk.mp4` de la batería es el mejor material), su fila en `_comun/capturas/wrappeds.md`, la sección en «Relieve de NoiseLab», la página de frentes, y subir la versión de la app a 0.14.6 con Unity cerrado.
+- **Hecho el 21-dic por la tarde:** Claudio vio los troncos («se ve bien») y dio **PASS a la línea «on foot»**; *Current* cabe en la fila del editor. **Build 0.14.6 (código 6) hecha por el agente e instalada en el S22 por adb a las 14:22**, con la batería `step-5d` ya en el móvil.
+- **Falta en el S22:** que Claudio corra *Run all tests* y *Run battery*; el agente lee los informes por adb (líneas `app: NoiseLab 0.14.6`, `cells:`, `code:`, y las nuevas `walk:` y `step:`) y compara los paseos con los del editor (`NoiseLab-outputs/2026-12-21/step-5d_130616/`: 65, 95, 131, 56, 45, 45 y 30 pasos). Si el S22 da otros pasos, mirar primero si es la diferencia x64/ARM en las celdas. Y si *Current* cabe en la fila del móvil.
+- **Idea de Claudio (21-dic), pequeña y buena para empezar:** mostrar en pantalla, sobre la imagen o junto a ella, **qué pisa el caminante en cada paso** (suelo, cosa, cómo va, agua y corriente). Hoy está en la línea `walk:` del panel, que queda abajo y hay que desplazar.
+- **Cerrar:** página nueva del paso con la receta de one-pager (el vídeo `0.14.5_03-cross-current-x1_walk.mp4` de la batería es el mejor material), su fila en `_comun/capturas/wrappeds.md`, la sección en «Relieve de NoiseLab» y la página de frentes.
+- **El agente puede hacer la build** (desde el 21-dic): `Assets/Editor/ClaudeBuildBridge.cs` del anfitrión. Con Unity abierto y fuera de *Play*, escribir `ClaudeTests/build.trigger` (líneas opcionales `version=0.14.7` y `code=7`); el resultado sale en `ClaudeTests/build.txt` y el apk en `Builds/NoiseLab-claude.apk`; luego `adb install -r`. Es una build entera (con Burst), **tarda unos 20 minutos** y el editor queda ocupado. El anfitrión no tiene git: el script solo está ahí.
 
 **1. Después, elegir (pedir la decisión a Claudio, con una recomendación):**
 - **H0b, la puerta (recomendado; hito de `mundo-islas`):** que NoiseLab entregue a otro ensamblado «la baldosa (tx, ty)», «qué es esta celda» y «se pisa y cuánto cuesta», sin mover código. `StepRule` ya es una clase pública y estática que no lee el estado de NoiseLab; `CellTile` y `MakeCellTile` son privados y hacen la baldosa moviendo la vista (hay que hablar de eso: es el punto feo). Sesión de diseño corta primero.
@@ -68,7 +70,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 **Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ ·
 herramientas de prueba ✔ · formas de Chile ✔ · leer el mapa ✔ · 5 la zona de 305 m y caminar ✔ (5a–5c) · 5d el suelo cuenta al caminar ✔ en el editor (falta el S22) · 6 patrones por bioma, a elegir.
 
-**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.5, código de Android 5.
+**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.6, código de Android 6 (lo sube el puente de build).
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.
 
 **Pendiente menor (medido, sin arreglar):** un cactus mide menos que un píxel a 1,2 km. Bosque con 240 cosas por hectárea (380 buscadas). Un arroyo que acaba en mar o lago puede
