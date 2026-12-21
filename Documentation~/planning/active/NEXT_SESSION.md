@@ -10,6 +10,13 @@ Escrito: 2026-12-21 (noche), con **H0b, la puerta, hecha** (editor y S22) y la v
 
 Proyecto Islands.PCG — PL-14: el detalle que se pisa. El 5d y H0b (la puerta de `mundo-islas`) están hechos. El siguiente hito del juego, H1, ya **no es de Islands**: se hace en `D:\Projects\mundo-islas` («continuemos mundo-islas» abre su `ARRANQUE.md`). Aquí toca elegir (punto 1).
 
+**Lo primero, pedido por Claudio al cerrar el 21-dic:** tras el ritual corto (pasos 1 y 2), **preguntarle qué hilo sigue, antes de leer nada más ni proponer trabajo**, con la herramienta de preguntas y estas cuatro opciones (la primera, recomendada):
+1. **Cuevas, aleros y techos** (recomendado): lo que está «encima» más allá de las copas, sobre `GroundCell.Overhead`. Empieza con investigación corta, Chile primero.
+2. **Ir a `mundo-islas`, H1** (el núcleo por turnos): no se hace aquí; decirle que diga «continuemos mundo-islas» y no seguir en Islands.
+3. **Rematar el 5d:** corriente en lagos, mar y bocas anchas; velocidad que lea la pendiente; camino más allá de la ventana.
+4. **Lo pequeño:** la causa de x64 contra ARM, o el rediseño del panel en el móvil.
+La opción «otro» de la herramienta deja elegir cualquier otro hilo del punto 1. Con la respuesta, leer solo el material de ese hilo.
+
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.
 
 **Criterio de Claudio (D-HZ-38, 2026-12-20):** el sistema debe ser expresivo, interesante y sorprendente; no hace falta simular la Tierra 1:1. Condiciones: control (cada mando con
@@ -33,7 +40,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 - **Rediseño del panel en el móvil** (pedido el 21-dic): con la fila propia de *Walk* ya cabe; queda ordenar el resto. Pantallazo de partida: `Islands Audiovisual/Capturas/2026-12-21/h0b_s22_fila-walk-y-renglones.png`.
 - **Casos que `DoorCheck` no cubre:** una ventana sobre varias baldosas por la puerta; pedir una baldosa con una imagen abierta.
 
-**1. Elegir (pedir la decisión a Claudio, con una recomendación):**
+**1. Los hilos (Claudio elige al empezar; ver «Lo primero» arriba):**
 - **Ir a `mundo-islas` (H1, recomendado si Claudio quiere seguir con el juego):** proyecto Unity 6 nuevo, núcleo de turnos que lee el suelo por la puerta. Allí está el arranque.
 - **Cuevas, aleros y techos** (idea de Claudio del 21-dic): `GroundCell.Overhead` ya es el sitio; la vista bajo la copa y el renglón «under a …» los heredan. Falta decidir de dónde salen (relieve, cosas nuevas o estructuras). Fase de investigación primero, con Chile primero (aleros rocosos, cuevas de basalto, rukas).
 - **Rematar el 5d** (pequeño): corriente en lagos, mar y bocas anchas (hoy agua quieta); que la velocidad lea la pendiente del río; un camino más allá de la ventana de 76 m. Comprobar la velocidad con aforos de la DGA.
@@ -166,8 +173,8 @@ Las 75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual
 **Ritual de arranque:**
 1. `git log --oneline -5` y `git status`.
 2. Suite: por el puente si el anfitrión está abierto (no arranca si Unity está en *Play*); si no, por línea de comandos. 415/415.
-3. Leer el material.
-4. En **un solo mensaje**: el punto 0 (qué tiene que hacer Claudio para el S22, con la batería ya pasada por adb si el móvil está conectado) y la decisión del punto 1 con una recomendación.
+3. (Después de la pregunta) Leer el material del hilo elegido.
+4. **Preguntar qué hilo sigue** (ver «Lo primero», arriba), y después leer solo el material de ese hilo. Lo del punto 0, en una línea, junto a la pregunta.
 5. Si lo elegido es técnica nueva, fase de investigación primero (`project_instructions.md`), con Chile primero y registro de acceso.
 6. Si se toca `CellJob` o lo que pinta el mapa: copiar la sonda con `robocopy /MT`, copiar los `.cs` del repo a `u/Packages/isl` y sacar las 70 huellas **antes** de tocar el código (son con *Cover* a 0: si se toca la cubierta, sacar además el «antes» con *Cover* 0,5 de las ventanas de la batería).
 7. Cada prueba de Claudio, como batería: el JSON en `NoiseLab-outputs/battery.json` (y en el S22 por adb), con su código también pegado en el mensaje; `TestCode`, `TestName` y
