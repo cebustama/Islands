@@ -225,8 +225,9 @@ public partial class NoiseLab
         cellTileClock++;
         long keepX = ViewX, keepY = ViewY;
         int made = 0;
-        for (long ty = FloorDiv(y0, WalkN); ty <= FloorDiv(y0 + across - 1, WalkN); ty++)
-            for (long tx = FloorDiv(x0, WalkN); tx <= FloorDiv(x0 + across - 1, WalkN); tx++)
+        int pad = HeatWanted ? HeatRule.SnowReach : 0; // NoiseLab.Heat reads a little past the window
+        for (long ty = System.Math.Max(0L, FloorDiv(y0 - pad, WalkN)); ty <= System.Math.Min(WalkTilesHigh - 1L, FloorDiv(y0 + across - 1 + pad, WalkN)); ty++)
+            for (long tx = FloorDiv(x0 - pad, WalkN); tx <= FloorDiv(x0 + across - 1 + pad, WalkN); tx++)
             {
                 long id = CellTileId(tx, ty);
                 if (!cellTiles.TryGetValue(id, out var tile))
@@ -275,7 +276,13 @@ public partial class NoiseLab
 
         var pixels = new Color32[WalkPixels * WalkPixels];
         bool heights = HeightDrawn;
+        var heatWatch = System.Diagnostics.Stopwatch.StartNew();
+        heatAdds = HeatWanted ? MakeHeat(x0, y0, across, useBurst) : null;
+        heatMs = (float)heatWatch.Elapsed.TotalMilliseconds;
         int walker = (int)(wy - y0) * across + (int)(wx - x0);
+        bool heat = heatShown && heatAdds != null;
+        double openSun = heat ? heatAdds[walker] - HeatOver(walker) : 0.0; // what the sun adds to open flat ground
+        byte[] sources = SourcesHere(x0, y0, across);
         // What is overhead (today the crown of a tree) lets the ground show through around the walker, the more the nearer, under it or not
         // yet: one sees where one is about to go in. Only the picture: the cells are the same.
         for (int j = 0; j < across; j++)
@@ -317,6 +324,13 @@ public partial class NoiseLab
                     light = stone ? new Color32(0xD8, 0xD8, 0xD0, 255) : new Color32(0x6E, 0x44, 0x22, 255);
                     dark = stone ? new Color32(0x50, 0x50, 0x4C, 255) : new Color32(0x1C, 0x12, 0x08, 255);
                 }
+                if (sources != null && sources[k] != 0)
+                {
+                    sign = sources[k] == 2 ? LavaGlyph : FireGlyph;
+                    dark = sources[k] == 2 ? LavaDark : new Color32(0x38, 0x14, 0x08, 255);
+                    light = LavaLight;
+                }
+                else if (heat) HeatColours(heatAdds[k] - openSun, ref dark, ref light);
                 if (heights) HeightColours(k, walker, ref dark, ref light); // NoiseLab.Height
                 if (k == walker)
                 {
@@ -591,6 +605,7 @@ public partial class NoiseLab
         if (walkSteps > 0) second += (second == "" ? "" : " · ") + $"step {walkLastMs / 1000f:0.00} s" + (walkCarried > 0 ? $" · carried {walkCarried}" : "");
         if (walkNote != "") second = walkNote;
         var lines = new List<string> { first };
+        if (FeelsLine(k) is string feels) second = second == "" ? feels : feels + " · " + second;
         if (second != "") lines.Add(second);
         if (HeightLine(k) is string high) lines.Add(high + (WarmthLine() is string warm ? " · " + warm : ""));
         return lines.ToArray();
@@ -620,7 +635,7 @@ public partial class NoiseLab
             }
         }
         return $"walk: {on}{walkSteps} steps; a window of {walkAcross} cells of {KmPerView * 1000f * WalkCell / UnitsPerView:0.00} m; the last step {walkStepMs:0.0} ms; " +
-               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}";
+               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}";
     }
 
     // Burst check, walking: the window cut out of the tiles against the same cells of the zone made as a picture around the

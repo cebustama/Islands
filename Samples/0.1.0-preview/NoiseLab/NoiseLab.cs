@@ -1285,7 +1285,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + WalkCheck() + DoorCheckLine() + RoofCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + WalkCheck() + DoorCheckLine() + RoofCheck() + HeatCheck() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -3693,6 +3693,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         WalkButton(); // step 5c
         GUILayout.EndHorizontal();
         HeightButtons(); // NoiseLab.Height
+        HeatButtons(); // NoiseLab.Heat
         if (legendColumns == 0) GlyphLegendInPanel(inner.width - 20f); // no room beside the picture: here, and it scrolls with the rest
         CoverSlider(); // PL-14 cells, step 4: it only redraws the picture
         AspectSlider(); // the fields Chile asks for

@@ -1,0 +1,21 @@
+import numpy as np
+from scipy import ndimage as nd
+from PIL import Image,ImageDraw,ImageFont
+f=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',22); px=19500/512
+def flood(h,t):
+    lab,_=nd.label(h<t); sea=np.unique(lab[(h<-5)&(lab>0)]); return np.isin(lab,sea[sea>0])
+for n in range(10):
+    h=(np.fromfile(f'co/c{n}_bigHeights.bin',np.float32).astype(float)+.48207637667655945).reshape(512,512)*8800
+    if (h<0).mean()<.05: continue
+    m=flood(h,0); edge=(m!=np.roll(m,1,0))|(m!=np.roll(m,1,1)); L=edge[1:,1:].sum()*px/1.27
+    print(n,'coast km %.0f'%(L/1000),*['±%.1f: %.0f m wide'%(a,(flood(h,a)&~flood(h,-a)).sum()*px*px/L) for a in (.4,1.5,3.5)])
+def pic(n,t):
+    z=np.array(Image.open(f'co/c{n}_zone.png').convert('RGB'))[::-1].astype(float); h=(np.fromfile(f'co/c{n}_bigHeights.bin',np.float32).astype(float)+.48207637667655945).reshape(512,512)*8800
+    w=flood(h,t); w0=flood(h,0); o=z.copy(); d=np.clip((t-h)/12,0,1)[...,None]
+    wet=np.array([120,185,215.])*(1-d)+np.array([45,95,160.])*d; o=np.where(w[...,None],np.where(w0[...,None],np.where(h[...,None]>-12,wet,z),wet),o)
+    bare=~w&w0; o=np.where(bare[...,None],np.array([176,160,128.])+np.clip(h[...,None],-6,0)*7,o); return Image.fromarray(np.clip(o,0,255).astype(np.uint8)[::-1])
+import sys; ns=[int(a) for a in sys.argv[1:]] or [0,2]
+o=Image.new('RGB',(3*522,len(ns)*548),(18,18,22)); d=ImageDraw.Draw(o)
+for r,n in enumerate(ns):
+    for k,(t,l) in enumerate(((0,'Pleamar viva = la costa del mapa'),(-3,'Media marea, −3 m'),(-6,'Bajamar viva, −6 m (como Reloncaví)'))): d.text((k*522+4,r*548+2),l,font=f,fill='white'); o.paste(pic(n,t),(k*522,r*548+32))
+o.save('co/marea.png')

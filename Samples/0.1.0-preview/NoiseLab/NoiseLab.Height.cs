@@ -57,6 +57,7 @@ public partial class NoiseLab
         heightTint = HeightButton(heightTint, "Tint", "Orange = higher than where you stand, blue = lower; full at 4 m.");
         heightLevels = HeightButton(heightLevels, "Levels", "Z levels of 1.2 m, about the size of a cell: each lighter than the one below, with a dark edge at the foot of each. Only drawn: one walks over the edges.");
         heightShade = HeightButton(heightShade, "Shade", "Relief shading: light from the north-west, slopes exaggerated three times.");
+        if (heightTint) heatShown = false; // both paint in blue and orange
         heightText = HeightButton(heightText, "Text", "At the foot of the window: metres over the sea, the slope, which way it goes up, and the z level; and the mean temperature of what is seen.");
         GUILayout.EndHorizontal();
     }
