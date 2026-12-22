@@ -95,15 +95,24 @@ public partial class NoiseLab
         if (heatAdds == null || (walkBreeze == 0.0 && water <= 0f)) return;
         for (int k = 0; k < heatAdds.Length; k++)
         {
-            double wind = OpenWind * (RoofedAt(k) ? 1.0 - PlaceRule.RockStops : cellThings != null && GroundCell.Overhead(cellThings[k]) ? 1.0 - PlaceRule.CrownStops : 1.0);
-            double air = Celsius(bigTemp[k]) + walkAir, feels = air + heatAdds[k] - wind;
-            if (water > 0f && cellTypes[k] <= CellJob.Shallow && cellDepths[k] > 0f)
-            {
-                double under = water * PlaceRule.Under(cellDepths[k]);
-                feels += under * (PlaceRule.WaterFeels(WaterCelsius(k)) - feels);
-            }
-            heatAdds[k] = (float)(feels - air);
+            double air = Celsius(bigTemp[k]) + walkAir;
+            heatAdds[k] = (float)(Exposed(k, air + heatAdds[k], out _, out _) - air);
         }
+    }
+
+    // °C felt on a cell where it would feel `dry` without wind or water, and what each of them does to it.
+    double Exposed(int k, double dry, out double byWind, out double byWater)
+    {
+        double wind = OpenWind * (RoofedAt(k) ? 1.0 - PlaceRule.RockStops : cellThings != null && GroundCell.Overhead(cellThings[k]) ? 1.0 - PlaceRule.CrownStops : 1.0), feels = dry - wind;
+        byWind = -wind;
+        byWater = 0.0;
+        if (water > 0f && cellTypes[k] <= CellJob.Shallow && cellDepths[k] > 0f)
+        {
+            double under = water * PlaceRule.Under(cellDepths[k]);
+            byWater = under * (PlaceRule.WaterFeels(WaterCelsius(k)) - feels);
+            feels += byWater;
+        }
+        return feels;
     }
 
     double WaterCelsius(int k) =>

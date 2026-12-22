@@ -9,6 +9,14 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: game logs, a first Adventure and three faults of the body (sample only)
+Date: 2026-12-22 (0.14.17). No runtime code changed. PL-14. Tiles, map code and the door are the same. Note: `research/2026-12-22-telemetry-and-adventure.md`.
+- **Log:** `NoiseLab.Trace.cs`: one JSON Lines file per game in `NoiseLab-outputs/partidas/` (in a battery, beside its pictures), each line handed over as it happens; every step, tap, rest, control and change of state, with the whole body and the heat by parts. It only reads. Buttons *Log* (on by default) and *Mark*. Read with `partida.py`. Nothing leaves the device.
+- **Adventure:** `NoiseLab.Adventure.cs`: a start on habitable land from the seed and the number of the game, 8:00, world at x10; death by drowning (6.5 s of warning), cold or heat; an end that says the cause. `AdventureRule` is public and has no state.
+- **The three faults of 0.14.16, fixed:** afloat 2.0 METs, so strength comes back in cold water; being spent drops the goal, and a tap on oneself stops; Rest ends when the body leaves 37 °C; a fire warms 25 °C at one metre instead of 60 (slider *Fire heat*); button *Wake up*.
+- **Battery:** fields `hand`, `adventure`, `fireheat`, `log`.
+- Checked in the editor: suite 415/415 (19:48); *Run all tests*, 0 of 4,096 cells differ in walk, door and heat; battery `telemetria` 9 of 9 twice with the same events, and 0 of 96 pictures differ with the log on and off; battery `aventura` 11 of 11. Installed on the S22, not run there yet.
+
 ## NoiseLab: the body, the clock and the seasons (sample only)
 Date: 2026-12-22 (0.14.16). No runtime code changed. PL-14. Tiles, map code and the door are the same: all of it lives in the window of *Walk*. Note: `research/2026-12-22-body-clock-and-seasons.md`.
 - **Body:** `NoiseLab.Body.cs`: strength (spent over 3.3 METs, back when still; at 0 one waits for a quarter; its most shrinks with cold and hours awake) and the heat of the body, which keeps the cold after the water. Buttons *Body*, *Rest*, *Sleep*; two bars. `BodyRule` is public and has no state.

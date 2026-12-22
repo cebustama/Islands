@@ -22,7 +22,7 @@ public static class HeatRule
     public const double CrownLets = 0.25;     // of the sun, through a crown (crowns take 60 to 90 % of it)
     public const double SnowCools = 3.0, SnowFades = 2.5; // °C on snow; metres in which it falls to a third (e to the −1, by StepRule.Exp: the same bits everywhere)
     public const int SnowReach = 6;           // cells: over them it has faded
-    public const double FireWarms = 60.0, LavaWarms = 14.0; // °C at a metre, of a fire and of each cell of lava; with the square of the distance
+    public const double FireWarms = 25.0, LavaWarms = 14.0; // °C at a metre, of a fire (Fire heat) and of each cell of lava; with the square of the distance
     public const double SourceReach = 20.0;   // metres
     public const double SourceMost = 45.0;    // °C, all the sources together
 
@@ -61,7 +61,7 @@ struct HeatJob : IJobFor
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> adds; // °C over the air of the place
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> lit;  // light of the sources, 0 to 1 (HourRule)
     public int n, wide, margin;
-    public double metres, tall, sunEast, sunNorth, sunUp;
+    public double metres, tall, sunEast, sunNorth, sunUp, fireWarms;
 
     public const byte Snow = 1, Hides = 2, Crown = 4, Roof = 8;
 
@@ -82,27 +82,34 @@ struct HeatJob : IJobFor
     {
         for (int x = 0; x < n; x++)
         {
-            int e = (y + margin) * wide + x + margin;
-            double east = ((double)height[e + 1] - height[e - 1]) * tall / (2.0 * metres), north = ((double)height[e + wide] - height[e - wide]) * tall / (2.0 * metres);
-            byte g = ground[e];
-            double add = HeatRule.Sun((g & Roof) != 0 ? 0.0 : (g & Crown) != 0 ? HeatRule.CrownLets : 1.0, east, north, sunEast, sunNorth, sunUp);
-            int best = int.MaxValue;
-            for (int dy = -margin; dy <= margin; dy++)
-                for (int dx = -margin; dx <= margin; dx++)
-                    if ((ground[e + dy * wide + dx] & Snow) != 0) best = math.min(best, dx * dx + dy * dy);
-            if (best != int.MaxValue) add += HeatRule.Snow(best, metres);
-            double warm = 0.0, light = 0.0;
-            for (int s = 0; s < sources.Length; s++)
-            {
-                int3 at = sources[s];
-                double dx = (at.x - x) * metres, dy = (at.y - y) * metres, w = HeatRule.Source(at.z != 0 ? HeatRule.LavaWarms : HeatRule.FireWarms, dx * dx + dy * dy);
-                if (w <= 0.0 || !Sees(x, y, at.x, at.y)) continue; // the light ends nearer than the heat
-                warm += w;
-                light = math.max(light, HourRule.Lit(at.z != 0, dx * dx + dy * dy));
-            }
-            adds[y * n + x] = (float)(add + math.min(warm, HeatRule.SourceMost));
+            Cell(x, y, out double sun, out double snow, out double warm, out double light);
+            adds[y * n + x] = (float)(sun + snow + warm);
             lit[y * n + x] = (float)light;
         }
+    }
+
+    // One cell, by its parts, °C: NoiseLab.Trace asks for them too.
+    public void Cell(int x, int y, out double sun, out double snow, out double warm, out double light)
+    {
+        int e = (y + margin) * wide + x + margin;
+        double east = ((double)height[e + 1] - height[e - 1]) * tall / (2.0 * metres), north = ((double)height[e + wide] - height[e - wide]) * tall / (2.0 * metres);
+        byte g = ground[e];
+        sun = HeatRule.Sun((g & Roof) != 0 ? 0.0 : (g & Crown) != 0 ? HeatRule.CrownLets : 1.0, east, north, sunEast, sunNorth, sunUp);
+        int best = int.MaxValue;
+        for (int dy = -margin; dy <= margin; dy++)
+            for (int dx = -margin; dx <= margin; dx++)
+                if ((ground[e + dy * wide + dx] & Snow) != 0) best = math.min(best, dx * dx + dy * dy);
+        snow = best != int.MaxValue ? HeatRule.Snow(best, metres) : 0.0;
+        warm = light = 0.0;
+        for (int s = 0; s < sources.Length; s++)
+        {
+            int3 at = sources[s];
+            double dx = (at.x - x) * metres, dy = (at.y - y) * metres, w = HeatRule.Source(at.z != 0 ? HeatRule.LavaWarms : fireWarms, dx * dx + dy * dy);
+            if (w <= 0.0 || !Sees(x, y, at.x, at.y)) continue; // the light ends nearer than the heat
+            warm += w;
+            light = math.max(light, HourRule.Lit(at.z != 0, dx * dx + dy * dy));
+        }
+        warm = math.min(warm, HeatRule.SourceMost);
     }
 }
 
@@ -111,6 +118,12 @@ public partial class NoiseLab
     bool heatShown;
     float[] heatAdds;      // °C over the air, of each cell of the window; null = not made
     float heatMs;
+    float fireWarms = (float)HeatRule.FireWarms; // °C of a fire at a metre
+    // What the last window was made of: HeatPartsAt asks a cell again, by its parts.
+    byte[] heatGround;
+    float[] heatHeights;
+    int3[] heatNear;
+    double3 heatSun;
     readonly List<(long x, long y, bool lava)> heatSources = new List<(long, long, bool)>(); // cells of the world
 
     // °C felt, and its colour: the same everywhere and at every hour (at first it was against open ground at the same hour, and noon looked like night).
@@ -139,20 +152,25 @@ public partial class NoiseLab
         if (GUILayout.Button(new GUIContent("Fire", "To try Heat: a fire on the cell to the east of you. It only warms, lights and is drawn. Trunks and large boulders hide it."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f)))
         {
             heatSources.Add((WalkX + 1, WalkY, false));
+            TraceSay("source", WalkerCell, "what", "fire");
             bigDirty = true;
         }
         if (GUILayout.Button(new GUIContent("Lava", "To try Heat: a pool of lava 6 m across, 10 m to the east of you. It only warms, lights and is drawn."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f)))
         {
             LavaPool(WalkX + 8, WalkY);
+            TraceSay("source", WalkerCell, "what", "lava");
             bigDirty = true;
         }
         if (heatSources.Count > 0 && GUILayout.Button(new GUIContent("Put out", "Takes every fire and all the lava away."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f)))
         {
             heatSources.Clear();
+            TraceSay("put out", WalkerCell);
             bigDirty = true;
         }
         GUILayout.EndHorizontal();
+        AdventureButtons(); // NoiseLab.Adventure, with those of NoiseLab.Trace
         BodyControls(); // NoiseLab.Body
+        fireWarms = Slider("Fire heat", fireWarms, 0f, 60f, "0", "°C that a fire adds at one metre; it falls with the square of the distance. 25 = a campfire of some 30 kW (at a metre, about the heat of a sun overhead on who faces it). 0 = it only gives light. 60 = as it was before.", 1f);
         HourSlider(); // NoiseLab.Hour
         SeasonSliders(); // NoiseLab.Season
         SwingSlider(); // NoiseLab.Air
@@ -197,14 +215,42 @@ public partial class NoiseLab
         double3 sun = SunOver(y0 + across / 2);
         using var nGround = new NativeArray<byte>(ground, Allocator.TempJob);
         using var nHeight = new NativeArray<float>(heights, Allocator.TempJob);
-        using var nSources = new NativeArray<int3>(near.ToArray(), Allocator.TempJob);
+        heatGround = ground;
+        heatHeights = heights;
+        heatNear = near.ToArray();
+        heatSun = sun;
+        using var nSources = new NativeArray<int3>(heatNear, Allocator.TempJob);
         using NativeArray<float> nAdds = Out<float>(across * across), nLit = Out<float>(across * across);
-        Rows(new HeatJob { ground = nGround, height = nHeight, sources = nSources, adds = nAdds, lit = nLit, n = across, wide = wide, margin = margin, metres = WalkMetres, tall = MetresPerHeight, sunEast = sun.x, sunNorth = sun.y, sunUp = sun.z }, across, burst);
+        Rows(new HeatJob { ground = nGround, height = nHeight, sources = nSources, adds = nAdds, lit = nLit, n = across, wide = wide, margin = margin, metres = WalkMetres, tall = MetresPerHeight, sunEast = sun.x, sunNorth = sun.y, sunUp = sun.z, fireWarms = fireWarms }, across, burst);
         lit = nLit.ToArray();
         return nAdds.ToArray();
     }
 
     double FeltAt(int k) => Celsius(bigTemp[k]) + walkAir + heatAdds[k];
+
+    // Where the heat of a cell of the window comes from, °C: they add up to FeltAt.
+    struct HeatParts
+    {
+        public double air, sun, snow, fire, wind, water;
+        public double Sum => air + sun + snow + fire + wind + water;
+    }
+
+    HeatParts HeatPartsAt(int k)
+    {
+        const int margin = HeatRule.SnowReach;
+        int wide = walkAcross + 2 * margin;
+        var p = new HeatParts();
+        if (bigTemp == null || k < 0 || k >= bigTemp.Length) return p;
+        p.air = Celsius(bigTemp[k]) + walkAir;
+        if (heatGround == null || heatGround.Length != wide * wide || heatHeights.Length != wide * wide) return p;
+        using var ground = new NativeArray<byte>(heatGround, Allocator.Temp);
+        using var heights = new NativeArray<float>(heatHeights, Allocator.Temp);
+        using var near = new NativeArray<int3>(heatNear, Allocator.Temp);
+        var job = new HeatJob { ground = ground, height = heights, sources = near, n = walkAcross, wide = wide, margin = margin, metres = WalkMetres, tall = MetresPerHeight, sunEast = heatSun.x, sunNorth = heatSun.y, sunUp = heatSun.z, fireWarms = fireWarms };
+        job.Cell(k % walkAcross, k / walkAcross, out p.sun, out p.snow, out p.fire, out _);
+        Exposed(k, p.air + p.sun + p.snow + p.fire, out p.wind, out p.water); // NoiseLab.Exposure
+        return p;
+    }
 
     // The two colours of a cell: its own in grey, and over it how it feels.
     static void HeatColours(double felt, ref Color32 dark, ref Color32 light)
@@ -334,7 +380,7 @@ public partial class NoiseLab
                 most = System.Math.Max(most, b[k] - none[k]);
             }
             return $"\nheat at 9:00: a window of {across} cells with a fire and 25 cells of lava: plain C# against Burst {differ} of {a.Length} cells differ; from a window moved by {by} cells {moved} change; {ms[4]:0.00} ms (median of 9, with its copies); " +
-                   $"the sources add {most:0.0} °C at most and make {cooler} cells colder; {crowns} cells under a crown, {roofed} under rock, {snow} of snow" + HourCheck(lb, across) + AirCheck() + TideCheck() + ExposureCheck() + SeasonCheck() + BodyCheck();
+                   $"the sources add {most:0.0} °C at most and make {cooler} cells colder; {crowns} cells under a crown, {roofed} under rock, {snow} of snow" + HourCheck(lb, across) + AirCheck() + TideCheck() + ExposureCheck() + SeasonCheck() + BodyCheck() + TraceCheck() + AdventureCheck();
         }
         finally
         {

@@ -16,6 +16,9 @@ using UnityEngine;
 //       "walk": "40,-12;rest 60;-40,12",  at 305 m: Walk on, and so many cells east and north on foot, a picture per step (no play then); then what follows,
 //                                         rest = so many minutes of the world's (with body)
 //       "body": true, "time": "60", "date": "355", "seasons": "1",   on foot; empty = no body, the hour still, 21 March and no seasons
+//       "hand": true,                     on foot: as by hand: once spent the way is given up, and resting ends when it gets too hot or cold; false = it goes on, as told
+//       "adventure": "3",                 at 305 m: that adventure of the map (and as by hand); its place, date and hour instead of the test's; "0" = its rules, where and when the test says
+//       "fireheat": "60", "log": "off",   on foot: Fire heat, empty = as the app opens; no log of the test (empty = one, beside its pictures)
 //       "current": "x2",                  on foot: how much the current of a river counts: off, x1, x2; empty = x1
 //       "foot": true,                     at 305 m: Walk on, standing, and its plays run there
 //       "hour": "22", "moon": "14.5", "tides": "1", "swing": "1", "breeze": "1", "water": "1",   the sliders of that name; empty = as the app opens
@@ -33,13 +36,15 @@ using UnityEngine;
 public partial class NoiseLab
 {
     [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
-    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons; public bool foot, heat, body; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log; public bool foot, heat, body, hand; public BatteryPlay[] play; }
     [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
 
     BatteryFile battery;              // the one running, null = none
     string batteryDir, batteryStatus = "";
     int batteryTest, batteryPlay, batteryPhase, batteryWait;
     float batteryAskedAt;
+    bool batteryHand, batteryKeepLog;
+    bool BatteryWaits => battery != null && batteryHand && bodyOn && body.spent && !BodyRule.Out(body) && !AdventureOver; // for the strength to come back, or to drown
     readonly Queue<string> batteryLegs = new Queue<string>(); // of the walk, those to come
     readonly List<string> batteryLines = new List<string>();
     static readonly string[] SignNames = { "off", "small", "large" };
@@ -85,6 +90,8 @@ public partial class NoiseLab
         }
         catch (System.Exception e) { return $"Run battery: {e.Message}"; }
         battery = read;
+        batteryKeepLog = traceOn;
+        TraceClose("a battery");
         batteryTest = batteryPlay = batteryPhase = 0;
         batteryLines.Clear();
         batteryLines.Add($"app: {Application.productName} {Application.version}");
@@ -95,6 +102,8 @@ public partial class NoiseLab
     void EndBattery(string why)
     {
         if (battery == null) return;
+        TraceClose("the battery ended");
+        traceOn = batteryKeepLog;
         batteryLines.Add(why == null ? "done" : "ended: " + why);
         try { System.IO.File.WriteAllLines(System.IO.Path.Combine(batteryDir, "battery.txt"), batteryLines); }
         catch (System.Exception e) { Debug.LogWarning($"[NoiseLab] battery.txt not saved: {e.Message}"); }
@@ -150,7 +159,12 @@ public partial class NoiseLab
         walkTime = Mathf.Clamp(Of(test.time, 0f, "time"), 0f, 60f);
         yearDay = Mathf.Clamp(Of(test.date, 80f, "date"), 1f, 365f);
         seasons = Mathf.Clamp(Of(test.seasons, string.IsNullOrWhiteSpace(test.date) && !(test.play != null && System.Array.Exists(test.play, p => p.slider == "Date")) ? 0f : 1f, "seasons"), 0f, 2f);
+        fireWarms = Mathf.Clamp(Of(test.fireheat, (float)HeatRule.FireWarms, "fireheat"), 0f, 60f);
         bodyOn = test.body;
+        batteryHand = test.hand || !string.IsNullOrWhiteSpace(test.adventure);
+        adventure = false;
+        adventureCause = null;
+        drownTicks = adventureAsked = 0;
         body = Body.Fresh;
         walkEffort = BodyRule.Still;
         walkWorld = restLeft = 0.0;
@@ -234,7 +248,11 @@ public partial class NoiseLab
                 if (error != null) { Skip("the code is not read: " + error); return; }
                 bigColour = colour;
                 cellGlyphs = signs;
-                walking = test.foot || !string.IsNullOrWhiteSpace(test.walk);
+                TraceClose("the next test");
+                traceOn = (test.log ?? "").Trim().ToLowerInvariant() != "off";
+                traceTest = $"{batteryTest + 1:00}-{testName}";
+                WalkReset();
+                walking = test.foot || !string.IsNullOrWhiteSpace(test.walk) || !string.IsNullOrWhiteSpace(test.adventure);
                 string wrong = BatteryControls(test);
                 if (wrong != null) { Skip(wrong); return; }
                 walkCurrent = System.Array.IndexOf(CurrentNames, (test.current ?? "").Trim()); // step 5d
@@ -250,6 +268,7 @@ public partial class NoiseLab
                 ScaleCalled(string.IsNullOrEmpty(test.scale) ? ScaleName(CloseScale) : test.scale, out float scale);
                 MakeBigPicture(scale);
                 if (bigPicture == null) { Skip("the picture could not be opened"); return; }
+                if (WalkOn && int.TryParse(test.adventure, out int number)) { StartAdventure(number); MakeBigPicture(scale); bigDirty = false; }
                 if (WalkOn && BatterySources(test)) MakeBigPicture(scale);
                 batteryLines.Add($"{head}: {BigColourNames[(int)bigColour]} {ScaleName(bigScale)}" + (bigScale != scale ? $" (asked for {ScaleName(scale)}: not available with this map)" : ""));
                 batteryLines.Add("  code: " + BuildCode());
@@ -323,7 +342,7 @@ public partial class NoiseLab
             }
             case 5: // the walk
             {
-                if (walkGoing || restLeft > 0.0 || bigDirty || recordWant) return;
+                if (walkGoing || restLeft > 0.0 || BatteryWaits || bigDirty || recordWant) return;
                 if (batteryLegs.Count > 0 && bigPicture != null)
                 {
                     WalkLeg(batteryLegs.Dequeue(), out int east, out int north, out double rests);

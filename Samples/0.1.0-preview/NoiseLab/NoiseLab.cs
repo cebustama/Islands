@@ -315,6 +315,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
         StopPlayOutOfSight(); // NoiseLab.Play
 
+        AdventureStep(); // NoiseLab.Adventure
         if (!BodyStep()) WalkStep(); // NoiseLab.Body; NoiseLab.Walk: a step towards where a tap asked
 
         // 2b: a slider inside the ×4 / ×16 picture moved: redraw it (once per frame at most).
@@ -324,6 +325,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             MakeBigPicture(bigWanted);
         }
 
+        TraceStep(); // NoiseLab.Trace: the log of the game
         BatteryStep(); // NoiseLab.Battery: the next thing a list of tests asks for
         RecordStep(); // NoiseLab.Record: the picture of a play's last step
 
@@ -1106,6 +1108,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
     void OnDestroy()
     {
+        TraceClose("the app closed"); // NoiseLab.Trace
         foreach (var t in textures) if (t != null) Destroy(t);
         if (cloudTexture != null) Destroy(cloudTexture);
         if (legendTexture != null) Destroy(legendTexture);
@@ -3661,6 +3664,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         }
 
         DrawWalker(r); // NoiseLab.Walk: where one stands
+        AdventurePanel(r); // NoiseLab.Adventure: how it ended
         DrawRead(r, width, height); // NoiseLab.Read: the cell under the pointer
         // The sliders first: a slider uses its own mouse-up, so releasing it never closes.
         DrawRect(panel, new Color(0f, 0f, 0f, 0.35f));

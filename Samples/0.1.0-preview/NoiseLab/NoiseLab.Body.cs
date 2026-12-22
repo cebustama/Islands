@@ -24,7 +24,7 @@ public static class BodyRule
 {
     // METs (1 = sitting still). Compendium of Physical Activities 2024, read: 2.5 mph on the level 3.0, uphill 4 to 9, water walking 2.5 to 6.8, swimming 6.0.
     public const double Sustained = 3.3, Capacity = 600.0; // the effort one can keep up; MET × seconds over it that empty the bar (220 s of swimming)
-    public const double SwimEffort = 6.0, WadeLeast = 2.5, WadeMost = 6.8, Steep = 8.5, Still = 1.0, Float = 2.5, Shiver = 1.0;
+    public const double SwimEffort = 6.0, WadeLeast = 2.5, WadeMost = 6.8, Steep = 8.5, Still = 1.0, Float = 2.0, Shiver = 1.0; // Float and Shiver are ours: together under Sustained, or in cold water one never moves again
     public const double BackFrom = 0.25;                   // of the most it can have now: from here one moves again
 
     public const double Cold = 17.0, Hot = 32.0;           // °C felt between which the body needs nothing, lightly dressed (ours)
@@ -54,6 +54,13 @@ public static class BodyRule
     // What this body feels, of what the place gives (felt, °C), with so much of it under water (0 to 1).
     public static double Feels(in Body b, double felt, double under, double effort) =>
         felt - WetTakes * b.wet * (1.0 - under) + EffortGives * (effort - 1.0) * (1.0 - 0.8 * under);
+    public static double WetGives(in Body b, double under) => -WetTakes * b.wet * (1.0 - under); // the parts of it, for the log
+    public static double WorkGives(double effort, double under) => EffortGives * (effort - 1.0) * (1.0 - 0.8 * under);
+
+    // Resting ends here: half a degree away from 37 °C and going farther. null = one may go on.
+    public const double RestLeaves = 0.5;
+    public static string Leaves(double before, double now) =>
+        now > 37.0 + RestLeaves && now > before ? "it is too hot to stay here" : now < 37.0 - RestLeaves && now < before ? "it is too cold to stay here" : null;
 
     // `seconds` of strength; `worldSeconds` of heat, wet and sleep (the same, unless a day is made shorter).
     public static void Pass(ref Body b, double seconds, double worldSeconds, double effort, double felt, double under, double wind, bool asleep = false)
@@ -107,17 +114,26 @@ public partial class NoiseLab
     {
         GUILayout.BeginHorizontal();
         bool on = HeightButton(bodyOn, "Body", "The one who walks gets tired, cold, hot, wet and sleepy. The green bar is the strength: climbing, wading and swimming take it, standing still gives it back; at 0 one cannot move until a quarter is back. Grey = what cannot be filled now, for cold, heat or lack of sleep. The bar under it is the heat of the body, 28 to 42 °C, the mark at 37. Off and on again = a fresh body.");
-        if (on != bodyOn) { body = Body.Fresh; restMode = 0; walkEffort = BodyRule.Still; bigDirty = true; }
+        if (on != bodyOn) { body = Body.Fresh; Rest(0, "Body off or on"); walkEffort = BodyRule.Still; bigDirty = true; }
         bodyOn = on;
         bool enabled = GUI.enabled;
-        GUI.enabled = enabled && bodyOn;
-        bool rest = HeightButton(restMode == 1, "Rest", "Stay here while time passes, two minutes at a time, until you press it again or walk. Dry by a fire, or wait for the tide with Time over 0.");
-        if (rest != (restMode == 1)) restMode = rest ? 1 : 0;
-        bool sleep = HeightButton(restMode == 2, "Sleep", "Sleep here, a quarter of an hour at a time. An hour asleep pays for two awake; after 16 awake the bar can no longer be filled. The cold wakes you.");
-        if (sleep != (restMode == 2)) restMode = sleep ? 2 : 0;
+        GUI.enabled = enabled && bodyOn && !AdventureOver && !BodyRule.Out(body);
+        bool rest = HeightButton(restMode == 1, "Rest", "Stay here while time passes, two minutes at a time, until you press it again, walk, or the body begins to get too hot or too cold. Dry by a fire, or wait for the tide with Time over 0.");
+        if (rest != (restMode == 1)) Rest(rest ? 1 : 0, "by hand");
+        bool sleep = HeightButton(restMode == 2, "Sleep", "Sleep here, a quarter of an hour at a time. An hour asleep pays for two awake; after 16 awake the bar can no longer be filled. The cold and the heat wake you.");
+        if (sleep != (restMode == 2)) Rest(sleep ? 2 : 0, "by hand");
         GUI.enabled = enabled;
         GUILayout.EndHorizontal();
         walkTime = Slider("Time", walkTime, 0f, 60f, "0", "Walking, resting and sleeping spend time. 0 = the hour stands still, and only the body feels it. 1 = as long as it takes. 60 = a day in 24 minutes of walking: the sun, the tides, the moon and the date move on, and one gets cold and dries that much faster; tired, no.", 1f);
+    }
+
+    // Begins (1 resting, 2 asleep) or ends (0) it, and says why.
+    void Rest(int mode, string why)
+    {
+        if (mode == restMode) return;
+        if (restMode != 0) TraceSay(restMode == 2 ? "sleep ends" : "rest ends", WalkerCell, "why", why);
+        restMode = mode;
+        if (mode != 0) TraceSay(mode == 2 ? "sleep" : "rest", WalkerCell, "why", why);
     }
 
     int WalkerCell
@@ -145,6 +161,7 @@ public partial class NoiseLab
     void MoveClock(double worldSeconds)
     {
         if ((float)clockHour != walkHour) clockHour = walkHour; // moved by hand
+        TraceControlsMoved(true); // NoiseLab.Trace: before the clock moves them
         clockHour += worldSeconds / 3600.0;
         while (clockHour >= 24.0)
         {
@@ -154,18 +171,21 @@ public partial class NoiseLab
         }
         walkHour = (float)clockHour;
         if (walkHour >= 24f) walkHour = 0f;
+        TraceClockMoved();
     }
 
-    bool BodyStops => bodyOn && (body.spent || BodyRule.Out(body));
+    bool BodyStops => bodyOn && (body.spent || BodyRule.Out(body) || AdventureOver);
 
     // Update, before a step: standing still, resting or asleep. True = the walker may not step now.
     bool BodyStep()
     {
         if (!WalkOn || !bodyOn || bigPicture == null || bigDirty || dirty || recordWant || !WalkWindowReady) return bodyOn && WalkOn && BodyStops;
-        if (battery != null ? !walkGoing && restLeft <= 0.0 : playing != null) return false; // a battery only rests when told, or when spent on its way
-        bool spent = body.spent;
-        if (walkGoing && !BodyStops) { stillSince = Time.unscaledTime; restMode = 0; return false; }
-        if (BodyRule.Out(body)) { walkGoing = false; restMode = 0; restLeft = 0.0; walkNote = BodyRule.State(body, 0.0) + ": Body off and on for a fresh one"; return true; }
+        if (AdventureOver) return true;
+        if (battery != null ? !walkGoing && restLeft <= 0.0 && !BatteryWaits : playing != null) return false; // a battery only rests when told, or when spent on its way
+        bool spent = body.spent, byHand = battery == null || batteryHand;
+        if (walkGoing && !BodyStops) { stillSince = Time.unscaledTime; Rest(0, "walking"); return false; }
+        if (BodyRule.Out(body)) { DropGoal("unconscious"); Rest(0, "unconscious"); restLeft = 0.0; walkNote = BodyRule.State(body, 0.0) + ": press Wake up"; return true; }
+        if (byHand) DropGoal("spent"); // getting one's breath back does not send one on again
         bool full = body.strength >= BodyRule.Most(body) - 1e-6;
         if (restMode == 0 && restLeft <= 0.0 && !spent && (full || Time.unscaledTime < stillSince + 0.6f)) return false;
         if (battery == null && Time.unscaledTime < restDue) return true;
@@ -173,15 +193,37 @@ public partial class NoiseLab
         int k = WalkerCell;
         if (k < 0) return false;
         bool swims = walkMode[k] == StepRule.Swim;
-        double tick = swims ? SwimTick : restMode == 2 ? SleepTick : restMode == 1 || restLeft > 0.0 ? LongTick : RestTick;
+        bool drowns = adventure && spent && swims; // NoiseLab.Adventure: with nothing left one does not float
+        if (!drowns) drownTicks = 0;
+        double tick = drowns ? AdventureRule.DrownTick : swims ? SwimTick : restMode == 2 ? SleepTick : restMode == 1 || restLeft > 0.0 ? LongTick : RestTick;
         if (battery != null && spent && restLeft <= 0.0) tick = SwimTick;
         // With the time made faster a long tick is as long for the world, not longer: resting is for the world's sake.
         double seconds = restMode != 0 || restLeft > 0.0 ? tick / System.Math.Max(1.0, walkTime) : tick;
-        if (swims && restMode == 2) restMode = 1;
-        SpendTime(k, seconds, swims ? BodyRule.Float : BodyRule.Still, restMode == 2);
+        if (swims && restMode == 2) Rest(1, "afloat");
+        if (drowns) { Rest(0, "drowning"); seconds = tick; }
+        double before = body.celsius;
+        bool rests = restMode != 0 || restLeft > 0.0;
+        SpendTime(k, seconds, drowns ? BodyRule.SwimEffort : swims ? BodyRule.Float : BodyRule.Still, restMode == 2);
+        if (drowns) drownTicks++;
         if (restLeft > 0.0) restLeft -= seconds * System.Math.Max(1.0, walkTime);
-        if (restMode == 2 && (body.awake <= 0.0 || body.celsius < 35.5)) { walkNote = body.awake <= 0.0 ? "slept enough" : "woken by the cold"; restMode = 0; }
-        else walkNote = body.spent ? "spent: getting the breath back" : restMode == 2 ? "asleep" : "";
+        walkCarried = 0;
+        string leaves = rests && byHand ? BodyRule.Leaves(before, body.celsius) : null;
+        if (restMode == 2 && (body.awake <= 0.0 || body.celsius < 35.5 || leaves != null && body.celsius > 37.0))
+        {
+            walkNote = body.awake <= 0.0 ? "slept enough" : body.celsius < 35.5 ? "woken by the cold" : "woken by the heat";
+            Rest(0, walkNote);
+        }
+        else if (leaves != null && restMode != 2)
+        {
+            if (restMode == 0) TraceSay("rest ends", k, "why", leaves); // one that a battery asked for
+            Rest(0, leaves);
+            restLeft = 0.0;
+            walkNote = leaves;
+        }
+        else if (drowns) walkNote = "drowning: no strength left";
+        else if (body.spent) walkNote = SpentNote;
+        else if (restMode == 2) walkNote = "asleep";
+        else if (rests || walkNote == SpentNote || walkNote.StartsWith("drowning")) walkNote = "";
         int i = k % walkAcross, j = k / walkAcross;
         if (swims && walkFlowX != null && walkCurrent > 0)
         {
@@ -189,10 +231,23 @@ public partial class NoiseLab
             walkCarried = Carry(ref i, ref j, k, seconds);
             SetView(ViewX + (long)(i - ci) * WalkCell, ViewY + (long)(j - cj) * WalkCell);
         }
+        TraceStood(k, seconds, walkCarried); // NoiseLab.Trace
+        AdventureCheck(k);
         viewStale = true;
         bigDirty = true;
         if (rec != null) { playValue = (float)(walkWorld / 60.0); recordWant = true; }
         return true;
+    }
+
+    const string SpentNote = "spent: getting the breath back";
+
+    // The way to where a tap asked is given up.
+    void DropGoal(string why)
+    {
+        if (!walkGoing) return;
+        walkGoing = false;
+        walkPath.Clear();
+        TraceSay("goal dropped", WalkerCell, "why", why);
     }
 
     // The strength and the heat, in the upper left corner of the window: part of the picture, so that a recording has them.
@@ -256,7 +311,31 @@ public partial class NoiseLab
         wet.wet = 1.0;
         int dry = 0;
         while (wet.wet > 0.05 && dry < 1440) { BodyRule.Pass(ref wet, 60, 60, 1.0, 45.0, 0.0, 0.0); dry++; }
-        return $"\nbody, afloat in water of {Water(2)}; {Water(10)}; {Water(14)}; {Water(18)}; {Water(25)}; the bar lasts {Till(BodyRule.SwimEffort):0} s of swimming, {Till(BodyRule.Effort(StepRule.Walk, 0, 0, 0.3, 1, StepRule.Milliseconds(StepRule.Walk, CellJob.Grass, 0, 0, 0, 0.3, 1) / 1000.0)):0} s up a slope of 30 % and {(Till(BodyRule.Effort(StepRule.Walk, 0, 0, 0, 1, 1.23)) < 0 ? "for ever" : "not for ever")} on the level; " +
+        // Spent in the water: how long until one can swim again, in seconds of the body and of the screen.
+        string Back(double celsius)
+        {
+            Body b = Body.Fresh;
+            b.strength = 0.0;
+            b.spent = true;
+            b.wet = 1.0;
+            int s = 0;
+            while (b.spent && s < 7200) { BodyRule.Pass(ref b, SwimTick, SwimTick, BodyRule.Float, PlaceRule.WaterFeels(celsius), 1.0, 0.0); s += (int)SwimTick; }
+            return $"{celsius:0} °C " + (b.spent ? "never" : $"{s} s ({s / SwimTick * RestEvery:0.0} on the screen), then at {b.celsius:0.0} °C");
+        }
+        // Resting where it feels so hot or cold: when it ends, and how far it has gone.
+        string Stay(double felt)
+        {
+            Body b = Body.Fresh;
+            for (int s = 1; s <= 720; s++)
+            {
+                double was = b.celsius;
+                BodyRule.Pass(ref b, LongTick, LongTick, BodyRule.Still, felt, 0.0, 0.0);
+                if (BodyRule.Leaves(was, b.celsius) != null) return $"{felt:0} °C ends after {s * LongTick / 60.0:0} min at {b.celsius:0.0} °C";
+            }
+            return $"{felt:0} °C goes on for a day";
+        }
+        return $"\nspent in water of {Back(11)}; {Back(14)}; {Back(18)}; {Back(24)}; resting where it feels {Stay(-5)}; {Stay(10)}; {Stay(36)}; {Stay(45)}; {Stay(60)}; a fire adds {HeatRule.Source(fireWarms, WalkMetres * WalkMetres):0.0} °C on the next cell, {HeatRule.Source(fireWarms, 4 * WalkMetres * WalkMetres):0.0} two cells away and {HeatRule.Source(fireWarms, 9 * WalkMetres * WalkMetres):0.0} three" +
+               $"\nbody, afloat in water of {Water(2)}; {Water(10)}; {Water(14)}; {Water(18)}; {Water(25)}; the bar lasts {Till(BodyRule.SwimEffort):0} s of swimming, {Till(BodyRule.Effort(StepRule.Walk, 0, 0, 0.3, 1, StepRule.Milliseconds(StepRule.Walk, CellJob.Grass, 0, 0, 0, 0.3, 1) / 1000.0)):0} s up a slope of 30 % and {(Till(BodyRule.Effort(StepRule.Walk, 0, 0, 0, 1, 1.23)) < 0 ? "for ever" : "not for ever")} on the level; " +
                $"empty, one moves again after {back} s and is full in {all}; soaked, dry by a fire in {dry} min; an hour at once or in 1,200 parts: {System.Math.Abs(one.celsius - many.celsius):0.0e+0} °C and {System.Math.Abs(one.strength - many.strength):0.0e+0} apart";
     }
 }

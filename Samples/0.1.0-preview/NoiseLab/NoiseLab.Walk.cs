@@ -80,6 +80,8 @@ public partial class NoiseLab
         walkGoing = false;
         restMode = 0; // NoiseLab.Body
         walkWorld = 0.0;
+        walkMetresGone = 0.0;
+        traceNew = true; // NoiseLab.Trace: another game
         readPinned = false;
         walkSeconds = walkDriftX = walkDriftY = 0.0;
         walkSteps = 0;
@@ -120,12 +122,26 @@ public partial class NoiseLab
     // A tap on the window, at this share of its width from its lower left corner: walk to that cell.
     void WalkTap(float fx, float fy)
     {
-        walkToX = closeX / WalkCell + Mathf.Clamp((int)(fx * walkAcross), 0, walkAcross - 1);
-        walkToY = closeY / WalkCell + Mathf.Clamp((int)(fy * walkAcross), 0, walkAcross - 1);
+        long toX = closeX / WalkCell + Mathf.Clamp((int)(fx * walkAcross), 0, walkAcross - 1), toY = closeY / WalkCell + Mathf.Clamp((int)(fy * walkAcross), 0, walkAcross - 1);
+        // On oneself (or a cell or two away: a finger is no finer) while on the way: stop here.
+        bool stops = (walkGoing || restMode != 0) && System.Math.Abs(toX - WalkX) <= StopNear && System.Math.Abs(toY - WalkY) <= StopNear;
+        if (TraceBegin("tap", WalkerCell))
+        {
+            TraceAdd("toX", toX);
+            TraceAdd("toY", toY);
+            TraceAdd("does", stops ? "stop" : BodyStops ? "nothing" : "walk");
+            TraceEnd();
+        }
+        if (stops) { DropGoal("a tap on oneself"); Rest(0, "a tap on oneself"); return; }
+        if (BodyStops) return; // spent or worse: no goal waits for the strength to come back
+        walkToX = toX;
+        walkToY = toY;
         walkGoing = true;
         walkDue = 0f;
         walkLeft = 64 + 4 * (int)System.Math.Max(System.Math.Abs(walkToX - WalkX), System.Math.Abs(walkToY - WalkY)); // a walk that does not arrive ends
     }
+
+    const int StopNear = 2; // cells
 
     // Update, before the picture is made again: one step towards where a tap asked, once the last one has been drawn.
     void WalkStep()
@@ -133,9 +149,11 @@ public partial class NoiseLab
         if (!walkGoing) return;
         if (!WalkOn || bigPicture == null) { walkGoing = false; return; }
         if (bigDirty || dirty || recordWant || (battery == null && Time.unscaledTime < walkDue)) return;
-        if (walkToX == WalkX && walkToY == WalkY) { walkGoing = false; walkPath.Clear(); return; }
+        if (walkToX == WalkX && walkToY == WalkY) { walkGoing = false; walkPath.Clear(); TraceSay("arrived", WalkerCell); return; }
         // Step 5d: the quickest way over the window, looked for again at every step (the current may have carried the walker).
-        if (walkLeft-- <= 0 || !WalkPlan(out int sx, out int sy) || !WalkOneStep(sx, sy)) { walkGoing = false; return; }
+        if (walkLeft-- <= 0) { DropGoal("too many steps"); return; }
+        if (!WalkPlan(out int sx, out int sy)) { DropGoal("no way nearer"); return; }
+        if (!WalkOneStep(sx, sy)) { DropGoal(walkNote == "" ? "no step" : walkNote); return; }
         walkDue = Time.unscaledTime + 1f / WalkStepsPerSecond;
         viewStale = true;
         bigDirty = true;
@@ -381,6 +399,7 @@ public partial class NoiseLab
         if (bigPicture == null)
             bigPicture = new Texture2D(WalkPixels, WalkPixels, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         DrawBreeze(pixels, WalkPixels);
+        DrawAdventure(pixels, WalkPixels); // NoiseLab.Adventure
         DrawBody(pixels, WalkPixels); // NoiseLab.Body
         if (heat) DrawHeatScale(pixels, WalkPixels);
         bigPicture.filterMode = FilterMode.Point;
@@ -435,8 +454,8 @@ public partial class NoiseLab
     {
         if (!WalkWindowReady || (sx == 0 && sy == 0)) return false;
         stillSince = Time.unscaledTime;
-        restMode = 0;
-        if (BodyStops) { walkNote = body.spent ? "spent: getting the breath back" : walkNote; return false; } // NoiseLab.Body
+        if (BodyStops) { walkNote = body.spent && !AdventureOver ? SpentNote : walkNote; return false; } // NoiseLab.Body
+        Rest(0, "walking");
         int across = walkAcross, ci = (int)(WalkX - closeX / WalkCell), cj = (int)(WalkY - closeY / WalkCell), i = ci + sx, j = cj + sy;
         if (ci < 0 || cj < 0 || ci >= across || cj >= across || i < 0 || j < 0 || i >= across || j >= across) return false;
         int to = j * across + i, ms = WalkMs(cj * across + ci, to, out byte mode), carried = 0;
@@ -444,6 +463,7 @@ public partial class NoiseLab
         {
             byte thing = cellThings != null ? cellThings[to] : CoverRule.None;
             walkNote = $"blocked by a large {KindNames[thing & CoverRule.KindBits]}";
+            TraceSay("blocked", cj * across + ci, "by", KindNames[thing & CoverRule.KindBits]);
             return false;
         }
         if (mode == StepRule.Swim && walkFlowX != null && walkCurrent > 0) carried = Carry(ref i, ref j, to, ms / 1000.0);
@@ -453,11 +473,15 @@ public partial class NoiseLab
         if (ViewX == beforeX && ViewY == beforeY) return false; // a pole
         double run = WalkMetres * (sx != 0 && sy != 0 ? 1.4142135623730951 : 1.0), rise = bigHeights != null ? ((double)bigHeights[to] - bigHeights[cj * across + ci]) * MetresPerHeight : 0.0;
         SpendTime(to, ms / 1000.0, BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), rise / run, run, ms / 1000.0)); // NoiseLab.Body
+        drownTicks = 0;
+        walkMetresGone += run;
         walkSteps++;
         walkSeconds += ms / 1000.0;
         walkLastMs = ms;
         walkCarried = carried;
         walkNote = "";
+        TraceWalked(to, ms, carried, rise); // NoiseLab.Trace
+        AdventureCheck(to); // NoiseLab.Adventure
         viewStale = true;
         bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; } // NoiseLab.Record: a picture per step
@@ -603,7 +627,7 @@ public partial class NoiseLab
         Outline(mark, Color.white);
 
         // What one stands on, at the foot of the window and new at every step: up to three short lines, in small letters.
-        string[] lines = WalkLines();
+        string[] lines = AdventureOver ? null : WalkLines(); // at the end, its panel goes there
         if (lines == null) return;
         const float lineHigh = 14f;
         footStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = false, clipping = TextClipping.Clip, padding = new RectOffset(0, 0, 0, 0), margin = new RectOffset(0, 0, 0, 0), alignment = TextAnchor.MiddleLeft };
@@ -668,7 +692,7 @@ public partial class NoiseLab
             }
         }
         return $"walk: {on}{walkSteps} steps; a window of {walkAcross} cells of {KmPerView * 1000f * WalkCell / UnitsPerView:0.00} m; the last step {walkStepMs:0.0} ms; " +
-               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}\n{HourSummary()}\n{AirSummary()}\n{TideSummary()}\n{ExposureSummary()}\n{SeasonSummary()}\n{BodySummary()}";
+               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}\n{HourSummary()}\n{AirSummary()}\n{TideSummary()}\n{ExposureSummary()}\n{SeasonSummary()}\n{BodySummary()}\n{AdventureSummary()}\n{TraceSummary()}";
     }
 
     // Burst check, walking: the window cut out of the tiles against the same cells of the zone made as a picture around the

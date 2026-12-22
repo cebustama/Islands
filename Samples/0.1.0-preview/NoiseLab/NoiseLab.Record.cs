@@ -101,7 +101,7 @@ public partial class NoiseLab
             recordWant = false;
             KeepFrame();
         }
-        if (!recordWant && playing == null && !walkGoing && restLeft <= 0.0 && batteryLegs.Count == 0) EndRecording(); // a walk is recorded step by step, as a play
+        if (!recordWant && playing == null && !walkGoing && restLeft <= 0.0 && !BatteryWaits && batteryLegs.Count == 0) EndRecording(); // a walk is recorded step by step, as a play
     }
 
     void KeepFrame()

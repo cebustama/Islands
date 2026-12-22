@@ -4,61 +4,39 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-22, noche, con la **0.14.16 probada por Claudio en el S22** y la sesión siguiente ya decidida por él.
+Escrito: 2026-12-22, noche, al cerrar la **0.14.17** (telemetría y Aventura mínima).
 
 ---
 
-Proyecto Islands.PCG — PL-14, en NoiseLab: **telemetría de partidas y un modo Aventura mínimo**.
+Proyecto Islands.PCG: **los sentidos (vista, oído, olfato)**. Investigación y diseño, **sin código**.
 
-**Decidido por Claudio (22-dic); no volver a preguntar qué hilo sigue.** En sus palabras: «URGENTE: Deberíamos implementar una forma de obtener telemetría detallada de todas las acciones y eventos de una partida para poder analizarla correctamente»; «(1) tener herramientas de telemetría robustas para las pruebas y (2) implementar un modo Aventura básico con comienzo (spawn en un lugar del mundo) y fin (morir). Por ejemplo, quedarse sin energía nadando causaría que el personaje se ahogue y game over. Podríamos partir con eso (en base a las mecánicas ya existentes) y de a poco vamos iterando».
+**Decidido por Claudio (22-dic); no volver a preguntar qué hilo sigue.** El arranque es [`ARRANQUE_sentidos.md`](ARRANQUE_sentidos.md): leerlo entero y seguirlo. Sale una nota en `research/` con una regla por sentido, el modelo de comportamiento de los animales (puma y guanaco), cómo se le cuenta a quien juega y el coste.
 
-**Orden:** telemetría → los tres arreglos de abajo, comprobados con ella → Aventura mínima → build. Si no cabe todo, se recorta la Aventura, no la telemetría.
+**Antes de empezar, en dos minutos:**
+1. Leer las respuestas del wrapped «Ya puedes morir» (https://claude.ai/artifact/J2uZrf21tqQSRChA9UWjXc, slug `89ef7f09-66dd-4358-bf97-65844ed6c64f`, colección `respuestas`) y la ficha `islands-telemetria-y-aventura` de «Pendientes por probar».
+2. Si Claudio jugó en el S22: sacar por adb `…/files/NoiseLab-outputs/partidas/` y los informes, y leerlos con `research/2026-12-22-telemetry-and-adventure/partida.py`. Las líneas `mark` son lo que él señaló. Si algo salió roto, arreglarlo va antes que los sentidos.
 
-### Lo que falló en el S22, con su causa
-Leída en el código y calculada aparte con las mismas fórmulas; **no reproducida todavía en la app**.
-1. **Quedarse pegado en el agua fría sin recuperar energía** (paso 2). Flotar cuesta 2,5 MET y tiritar 1,0: 3,5, más que los 3,3 que el cuerpo sostiene (`BodyRule.Float`, `Shiver`, `Sustained`). En agua de 11 y 14 °C la barra no vuelve **nunca**; a 18 °C se mueve otra vez a los 78 s reales; a 24 °C, a los 4 s. `BodyCheck` no lo vio porque solo mide la recuperación en tierra a 22 °C.
-   - **El objetivo marcado:** al volver a un cuarto, el paseo sigue solo y vuelve a agotarse; y agotado no hay forma de cancelarlo (`BodyStep` corta antes que `WalkStep`). Que además impida recuperar no se ve en el código: comprobarlo con la telemetría.
-   - Propuesta: agotarse borra el objetivo, y un toque sobre uno mismo lo cancela siempre.
-2. **Desmayarse junto al fuego** (paso 4). *Rest* pasa 20 minutos del mundo por segundo real y no para por calor (*Sleep* sí para, pero solo por frío). Sintiendo 40 °C: 38 °C por dentro a los 6 s reales, 40 °C a los 18 s, inconsciente a los 30 s. Sintiendo 60 °C, a los 3 s. Al pasar de 38 °C la barra ya se encoge: es la energía que perdía.
-   - El fuego da 60 °C a 1 m y cae con el cuadrado: +42 en la celda de al lado (1,19 m) y +11 a dos celdas, **sobre** el aire y el sol de mediodía. Claudio: «a 2 cuadros hay 40 grados. Creo que es demasiado».
-   - Propuesta: *Rest* se para al empezar a ganar calor o a perderlo, y dice por qué; fuego más suave, con mando. Buscar antes números reales de una fogata.
-3. **Inconsciente no tiene salida:** `BodyRule.Out` para todo y solo se arregla con *Body* apagado y encendido. En Aventura es la muerte; fuera de ella, que haya un botón o que despierte.
+### Lo que hay (0.14.17)
+- **Telemetría** (`NoiseLab.Trace.cs`): un `.jsonl` por partida, línea a línea; *Log* encendido de fábrica, *Mark* señala un momento.
+- **Aventura** (`NoiseLab.Adventure.cs`): aparecer en tierra habitable, ×10, morir ahogado, de frío o de calor, y un final que dice la causa.
+- **Los tres fallos del S22, arreglados:** flotar 2,0 MET; el objetivo se borra al agotarse; *Rest* se para solo; fuego de 25 °C a un metro (*Fire heat*); botón *Wake up*.
+- Nota: `research/2026-12-22-telemetry-and-adventure.md`.
 
-**PASS de Claudio (0.14.16, S22):** el cansancio al nadar, la recuperación, *Time* y *Sleep*, el otoño («hermoso») y la noche («hermoso»). *Run all tests* de las 17:40, con «(Burst)»: copia en `<anfitrión>/NoiseLabPerf/s22-noiselab-tests-20261222-174046.txt`.
-
-### 1. Telemetría (propuesta, sin construir)
-- **Antes de diseñar, mirar lo que ya funciona en casa:** `D:/Projects/ALWTTT25/Assets/Scripts/DevMode/DevRunTelemetryLogger.cs` y `Docs/telemetria/` (319 gigs en `partidas.jsonl`), y `D:/Projects/Bird Boxing/Assets/Scripts/FightTelemetry.cs`. Tomar la idea, no copiar código sin pedirlo.
-- **Un archivo por partida**, una línea JSON por evento, escrita al momento (si la app se cierra, no se pierde). En el editor, `NoiseLab-outputs/partidas/`; en el S22, en la carpeta de la app, y se saca por adb. Sin subir nada a internet.
-- **Cabecera:** versión, aparato, código NL1 entero, mandos (*Time*, *Hour*, *Date*, *Tides*, *Current*…), lugar de salida.
-- **Eventos:** toque y destino, camino planeado, paso, bloqueo y por qué, arrastre de la corriente, agotarse y recuperarse, empezar y acabar *Rest* o *Sleep* y por qué, fuego puesto o apagado, cambio de mando, cambio de estado del cuerpo, muerte y su causa.
-- **En cada línea:** segundos reales y del mundo, celda, tipo de suelo, hondura, y el cuerpo entero. **El calor, por partes** (aire, sol, fuego, viento, agua, mojado, esfuerzo): sin eso no se sabe de dónde salen los 40 °C.
-- **Botón «Marcar»:** Claudio lo pulsa cuando ve algo raro y queda señalado el momento.
-- **Un guion que lo lea** y saque un resumen: duración, recorrido, gráfica de energía y temperatura, causa de la muerte, minutos sin poder moverse.
-- **Sitio natural:** `SpendTime`, por donde pasa todo el tiempo del caminante (`NoiseLab.Body.cs`), más `WalkTap`, `WalkOneStep`, `BodyStep` y los botones.
-- **Comprobar:** apagada no cambia ningún bit; dos pasadas de la misma batería dan los mismos eventos; coste por paso medido en el S22.
-
-### 2. Aventura mínima (propuesta, sin construir)
-- **Comienzo:** botón *Adventure*; el personaje aparece en tierra, en un lugar que sale de la semilla y del número de partida, con cuerpo nuevo, hora y fecha. *Time* encendido.
-- **Fin:** ahogarse (energía a 0 nadando), frío (< 28 °C) o calor (> 42 °C). Pantalla con la causa, qué la habría evitado (idea de la nota de combate), tiempo vivido, metros andados y «otra vez».
-- **Fuera de esta vuelta:** hambre, sed, refugio, antorcha, combate. Vienen después, uno a uno.
-
-**Decisiones de Claudio, a preguntar juntas al empezar** (con recomendación):
-- Dónde se aparece: **cualquier tierra habitable** (recomendado), siempre una costa, o de verdad cualquier sitio.
-- Ahogarse: **unos segundos de aviso en 0 antes de morir** (recomendado) o al instante.
-- Velocidad del mundo en Aventura: probar **×10** (recomendado; es la que usó) o ×1.
+**Verificado:** suite 415/415 (19:48, por el puente, con el código final). *Run all tests* del editor (19:48): `walk:`, `door:` y calor 0 de 4.096 distintas. Batería `telemetria`, 9 de 9, dos pasadas con los mismos sucesos; con y sin registro, 0 de 96 fotos distintas. Batería `aventura`, 11 de 11. Build 0.14.17 instalada en el S22 (`versionName` leído por adb).
+**Sin verificar:** nada de la 0.14.17 se ha ejecutado en el S22 (coste por línea, tiempo de empezar una aventura, «(Burst)»). El uso a mano: toque sobre uno mismo, *Mark*, *Wake up*, botones del final. Morir de frío o de calor jugando. Que la corriente salve a quien se ahoga. En el editor, un paso tarda 4,5–4,9 ms de mediana y era 2,1 en la 0.14.9, en otra ventana: no está mirado si es la ventana o el código.
 
 ### Lo que sigue después, ya aceptado
-- **Justo después de esta sesión, los sentidos** (orden de Claudio, 22-dic): `ARRANQUE_sentidos.md`, investigación y diseño, sin código. Al cerrar, el arranque nuevo de este archivo es ese.
 - **Supervivencia** (`sed` y `refugio`, ACEPTAR; inspiración a investigar, *Fallout 4* Survival): sed, hambre, refugio; mandos para la energía total y la velocidad de gasto; antorcha con tecla (radio de luz permanente por ahora; más adelante se agota y se fabrica); hojas en el suelo en otoño. El clima extremo se queda: «refleja el mundo real y es expresivo».
-- **Combate:** investigación hecha en otra sesión del 22-dic (`research/2026-12-22-roguelike-combat.md`); primera prueba propuesta, «El puma». **Aceptada por Claudio** el 22-dic en su wrapped (https://claude.ai/artifact/CKBuGoA3qBVmcMgJ7bsPxu), con la D17 corregida y que esquivar canse. Va detrás de los sentidos y de supervivencia. La telemetría y la muerte de Aventura le sirven tal cual.
+- **«El puma»**, primera prueba de combate (https://claude.ai/artifact/CKBuGoA3qBVmcMgJ7bsPxu), detrás de los sentidos y de supervivencia.
 - **H1 de `mundo-islas`** espera al prototipo (D18).
+- **Propuestas en el wrapped, sin decidir:** un destino visible en cada aventura; leña y fuego que se apaga.
 
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.
 
 **Criterio de Claudio (D-HZ-38, 2026-12-20):** el sistema debe ser expresivo, interesante y sorprendente; no hace falta simular la Tierra 1:1. Condiciones: control (cada mando con
 0 = apagado), observabilidad y pruebas con números. Más adelante quiere elementos fantásticos o de ciencia ficción sobre los mismos sistemas.
 
-**Material (leer primero):**
+**Material para cuando vuelva el código (en la sesión de sentidos, solo consulta):**
 - `Samples/0.1.0-preview/NoiseLab/NoiseLab.Body.cs` (entero), `NoiseLab.Heat.cs` (`HeatRule`, `FeltAt`) y `NoiseLab.Record.cs` (dónde escribe la app). Nota: `research/2026-12-22-body-clock-and-seasons.md`.
 - `Samples/0.1.0-preview/NoiseLab/NoiseLab.Door.cs`: la puerta (`IGroundSource`, `GroundCellTile`, `GroundCell` con `Overhead`, `DoorCheck`). Diseño: `Hydrology_Module_Design.md` §5c, paso 5, «La puerta».
 - `Samples/0.1.0-preview/NoiseLab/NoiseLab.Walk.cs` (modo caminar, renglones al pie, la vista bajo la copa) y `NoiseLab.StepRule.cs`.
@@ -68,9 +46,9 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 **Las herramientas, en dos líneas (para usarlas desde ya en cada prueba):**
 - **Grabar:** botón redondo junto a cada play. Deja `NoiseLab-outputs/<fecha>/<versión>_<mando>_<hora>/` con las fotos, `list.txt` e `info.txt`, y en el editor el `.mp4`.
 - **Después de cada hito importante** (Claudio, 22-dic): batería automática + wrapped con preguntas, con la receta `D:/Projects/_comun/wrapped/RECETA_bateria-y-wrapped.md` (plantilla y guion de medios al lado).
-- **Batería:** *Run battery* lee el JSON del portapapeles o `NoiseLab-outputs/battery.json`. **El agente escribe el JSON de cada tanda y lo deja en ese archivo** (en el S22, con `adb push` a `…/files/NoiseLab-outputs/battery.json`); en el editor la lanza el agente con `ClaudeTests/battery.trigger` (línea `version=…` opcional; resultado en `battery.txt`); en el S22 pulsa Claudio; el agente lee `battery.txt` y los fotogramas.
+- **Batería:** *Run battery* lee el JSON del portapapeles o `NoiseLab-outputs/battery.json`. **El agente escribe el JSON de cada tanda y lo deja en ese archivo** (en el S22, con `adb push` a `…/files/NoiseLab-outputs/battery.json`); en el editor la lanza el agente con `ClaudeTests/battery.trigger` (línea `version=…` opcional; con una línea `tests` corre *Run all tests* y deja `NoiseLab-outputs/panel.png`; resultado en `battery.txt`); en el S22 pulsa Claudio; el agente lee `battery.txt` y los fotogramas.
 - **Informes de *Run all tests*:** en el editor, `<anfitrión>/NoiseLabPerf/noiselab-tests-<fecha>.txt`; en el S22, `…/files/noiselab-tests-*.txt` (con adb).
-- **Build:** el agente la hace con `ClaudeTests/build.trigger` (`version=0.14.17`, `code=17`), con Unity abierto y fuera de *Play*; las del 21-dic tardaron de 2 a 20 minutos. Después, `adb install -r Builds/NoiseLab-claude.apk` y comprobar `versionName` y «(Burst)» en el informe.
+- **Build:** el agente la hace con `ClaudeTests/build.trigger` (`version=0.14.18`, `code=18`), con Unity abierto y fuera de *Play*; tardan de 2 a 20 minutos (la del 22-dic, 266 s). Después, `adb install -r Builds/NoiseLab-claude.apk` y comprobar `versionName` y «(Burst)» en el informe.
 - **adb por wifi:** Claudio enciende *Depuración inalámbrica* y da la `IP:puerto` (cambia cada vez; el 21-dic, `192.168.0.20:46379`); `adb connect`. Se desconecta solo si el móvil se bloquea mucho rato.
 
 **0. Lo que quedó (pequeño):**
@@ -118,7 +96,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 **Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ ·
 herramientas de prueba ✔ · formas de Chile ✔ · leer el mapa ✔ · 5 la zona de 305 m y caminar ✔ (5a–5c) · 5d el suelo cuenta al caminar ✔ · 6 patrones por bioma, a elegir.
 
-**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.16, código de Android 16 (lo sube el puente de build).
+**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.17, código de Android 17 (lo sube el puente de build).
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.
 
 **Pendiente menor (medido, sin arreglar):** un cactus mide menos que un píxel a 1,2 km. Bosque con 240 cosas por hectárea (380 buscadas). Un arroyo que acaba en mar o lago puede
@@ -202,6 +180,9 @@ Las 75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual
 - **El 5d (21-dic):** al editar los `.cs` con un guion de Python, abrir siempre con `encoding='utf-8'`: sin eso, lo que se escribe con ×, ° o é queda en otra codificación (pasó en cinco líneas; se arregló). Trabajo nuevo de la sonda, `step5d` (`nombre|step5d|este,norte,corriente[,signos,check,seek]|código`; `seek` pone al caminante junto al agua más rápida de la vista de 1,2 km): código en `research/2026-12-21-walking-cost-water-and-current/probe-step5d-job.cs.txt`. Un río que arrastra se encuentra con `find.py "(river>0.002)&(river<0.006)&(h>0.02)"` y `seek`; el río de siempre es somero y nunca se nada. Lo que bloquea tiene que verse y leerse: Claudio lo pidió en cuanto lo probó.
 - La sonda sigue en `AppData/Local/Temp/claude/s/832378187973/scratchpad` con los trabajos nuevos `walk` y `walkwin` (código en `research/2026-12-20-cell-view-and-walking/probe-walk-job.cs.txt`); a su copia del paquete le falta `DrawWalker`: copiar los `.cs` del repo.
 
+- **Telemetría (22-dic):** una clase no puede llamarse `Trace` (ya es un método de `NoiseLab.Meanders.cs`). Si el anfitrión se abre con errores de compilación, el puente no responde: mirar `Editor.log` antes de esperar. Un fallo que se siente en el cuerpo se busca primero en el `.jsonl`.
+- **Batería del hito:** `research/2026-12-22_telemetria-y-aventura_wrapped/battery.json`; es la que hay en el editor y en el S22.
+
 **Código de prueba** (es el `TestCode` actual: un valle seco a 16°S; *Map > View > Open 305 m*, *Walk: on*, se empieza bajo un alero):
 `NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=6.388;y=-1.911;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-932,751;sh=1;ov=rivers:1;v=2:relief,waves`
 
@@ -212,8 +193,8 @@ Las 75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual
 **Ritual de arranque:**
 1. `git log --oneline -5` y `git status`.
 2. Suite: por el puente si el anfitrión está abierto (no arranca si Unity está en *Play*); si no, por línea de comandos. 415/415.
-3. (Después de la pregunta) Leer el material del hilo elegido.
-4. **Preguntar qué hilo sigue** (ver «Lo primero», arriba), y después leer solo el material de ese hilo. Lo del punto 0, en una línea, junto a la pregunta.
+3. Los dos minutos de arriba (respuestas y partidas del S22).
+4. Leer `ARRANQUE_sentidos.md` y su material. No hay pregunta de hilo.
 5. Si lo elegido es técnica nueva, fase de investigación primero (`project_instructions.md`), con Chile primero y registro de acceso.
 6. Si se toca `CellJob` o lo que pinta el mapa: copiar la sonda con `robocopy /MT`, copiar los `.cs` del repo a `u/Packages/isl` y sacar las 70 huellas **antes** de tocar el código (son con *Cover* a 0: si se toca la cubierta, sacar además el «antes» con *Cover* 0,5 de las ventanas de la batería).
 7. Cada prueba de Claudio, como batería: el JSON en `NoiseLab-outputs/battery.json` (y en el S22 por adb), con su código también pegado en el mensaje; `TestCode`, `TestName` y
