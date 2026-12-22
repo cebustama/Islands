@@ -17,7 +17,7 @@ public static class HourRule
     public const double FullDay = 0.1736;   // sine of 10°: with the sun this high, all the light
     public const double FireLights = 12.0, LavaLights = 9.0; // metres
 
-    static readonly double3 Night = new double3(0.30, 0.38, 0.62), Dusk = new double3(0.85, 0.60, 0.46), Glow = new double3(1.0, 0.80, 0.52);
+    static readonly double3 Night = new double3(0.30, 0.38, 0.62), FullMoon = new double3(0.52, 0.62, 0.86), Dusk = new double3(0.85, 0.60, 0.46), Glow = new double3(1.0, 0.80, 0.52);
 
     // Sums and products only: the same bits on every machine.
     public static double Sine(double x)
@@ -45,9 +45,10 @@ public static class HourRule
         return t * t * (3.0 - 2.0 * t);
     }
 
-    // What the colours are multiplied by, for this height of the sun (its sine): white by day, warm at the horizon, dark blue at night.
-    public static double3 Light(double sunUp) =>
-        sunUp >= FullDay ? new double3(1.0) : math.lerp(math.lerp(Night, Dusk, Smooth(1.0 + sunUp / Twilight)), new double3(1.0), Smooth(sunUp / FullDay));
+    // What the colours are multiplied by, for this height of the sun (its sine): white by day, warm at the horizon, dark blue at night, less so with
+    // a moon (0 to 1: how much of it is lit and up).
+    public static double3 Light(double sunUp, double moon = 0.0) =>
+        sunUp >= FullDay ? new double3(1.0) : math.lerp(math.lerp(math.lerp(Night, FullMoon, moon), Dusk, Smooth(1.0 + sunUp / Twilight)), new double3(1.0), Smooth(sunUp / FullDay));
 
     // How much a fire or lava lights at this square of the distance in metres, 0 to 1.
     public static double Lit(bool lava, double metres2)
@@ -93,7 +94,7 @@ public partial class NoiseLab
 
     void HourSlider()
     {
-        walkHour = Slider("Hour", walkHour, 0f, 24f, "0.0", "The hour of the day: 12 = the sun at its highest, 6 and 18 = at the horizon. It moves the sun of Heat and darkens the window; fires and lava give light. With Heat on, the window stays lit, to read it. How much the air cools at night: Swing.", 0.5f);
+        walkHour = Slider("Hour", walkHour, 0f, 24f, "0.0", "The hour of the day: 12 = the sun at its highest, 6 and 18 = at the horizon. It moves the sun of Heat, the tides, and darkens the window; fires and lava give light. With Heat on, the window stays lit, to read it. How much the air cools at night: Swing.", 0.5f);
     }
 
     static string HourText(float hour)
@@ -111,6 +112,16 @@ public partial class NoiseLab
 
     double3 SunHere => SunOver(closeY / WalkCell + walkAcross / 2);
 
+    // How much the moon lights this window, 0 to 1: its lit part, once it is 10° up.
+    double MoonLight
+    {
+        get
+        {
+            double lat = System.Math.Min(System.Math.Max((closeY / WalkCell + walkAcross / 2 + 0.5) * WalkCell / UnitsPerView / LatitudeSpan - 1.0, -1.0), 1.0) * System.Math.PI / 2.0;
+            return TideRule.Lit(MoonAge) * CoverRule.Ramp(HourRule.Sun(lat, TideRule.MoonHour(MoonAge, walkHour)).z, 0.0, HourRule.FullDay);
+        }
+    }
+
     // Less than all the light of day, and no Heat being read.
     bool LightWanted(double3 sun) => !heatShown && sun.z < HourRule.FullDay;
 
@@ -125,7 +136,7 @@ public partial class NoiseLab
 
     string HourSummary()
     {
-        double3 s = SunHere, light = HourRule.Light(s.z);
+        double3 s = SunHere, light = HourRule.Light(s.z, MoonLight);
         double high = System.Math.Asin(System.Math.Min(1.0, System.Math.Max(-1.0, s.z))) * Mathf.Rad2Deg;
         int to = (Mathf.RoundToInt(Mathf.Atan2((float)s.y, (float)s.x) * Mathf.Rad2Deg / 45f) + 8) % 8;
         return $"hour {HourText(walkHour)}: the sun {System.Math.Abs(high):0}° {(high < 0.0 ? "under" : "over")} the horizon, to the {CompassNames[to]}; light of the sky {light.x:0.00} {light.y:0.00} {light.z:0.00}; {(LightWanted(s) ? $"{lightMs:0.0} ms" : "not drawn")}";

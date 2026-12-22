@@ -1,6 +1,6 @@
 # Hora, día y noche, y mareas (investigación corta)
 
-2026-12-22. Pedido de Claudio: un sistema de hora con día y noche; cómo toca a la temperatura, el viento y la luz; y las mareas, «como en Chiloé o las playas de Andalucía». Chile primero. **Hechos los pasos 1** (reloj, sol y luz; 0.14.14) **y 2** (el aire); ver el final. Lo demás es una propuesta.
+2026-12-22. Pedido de Claudio: un sistema de hora con día y noche; cómo toca a la temperatura, el viento y la luz; y las mareas, «como en Chiloé o las playas de Andalucía». Chile primero. **Hechos los pasos 1** (reloj, sol y luz; 0.14.14) **, 2** (el aire) **y 3** (luna y mareas); ver el final. Lo demás es una propuesta.
 
 ## Lo que se encontró
 
@@ -115,3 +115,26 @@ Falta: sombras largas, luna, el S22 y el veredicto de Claudio.
 - **«view» ya no es la media del clima, sino el aire a esa hora.** Con *Swing* en 0 vuelve a serlo.
 
 **Límites:** sin estaciones ni nubes que cambien de un día a otro; el fondo de un valle no se enfría más que la ladera (en la realidad sí, por el aire frío que baja); quien nada «siente» el aire y el sol, no el agua; la niebla no reduce la amplitud.
+
+## Paso 3, hecho y medido (2026-12-22): la luna y las mareas
+
+`NoiseLab.Tide.cs`: `TideRule` (pública, sin estado) y los mandos *Moon* (día de la luna, 0 a 29,5) y *Tides* (0 = apagado; 1 = la regla; 2 = el doble).
+
+![Costa encerrada a 56°S: pleamar, media marea, bajamar viva y luna llena a las 23, a 9,8 km, 2,4 km y caminando](2026-12-22-day-night-and-tides/mareas-hechas.png)
+
+- **Dos ondas**, la de la luna el doble que la del sol. Con 6 m de rango, los días van de 2,0 m (cuartos) a 6,0 (luna nueva y llena), como Reloncaví. Entre pleamares, 12,42 h, que sale solo del retraso de la luna.
+- **Horas:** en mareas vivas, pleamar a las 12 y a las 0, y bajamar a las 6 y a las 18: el mar se recoge por la tarde. Es una elección nuestra; en la realidad cada puerto tiene su retraso.
+- **Cuánto baja (regla nuestra):** por la parte de tierra que hay en unos 120 km a la redonda. 1 m en medio del océano, 2 en costa abierta, hasta 6 desde un 70 % de tierra. De las 2.923 celdas de costa contadas, 58 (2 %) llegan al máximo.
+- **La costa del mapa es la pleamar viva.** Ninguna celda de tierra cambia, y con *Moon* en 0 y *Hour* en 12 la imagen es idéntica a la de *Tides* en 0 (nueve parejas de imágenes, el mismo resumen).
+- **Lo que deja el mar:** arena, o barro si la costa es encerrada, más oscuro donde el agua acaba de irse; pozas de hasta 0,5 m. Se camina con la regla de siempre: donde había 3,11 m de agua y se nadaba, a las 18 se pisa barro.
+- **Se ve desde menos de 20 km**, no solo al caminar.
+- **La luna** aclara la noche según su parte iluminada y su altura.
+- **Sonda (PC):** C# contra Burst, 0 de 65.536 celdas; ventana movida, 0 cambios; 0,3–1,2 ms al caminar; 3–8 ms en las imágenes de lejos (una de 17).
+
+**Límites:** los ríos terminan en la costa del mapa y no cruzan el fondo seco; el agua no corre al subir o bajar; las baldosas, y por tanto la puerta de `mundo-islas`, dan el mar en pleamar (`TideRule` permite aplicarla allí); el tiempo solo pasa con el mando, no al caminar.
+
+**Mapa para probarla** (56°S, 6 m; *Hour* de 12 a 18):
+
+```
+NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=15.195;y=-5.46;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-856,344;sh=1;ov=rivers:1;v=2:relief,waves
+```

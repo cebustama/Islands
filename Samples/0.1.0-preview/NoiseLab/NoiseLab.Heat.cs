@@ -122,7 +122,13 @@ public partial class NoiseLab
 
     void HeatButtons()
     {
-        if (!walking || !WalkAvailable) return;
+        if (!CellsShown) return;
+        if (!walking || !WalkAvailable) // the tides are also seen from farther
+        {
+            HourSlider();
+            MoonSliders();
+            return;
+        }
         GUILayout.BeginHorizontal();
         bool on = HeightButton(heatShown, "Heat", "What one feels on each cell, at the hour below: grey = as on open flat ground, blue = colder (shade, a roof of rock, snow), orange to red = hotter (a slope to the sun, a fire, lava). Turns Tint off.");
         if (on && !heatShown) heightTint = false;
@@ -147,6 +153,7 @@ public partial class NoiseLab
         GUILayout.EndHorizontal();
         HourSlider(); // NoiseLab.Hour
         SwingSlider(); // NoiseLab.Air
+        MoonSliders(); // NoiseLab.Tide
     }
 
     // Of the window whose first cell is x0, y0, out of the tiles kept. What lies past them (a pole) counts as open and flat.
@@ -294,7 +301,7 @@ public partial class NoiseLab
                 most = System.Math.Max(most, b[k] - none[k]);
             }
             return $"\nheat at 9:00: a window of {across} cells with a fire and 25 cells of lava: plain C# against Burst {differ} of {a.Length} cells differ; from a window moved by {by} cells {moved} change; {ms[4]:0.00} ms (median of 9, with its copies); " +
-                   $"the sources add {most:0.0} °C at most and make {cooler} cells colder; {crowns} cells under a crown, {roofed} under rock, {snow} of snow" + HourCheck(lb, across) + AirCheck();
+                   $"the sources add {most:0.0} °C at most and make {cooler} cells colder; {crowns} cells under a crown, {roofed} under rock, {snow} of snow" + HourCheck(lb, across) + AirCheck() + TideCheck();
         }
         finally
         {
