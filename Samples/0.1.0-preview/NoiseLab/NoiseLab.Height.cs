@@ -80,8 +80,9 @@ public partial class NoiseLab
     void HeightColours(int k, int walker, ref Color32 dark, ref Color32 light)
     {
         double f = 1.0;
-        if (heightLevels) f *= HeightRule.Level(HeightRule.Band(HeightAt(k), HeightRule.LevelMetres) - HeightRule.Band(HeightAt(walker), HeightRule.LevelMetres));
-        if (heightShade)
+        bool wet = cellTypes[k] <= CellJob.Shallow; // the bed is not seen: water has its own colours by its depth
+        if (heightLevels && !wet) f *= HeightRule.Level(HeightRule.Band(HeightAt(k), HeightRule.LevelMetres) - HeightRule.Band(HeightAt(walker), HeightRule.LevelMetres));
+        if (heightShade && !wet)
         {
             SlopeAt(k, out double east, out double north);
             f *= HeightRule.Shade(east, north);
@@ -113,6 +114,7 @@ public partial class NoiseLab
                     int k = j * across + i;
                     double a = HeightAt(k), b = HeightAt(side == 0 ? k + 1 : k + across);
                     int at = (side == 0 ? i + 1 : j + 1) * block, along = (side == 0 ? j : i) * block; // the first pixel of the neighbour
+                    if (cellTypes[k] <= CellJob.Shallow && cellTypes[side == 0 ? k + 1 : k + across] <= CellJob.Shallow) continue; // no lines over water
                     if (heightLevels)
                     {
                         int down = HeightRule.Bands(a, b, HeightRule.LevelMetres, 1, out _), wide = Mathf.Min(down + 1, 3) * dot;

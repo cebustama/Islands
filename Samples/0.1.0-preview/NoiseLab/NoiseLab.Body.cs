@@ -1,0 +1,262 @@
+using Unity.Mathematics;
+using UnityEngine;
+
+// PL-14: the body of who walks. Research: Documentation~/research/2026-12-22-body-clock-and-seasons.md.
+//
+// The third of the three layers: the air is of the place, what one feels is of the cell, and this is of each one. It has a memory: heat,
+// how wet, strength left, hours awake. BodyRule.Pass moves it by some seconds and knows nothing of the map, so that mundo-islas can give one
+// to every creature with other numbers.
+//
+// - Strength, the green bar: it goes with what is over a sustainable effort and comes back with what is under it (critical power, Skiba).
+//   At 0 one cannot move until a quarter of it is back. Being cold, hot or without sleep lowers how full it can be.
+// - Heat: between two temperatures the body holds itself; a little past them it shivers or sweats and holds; farther, it goes off 37 °C.
+//   Wet clothes take heat and dry sooner in the warm and the wind. Clothes, food and wounds: not here.
+// - Time only passes by doing something: a step, resting, sleeping.
+public struct Body
+{
+    public double celsius, wet, strength, awake; // °C inside; 0 to 1; 0 to 1 of a fresh body's; hours
+    public bool spent;                           // at 0 and not yet back to a quarter
+
+    public static Body Fresh => new Body { celsius = 37.0, strength = 1.0, awake = 2.0 };
+}
+
+public static class BodyRule
+{
+    // METs (1 = sitting still). Compendium of Physical Activities 2024, read: 2.5 mph on the level 3.0, uphill 4 to 9, water walking 2.5 to 6.8, swimming 6.0.
+    public const double Sustained = 3.3, Capacity = 600.0; // the effort one can keep up; MET × seconds over it that empty the bar (220 s of swimming)
+    public const double SwimEffort = 6.0, WadeLeast = 2.5, WadeMost = 6.8, Steep = 8.5, Still = 1.0, Float = 2.5, Shiver = 1.0;
+    public const double BackFrom = 0.25;                   // of the most it can have now: from here one moves again
+
+    public const double Cold = 17.0, Hot = 32.0;           // °C felt between which the body needs nothing, lightly dressed (ours)
+    public const double ShiverHolds = 8.0, SweatHolds = 6.0; // °C past them that shivering and sweating make up for (ours)
+    public const double Cools = 0.35, Warms = 0.25;        // °C an hour for each degree farther (ours: water of 10 °C can kill in an hour, near 0 in 15 to 45 min)
+    public const double WetTakes = 6.0, EffortGives = 2.0; // °C felt: soaked, out of the water; for each MET over sitting still
+    public const double Tired = 16.0, Worn = 40.0;         // hours awake from which the bar shrinks, and at which it is at its least
+    public const double SleepPays = 2.0;                   // hours awake paid by each one asleep
+
+    // Of a step: how one is on the cell, how steep it is (rise over run), the metres and the seconds of it.
+    public static double Effort(byte mode, double depth, double speed, double slope, double metres, double seconds)
+    {
+        if (mode == StepRule.Swim) return SwimEffort;
+        if (mode == StepRule.Wade) return WadeLeast + (WadeMost - WadeLeast) * math.min(1.0, depth / StepRule.WadeTop) + 2.0 * math.min(1.0, depth * speed / StepRule.SweptFrom);
+        double perMinute = 60.0 * metres / math.max(0.1, seconds), up = math.max(0.0, slope);
+        return math.max(1.0 + perMinute * (0.1 + 1.8 * up) / 3.5, Steep * CoverRule.Ramp(up, 0.0, 0.5)); // the ACSM equation of walking; the steep is ours
+    }
+
+    // How full the bar can be now, 0 to 1.
+    public static double Most(in Body b)
+    {
+        double cold = b.celsius >= 35.0 ? 1.0 - 0.3 * CoverRule.Ramp(36.5 - b.celsius, 0.0, 1.5) : 0.7 - 0.55 * CoverRule.Ramp(35.0 - b.celsius, 0.0, 5.0);
+        double hot = 1.0 - 0.7 * CoverRule.Ramp(b.celsius, 38.0, 40.0), sleep = 1.0 - 0.6 * CoverRule.Ramp(b.awake, Tired, Worn);
+        return math.max(0.1, cold * hot * sleep);
+    }
+
+    // What this body feels, of what the place gives (felt, °C), with so much of it under water (0 to 1).
+    public static double Feels(in Body b, double felt, double under, double effort) =>
+        felt - WetTakes * b.wet * (1.0 - under) + EffortGives * (effort - 1.0) * (1.0 - 0.8 * under);
+
+    // `seconds` of strength; `worldSeconds` of heat, wet and sleep (the same, unless a day is made shorter).
+    public static void Pass(ref Body b, double seconds, double worldSeconds, double effort, double felt, double under, double wind, bool asleep = false)
+    {
+        while (worldSeconds > 0.0 || seconds > 0.0)
+        {
+            double world = math.min(30.0, worldSeconds), part = worldSeconds > 0.0 ? world / worldSeconds : 1.0, now = seconds * part, hours = world / 3600.0;
+            worldSeconds -= world;
+            seconds -= now;
+            if (under >= b.wet) b.wet = under;
+            else b.wet = math.max(under, b.wet - hours * (0.4 + 0.06 * math.max(0.0, felt - 10.0)) * (1.0 + 0.15 * wind));
+            double feels = Feels(b, felt, under, effort), low = Cold - feels, high = feels - Hot;
+            if (low > ShiverHolds) b.celsius -= Cools * (low - ShiverHolds) * hours;
+            else if (high > SweatHolds && b.celsius >= 37.0) b.celsius += Warms * (high - SweatHolds) * hours;
+            else if (b.celsius < 37.0 && low <= 0.0) b.celsius = math.min(37.0, b.celsius + (1.0 + 0.1 * -low) * hours);
+            else if (b.celsius < 37.0 && b.celsius > 32.0) b.celsius = math.min(37.0, b.celsius + 0.3 * hours); // shivering makes a little up
+            else if (b.celsius > 37.0) b.celsius = math.max(37.0, b.celsius - hours);
+            b.celsius = math.clamp(b.celsius, 20.0, 43.0);
+            b.awake = asleep ? math.max(0.0, b.awake - SleepPays * hours) : b.awake + hours;
+            double most = Most(b), work = effort + (low > 0.0 && !asleep ? Shiver * math.min(1.0, low / ShiverHolds) : 0.0);
+            b.strength = math.clamp(b.strength + (Sustained - work) * now / Capacity, 0.0, most);
+            if (b.strength <= 0.0) b.spent = true;
+            else if (b.strength >= BackFrom * most) b.spent = false;
+        }
+    }
+
+    public static bool Out(in Body b) => b.celsius < 28.0 || b.celsius > 42.0; // unconscious (under 28: the Swiss stages)
+
+    public static string State(in Body b, double feels) =>
+        b.celsius < 28.0 ? "unconscious with cold" : b.celsius < 32.0 ? "drowsy with cold, no longer shivering" : b.celsius < 35.0 ? "hypothermia, shivering hard"
+        : b.celsius > 42.0 ? "unconscious with heat" : b.celsius > 40.0 ? "heat stroke" : b.celsius > 38.0 ? "overheating"
+        : feels < Cold - ShiverHolds ? "losing heat" : feels < Cold ? "shivering" : feels > Hot + SweatHolds ? "gaining heat" : feels > Hot ? "sweating" : "at ease";
+}
+
+public partial class NoiseLab
+{
+    bool bodyOn = true;
+    float walkTime;                  // how many times faster the world's time goes than the walker's: 0 = the hour stands still
+    Body body = Body.Fresh;
+    double clockHour = 12.0;         // walkHour with all its digits
+    double walkEffort = BodyRule.Still, walkWorld; // METs of the last thing done; seconds of the world since Walk was turned on
+    int restMode;                    // 0 = no, 1 = resting till stopped, 2 = asleep
+    float restDue, stillSince;
+    double restLeft;                 // world seconds a battery still rests
+    const float RestEvery = 0.1f;    // s between two ticks
+    const double RestTick = 2.0, LongTick = 120.0, SleepTick = 900.0, SwimTick = 5.0; // seconds in each
+
+    static readonly Color32 BarBack = new Color32(12, 14, 20, 255), BarEdge = new Color32(235, 240, 245, 255), BarGreen = new Color32(0x4C, 0xD0, 0x5A, 255), BarLow = new Color32(0xF0, 0xB4, 0x2C, 255), BarSpent = new Color32(0xE0, 0x3C, 0x30, 255), BarLost = new Color32(0x54, 0x58, 0x64, 255);
+
+    void BodyControls()
+    {
+        GUILayout.BeginHorizontal();
+        bool on = HeightButton(bodyOn, "Body", "The one who walks gets tired, cold, hot, wet and sleepy. The green bar is the strength: climbing, wading and swimming take it, standing still gives it back; at 0 one cannot move until a quarter is back. Grey = what cannot be filled now, for cold, heat or lack of sleep. The bar under it is the heat of the body, 28 to 42 °C, the mark at 37. Off and on again = a fresh body.");
+        if (on != bodyOn) { body = Body.Fresh; restMode = 0; walkEffort = BodyRule.Still; bigDirty = true; }
+        bodyOn = on;
+        bool enabled = GUI.enabled;
+        GUI.enabled = enabled && bodyOn;
+        bool rest = HeightButton(restMode == 1, "Rest", "Stay here while time passes, two minutes at a time, until you press it again or walk. Dry by a fire, or wait for the tide with Time over 0.");
+        if (rest != (restMode == 1)) restMode = rest ? 1 : 0;
+        bool sleep = HeightButton(restMode == 2, "Sleep", "Sleep here, a quarter of an hour at a time. An hour asleep pays for two awake; after 16 awake the bar can no longer be filled. The cold wakes you.");
+        if (sleep != (restMode == 2)) restMode = sleep ? 2 : 0;
+        GUI.enabled = enabled;
+        GUILayout.EndHorizontal();
+        walkTime = Slider("Time", walkTime, 0f, 60f, "0", "Walking, resting and sleeping spend time. 0 = the hour stands still, and only the body feels it. 1 = as long as it takes. 60 = a day in 24 minutes of walking: the sun, the tides, the moon and the date move on, and one gets cold and dries that much faster; tired, no.", 1f);
+    }
+
+    int WalkerCell
+    {
+        get
+        {
+            int i = (int)(WalkX - closeX / WalkCell), j = (int)(WalkY - closeY / WalkCell);
+            return i < 0 || j < 0 || i >= walkAcross || j >= walkAcross ? -1 : j * walkAcross + i;
+        }
+    }
+
+    double UnderAt(int k) => cellTypes[k] <= CellJob.Shallow && cellDepths[k] > 0f ? PlaceRule.Under(cellDepths[k]) : 0.0;
+
+    // Time goes by for who walks and for the world. `k`: the cell where it does.
+    void SpendTime(int k, double seconds, double effort, bool asleep = false)
+    {
+        double world = seconds * System.Math.Max(1.0, walkTime);
+        walkEffort = effort;
+        walkWorld += world;
+        if (bodyOn && heatAdds != null && bigTemp != null && k >= 0 && k < heatAdds.Length)
+            BodyRule.Pass(ref body, seconds, world, effort, FeltAt(k), UnderAt(k), System.Math.Abs(walkBreeze), asleep);
+        if (walkTime > 0f) MoveClock(seconds * walkTime);
+    }
+
+    void MoveClock(double worldSeconds)
+    {
+        if ((float)clockHour != walkHour) clockHour = walkHour; // moved by hand
+        clockHour += worldSeconds / 3600.0;
+        while (clockHour >= 24.0)
+        {
+            clockHour -= 24.0;
+            moonDay = moonDay + 1f > (float)TideRule.MoonDays ? moonDay + 1f - (float)TideRule.MoonDays : moonDay + 1f;
+            yearDay = yearDay + 1f > 365f ? 1f : yearDay + 1f;
+        }
+        walkHour = (float)clockHour;
+        if (walkHour >= 24f) walkHour = 0f;
+    }
+
+    bool BodyStops => bodyOn && (body.spent || BodyRule.Out(body));
+
+    // Update, before a step: standing still, resting or asleep. True = the walker may not step now.
+    bool BodyStep()
+    {
+        if (!WalkOn || !bodyOn || bigPicture == null || bigDirty || dirty || recordWant || !WalkWindowReady) return bodyOn && WalkOn && BodyStops;
+        if (battery != null ? !walkGoing && restLeft <= 0.0 : playing != null) return false; // a battery only rests when told, or when spent on its way
+        bool spent = body.spent;
+        if (walkGoing && !BodyStops) { stillSince = Time.unscaledTime; restMode = 0; return false; }
+        if (BodyRule.Out(body)) { walkGoing = false; restMode = 0; restLeft = 0.0; walkNote = BodyRule.State(body, 0.0) + ": Body off and on for a fresh one"; return true; }
+        bool full = body.strength >= BodyRule.Most(body) - 1e-6;
+        if (restMode == 0 && restLeft <= 0.0 && !spent && (full || Time.unscaledTime < stillSince + 0.6f)) return false;
+        if (battery == null && Time.unscaledTime < restDue) return true;
+        restDue = Time.unscaledTime + RestEvery;
+        int k = WalkerCell;
+        if (k < 0) return false;
+        bool swims = walkMode[k] == StepRule.Swim;
+        double tick = swims ? SwimTick : restMode == 2 ? SleepTick : restMode == 1 || restLeft > 0.0 ? LongTick : RestTick;
+        if (battery != null && spent && restLeft <= 0.0) tick = SwimTick;
+        // With the time made faster a long tick is as long for the world, not longer: resting is for the world's sake.
+        double seconds = restMode != 0 || restLeft > 0.0 ? tick / System.Math.Max(1.0, walkTime) : tick;
+        if (swims && restMode == 2) restMode = 1;
+        SpendTime(k, seconds, swims ? BodyRule.Float : BodyRule.Still, restMode == 2);
+        if (restLeft > 0.0) restLeft -= seconds * System.Math.Max(1.0, walkTime);
+        if (restMode == 2 && (body.awake <= 0.0 || body.celsius < 35.5)) { walkNote = body.awake <= 0.0 ? "slept enough" : "woken by the cold"; restMode = 0; }
+        else walkNote = body.spent ? "spent: getting the breath back" : restMode == 2 ? "asleep" : "";
+        int i = k % walkAcross, j = k / walkAcross;
+        if (swims && walkFlowX != null && walkCurrent > 0)
+        {
+            int ci = i, cj = j;
+            walkCarried = Carry(ref i, ref j, k, seconds);
+            SetView(ViewX + (long)(i - ci) * WalkCell, ViewY + (long)(j - cj) * WalkCell);
+        }
+        viewStale = true;
+        bigDirty = true;
+        if (rec != null) { playValue = (float)(walkWorld / 60.0); recordWant = true; }
+        return true;
+    }
+
+    // The strength and the heat, in the upper left corner of the window: part of the picture, so that a recording has them.
+    void DrawBody(Color32[] pixels, int wide)
+    {
+        if (!bodyOn) return;
+        int unit = wide / 128, left = 2 * unit, long_ = 40 * unit, high = 3 * unit, top = wide - 2 * unit;
+        void Fill(int x0, int x1, int y0, int y1, Color32 c) { for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) pixels[y * wide + x] = c; }
+        int At(double part) => left + (int)System.Math.Round(long_ * System.Math.Min(1.0, System.Math.Max(0.0, part)));
+        Fill(left - unit / 2, left + long_ + unit / 2, top - high - unit / 2, top + unit / 2, BarEdge);
+        Fill(left, left + long_, top - high, top, BarBack);
+        double most = BodyRule.Most(body);
+        Fill(At(most), left + long_, top - high, top, BarLost);
+        Fill(left, At(body.strength), top - high, top, body.spent ? BarSpent : body.strength < 0.3 ? BarLow : BarGreen);
+        int low = top - high - 2 * unit; // the heat, 28 to 42 °C: blue, white at 37, red
+        Fill(left - unit / 2, left + long_ + unit / 2, low - 2 * unit - unit / 2, low + unit / 2, BarEdge);
+        for (int x = left; x < left + long_; x++)
+        {
+            double c = 28.0 + 14.0 * (x - left) / long_;
+            Color32 of = c < 35.0 ? Color32.Lerp(new Color32(0x20, 0x40, 0xC0, 255), new Color32(0x70, 0xB4, 0xFF, 255), (float)((c - 28.0) / 7.0)) : c <= 38.0 ? new Color32(0xF4, 0xE8, 0xC8, 255) : Color32.Lerp(new Color32(0xFF, 0xA0, 0x40, 255), new Color32(0xD0, 0x20, 0x10, 255), (float)((c - 38.0) / 4.0));
+            Fill(x, x + 1, low - 2 * unit, low, of);
+        }
+        int mark = At((body.celsius - 28.0) / 14.0);
+        Fill(mark - unit, mark + unit, low - 3 * unit, low + unit, BarBack);
+        Fill(mark - unit / 2, mark + unit / 2, low - 3 * unit + unit / 2, low + unit / 2, Color.white);
+    }
+
+    string BodyLine(int k)
+    {
+        if (!bodyOn || !heightText || heatAdds == null || bigTemp == null) return null;
+        double feels = BodyRule.Feels(body, FeltAt(k), UnderAt(k), walkEffort);
+        return $"body {body.celsius:0.0} °C, {BodyRule.State(body, feels)} · strength {100.0 * body.strength:0}%" + (BodyRule.Most(body) < 0.995 ? $" of {100.0 * BodyRule.Most(body):0}" : "") + (body.wet >= 0.05 ? $" · wet {100.0 * body.wet:0}%" : "") + (body.awake >= BodyRule.Tired ? $" · awake {body.awake:0} h" : "");
+    }
+
+    string BodySummary() => !bodyOn ? "body: off" : $"body: {body.celsius:0.00} °C, strength {body.strength:0.00} of {BodyRule.Most(body):0.00}, wet {body.wet:0.00}, awake {body.awake:0.0} h, the last effort {walkEffort:0.0} METs; {walkWorld / 60.0:0.0} min of the world since Walk was turned on; Time ×{walkTime:0}";
+
+    // Part of the heat check: the rule over an hour or two of things one can judge, and that cutting the time otherwise gives the same.
+    string BodyCheck()
+    {
+        string Water(double celsius)
+        {
+            Body b = Body.Fresh;
+            double felt = PlaceRule.WaterFeels(celsius), mild = 0.0, outAt = 0.0;
+            for (int s = 10; s <= 6 * 3600 && outAt == 0.0; s += 10)
+            {
+                BodyRule.Pass(ref b, 10, 10, BodyRule.Float, felt, 1.0, 0.0);
+                if (mild == 0.0 && b.celsius < 35.0) mild = s / 60.0;
+                if (b.celsius < 28.0) outAt = s / 60.0;
+            }
+            return $"{celsius:0} °C " + (mild == 0.0 ? "no harm in 6 h" : $"under 35 in {mild:0} min, unconscious in " + (outAt == 0.0 ? "over 6 h" : $"{outAt:0} min"));
+        }
+        double Till(double effort) { Body b = Body.Fresh; int s = 0; while (!b.spent && s < 7200) { BodyRule.Pass(ref b, 1, 1, effort, 22, 0, 0); s++; } return b.spent ? s : -1; }
+        Body tired = Body.Fresh, one = Body.Fresh, many = Body.Fresh;
+        tired.strength = 0.0;
+        tired.spent = true;
+        int back = 0, all = 0;
+        while (all < 7200 && tired.strength < 0.999) { BodyRule.Pass(ref tired, 1, 1, BodyRule.Still, 22, 0, 0); all++; if (tired.spent) back++; }
+        BodyRule.Pass(ref one, 3600, 3600, 3.0, 2.0, 0.5, 3.0);
+        for (int s = 0; s < 1200; s++) BodyRule.Pass(ref many, 3, 3, 3.0, 2.0, 0.5, 3.0);
+        Body wet = Body.Fresh;
+        wet.wet = 1.0;
+        int dry = 0;
+        while (wet.wet > 0.05 && dry < 1440) { BodyRule.Pass(ref wet, 60, 60, 1.0, 45.0, 0.0, 0.0); dry++; }
+        return $"\nbody, afloat in water of {Water(2)}; {Water(10)}; {Water(14)}; {Water(18)}; {Water(25)}; the bar lasts {Till(BodyRule.SwimEffort):0} s of swimming, {Till(BodyRule.Effort(StepRule.Walk, 0, 0, 0.3, 1, StepRule.Milliseconds(StepRule.Walk, CellJob.Grass, 0, 0, 0, 0.3, 1) / 1000.0)):0} s up a slope of 30 % and {(Till(BodyRule.Effort(StepRule.Walk, 0, 0, 0, 1, 1.23)) < 0 ? "for ever" : "not for ever")} on the level; " +
+               $"empty, one moves again after {back} s and is full in {all}; soaked, dry by a fire in {dry} min; an hour at once or in 1,200 parts: {System.Math.Abs(one.celsius - many.celsius):0.0e+0} °C and {System.Math.Abs(one.strength - many.strength):0.0e+0} apart";
+    }
+}

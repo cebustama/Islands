@@ -8,7 +8,7 @@ using UnityEngine;
 //
 // - One number, the hour of the place (0 to 24, the sun at its highest at 12), goes into closed formulas: where the sun is, and how
 //   much light there is. Nothing is simulated or kept, so any hour can be asked for, forwards or back.
-// - Always an equinox: the sun rises at 6 and sets at 18 everywhere. The declination is in the formula, for when there are seasons.
+// - The declination is of the day of the year (NoiseLab.Season); with Seasons at 0 it is always an equinox: up at 6, down at 18.
 // - What reads it: Heat (the sun on each slope) and the light over the window. The air: NoiseLab.Air.
 // - Nights are lighter than real ones: under a clear moonless sky there is a ten-millionth of the light of day.
 public static class HourRule
@@ -17,7 +17,7 @@ public static class HourRule
     public const double FullDay = 0.1736;   // sine of 10°: with the sun this high, all the light
     public const double FireLights = 12.0, LavaLights = 9.0; // metres
 
-    static readonly double3 Night = new double3(0.30, 0.38, 0.62), FullMoon = new double3(0.52, 0.62, 0.86), Dusk = new double3(0.85, 0.60, 0.46), Glow = new double3(1.0, 0.80, 0.52);
+    static readonly double3 Night = new double3(0.13, 0.17, 0.33), FullMoon = new double3(0.70, 0.80, 1.0), Under = new double3(0.52, 0.34, 0.52), Dusk = new double3(1.0, 0.54, 0.34), Gold = new double3(1.0, 0.83, 0.58), Glow = new double3(1.0, 0.80, 0.52);
 
     // Sums and products only: the same bits on every machine.
     public static double Sine(double x)
@@ -45,10 +45,15 @@ public static class HourRule
         return t * t * (3.0 - 2.0 * t);
     }
 
-    // What the colours are multiplied by, for this height of the sun (its sine): white by day, warm at the horizon, dark blue at night, less so with
-    // a moon (0 to 1: how much of it is lit and up).
-    public static double3 Light(double sunUp, double moon = 0.0) =>
-        sunUp >= FullDay ? new double3(1.0) : math.lerp(math.lerp(math.lerp(Night, FullMoon, moon), Dusk, Smooth(1.0 + sunUp / Twilight)), new double3(1.0), Smooth(sunUp / FullDay));
+    // What the colours are multiplied by, for this height of the sun (its sine): white by day, gold at 5°, red at the horizon, purple at 6° under
+    // it, and at night almost black or, with a moon (0 to 1: how much of it is lit and up), nearly day in blue. As seen in the Atacama.
+    public static double3 Light(double sunUp, double moon = 0.0)
+    {
+        if (sunUp >= FullDay) return new double3(1.0);
+        if (sunUp >= 0.0) return sunUp < 0.5 * FullDay ? math.lerp(Dusk, Gold, 2.0 * sunUp / FullDay) : math.lerp(Gold, new double3(1.0), Smooth(2.0 * sunUp / FullDay - 1.0));
+        double3 night = math.lerp(Night, FullMoon, moon), under = math.lerp(Under, math.max(Under, FullMoon * 0.8), moon);
+        return sunUp > -0.5 * Twilight ? math.lerp(Dusk, under, -2.0 * sunUp / Twilight) : math.lerp(under, night, Smooth(-2.0 * sunUp / Twilight - 1.0));
+    }
 
     // How much a fire or lava lights at this square of the distance in metres, 0 to 1.
     public static double Lit(bool lava, double metres2)
@@ -94,7 +99,7 @@ public partial class NoiseLab
 
     void HourSlider()
     {
-        walkHour = Slider("Hour", walkHour, 0f, 24f, "0.0", "The hour of the day: 12 = the sun at its highest, 6 and 18 = at the horizon. It moves the sun of Heat, the tides, and darkens the window; fires and lava give light. With Heat on, the window stays lit, to read it. How much the air cools at night: Swing.", 0.5f);
+        walkHour = Slider("Hour", walkHour, 0f, 24f, "0.0", "The hour of the day: 12 = the sun at its highest; it rises near 6 and sets near 18, by the Date. It moves the sun of Heat, the tides, and darkens the window; fires and lava give light. With Heat on, the window stays lit, to read it. How much the air cools at night: Swing.", 0.5f);
     }
 
     static string HourText(float hour)
@@ -107,7 +112,7 @@ public partial class NoiseLab
     double3 SunOver(long cellY)
     {
         double lat = System.Math.Min(System.Math.Max((cellY + 0.5) * WalkCell / UnitsPerView / LatitudeSpan - 1.0, -1.0), 1.0) * System.Math.PI / 2.0;
-        return HourRule.Sun(lat, walkHour);
+        return HourRule.Sun(lat, walkHour, SunTilt);
     }
 
     double3 SunHere => SunOver(closeY / WalkCell + walkAcross / 2);

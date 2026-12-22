@@ -315,7 +315,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
         StopPlayOutOfSight(); // NoiseLab.Play
 
-        WalkStep(); // NoiseLab.Walk: a step towards where a tap asked
+        if (!BodyStep()) WalkStep(); // NoiseLab.Body; NoiseLab.Walk: a step towards where a tap asked
 
         // 2b: a slider inside the ×4 / ×16 picture moved: redraw it (once per frame at most).
         if (bigPicture != null && bigDirty)

@@ -203,13 +203,13 @@ public partial class NoiseLab
              : $"{moon}; tides: {100.0 * tideShare:0}% of land around gives {tideRange:0.0} m in spring tides; now {tideDown:0.00} m under the highest: {tideBare} cells left by the sea, {tidePools} of pools, {tideSea} of sea; {tideMs:0.0} ms";
     }
 
-    // For the checks that compare a picture with the tiles: the sea at its highest.
+    // For the checks that compare a picture with the tiles: the sea at its highest, and no season.
     string AtHighTide(System.Func<string> check)
     {
-        float keep = tides;
-        tides = 0f;
+        float keep = tides, keepSeasons = seasons;
+        tides = seasons = 0f;
         try { return check(); }
-        finally { tides = keep; }
+        finally { tides = keep; seasons = keepSeasons; }
     }
 
     // Burst check, tides: a made-up beach that falls 1 in 20 to the west, in plain C# and with Burst, and moved; how much of it is

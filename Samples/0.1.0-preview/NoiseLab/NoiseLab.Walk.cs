@@ -78,6 +78,8 @@ public partial class NoiseLab
     void WalkReset()
     {
         walkGoing = false;
+        restMode = 0; // NoiseLab.Body
+        walkWorld = 0.0;
         readPinned = false;
         walkSeconds = walkDriftX = walkDriftY = 0.0;
         walkSteps = 0;
@@ -225,7 +227,7 @@ public partial class NoiseLab
         cellTileClock++;
         long keepX = ViewX, keepY = ViewY;
         int made = 0;
-        bool dim = LightWanted(SunOver(y0 + across / 2)), heatMade = HeatWanted || dim;
+        bool dim = LightWanted(SunOver(y0 + across / 2)), heatMade = HeatWanted || dim || bodyOn;
         int pad = heatMade ? HeatRule.SnowReach : 0; // NoiseLab.Heat reads a little past the window
         for (long ty = System.Math.Max(0L, FloorDiv(y0 - pad, WalkN)); ty <= System.Math.Min(WalkTilesHigh - 1L, FloorDiv(y0 + across - 1 + pad, WalkN)); ty++)
             for (long tx = FloorDiv(x0 - pad, WalkN); tx <= FloorDiv(x0 + across - 1 + pad, WalkN); tx++)
@@ -265,6 +267,9 @@ public partial class NoiseLab
         walkFlowX = CutTiles(cellTiles, x0, y0, across, t => t.flowX);
         walkFlowY = CutTiles(cellTiles, x0, y0, across, t => t.flowY);
         Color32[] colours = CutTiles(cellTiles, x0, y0, across, t => t.colours);
+        MakeSeason(); // NoiseLab.Season
+        SeasonColours(colours, x0, y0, across);
+        SeasonSnows(cellTypes, bigTemp, bigMoist, cellRoofs, colours, x0, y0, across);
         MakeTide(cellTypes, cellDepths, bigHeights, colours, across, closeX, closeY, WalkCell); // NoiseLab.Tide
         if (walkMode == null || walkMode.Length != across * across) walkMode = new byte[across * across];
         for (int k = 0; k < walkMode.Length; k++)
@@ -286,7 +291,6 @@ public partial class NoiseLab
         heatMs = (float)heatWatch.Elapsed.TotalMilliseconds;
         int walker = (int)(wy - y0) * across + (int)(wx - x0);
         bool heat = heatShown && heatAdds != null;
-        double openSun = heat ? heatAdds[walker] - HeatOver(walker) : 0.0; // what the sun adds to open flat ground
         byte[] sources = SourcesHere(x0, y0, across);
         // What is overhead (today the crown of a tree) lets the ground show through around the walker, the more the nearer, under it or not
         // yet: one sees where one is about to go in. Only the picture: the cells are the same.
@@ -319,7 +323,9 @@ public partial class NoiseLab
                     if (kind != 0 && !seenThrough && !rock && ThingSays(kind, thing >> CoverRule.LevelShift & 3, type)) // under a crown, the sign of the ground
                     {
                         sign = KindGlyphs[kind];
-                        light = Color32.Lerp(KindColours[kind], Color.white, 0.45f);
+                        Color32 leaf = KindColours[kind];
+                        if (kind == CoverRule.Broadleaf) SeasonLeaf(k, x0, y0, across, ref leaf); // NoiseLab.Season
+                        light = Color32.Lerp(leaf, Color.white, 0.45f);
                     }
                 }
                 if (walkMode[k] == StepRule.Blocked) // step 5d: what blocks is seen, in colours and with signs
@@ -335,7 +341,7 @@ public partial class NoiseLab
                     dark = sources[k] == 2 ? LavaDark : new Color32(0x38, 0x14, 0x08, 255);
                     light = LavaLight;
                 }
-                else if (heat) HeatColours(heatAdds[k] - openSun, ref dark, ref light);
+                else if (heat) HeatColours(FeltAt(k), ref dark, ref light);
                 if (heights) HeightColours(k, walker, ref dark, ref light); // NoiseLab.Height
                 if (k == walker)
                 {
@@ -375,6 +381,8 @@ public partial class NoiseLab
         if (bigPicture == null)
             bigPicture = new Texture2D(WalkPixels, WalkPixels, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         DrawBreeze(pixels, WalkPixels);
+        DrawBody(pixels, WalkPixels); // NoiseLab.Body
+        if (heat) DrawHeatScale(pixels, WalkPixels);
         bigPicture.filterMode = FilterMode.Point;
         bigPicture.SetPixels32(pixels);
         bigPicture.Apply();
@@ -426,6 +434,9 @@ public partial class NoiseLab
     bool WalkOneStep(int sx, int sy)
     {
         if (!WalkWindowReady || (sx == 0 && sy == 0)) return false;
+        stillSince = Time.unscaledTime;
+        restMode = 0;
+        if (BodyStops) { walkNote = body.spent ? "spent: getting the breath back" : walkNote; return false; } // NoiseLab.Body
         int across = walkAcross, ci = (int)(WalkX - closeX / WalkCell), cj = (int)(WalkY - closeY / WalkCell), i = ci + sx, j = cj + sy;
         if (ci < 0 || cj < 0 || ci >= across || cj >= across || i < 0 || j < 0 || i >= across || j >= across) return false;
         int to = j * across + i, ms = WalkMs(cj * across + ci, to, out byte mode), carried = 0;
@@ -435,29 +446,13 @@ public partial class NoiseLab
             walkNote = $"blocked by a large {KindNames[thing & CoverRule.KindBits]}";
             return false;
         }
-        if (mode == StepRule.Swim && walkFlowX != null && walkCurrent > 0)
-        {
-            walkDriftX += walkCurrent * walkFlowX[to] * ms / 1000.0 / WalkMetres;
-            walkDriftY += walkCurrent * walkFlowY[to] * ms / 1000.0 / WalkMetres;
-            while (true)
-            {
-                int hx = (int)walkDriftX, hy = (int)walkDriftY, ax = System.Math.Abs(hx), ay = System.Math.Abs(hy);
-                if (hx == 0 && hy == 0) break;
-                int mx = ax >= ay ? System.Math.Sign(hx) : 0, my = ay >= ax ? System.Math.Sign(hy) : 0, ni = i + mx, nj = j + my;
-                byte next = ni < 0 || nj < 0 || ni >= across || nj >= across ? StepRule.Blocked : walkMode[nj * across + ni];
-                if (next == StepRule.Walk || next == StepRule.Blocked) { walkDriftX = walkDriftY = 0.0; break; } // against the bank, or out of what is seen
-                i = ni;
-                j = nj;
-                carried++;
-                walkDriftX -= mx;
-                walkDriftY -= my;
-                if (next == StepRule.Wade) { walkDriftX = walkDriftY = 0.0; break; } // the feet touch the bed
-            }
-        }
+        if (mode == StepRule.Swim && walkFlowX != null && walkCurrent > 0) carried = Carry(ref i, ref j, to, ms / 1000.0);
         else walkDriftX = walkDriftY = 0.0;
         long beforeX = ViewX, beforeY = ViewY;
         SetView(ViewX + (long)(i - ci) * WalkCell, ViewY + (long)(j - cj) * WalkCell);
         if (ViewX == beforeX && ViewY == beforeY) return false; // a pole
+        double run = WalkMetres * (sx != 0 && sy != 0 ? 1.4142135623730951 : 1.0), rise = bigHeights != null ? ((double)bigHeights[to] - bigHeights[cj * across + ci]) * MetresPerHeight : 0.0;
+        SpendTime(to, ms / 1000.0, BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), rise / run, run, ms / 1000.0)); // NoiseLab.Body
         walkSteps++;
         walkSeconds += ms / 1000.0;
         walkLastMs = ms;
@@ -467,6 +462,29 @@ public partial class NoiseLab
         bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; } // NoiseLab.Record: a picture per step
         return true;
+    }
+
+    // The current of the cell `at` carries who swims for so many seconds from i, j, which change; how many cells.
+    int Carry(ref int i, ref int j, int at, double seconds)
+    {
+        int across = walkAcross, carried = 0;
+        walkDriftX += walkCurrent * walkFlowX[at] * seconds / WalkMetres;
+        walkDriftY += walkCurrent * walkFlowY[at] * seconds / WalkMetres;
+        while (true)
+        {
+            int hx = (int)walkDriftX, hy = (int)walkDriftY, ax = System.Math.Abs(hx), ay = System.Math.Abs(hy);
+            if (hx == 0 && hy == 0) break;
+            int mx = ax >= ay ? System.Math.Sign(hx) : 0, my = ay >= ax ? System.Math.Sign(hy) : 0, ni = i + mx, nj = j + my;
+            byte next = ni < 0 || nj < 0 || ni >= across || nj >= across ? StepRule.Blocked : walkMode[nj * across + ni];
+            if (next == StepRule.Walk || next == StepRule.Blocked) { walkDriftX = walkDriftY = 0.0; break; } // against the bank, or out of what is seen
+            i = ni;
+            j = nj;
+            carried++;
+            walkDriftX -= mx;
+            walkDriftY -= my;
+            if (next == StepRule.Wade) { walkDriftX = walkDriftY = 0.0; break; } // the feet touch the bed
+        }
+        return carried;
     }
 
     // The quickest way over the window from where one stands to the cell a tap asked for (the nearest of the window, if it lies
@@ -622,6 +640,7 @@ public partial class NoiseLab
         if (HeightLine(k) is string high) lines.Add(high + (WarmthLine() is string warm ? " · " + warm : ""));
         if (TideLine() is string tide) lines.Add(tide);
         if (BreezeLine() is string blows) lines.Add(blows);
+        if (BodyLine(k) is string body) lines.Add(body);
         return lines.ToArray();
     }
 
@@ -649,7 +668,7 @@ public partial class NoiseLab
             }
         }
         return $"walk: {on}{walkSteps} steps; a window of {walkAcross} cells of {KmPerView * 1000f * WalkCell / UnitsPerView:0.00} m; the last step {walkStepMs:0.0} ms; " +
-               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}\n{HourSummary()}\n{AirSummary()}\n{TideSummary()}\n{ExposureSummary()}";
+               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}\n{HourSummary()}\n{AirSummary()}\n{TideSummary()}\n{ExposureSummary()}\n{SeasonSummary()}\n{BodySummary()}";
     }
 
     // Burst check, walking: the window cut out of the tiles against the same cells of the zone made as a picture around the

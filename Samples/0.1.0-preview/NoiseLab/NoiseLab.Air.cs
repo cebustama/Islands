@@ -41,7 +41,7 @@ public static class AirRule
     static double Day(double since, double dayHours) => HourRule.Sine(math.PI_DBL * since / (dayHours + 2.0 * Lag));
 
     // °C over the climate's, at an hour.
-    public static double Over(double swing, double hour) => swing * (Shape(hour) - 0.5);
+    public static double Over(double swing, double hour, double dayHours = 12.0) => swing * (Shape(hour, dayHours) - 0.5);
 }
 
 // How far each cell of the planet is from the coast, in cells: over 0 on land, under 0 in the sea, so that 0 falls on the coast
@@ -108,7 +108,7 @@ public partial class NoiseLab
 
     void SwingSlider()
     {
-        airSwing = R2(Slider("Swing", airSwing, 0f, 2f, "0.00", "How much the air warms by day and cools by night: little by the sea, much inland, in the dry and high up. The coldest at sunrise, the warmest near 14:00. 0 = the same air at every hour. 1 = as found. 2 = twice. It moves the degrees at the foot; the colours of Heat compare with open ground at the same hour and stay as they are."));
+        airSwing = R2(Slider("Swing", airSwing, 0f, 2f, "0.00", "How much the air warms by day and cools by night: little by the sea, much inland, in the dry and high up. The coldest at sunrise, the warmest near 14:00. 0 = the same air at every hour. 1 = as found. 2 = twice. It moves the degrees at the foot and the colours of Heat."));
     }
 
     void EnsureSeaDistance()
@@ -146,22 +146,23 @@ public partial class NoiseLab
     // For the window: called when its arrays are made.
     void MakeAir()
     {
-        walkSeaKm = walkSwing = walkAir = 0.0;
+        walkSeaKm = walkSwing = 0.0;
+        walkAir = walkSeason; // NoiseLab.Season
         if (airSwing <= 0f || !RiversAvailable || bigMoist == null || bigHeights == null) return;
         EnsureSeaDistance();
         double moist = 0.0, high = 0.0;
         for (int k = 0; k < bigMoist.Length; k++) { moist += bigMoist[k]; high += HeightAt(k); }
         walkSeaKm = SeaKm(closeX + walkAcross / 2 * WalkCell, closeY + walkAcross / 2 * WalkCell);
         walkSwing = airSwing * AirRule.Swing(walkSeaKm, moist / bigMoist.Length, high / bigMoist.Length);
-        walkAir = AirRule.Over(walkSwing, walkHour);
+        walkAir += AirRule.Over(walkSwing, walkHour, DayHoursHere);
     }
 
     string AirSummary()
     {
-        if (walkSwing <= 0.0 || bigTemp == null) return "air: the climate's at every hour";
+        if (walkSwing <= 0.0 || bigTemp == null) return "air: the same at every hour";
         double sum = 0.0;
         foreach (float t in bigTemp) sum += t;
-        double mean = Celsius(sum / bigTemp.Length);
+        double mean = Celsius(sum / bigTemp.Length) + walkSeason;
         return $"air: {walkSeaKm:0} km from the sea, {walkSwing:0.0} °C between the coldest and the warmest: {mean - 0.5 * walkSwing:0.0} at sunrise, {mean + 0.5 * walkSwing:0.0} near 14:00, {mean + walkAir:0.0} at {HourText(walkHour)}; the distances of the planet in {seaFarMs:0} ms";
     }
 

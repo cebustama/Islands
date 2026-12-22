@@ -71,12 +71,13 @@ public partial class NoiseLab
         double mean = 0.0, moist = 0.0;
         for (int k = 0; k < bigTemp.Length; k++) { mean += bigTemp[k]; moist += bigMoist[k]; }
         mean = Celsius(mean / bigTemp.Length);
-        walkSea = SeaCelsius(cx, cy);
+        mean += walkSeason; // NoiseLab.Season
+        walkSea = System.Math.Max(-1.8, SeaCelsius(cx, cy) + seaSeason);
         walkFresh = System.Math.Max(1.0, mean);
         if (breeze <= 0f) return;
         EnsureSeaDistance();
         // The land 20 km from the sea, which is what draws the air in; the window itself may be the beach.
-        double land = mean + airSwing * AirRule.Over(AirRule.Swing(20.0, moist / bigMoist.Length, 0.0), walkHour), km = SeaKm(cx, cy);
+        double land = mean + airSwing * AirRule.Over(AirRule.Swing(20.0, moist / bigMoist.Length, 0.0), walkHour, DayHoursHere), km = SeaKm(cx, cy);
         const long cell = UnitsPerView / RiverPerView;
         double east = SeaFar(cx + cell / 2, cy) - SeaFar(cx - cell / 2, cy), north = SeaFar(cx, cy + cell / 2) - SeaFar(cx, cy - cell / 2), length = System.Math.Sqrt(east * east + north * north);
         if (length <= 0.0) return;

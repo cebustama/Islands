@@ -13,7 +13,9 @@ using UnityEngine;
 //       "colour": "Ground",               as the Colour button names them; empty = Ground
 //       "scale": "4.9 km",                as the Open buttons name them ("1.2 km", "78 km", "x4"…); empty = 4.9 km
 //       "signs": "large",                 off, small, large; empty = off
-//       "walk": "40,-12",                 at 305 m: Walk on, and so many cells east and north on foot, a picture per step (no play then)
+//       "walk": "40,-12;rest 60;-40,12",  at 305 m: Walk on, and so many cells east and north on foot, a picture per step (no play then); then what follows,
+//                                         rest = so many minutes of the world's (with body)
+//       "body": true, "time": "60", "date": "355", "seasons": "1",   on foot; empty = no body, the hour still, 21 March and no seasons
 //       "current": "x2",                  on foot: how much the current of a river counts: off, x1, x2; empty = x1
 //       "foot": true,                     at 305 m: Walk on, standing, and its plays run there
 //       "hour": "22", "moon": "14.5", "tides": "1", "swing": "1", "breeze": "1", "water": "1",   the sliders of that name; empty = as the app opens
@@ -31,13 +33,14 @@ using UnityEngine;
 public partial class NoiseLab
 {
     [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
-    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height; public bool foot, heat; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons; public bool foot, heat, body; public BatteryPlay[] play; }
     [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
 
     BatteryFile battery;              // the one running, null = none
     string batteryDir, batteryStatus = "";
     int batteryTest, batteryPlay, batteryPhase, batteryWait;
     float batteryAskedAt;
+    readonly Queue<string> batteryLegs = new Queue<string>(); // of the walk, those to come
     readonly List<string> batteryLines = new List<string>();
     static readonly string[] SignNames = { "off", "small", "large" };
 
@@ -144,6 +147,15 @@ public partial class NoiseLab
         airSwing = Mathf.Clamp(Of(test.swing, 1f, "swing"), 0f, 2f);
         breeze = Mathf.Clamp(Of(test.breeze, 1f, "breeze"), 0f, 2f);
         water = Mathf.Clamp01(Of(test.water, 1f, "water"));
+        walkTime = Mathf.Clamp(Of(test.time, 0f, "time"), 0f, 60f);
+        yearDay = Mathf.Clamp(Of(test.date, 80f, "date"), 1f, 365f);
+        seasons = Mathf.Clamp(Of(test.seasons, string.IsNullOrWhiteSpace(test.date) && !(test.play != null && System.Array.Exists(test.play, p => p.slider == "Date")) ? 0f : 1f, "seasons"), 0f, 2f);
+        bodyOn = test.body;
+        body = Body.Fresh;
+        walkEffort = BodyRule.Still;
+        walkWorld = restLeft = 0.0;
+        restMode = 0;
+        batteryLegs.Clear();
         heatShown = test.heat;
         heatSources.Clear();
         string high = string.IsNullOrWhiteSpace(test.height) ? "levels,text" : test.height.ToLowerInvariant();
@@ -170,6 +182,17 @@ public partial class NoiseLab
         Add(test.fires, false);
         Add(test.lava, true);
         return heatSources.Count > 0;
+    }
+
+    // A part of a walk: "40,-12" or "rest 60".
+    static bool WalkLeg(string leg, out int east, out int north, out double rests)
+    {
+        east = north = 0;
+        rests = 0.0;
+        leg = leg.Trim();
+        if (leg.StartsWith("rest")) return double.TryParse(leg.Substring(4).Trim(), System.Globalization.NumberStyles.Float, Inv, out rests) && rests > 0.0;
+        string[] by = leg.Split(',');
+        return by.Length == 2 && int.TryParse(by[0].Trim(), out east) && int.TryParse(by[1].Trim(), out north);
     }
 
     // Update, after the pictures and before the recording's step.
@@ -244,10 +267,12 @@ public partial class NoiseLab
                 {
                     if (batteryPlay > 0) { batteryPhase = 4; return; }
                     batteryPlay = 1;
-                    string[] by = test.walk.Split(',');
-                    if (!WalkOn || by.Length != 2 || !int.TryParse(by[0].Trim(), out int east) || !int.TryParse(by[1].Trim(), out int north))
+                    bool read = WalkOn;
+                    foreach (string leg in test.walk.Split(';')) { read &= WalkLeg(leg, out _, out _, out double rests) && (rests <= 0.0 || bodyOn); batteryLegs.Enqueue(leg); }
+                    if (!read)
                     {
-                        batteryLines.Add($"  walk {test.walk}: NOT RUN, " + (WalkOn ? "it is two whole numbers, cells east and north" : "walking is only in Ground at 305 m"));
+                        batteryLegs.Clear();
+                        batteryLines.Add($"  walk {test.walk}: NOT RUN, " + (WalkOn ? "each part is two whole numbers, cells east and north, or rest and its minutes (with body)" : "walking is only in Ground at 305 m"));
                         return;
                     }
                     recordName = $"{Application.version}_{batteryTest + 1:00}-{testName}_walk";
@@ -255,11 +280,7 @@ public partial class NoiseLab
                     walkSeconds = 0.0;
                     walkDriftX = walkDriftY = 0.0;
                     playValue = 0f;
-                    StartRecording("Step", 0f, Mathf.Max(Mathf.Abs(east), Mathf.Abs(north)), "0");
-                    walkToX = WalkX + east;
-                    walkToY = WalkY + north;
-                    walkGoing = true;
-                    walkLeft = 64 + 4 * Mathf.Max(Mathf.Abs(east), Mathf.Abs(north));
+                    StartRecording("Step", 0f, 0f, "0");
                     batteryPhase = 5;
                     return;
                 }
@@ -302,7 +323,19 @@ public partial class NoiseLab
             }
             case 5: // the walk
             {
-                if (walkGoing || !RecordingIdle || bigDirty) return;
+                if (walkGoing || restLeft > 0.0 || bigDirty || recordWant) return;
+                if (batteryLegs.Count > 0 && bigPicture != null)
+                {
+                    WalkLeg(batteryLegs.Dequeue(), out int east, out int north, out double rests);
+                    restLeft = 60.0 * rests;
+                    if (rests > 0.0) return;
+                    walkToX = WalkX + east;
+                    walkToY = WalkY + north;
+                    walkGoing = true;
+                    walkLeft = 64 + 4 * Mathf.Max(Mathf.Abs(east), Mathf.Abs(north));
+                    return;
+                }
+                if (!RecordingIdle) return;
                 batteryLines.Add($"  walk {test.walk}: {recordName}\n  {WalkSummary()}\n  {CellSummary()}");
                 batteryPhase = 2;
                 return;
