@@ -1,0 +1,299 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Lo que saben de ti</title>
+<meta name="claude:search" content="Baraja de tarjetas en español con un juego pequeño de sigilo: acercarse a guanacos o cruzar un lugar con un puma, según la vista, el oído y el olfato. Se avanza con flechas y se responde en cada tarjeta. También: wrapped, sentidos de animales, stealth.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap"><style>
+:root{color-scheme:dark;--bg:#2c2617;--ink:#f8f1dd;--linea:#5d5233;--frio:#9ad4dc;--calor:#f3925a;--sol:#f2d06b;--hi:#f2d06b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Archivo",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 0}
+nav span{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+nav button{font:600 16px "Archivo",sans-serif;min-height:44px;padding:0 18px;color:var(--bg);background:var(--sol);border:0;border-radius:6px;cursor:pointer}nav button:disabled{opacity:.3}
+nav i{position:absolute;left:0;bottom:0;height:3px;background:var(--calor)}
+:focus-visible{outline:3px solid var(--calor);outline-offset:2px}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:32px;align-items:flex-start;scrollbar-width:none}
+.card{flex:0 0 100%;scroll-snap-align:start;padding:18px 0}
+h1,h2{font-family:"Archivo",sans-serif;font-stretch:118%;font-weight:800;line-height:1.05;margin:0 0 16px;text-wrap:balance}h1{font-size:clamp(38px,7vw,58px)}h2{font-size:clamp(28px,5vw,42px)}
+h3{font-size:17px;margin:22px 0 8px}p{margin:0 0 12px;max-width:66ch}.lead{font-size:19px}.eye{color:var(--sol);margin:0 0 6px;font-weight:600}.note{font-size:15px;opacity:.85}
+li{margin-bottom:10px;max-width:66ch}ul{padding-left:1.1em}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+figure{margin:0 0 18px;max-width:620px}figure video,figure img{width:100%;aspect-ratio:1;display:block;background:rgb(0 0 0/.35);image-rendering:pixelated}
+.lee{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:var(--sol);margin:8px 0 2px;min-height:1.6em}figcaption{font-size:15px;padding-top:4px}
+.b{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 0}.b i{height:26px;display:block}.b span{font-size:15px}.b b{font-variant-numeric:tabular-nums}
+.graf{width:100%;display:block;margin:10px 0 16px}.graf text{fill:currentColor;font-size:14px}.graf .s{font-weight:700;font-size:15px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0 0 14px}td,th{padding:7px 18px 7px 0;text-align:left;border-bottom:1px solid var(--linea)}td+td,th+th{text-align:right}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+#juego{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin:14px 0}#campo{width:100%;aspect-ratio:1;display:block;touch-action:manipulation;cursor:pointer}
+#palabra{font-weight:800;font-size:25px;line-height:1.1;margin:14px 0 4px;color:var(--sol)}#nota{min-height:3.1em}.fila{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#juego button{font:600 16px "Archivo",sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--linea);background:#443a22;color:var(--ink);cursor:pointer}#juego button[aria-pressed=true]{background:var(--sol);color:#2c2617}#juego button:disabled{opacity:.4}
+#juego label{display:flex;gap:10px;align-items:center;min-height:44px}#juego input{width:22px;height:22px;accent-color:#f2d06b;flex:none}.card td,.card th{padding-right:12px;text-align:left!important}@media(max-width:600px){.card table{font-size:15px}}</style></head><body><main>
+<nav aria-label="Tarjetas"><button id="antes" type="button">Antes</button><span id="cuenta"></span><button id="luego" type="button">Sigue</button><i id="avance"></i></nav>
+<div class="deck" id="deck"><section class="card" id="portada"><p class="eye">Islands · los sentidos</p><h2>Lo que saben de ti</h2><p class="lead">Una sola regla sirve para ti, para el puma y para el guanaco: cada sentido llega hasta cierta distancia. La vista, el oído y el olfato se diferencian en lo que los acorta.</p><div id="juego"><div><canvas id="campo" tabindex="0" role="img" aria-label="Mapa del lugar visto desde arriba. Toca adónde ir, o usa las flechas."></canvas></div><div><div class="fila"><button type="button" data-modo="acercar">Acércate</button><button type="button" data-modo="cruzar">Crúzalo</button><button type="button" data-modo="mirar">Míralos</button></div><div aria-live="polite"><p id="palabra"></p><p id="nota"></p></div><div class="fila"><button type="button" data-andar="sigilo">Sigilo</button><button type="button" data-andar="paso">Paso</button><button type="button" data-andar="corre">Correr</button><button type="button" id="espera">Quieto 2 s</button></div><label><input type="checkbox" id="todo"> Ver a los animales y dónde creen que estás</label><label><input type="checkbox" id="noche"> De noche, con luna</label><div class="fila"><button type="button" id="repite">Repetir</button><button type="button" id="otro">Otro lugar</button></div><p id="estado" class="note"></p></div></div><p>Toca el mapa para caminar. El <b>círculo punteado</b> es hasta dónde se oye tu próximo paso; la <b>mancha clara</b>, hasta dónde llega tu olor. La flecha de la esquina es el viento.</p><p class="note">Miniatura de 38 metros de lado, fuera de NoiseLab. Los colores: pasto claro, coirón dorado, matorral oliva, quila verde oscura, hojarasca marrón y río azul.</p></section><section class="card" id="regla"><p class="eye">La regla</p><h2>Cada sentido es una distancia</h2><p>Si estás más cerca que ese alcance, su certeza sube, y más deprisa cuanto más cerca. Si no, baja. Sin dados.</p><h3>Desde dónde te nota un guanaco</h3><p>En llano y sobre pasto, con viento de 3 m/s hacia él:</p><h3>Te ve</h3><div class="b"><span>Corriendo</span><i style="width:97%;background:var(--sol)"></i><b>107 m</b></div><div class="b"><span>Andando</span><i style="width:68%;background:var(--sol)"></i><b>75 m</b></div><div class="b"><span>En sigilo</span><i style="width:25%;background:var(--sol)"></i><b>27 m</b></div><h3>Te oye</h3><div class="b"><span>Corriendo</span><i style="width:24%;background:var(--frio)"></i><b>26 m</b></div><div class="b"><span>Andando</span><i style="width:7%;background:var(--frio)"></i><b>8 m</b></div><div class="b"><span>En sigilo</span><i style="width:2%;background:var(--frio)"></i><b>2 m</b></div><h3>Te huele</h3><div class="b"><span>Viento hacia él</span><i style="width:40%;background:var(--calor)"></i><b>44 m</b></div><div class="b"><span>Viento hacia ti</span><i style="width:1%;background:var(--calor)"></i><b>1 m</b></div><p class="note">Distancias nuestras, encogidas para que quepan en la ventana. De verdad, un guanaco huye de un vehículo a cientos de metros.</p></section><section class="card" id="tapa"><p class="eye">La regla</p><h2>Cada sentido tiene su escondite</h2><table><tr><th>Sentido</th><th>Lo acorta</th><th>Te dice</th></tr><tr><td>Vista</td><td>quila, troncos, noche, agacharse, no moverse</td><td>dónde está, exacto</td></tr><tr><td>Oído</td><td>río, viento y tus propios pasos</td><td>rumbo y distancia aproximada</td></tr><tr><td>Olfato</td><td>estar a contraviento</td><td>que hay alguien, sin saber dónde</td></tr><tr><td>Rastro</td><td>cruzar agua, o el tiempo</td><td>por dónde fue</td></tr></table><h3>El mismo paso, oído por un guanaco</h3><table><tr><th>Suelo</th><th>En calma</th><th>Junto al río</th></tr><tr><td>Pasto</td><td>8 m</td><td>nada</td></tr><tr><td>Coirón</td><td>13 m</td><td>1 m</td></tr><tr><td>Matorral</td><td>26 m</td><td>2 m</td></tr><tr><td>Hojarasca</td><td>43 m</td><td>4 m</td></tr><tr><td>Quila</td><td>68 m</td><td>7 m</td></tr></table><p>La quila te tapa de la vista y te delata al oído. Quedarte quieto para escuchar también funciona: tus pasos dejan de tapar los suyos.</p></section><section class="card" id="animal"><p class="eye">El comportamiento</p><h2>Un animal es una fila de números</h2><p>No hay código propio del puma ni del guanaco. Cada acción posible vale de 0 a 1, según su hambre, su miedo y lo que cree saber. Gana la mayor.</p><table><tr><th></th><th>Puma</th><th>Guanaco</th></tr><tr><td>Alcance de la vista</td><td>55 m</td><td>75 m</td></tr><tr><td>Ve de noche</td><td>casi igual</td><td>regular</td></tr><tr><td>Nariz</td><td>14 m</td><td>45 m</td></tr><tr><td>Pisadas</td><td>14 dB más suaves</td><td>2 dB más fuertes</td></tr><tr><td>Le parecen comida</td><td>guanaco 1; tú 0,55</td><td>nadie</td></tr><tr><td>Le dan miedo</td><td>tú 0,45</td><td>puma 1; tú 0,7</td></tr><tr><td>Avisa a los suyos</td><td>no</td><td>sí</td></tr><tr><td>Tarda en olvidar</td><td>90 s</td><td>40 s</td></tr></table><p>Cada uno guarda <b>dónde cree que estás</b>, no dónde estás. Si te pierde, va al último sitio, busca y se cansa.</p><p class="note">La tabla de relaciones y la memoria que se desvanece son ideas de <i>Rain World</i>. Los números son nuestros.</p></section><section class="card" id="solo"><p class="eye">Comprobado</p><h2>Lo que nadie escribió</h2><p>Quité un sentido o cambié una conducta, y comparé. 150 partidas cada vez:</p><table><tr><th>Lo que hace el puma</th><th>Contra un guanaco normal</th><th>Quitándole el sentido</th></tr><tr><td>Acaba en el lado del viento que lo delata</td><td>0 de 150</td><td>130 de 150, sin olfato</td></tr><tr><td>Acecha escondido entre plantas</td><td>61 % del tiempo</td><td>43 %, sin vista</td></tr><tr><td>Atrapa a uno</td><td>26 de 150</td><td>106 de 150, sin vista</td></tr></table><p>Para esconderse usa la misma regla al revés: «¿cuánto me notaría desde ahí?».</p><p class="note">Con cuidado: las plantas ya cubren el 56 % del lugar, así que 61 % es poco más que el azar; lo que se nota es la caída al quitar la vista. Y lo del viento sale claro en una prueba preparada, con el guanaco quieto; en partidas libres apenas se nota.</p><h3>Si te cruzas con él</h3><table><tr><th>Tú</th><th>Te alcanza</th></tr><tr><td>Corres</td><td>45 de 150</td></tr><tr><td>Vas en sigilo</td><td>35 de 150</td></tr><tr><td>Caminas normal</td><td>8 de 150</td></tr><tr><td>Te paras y lo miras</td><td>0 de 150</td></tr></table><p>Va en la línea de lo que pide CONAF: no correr y no darle la espalda. Aquí sí hay algo escrito: correr le da más ganas, agacharte también un poco, y saberse visto se las quita.</p></section><section class="card" id="aviso"><p class="eye">Un fallo que apareció</p><h2>A veces no avisaba</h2><p class="lead">Caminando, 36 de 46 ataques llegaban sin ninguna señal.</p><p>El puma se escondía tan bien que rompía una regla que aceptaste: nadie muere por algo que no podía saber. Los sentidos solos no la cumplen.</p><p>Lo arreglé aparte: cuando se agazapa contra ti, <b>siempre oyes algo</b>, con el rumbo aproximado, y tienes 2,2 segundos. Ahora avisa en todos los ataques.</p><p class="note">Es una regla de juego justo. Entre animales no existe: el guanaco se entera solo si lo percibe.</p></section><section class="card" id="contar"><p class="eye">Contarlo</p><h2>Cómo sabes lo que pasa</h2><ul><li><b>Lo que ves</b> se dibuja, con una palabra: <i>acechar, vigilar, huir</i>.</li><li><b>Lo que oyes</b> es un círculo con «?»: cuanto peor lo oyes, más grande.</li><li><b>Lo que perdiste</b> se queda donde estaba y se va borrando.</li><li><b>Lo tuyo</b>, tu ruido y tu olor, se ve siempre.</li><li><b>Al terminar</b>, te dice quién te notó, con qué sentido y a cuántos metros.</li></ul><p>Eso último responde a lo que dijiste: que el suelo decide se notaba, «pero para mí, que lo programo».</p></section><section class="card" id="dudas"><p class="eye">Te cuestiono</p><h2>Lo que no me convence todavía</h2><ul><li><b>El tiempo.</b> En Aventura el mundo va a ×10. Si el puma también, daría diez pasos por cada uno tuyo. Tendría que ir a tu ritmo, y solo el clima, el cuerpo y el reloj a ×10.</li><li><b>Acercarse a un guanaco es muy difícil.</b> Escondiéndose como el puma y con buen viento, un programa llegó a menos de 5 metros 14 de 150 veces. Quizá sea lo justo; quizá frustre.</li><li><b>El sigilo sale peor que caminar</b> frente al puma: tardas más y te ve agachado. Tiene sentido, pero sorprende.</li><li><b>No hay lomas</b> en la miniatura. En NoiseLab taparían la vista.</li><li><b>Casi todos los números son nuestros.</b> No encontré medido a qué distancia se oye un paso en hojarasca.</li></ul></section><section class="card" id="ruido"><p class="eye">Decisión 1</p><h2>Ver siempre tu ruido y tu olor</h2><p>Lo que emites tú se dibuja al caminar, como aquí. Lo que piensan los animales, no.</p><p><b>A favor:</b> el suelo y el viento se entienden sin explicación. <b>En contra:</b> son dos dibujos más sobre el mapa. Llevarían su botón.</p></section><section class="card" id="tierra"><p class="eye">Decisión 2</p><h2>El terreno se ve; los animales se esconden</h2><p>El mapa sigue entero a la vista, como hoy. Solo desaparece lo que está vivo y no percibes.</p><p><b>La otra opción</b> es oscurecer lo que no ves. Da más tensión, pero tapa el paisaje, que es lo mejor de NoiseLab.</p></section><section class="card" id="garantia"><p class="eye">Decisión 3</p><h2>El ataque siempre avisa</h2><p>Contra ti, agazaparse suena siempre, aunque el puma esté bien escondido y sea de noche.</p><p><b>En contra:</b> quita algo de lo que te gusta de <i>Red Dead Redemption</i>, donde el puma mata en segundos. Aquí los tienes, pero son 2,2.</p></section><section class="card" id="orden"><p class="eye">Decisión 4</p><h2>El guanaco primero</h2><p>Propongo que el primer animal de NoiseLab sea el guanaco, y después el puma. Prueba los tres sentidos sin que nadie muera, y el puma llega con algo que cazar.</p><p class="note">Hoy NoiseLab ya tiene viento, hora, suelo y tiempo por paso. Falta la línea de visión, el ruido por suelo y el animal. Esfuerzo: código, mediano. Iría después del destino visible.</p></section></div></main>
+<script>// Los sentidos: una misma regla para quien juega y para los animales, en miniatura (32 x 32 celdas de 1,19 m). No es NoiseLab.
+// Cada sentido es un ALCANCE en metros. Si el otro está más cerca que el alcance, la certeza sube; cuanto más adentro, más deprisa.
+// Una especie es una fila de números (ESPECIES). No hay código propio de ninguna. El azar cae solo al empezar.
+const SENTIDOS = (() => {
+  const N = 32, M = 1.19, TIC = 0.5, ALGO = 25, SABE = 75, AVISO = 2.2;
+  // s = segundos por celda; ve = parte de la vista que deja pasar; tapa/agacha = cuánto se ve a quien está dentro, de pie y agachado; ruido = dB a 1 m andando
+  const SUELO = {
+    '.': {n: 'pasto', s: 1.42, ve: 1, tapa: 1, agacha: .75, ruido: 34},
+    ',': {n: 'coirón', s: 1.9, ve: .93, tapa: .9, agacha: .4, ruido: 38},
+    m: {n: 'matorral', s: 2.2, ve: .7, tapa: .6, agacha: .25, ruido: 44},
+    q: {n: 'quila', s: 4.3, ve: .35, tapa: .35, agacha: .1, ruido: 52},
+    h: {n: 'hojarasca', s: 1.6, ve: .95, tapa: .9, agacha: .7, ruido: 48},
+    '~': {n: 'río', s: 2.8, ve: 1, tapa: .9, agacha: .6, ruido: 50, agua: true},
+    T: {n: 'árbol', ve: 0}, O: {n: 'peñasco', ve: 0}};
+  const ANDAR = { // cuánto se nota, dB de más, por cuánto se divide la velocidad
+    quieto: {v: .35, db: -99, t: 1}, sigilo: {v: .5, db: -10, t: 2, bajo: true}, paso: {v: 1, db: 0, t: 1}, corre: {v: 1.6, db: 10, t: .45}};
+  const LUZ = {dia: 1, ocaso: .35, luna: .12, oscuro: .03};
+  // vista, nariz: metros en el mejor caso; noche: exponente de la luz (0 = ve igual de noche); oido: dB de más; campo: grados a cada lado; pisa: dB; tam: cuánto se ve
+  // presa / teme: qué es el otro para esta especie (0 a 1). memoria: segundos hasta olvidar.
+  const ESPECIES = {
+    persona: {vista: 55, noche: 1, campo: 100, oido: 0, nariz: 2, rastro: 0, pisa: 0, tam: 1, vel: 1, memoria: 60, olor: 1, presa: {}, teme: {}},
+    puma: {vista: 55, noche: .3, campo: 100, oido: 8, nariz: 14, rastro: 240, pisa: -14, tam: .75, vel: 1.25, memoria: 90, olor: .7, ataca: 6, presa: {guanaco: 1, persona: .55}, teme: {persona: .45}},
+    guanaco: {vista: 75, noche: .5, campo: 155, oido: 8, nariz: 45, rastro: 0, pisa: 2, tam: 1.1, vel: 1.35, memoria: 40, olor: 1, pasta: true, avisa: true, presa: {}, teme: {puma: 1, persona: .7}}};
+  const dentro = (x, y) => x >= 0 && y >= 0 && x < N && y < N, cl = (v, a, b) => v < a ? a : v > b ? b : v;
+  const cel = (m, x, y) => dentro(x, y) ? m.mapa[y * N + x] : 'O', suelo = (m, x, y) => SUELO[cel(m, x, y)], pisa = (m, x, y) => dentro(x, y) && !!suelo(m, x, y).s;
+  const metros = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * M;
+  const azar = (s, k) => { let h = Math.imul(s + 1, 0x9E3779B1) ^ Math.imul(k + 1, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; h = Math.imul(h, 0x297A2D39); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
+
+  // ---- los tres sentidos y el rastro: alcance en metros
+  function linea(m, a, b) { // lo que deja pasar lo que hay en medio, sin las dos puntas
+    const n = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); let t = 1;
+    for (let k = 1; k < n && t > .02; k++) t *= suelo(m, Math.round(a.x + (b.x - a.x) * k / n), Math.round(a.y + (b.y - a.y) * k / n)).ve;
+    return t; }
+  function vista(m, o, b) { const e = ESPECIES[o.sp], q = ANDAR[b.andar], s = suelo(m, b.x, b.y);
+    if (o.andar !== 'quieto') { const g = Math.abs(((Math.atan2(b.y - o.y, b.x - o.x) - Math.atan2(o.dy, o.dx)) * 57.2958 + 540) % 360 - 180); if (g > e.campo) return 0; }
+    const base = e.vista * Math.pow(LUZ[m.luz], e.noche) * q.v * ESPECIES[b.sp].tam * (q.bajo || b.echado ? s.agacha : s.tapa);
+    return base <= M ? 0 : base * linea(m, o, b); }
+  const suena = (m, b) => suelo(m, b.x, b.y).ruido + ANDAR[b.andar].db + ESPECIES[b.sp].pisa;
+  function fondo(m, o) { // dB que tapan: la calma, el viento, el río y los pasos propios
+    let p = 100 + Math.pow(10, (14 + 2.2 * m.viento.u) / 10); const r = m.rio[o.y * N + o.x]; if (r < 99) p += Math.pow(10, (50 - 20 * Math.log10(Math.max(1, r * M))) / 10);
+    if (o.andar !== 'quieto') p += Math.pow(10, (suena(m, o) - 8) / 10); return 10 * Math.log10(p); }
+  const oido = (m, o, b) => b.andar === 'quieto' ? 0 : Math.pow(10, (suena(m, b) + ESPECIES[o.sp].oido - fondo(m, o)) / 20);
+  function olfato(m, o, b) { // una pluma: larga a favor del viento, estrecha de lado, nada en contra
+    const S = ESPECIES[o.sp].nariz * ESPECIES[b.sp].olor, u = m.viento.u; if (u < .5) return S * .2;
+    const dx = (o.x - b.x) * M, dy = (o.y - b.y) * M, x = dx * m.viento.x + dy * m.viento.y, y = Math.abs(dx * m.viento.y - dy * m.viento.x);
+    if (x <= 0) return 2; const an = 1 + .22 * x; return Math.max(2, S * Math.min(1, u / 2.5) / (1 + Math.max(0, u - 6) / 6) * Math.exp(-(y / an) * (y / an))); }
+  function siente(m, o, b) { const d = Math.max(M, metros(o, b)); return {d, ve: vista(m, o, b) / d, oye: oido(m, o, b) / d, huele: olfato(m, o, b) / d}; }
+
+  // ---- lo que cree cada uno de cada otro
+  const cree = (o, b) => o.cree[b.id] || (o.cree[b.id] = {c: 0, x: b.x, y: b.y, err: 0, hace: 999, por: null, sp: b.sp});
+  const redondea = (v, e) => Math.floor(v / (2 * e + 1)) * (2 * e + 1) + e;
+  function atiende(m, o, b) { const k = cree(o, b), s = siente(m, o, b), a = Math.max(s.ve, s.oye, s.huele), antes = k.c;
+    if (a > 1) { const por = s.ve > 1 ? 've' : s.oye >= s.huele ? 'oye' : 'huele', err = por === 've' ? 0 : por === 'oye' ? cl(Math.round(s.d / M * .35 / Math.min(s.oye, 3)), 1, 5) : 6;
+      k.c = Math.min(100, k.c + 28 * Math.min(a - 1, 2) * TIC); k.hace = 0;
+      if (por === 've') { k.x = b.x; k.y = b.y; } else if (err <= k.err || k.c < SABE || k.por !== 've') { k.x = cl(redondea(b.x, err), 0, N - 1); k.y = cl(redondea(b.y, err), 0, N - 1); }
+      k.err = err; k.por = por; if (por !== 've') k.c = Math.min(k.c, Math.max(antes, SABE + 5)); k.mira = por === 've' && k.c >= ALGO;
+      k.meMira = por === 've' && b.cree && b.cree[o.id] && b.cree[o.id].c >= SABE; }
+    else { k.hace += TIC; k.mira = false; k.meMira = false; k.c = Math.max(0, k.c - 100 / ESPECIES[o.sp].memoria * TIC); k.err = Math.min(9, k.err + .25 * TIC); }
+    if (antes < ALGO && k.c >= ALGO) m.sucesos.push({t: m.t, quien: o.id, q: 'algo', de: b.id, por: k.por, d: s.d});
+    if (antes < SABE && k.c >= SABE) m.sucesos.push({t: m.t, quien: o.id, q: 'sabe', de: b.id, por: k.por, d: s.d}); }
+
+  // ---- qué conviene: cada acción vale de 0 a 1 y gana la mayor. Es igual para todas las especies.
+  function valora(m, o) { const e = ESPECIES[o.sp], V = [['lo suyo', e.pasta ? .22 + .1 * o.hambre : .24, null]];
+    for (const id in o.cree) { const k = o.cree[id]; if (k.c < ALGO || !(k.sp in e.presa || k.sp in e.teme)) continue;
+      const d = Math.max(M, metros(o, k)), c = cl(k.c / 100, 0, 1), teme = e.teme[k.sp] || 0, b = m.seres[id];
+      if (k.c < SABE) V.push(['mirar', .3 + .35 * c, k]);
+      if (teme) { const cerca = cl(1.25 - d / 42, 0, 1), miedo = teme * c * cerca * (k.ataque ? 1.6 : 1); V.push(['huir', Math.min(1, miedo), k]); if (k.c >= SABE) V.push(['vigilar', .5 * teme * c + .12, k]);
+        if (e.avisa && k.c >= SABE && !o.aviso) V.push(['avisar', teme * c * .98, k]); }
+      const pr = e.presa[k.sp] || 0; if (pr) { const tienta = b && b.sp === 'persona' && k.mira ? (b.andar === 'corre' ? 1.6 : b.andar === 'sigilo' ? 1.2 : k.meMira ? .55 : 1) : 1, gana = o.hambre * pr * tienta;
+        if (k.c >= SABE || k.err <= 3) V.push(['acechar', gana * c * (k.meMira ? .45 : 1), k]);
+        else V.push(['buscar', gana * c * .9, k]);
+        if (k.mira && d <= e.ataca * M && linea(m, o, k) > .3) V.push(['atacar', Math.min(1, gana * 1.25 * (k.meMira ? .7 : 1)), k]); } }
+    if (e.rastro && !V.some(v => v[0] === 'acechar' || v[0] === 'atacar')) { const r = rastro(m, o); if (r) V.push(['seguir el rastro', o.hambre * (e.presa[r.sp] || 0) * .75, r]); }
+    return V.sort((a, b) => b[1] - a[1]); }
+  function rastro(m, o) { let r = null; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const h = m.huellas[(o.y + y) * N + o.x + x]; // la casilla guarda solo la hora del último paso
+    if (dentro(o.x + x, o.y + y) && h && h.id !== o.id && ESPECIES[o.sp].presa[h.sp] && m.t - h.t < ESPECIES[o.sp].rastro && (!r || h.t > r.t) && !(x === 0 && y === 0)) r = {x: o.x + x, y: o.y + y, t: h.t, sp: h.sp}; } return r && (!o.ultimo || r.t > o.ultimo) ? r : null; }
+
+  // ---- moverse. Para esconderse usa la misma regla al revés: cuánto me notaría el otro en cada casilla
+  const D8 = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
+  function camino(m, o, meta, peso, alli) { // Dijkstra corto; devuelve el primer paso. Con `alli`, elige entre las metas la que menos cuesta sumando estar en ella
+    const C = new Float64Array(N * N).fill(1e9), de = new Int32Array(N * N).fill(-1), ini = o.y * N + o.x, hecho = new Uint8Array(N * N), cola = [ini]; C[ini] = 0; let fin = -1, menos = 1e9; if (alli && meta(o.x, o.y)) { fin = ini; menos = alli(o.x, o.y); }
+    while (cola.length) { let j = 0; for (let k = 1; k < cola.length; k++) if (C[cola[k]] < C[cola[j]]) j = k; const p = cola[j]; cola[j] = cola[cola.length - 1]; cola.pop(); if (hecho[p]) continue; hecho[p] = 1; const x = p % N, y = (p - x) / N;
+      if (C[p] >= menos) break; if (p !== ini && meta(x, y)) { if (!alli) { fin = p; break; } const c = C[p] + alli(x, y); if (c < menos) { menos = c; fin = p; } }
+      for (const [i, j2] of D8) { const X = x + i, Y = y + j2, q = Y * N + X; if (!pisa(m, X, Y) || hecho[q] || ocupada(m, X, Y, o)) continue; const c = C[p] + suelo(m, X, Y).s * (i && j2 ? 1.414 : 1) * (peso ? peso(X, Y) : 1); if (c < C[q]) { if (C[q] === 1e9 || true) cola.push(q); C[q] = c; de[q] = p; } } }
+    if (fin < 0) return null; if (fin === ini) return {x: o.x, y: o.y, ya: true}; while (de[fin] !== ini) fin = de[fin]; return {x: fin % N, y: (fin - fin % N) / N}; }
+  const ocupada = (m, x, y, o) => m.vivos.some(s => s !== o && s.x === x && s.y === y);
+  function huye(m, o, k) { let mejor = null, v = -1e9; for (const [i, j] of D8) { const x = o.x + i, y = o.y + j; if (!dentro(x, y)) { o.fuera = true; m.sucesos.push({t: m.t, quien: o.id, q: 'fuera'}); return null; } if (!pisa(m, x, y) || ocupada(m, x, y, o)) continue;
+      let hondo = 0; for (let n = 2; n <= 4; n++) if (dentro(o.x + i * n, o.y + j * n) && !pisa(m, o.x + i * n, o.y + j * n)) hondo++; const w = Math.hypot(x - k.x, y - k.y) - Math.hypot(o.x - k.x, o.y - k.y) - suelo(m, x, y).s * .15 - hondo * .3 + (i === o.dx && j === o.dy ? .15 : 0); if (w > v) { v = w; mejor = {x, y}; } } return mejor; }
+  function paso(m, o, p, andar) { const s = suelo(m, p.x, p.y).s * (p.x !== o.x && p.y !== o.y ? 1.414 : 1) * ANDAR[andar].t / ESPECIES[o.sp].vel; o.dx = p.x - o.x; o.dy = p.y - o.y; o.x = p.x; o.y = p.y; o.andar = andar; o.echado = false; pisada(m, o); return s; }
+  const pisada = (m, o) => { if (!suelo(m, o.x, o.y).agua) m.huellas[o.y * N + o.x] = {t: m.t, id: o.id, sp: o.sp}; else m.huellas[o.y * N + o.x] = null; };
+  const gira = (o, k) => { o.dx = Math.sign(k.x - o.x) || 0; o.dy = Math.sign(k.y - o.y) || 0; if (!o.dx && !o.dy) o.dx = 1; };
+
+  function actua(m, o) { const e = ESPECIES[o.sp], V = valora(m, o), [q, , k] = V[0]; if (q !== o.hace) { m.sucesos.push({t: m.t, quien: o.id, q: 'cambia', a: q}); o.hace = q; } o.vale = V.slice(0, 4).map(v => [v[0], v[1]]); let p;
+    if (q !== 'huir') o.aviso = q === 'lo suyo' ? false : o.aviso;
+    if (q === 'mirar' || q === 'vigilar') { gira(o, k); o.andar = 'quieto'; o.echado = !!e.ataca; return 1; }
+    if (q === 'avisar') { o.aviso = true; gira(o, k); o.andar = 'quieto'; m.sucesos.push({t: m.t, quien: o.id, q: 'relincha'}); m.grito = {x: o.x, y: o.y, t: m.t};
+      for (const g of m.vivos) if (g !== o && g.sp === o.sp && metros(g, o) < 60) { const c = g.cree[k.id = idDe(m, o, k)] || cree(g, m.seres[k.id]); if (c.c < SABE + 5) { c.c = SABE + 5; c.x = k.x; c.y = k.y; c.err = k.err; c.por = 'aviso'; c.hace = 0; } g.aviso = true; } return 1; }
+    if (q === 'huir') { p = huye(m, o, k); if (o.fuera) return 1; if (!p) { o.andar = 'quieto'; return 1; } return paso(m, o, p, 'corre'); }
+    if (q === 'atacar') { const d = Math.max(Math.abs(o.x - k.x), Math.abs(o.y - k.y)); if (d <= 1) { const b = m.vivos.find(v => v.x === k.x && v.y === k.y); if (b) { b.presa = true; m.sucesos.push({t: m.t, quien: o.id, q: 'atrapa', de: b.id}); if (b.sp !== 'persona') b.fuera = true; o.hambre = .1; o.saciado = true; } o.carga = 0; return 2; }
+      const b = m.seres[idDe(m, o, k)]; if (b && b.cree[o.id]) b.cree[o.id].ataque = true; o.carga = (o.carga || 0) + 1;
+      if (o.carga === 1 && k.sp === 'persona') { gira(o, k); o.andar = 'quieto'; o.echado = true; m.sucesos.push({t: m.t, quien: o.id, q: 'agazapa'}); // regla del juego, no de los sentidos: contra quien juega, prepararse para saltar siempre deja una señal, sin decir dónde exactamente
+        if (b) { const v = cree(b, o); v.ataque = true; if (v.c < 60) { v.c = 60; v.por = 'oye'; v.err = 2; v.x = cl(redondea(o.x, 2), 0, N - 1); v.y = cl(redondea(o.y, 2), 0, N - 1); v.hace = 0; m.sucesos.push({t: m.t, quien: b.id, q: 'algo', de: o.id, por: 'oye', d: metros(o, b)}); } } return AVISO; }
+      if (o.carga > 8) { o.carga = 0; o.hambre = Math.max(.1, o.hambre - .35); m.sucesos.push({t: m.t, quien: o.id, q: 'desiste'}); return 3; }
+      p = camino(m, o, (x, y) => Math.max(Math.abs(x - k.x), Math.abs(y - k.y)) <= 1); if (!p) return 1; return paso(m, o, p, 'corre'); }
+    o.carga = 0;
+    if (q === 'acechar' || q === 'buscar') { const b = m.seres[idDe(m, o, k)], eb = b && ESPECIES[b.sp], lejos = Math.hypot(o.x - k.x, o.y - k.y); if (k.err <= 1 && !k.mira && lejos <= 2 || lejos <= k.err) { k.c = Math.max(0, k.c - 20); o.andar = 'quieto'; return 1; }
+      const yo = {sp: o.sp, x: 0, y: 0, andar: 'sigilo'}, el = {sp: b.sp, x: k.x, y: k.y, andar: 'quieto', dx: 1, dy: 0, cree: {}}, R = q === 'acechar' ? 5 : Math.max(1, k.err - 1);
+      const nota = (x, y) => { yo.x = x; yo.y = y; const s = siente(m, el, yo), a = Math.max(s.ve, s.oye, s.huele); return a > 1 ? Math.min(6, 1.5 + a) : a; }, cerca = (x, y) => Math.max(Math.abs(x - k.x), Math.abs(y - k.y)) <= R;
+      p = q === 'acechar' ? camino(m, o, (x, y) => cerca(x, y) && linea(m, {x, y}, k) > .3, (x, y) => 1 + 2 * nota(x, y), (x, y) => 14 * nota(x, y)) : camino(m, o, cerca, (x, y) => 1 + 2 * nota(x, y));
+      if (!p || p.ya) { gira(o, k); o.andar = 'quieto'; o.echado = true; return 1; } return paso(m, o, p, 'sigilo'); }
+    if (q === 'seguir el rastro') { o.ultimo = k.t; return paso(m, o, k, 'paso'); }
+    // lo suyo: pastar o vagar hacia un punto propio, que sale de la semilla
+    o.n = (o.n || 0) + 1; if (e.pasta && o.n % 5) { o.andar = 'quieto'; return 1.5; }
+    const r = Math.floor(azar(m.semilla * 31 + o.id, 100 + Math.floor(o.n / 10)) * 8); for (let i = 0; i < 8; i++) { const [x, y] = D8[(r + i) % 8]; if (pisa(m, o.x + x, o.y + y) && !ocupada(m, o.x + x, o.y + y, o)) return paso(m, o, {x: o.x + x, y: o.y + y}, 'paso') + (e.pasta ? 1 : 0); } return 1; }
+  const idDe = (m, o, k) => { for (const id in o.cree) if (o.cree[id] === k) return id; return k.id; };
+
+  function pasa(m, seg) { m.resto = (m.resto || 0) + seg; while (m.resto >= TIC - 1e-9) { m.resto -= TIC; m.t += TIC;
+      for (const o of m.vivos) for (const b of m.vivos) if (o !== b && o.sp !== b.sp) atiende(m, o, b);
+      for (const o of m.vivos) { if (o.sp === 'persona' || o.fuera) continue; o.espera = (o.espera || 0) - TIC; if (o.espera <= 0) o.espera += actua(m, o); }
+      m.vivos = m.vivos.filter(o => !o.fuera); if (m.yo && m.yo.presa) return; } }
+
+  // ---- el lugar: un río, manchas de quila, bosque con hojarasca y pampa
+  function mundo(semilla, op = {}) { const mapa = new Array(N * N), rio = new Float64Array(N * N).fill(99), R = k => azar(semilla, k);
+    const mancha = (k, f) => { const g = 6; return (x, y) => { const X = x / g, Y = y / g, i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, h = (a, b) => azar(semilla * 7 + k, a * 57 + b * 131 + 9), s = t => t * t * (3 - 2 * t); return h(i, j) * (1 - s(u)) * (1 - s(v)) + h(i + 1, j) * s(u) * (1 - s(v)) + h(i, j + 1) * (1 - s(u)) * s(v) + h(i + 1, j + 1) * s(u) * s(v); }; };
+    const a = mancha(1), b = mancha(2), rx = op.rio === false ? -99 : 9 + R(3) * 13, fase = R(4) * 6; 
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const va = a(x, y), vb = b(x, y), f = azar(semilla * 13, y * N + x), c = Math.abs(x - rx - 3 * Math.sin(y / 5 + fase)); let t = '.';
+      if (op.llano) t = '.'; else if (c < 1.3) t = '~'; else if (va > .68) t = 'q'; else if (va > .56) t = 'm'; else if (vb > .62) t = f < .14 ? 'T' : 'h'; else if (vb > .42) t = ','; else if (f < .015) t = 'O';
+      mapa[y * N + x] = t; rio[y * N + x] = op.llano || rx < 0 ? 99 : Math.max(1, c); }
+    const g = R(5) * 2 * Math.PI, u = op.u ?? 1.5 + R(6) * 4; return {semilla, mapa, rio, luz: op.luz || 'dia', viento: {x: Math.cos(op.rumbo ?? g), y: Math.sin(op.rumbo ?? g), u}, t: 0, huellas: {}, seres: [], vivos: [], sucesos: [], yo: null}; }
+  function pon(m, sp, x, y, mas = {}) { for (let r = 0; r < N; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && pisa(m, x + i, y + j) && !suelo(m, x + i, y + j).agua && !ocupada(m, x + i, y + j)) {
+      const o = {id: m.seres.length, sp, x: x + i, y: y + j, dx: 0, dy: 1, andar: 'quieto', cree: {}, hambre: .6, hace: 'lo suyo', ...mas}; m.seres.push(o); m.vivos.push(o); if (sp === 'persona') m.yo = o; return o; } }
+  function anda(m, dx, dy, andar) { const o = m.yo, p = {x: o.x + dx, y: o.y + dy}; if (!pisa(m, p.x, p.y) || ocupada(m, p.x, p.y, o)) return 0; const s = paso(m, o, p, andar); pasa(m, s); return s; }
+  function espera(m, s = 2) { m.yo.andar = 'quieto'; pasa(m, s); return s; }
+  return {N, M, ALGO, SABE, AVISO, SUELO, ANDAR, LUZ, ESPECIES, mundo, pon, pasa, anda, espera, siente, suena, fondo, olfato, oido, vista, linea, metros, cel, suelo, pisa, camino, azar, valora};
+})();
+if (typeof module !== 'undefined') module.exports = SENTIDOS;
+</script><script>{const S = SENTIDOS, $ = i => document.getElementById(i), N = S.N, co = v => Math.round(v), C = $('campo'), X = C.getContext('2d');
+const COL = {'.': '#c9b46a', ',': '#b8933f', m: '#87924c', q: '#4d6b38', h: '#9a7442', '~': '#5b9db0', T: '#2f4a2c', O: '#8d8a84'};
+const RUMBO = ['este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste', 'norte', 'noreste'], hacia = (a, b) => RUMBO[Math.round(Math.atan2(b.y - a.y, b.x - a.x) / Math.PI * 4 + 8) % 8];
+const VERBO = {ve: 'te vio', oye: 'te oyó', huele: 'te olió', aviso: 'lo avisó otro guanaco'}, NOM = {puma: 'puma', guanaco: 'guanaco'};
+let m, modo = 'acercar', num = 1, andar = 'sigilo', fin = null, ruta = null, reloj = 0, nota = '', visto = 0;
+function nuevo() { clearInterval(reloj); reloj = 0; ruta = null; fin = null; visto = 0; m = S.mundo(num * 7 + 1, {luz: $('noche').checked ? 'luna' : 'dia', u: 1.5 + S.azar(num, 8) * 3.5}); const a = S.azar(num, 40) * 6.283, x = 16 + 10 * Math.cos(a), y = 16 + 10 * Math.sin(a), P = (sp, x, y, o) => S.pon(m, sp, co(x), co(y), o);
+  if (modo === 'acercar') { P('persona', 32 - x, 32 - y); for (let g = 0; g < 3; g++) P('guanaco', x + g * 2 - 2, y + g % 2 * 2); nota = 'Hay guanacos en alguna parte. Llega a menos de 6 metros de uno.'; }
+  if (modo === 'cruzar') { P('persona', 2, 16); P('puma', 13 + 4 * Math.cos(a), 16 + 9 * Math.sin(a), {hambre: .65 + .35 * S.azar(num, 51)}); nota = 'Hay un puma cerca. Llega al borde derecho.'; }
+  if (modo === 'mirar') { P('puma', 32 - x, 32 - y, {hambre: .9}); for (let g = 0; g < 3; g++) P('guanaco', x + g * 2 - 2, y + g % 2 * 2); nota = 'Aquí no estás. Pulsa «Dejar correr» y mira qué hacen.'; }
+  if (m.yo) S.pasa(m, .5); pinta(); }
+function dibuja() { const w = Math.min(C.clientWidth || 360, 640), dp = Math.min(devicePixelRatio || 1, 2), t = w * dp / N; C.width = C.height = co(w * dp); const c = (x, y, r, col) => { X.fillStyle = col; X.beginPath(); X.arc((x + .5) * t, (y + .5) * t, r * t, 0, 7); X.fill(); };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = S.cel(m, x, y); X.fillStyle = COL[k === 'T' ? 'h' : k]; X.fillRect(x * t, y * t, t + 1, t + 1); const f = S.azar(x * 91 + 7, y); X.fillStyle = 'rgb(0 0 0/.13)'; if (k === ',' || k === 'm' || k === 'q') for (let i = 0; i < (k === 'q' ? 4 : k === 'm' ? 2 : 1); i++) X.fillRect((x + S.azar(x * 5 + i, y) * .8) * t, (y + S.azar(y * 3 + i, x) * .7) * t, t * .16, t * .32); else if (f > .7) X.fillRect((x + f * .7) * t, (y + .4) * t, t * .15, t * .12); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (S.cel(m, x, y) === 'T') c(x, y, .72, '#33522f');
+  if (m.luz !== 'dia') { X.fillStyle = 'rgb(16 24 58/.52)'; X.fillRect(0, 0, C.width, C.height); }
+  const yo = m.yo, todo = $('todo').checked || !yo || !!fin;
+  if (yo && !fin) { const quien = {sp: 'guanaco', x: 0, y: 0, andar: 'quieto', dx: 1, dy: 0, cree: {}}; X.fillStyle = 'rgb(255 240 150/.3)'; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { quien.x = x; quien.y = y; const d = S.metros(quien, yo); if (d > 3 && S.olfato(m, quien, yo) > d) X.fillRect(x * t, y * t, t, t); }
+    const r = Math.pow(10, (S.suena(m, {...yo, andar}) + 8 - S.fondo(m, {...yo, sp: 'guanaco', andar: 'quieto'})) / 20) / S.M; X.strokeStyle = '#fff'; X.lineWidth = 1.5 * dp; X.setLineDash([5 * dp, 5 * dp]); X.beginPath(); X.arc((yo.x + .5) * t, (yo.y + .5) * t, Math.max(.6, r) * t, 0, 7); X.stroke(); X.setLineDash([]); }
+  if (ruta) for (const p of ruta) c(p.x, p.y, .14, '#fff');
+  const bicho = (o, x, y, al) => { X.globalAlpha = al; const col = o.sp === 'puma' ? '#a8430f' : '#e8a765', an = Math.atan2(o.dy, o.dx); c(x, y, .78, '#1c160c'); c(x, y, .64, col); c(x + Math.cos(an) * .55, y + Math.sin(an) * .55, .34, '#1c160c'); c(x + Math.cos(an) * .55, y + Math.sin(an) * .55, .24, col); X.globalAlpha = 1; };
+  X.textAlign = 'center'; const letra = (s, x, y, z) => { X.font = `700 ${z * dp}px Archivo,sans-serif`; X.lineWidth = 4 * dp; X.strokeStyle = '#1c160c'; x = Math.max(X.measureText(s).width / 2 + 4, Math.min(C.width - X.measureText(s).width / 2 - 4, x)); X.strokeText(s, x, y); X.fillStyle = '#fff'; X.fillText(s, x, y); };
+  for (const o of m.vivos) { if (o === yo) continue; const k = yo && yo.cree[o.id], ve = k && k.mira && k.c >= S.ALGO; if (todo || ve) { bicho(o, o.x, o.y, 1); letra(o.hace, (o.x + .5) * t, (o.y - .55) * t, 12); if (todo && yo && o.cree[yo.id] && o.cree[yo.id].c >= S.ALGO) { const z = o.cree[yo.id]; X.strokeStyle = o.sp === 'puma' ? '#ff7a3a' : '#ffd9a0'; X.lineWidth = 2 * dp; X.beginPath(); X.arc((z.x + .5) * t, (z.y + .5) * t, (z.err + .9) * t, 0, 7); X.stroke(); } }
+    else if (k && k.c >= S.ALGO) { X.globalAlpha = Math.max(.35, k.c / 100); X.strokeStyle = '#fff'; X.lineWidth = 2 * dp; X.beginPath(); X.arc((k.x + .5) * t, (k.y + .5) * t, (k.err + .9) * t, 0, 7); X.stroke(); X.globalAlpha = 1; letra('?', (k.x + .5) * t, (k.y + .9) * t, 15); } }
+  if (yo) { c(yo.x, yo.y, .8, '#10222e'); c(yo.x, yo.y, .62, '#9fdcff'); }
+  if (modo === 'cruzar') { X.fillStyle = 'rgb(255 255 255/.5)'; X.fillRect(C.width - t, 0, t, C.height); }
+  const v = m.viento, cx = 2.4 * t, cy = 2.4 * t, L = (.7 + v.u / 6) * t; X.strokeStyle = '#1c160c'; for (const [g, s] of [[6, '#1c160c'], [3, '#fff']]) { X.strokeStyle = s; X.lineWidth = g * dp; X.beginPath(); X.moveTo(cx - v.x * L, cy - v.y * L); X.lineTo(cx + v.x * L, cy + v.y * L); X.lineTo(cx + v.x * L - (v.x + v.y) * .6 * t, cy + v.y * L - (v.y - v.x) * .6 * t); X.moveTo(cx + v.x * L, cy + v.y * L); X.lineTo(cx + v.x * L - (v.x - v.y) * .6 * t, cy + v.y * L - (v.y + v.x) * .6 * t); X.stroke(); } }
+function dice() { const yo = m.yo; if (fin) return [fin.t, fin.x]; if (!yo) { const h = m.sucesos.filter(e => 'atrapa relincha desiste fuera'.includes(e.q)).pop(), e = m.seres[h ? h.quien : 0]; return [`${co(m.t)} segundos`, h ? {atrapa: 'El puma alcanzó a un guanaco.', relincha: 'Un guanaco dio la alarma.', desiste: 'El puma se cansó de correr.', fuera: `Un ${NOM[e.sp]} se fue del lugar.`}[h.q] : nota]; }
+  const L = m.vivos.filter(o => o !== yo && yo.cree[o.id] && yo.cree[o.id].c >= S.ALGO).sort((a, b) => yo.cree[b.id].c - yo.cree[a.id].c); if (!L.length) return ['No notas nada', nota];
+  const o = L[0], k = yo.cree[o.id], d = co(S.metros(yo, k)); if (k.mira) return [`Ves un ${NOM[o.sp]}`, `Está al ${hacia(yo, k)}, a ${d} metros. ${{'lo suyo': 'Va a lo suyo', mirar: 'Algo notó', vigilar: 'No te quita el ojo', huir: 'Huye', avisar: 'Da la alarma', acechar: 'Te acecha', atacar: 'Se lanza', buscar: 'Te busca'}[o.hace] || 'Sigue un rastro'}.`];
+  return k.hace > 2 ? ['Ya no lo notas', `Lo último fue al ${hacia(yo, k)}, a unos ${d} metros.`] : ['Oyes algo', `Al ${hacia(yo, k)}, a unos ${d} metros.` + (k.ataque ? ' Muy cerca. Mira hacia allí.' : '')]; }
+function pinta() { dibuja(); const [a, b] = dice(); $('palabra').textContent = a; $('nota').textContent = b; const yo = m.yo; $('estado').textContent = yo ? `Pisas ${S.suelo(m, yo.x, yo.y).n} · viento hacia el ${hacia({x: 0, y: 0}, m.viento)} · lugar ${num}` : `Viento hacia el ${hacia({x: 0, y: 0}, m.viento)} · lugar ${num}`;
+  for (const b of document.querySelectorAll('[data-modo]')) b.setAttribute('aria-pressed', b.dataset.modo === modo); for (const b of document.querySelectorAll('[data-andar]')) { b.setAttribute('aria-pressed', b.dataset.andar === andar); b.disabled = !yo || !!fin; } $('espera').textContent = yo ? 'Quieto 2 s' : reloj ? 'Parar' : 'Dejar correr'; $('espera').disabled = !!fin; $('todo').disabled = !yo; }
+function mira() { const yo = m.yo; if (!yo || fin) return; const g = m.vivos.filter(o => o.sp === 'guanaco'), quien = q => m.sucesos.find(e => e.de === yo.id && e.q === q), s = quien('sabe'), como = s ? `El primero que supo de ti ${s.por === 'aviso' ? 'fue avisado' : VERBO[s.por]}, a ${co(s.d)} metros.` : '';
+  if (modo === 'acercar') { if (g.some(o => S.metros(o, yo) < 6)) fin = {t: 'Llegaste', x: `Estás a ${co(Math.min(...g.map(o => S.metros(o, yo))))} metros. ` + (como || 'Ninguno supo de ti.')}; else if (!g.length || g.every(o => o.hace === 'huir')) fin = {t: 'Huyeron', x: como + (s && s.por === 'huele' ? ' El viento les llevaba tu olor.' : s && s.por === 'oye' ? ' Fíjate en el suelo que pisabas.' : ' Prueba con algo que tape entre los dos.')}; }
+  if (modo === 'cruzar') { if (yo.presa) fin = {t: 'Te alcanzó', x: como + ' Cuando suene cerca, quédate quieto y míralo: si sabe que lo ves, se lo piensa.'}; else if (yo.x >= N - 1) fin = {t: 'Cruzaste', x: como || 'El puma nunca supo de ti.'}; }
+  if (fin) { ruta = null; clearInterval(reloj); reloj = 0; } }
+const alerta = () => m.sucesos.filter(e => m.yo && e.quien === m.yo.id || e.q === 'agazapa').length;
+function sigue() { if (!ruta || !ruta.length || fin) { clearInterval(reloj); reloj = 0; ruta = null; pinta(); return; } const p = ruta.shift(), s = S.anda(m, p.x - m.yo.x, p.y - m.yo.y, andar); mira(); const n = alerta(); if (!s || n > visto) { visto = n; ruta = null; } pinta(); }
+function va(x, y) { if (!m.yo || fin) return; const y0 = {...m.yo}, L = []; for (let k = 0; k < 90; k++) { const p = S.camino(m, y0, (a, b) => a === x && b === y); if (!p) break; L.push(p); y0.x = p.x; y0.y = p.y; if (p.x === x && p.y === y) break; } if (!L.length) return; ruta = L; clearInterval(reloj); reloj = setInterval(sigue, 170); visto = alerta(); sigue(); }
+C.onclick = e => { const r = C.getBoundingClientRect(); if (reloj && m.yo) { clearInterval(reloj); reloj = 0; ruta = null; pinta(); return; } va(Math.floor((e.clientX - r.left) / r.width * N), Math.floor((e.clientY - r.top) / r.height * N)); };
+C.addEventListener('keydown', e => { const d = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]}[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); if (!m.yo || fin) return; S.anda(m, ...d, andar); mira(); pinta(); });
+$('espera').onclick = () => { if (m.yo) { S.espera(m, 2); mira(); pinta(); } else if (reloj) { clearInterval(reloj); reloj = 0; pinta(); } else { reloj = setInterval(() => { S.pasa(m, 1); if (m.t >= 300 || m.vivos.length < 2) { clearInterval(reloj); reloj = 0; } pinta(); }, 160); pinta(); } };
+for (const b of document.querySelectorAll('[data-modo]')) b.onclick = () => { modo = b.dataset.modo; nuevo(); }; for (const b of document.querySelectorAll('[data-andar]')) b.onclick = () => { andar = b.dataset.andar; pinta(); };
+$('otro').onclick = () => { num++; nuevo(); }; $('repite').onclick = nuevo; $('todo').onchange = pinta; $('noche').onchange = nuevo; new ResizeObserver(() => dibuja()).observe(C); nuevo(); window.__S = {get m() { return m; }, va}; }
+</script>
+<script>window.RS={"pagina": "ISLANDS-SENTIDOS", "items": [{"sel": "#portada", "tipo": "oido", "id": "ver-portada", "titulo": "Jugarlo", "pregunta": "¿Se entiende por qué te descubren? ¿Da ganas de repetir?"}, {"sel": "#contar", "tipo": "oido", "id": "ver-contar", "titulo": "Cómo se cuenta", "pregunta": "¿El círculo con «?» se entiende solo?"}, {"sel": "#ruido", "tipo": "decide", "id": "ruido", "titulo": "Ver tu ruido y tu olor", "accion": "se dibujan al caminar en NoiseLab, con un botón para quitarlos."}, {"sel": "#tierra", "tipo": "decide", "id": "tierra", "titulo": "El terreno se ve entero", "accion": "solo se ocultan los animales que no percibes."}, {"sel": "#garantia", "tipo": "decide", "id": "garantia", "titulo": "El ataque siempre avisa", "accion": "agazaparse contra ti siempre deja una señal y 2,2 segundos."}, {"sel": "#orden", "tipo": "decide", "id": "orden", "titulo": "El guanaco primero", "accion": "el guanaco entra en NoiseLab antes que el puma, detrás del destino visible."}]}</script><script>{const D={},G=[],$=i=>document.getElementById(i);
+const calma=matchMedia('(prefers-reduced-motion: reduce)').matches,vs=[...document.querySelectorAll('video')];
+for(const v of vs){const d=D[v.dataset.k]||[],l=$('l-'+v.dataset.k),f=()=>{if(d.length)l.textContent=d[Math.min(d.length-1,Math.floor(v.currentTime*10+.01))]};f();let id;
+ const loop=()=>{f();if(!v.paused)id=requestAnimationFrame(loop)};v.addEventListener('play',()=>{cancelAnimationFrame(id);loop()});v.addEventListener('seeked',f)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!calma)e.target.play().catch(()=>{});else e.target.pause()}),{threshold:.35});vs.forEach(v=>io.observe(v));
+for(const g of G){const s=$(g.id),pinta=()=>{const W=s.clientWidth||600,H=300,L=46,X=x=>L+(W-L-12)*(x-g.x[0])/(g.x[1]-g.x[0]),Y=y=>H-28-(H-44)*(y-g.y[0])/(g.y[1]-g.y[0]);s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let o='';for(const[v,t]of g.ym)o+=`<line x1="${L}" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".2"/><text x="0" y="${Y(v)+5}">${t}</text>`;
+ for(const[v,t]of g.xm)o+=`<text x="${X(v)}" y="${H-6}" text-anchor="${v===g.x[1]?'end':v===g.x[0]?'start':'middle'}">${t}</text>`;
+ for(const[n,c,p,r]of g.series)o+=`<polyline fill="none" stroke="var(--${c})" stroke-width="3.5" stroke-linejoin="round" points="${p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}"/><text class="s" x="${X(r[0])}" y="${Y(r[1])}" style="fill:var(--${c})">${n}</text>`;s.innerHTML=o};new ResizeObserver(pinta).observe(s)}
+}</script><script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script><script>{const deck=document.getElementById('deck'),cs=[...deck.children],q=i=>document.getElementById(i);let i=0;
+const pt=()=>{q('cuenta').textContent=(i+1)+' de '+cs.length;q('antes').disabled=!i;q('luego').disabled=i===cs.length-1;q('avance').style.width=(i+1)/cs.length*100+'%'};
+const ir=n=>{i=Math.max(0,Math.min(cs.length-1,n));deck.scrollTo({left:cs[i].offsetLeft-deck.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});scrollTo({top:0});pt()};
+q('antes').onclick=()=>ir(i-1);q('luego').onclick=()=>ir(i+1);
+addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|VIDEO/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();ir(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();ir(i-1)}});
+let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{i=cs.reduce((b,c,k)=>Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft)<Math.abs(cs[b].offsetLeft-deck.offsetLeft-deck.scrollLeft)?k:b,0);pt()},90)});pt()}</script></body></html>

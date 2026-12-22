@@ -9,6 +9,11 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: senses and animal behaviour, design only
+Date: 2026-12-22. No code of the package or the sample changed. PL-14. Note: `research/2026-12-22-senses-and-behaviour.md`; JavaScript prototype and its checks in `research/2026-12-22_sentidos_wrapped/`.
+- **Proposed:** one rule for player and animals: sight, hearing and smell are reaches in metres, certainty grows inside them, no dice; an animal is a row of numbers and the action worth most wins; a crouch against the player always leaves a sign.
+- **Open, for Claudio:** draw one's own noise and scent; terrain always visible; the guaranteed sign; guanaco before puma.
+
 ## NoiseLab: game logs, a first Adventure and three faults of the body (sample only)
 Date: 2026-12-22 (0.14.17). No runtime code changed. PL-14. Tiles, map code and the door are the same. Note: `research/2026-12-22-telemetry-and-adventure.md`.
 - **Log:** `NoiseLab.Trace.cs`: one JSON Lines file per game in `NoiseLab-outputs/partidas/` (in a battery, beside its pictures), each line handed over as it happens; every step, tap, rest, control and change of state, with the whole body and the heat by parts. It only reads. Buttons *Log* (on by default) and *Mark*. Read with `partida.py`. Nothing leaves the device.

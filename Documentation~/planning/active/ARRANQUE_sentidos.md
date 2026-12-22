@@ -1,5 +1,7 @@
 # Arranque: los sentidos (vista, oído, olfato)
 
+> **Hecho el 2026-12-22.** Resultado en [`research/2026-12-22-senses-and-behaviour.md`](../../research/2026-12-22-senses-and-behaviour.md); cuatro decisiones de Claudio por contestar en «Lo que saben de ti» (https://claude.ai/artifact/Bbq9eXvvqsFd3HUEvnoRy3).
+
 Escrito el 2026-12-22, al cerrar la investigación de combate. Sesión de investigación y diseño, sin código. **Va justo después de telemetría y Aventura mínima** (Claudio, 22-dic) y antes de supervivencia y de «El puma», que los necesita. No cambia el foco (ALWTTT y Carrera). Se abre con «sigamos con los sentidos».
 
 **Lo que pidió Claudio (22-dic):** «Me gustaría que al apretar el botón simplemente te diga que hay un puma cerca, no dónde está. Podría spawnear ligeramente fuera de la vista. Con sus sentidos, debería ser capaz de olerte o percibirte de algún modo. Respecto a esto, deberíamos dedicar una sesión a los sentidos: vista, oído, olfato.» Y sobre el comportamiento: «Habría que pensar cómo generalizar este tipo de reglas de comportamiento a otros animales y entidades»; «Me interesa modelar de manera emergente los comportamientos de las entidades, con reglas propias».
