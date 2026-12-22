@@ -16,7 +16,7 @@ Date: 2026-12-22 (0.14.16). No runtime code changed. PL-14. Tiles, map code and 
 - **Seasons:** `NoiseLab.Season.cs`, sliders *Date* and *Seasons*: height of the sun, length of the day, air and sea with their delay, snow of the season (it counts for the step), dry grass, leaves of autumn. `SeasonRule` is public and has no state.
 - **Asked by Claudio on 0.14.15:** Heat has an absolute scale with a legend (blue, grey 17 to 24 °C, yellow to red); darker nights and brighter full moons, stronger dawn and dusk; the lines of *Levels* are no longer drawn over water.
 - **Battery:** fields `body`, `time`, `date`, `seasons`; `walk` with legs and `rest`.
-- Checked: suite 415/415 (15:50, 15:54); probe on three windows, plain C# against Burst 0 of 4,096 and the door 0; battery `cuerpo-y-estaciones` 16 of 16 in the editor. Not checked: the S22 (built, not installed: no room left on the phone); Claudio has not looked.
+- Checked: suite 415/415 (15:50, 15:54); probe on three windows, plain C# against Burst 0 of 4,096 and the door 0; battery `cuerpo-y-estaciones` 16 of 16 in the editor. Claudio, on the videos: the five questions «me gusta». Not checked: on the S22 (installed 2026-12-22, not tried yet).
 
 ## NoiseLab: rock shelters and height seen while walking (sample only)
 Date: 2026-12-22 (built 21 and 22). No runtime code changed. PL-14.
