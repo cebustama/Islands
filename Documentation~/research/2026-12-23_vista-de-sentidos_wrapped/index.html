@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Con sus sentidos</title>
+<meta name="claude:search" content="Baraja de tarjetas en español con un juego pequeño: un botón muestra la vista, el oído y el olfato de quien juega, de un guanaco o de un puma. Incluye tirar piedras y lo que no se ve queda a oscuras. También: wrapped, campo de visión, sigilo, senses.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap"><style>
+:root{color-scheme:dark;--bg:#1f2320;--ink:#f3f1e4;--linea:#4a544c;--frio:#7fd4ff;--calor:#ff9a5c;--sol:#ffe27a;--hi:#ffe27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Archivo",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 0}
+nav span{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+nav button{font:600 16px "Archivo",sans-serif;min-height:44px;padding:0 18px;color:var(--bg);background:var(--sol);border:0;border-radius:6px;cursor:pointer}nav button:disabled{opacity:.3}
+nav i{position:absolute;left:0;bottom:0;height:3px;background:var(--calor)}
+:focus-visible{outline:3px solid var(--calor);outline-offset:2px}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:32px;align-items:flex-start;scrollbar-width:none}
+.card{flex:0 0 100%;scroll-snap-align:start;padding:18px 0}
+h1,h2{font-family:"Archivo",sans-serif;font-stretch:118%;font-weight:800;line-height:1.05;margin:0 0 16px;text-wrap:balance}h1{font-size:clamp(38px,7vw,58px)}h2{font-size:clamp(28px,5vw,42px)}
+h3{font-size:17px;margin:22px 0 8px}p{margin:0 0 12px;max-width:66ch}.lead{font-size:19px}.eye{color:var(--sol);margin:0 0 6px;font-weight:600}.note{font-size:15px;opacity:.85}
+li{margin-bottom:10px;max-width:66ch}ul{padding-left:1.1em}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+figure{margin:0 0 18px;max-width:620px}figure video,figure img{width:100%;aspect-ratio:1;display:block;background:rgb(0 0 0/.35);image-rendering:pixelated}
+.lee{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:var(--sol);margin:8px 0 2px;min-height:1.6em}figcaption{font-size:15px;padding-top:4px}
+.b{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 0}.b i{height:26px;display:block}.b span{font-size:15px}.b b{font-variant-numeric:tabular-nums}
+.graf{width:100%;display:block;margin:10px 0 16px}.graf text{fill:currentColor;font-size:14px}.graf .s{font-weight:700;font-size:15px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0 0 14px}td,th{padding:7px 18px 7px 0;text-align:left;border-bottom:1px solid var(--linea)}td+td,th+th{text-align:right}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+#juego{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin:14px 0}#campo{width:100%;aspect-ratio:1;display:block;touch-action:manipulation;cursor:pointer}
+#palabra{font-weight:800;font-size:23px;line-height:1.1;margin:10px 0 4px;color:var(--sol)}#nota{min-height:4.4em;margin:0 0 8px}.fila{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}.capas{margin-top:10px}#juego button{font:600 16px "Archivo",sans-serif;min-height:44px;padding:0 13px;border-radius:6px;border:1px solid var(--linea);background:#323a34;color:var(--ink);cursor:pointer}#juego button[aria-pressed=true]{background:var(--sol);color:#1f2320}#juego button:disabled{opacity:.4}#juego button[hidden]{display:none}
+#juego #sentidos{min-height:54px;font-size:18px;border:2px solid var(--sol);touch-action:none;user-select:none;-webkit-user-select:none}#juego [data-capa=oye][aria-pressed=true]{background:#7fd4ff}#juego [data-capa=huele][aria-pressed=true]{background:#ff9a5c}
+#juego label{display:flex;gap:10px;align-items:center;min-height:44px}#juego input{width:22px;height:22px;accent-color:#ffe27a;flex:none}#barras .b{display:grid;grid-template-columns:6.5em 1fr 3em;gap:10px;align-items:center;margin:0 0 8px}#barras span{display:grid;gap:3px;background:linear-gradient(90deg,#0000 calc(50% - 1px),#fff 0 calc(50% + 1px),#0000 0)}#barras i{height:7px;width:var(--v);background:var(--c);border-radius:0 3px 3px 0}#barras em{font-style:normal;text-align:right}
+.card td,.card th{padding-right:12px;text-align:left!important}@media(max-width:600px){.card table{font-size:15px}}</style></head><body><main>
+<nav aria-label="Tarjetas"><button id="antes" type="button">Antes</button><span id="cuenta"></span><button id="luego" type="button">Sigue</button><i id="avance"></i></nav>
+<div class="deck" id="deck"><section class="card" id="portada"><p class="eye">Islands · los sentidos, 2</p><h2>Con sus sentidos</h2><p class="lead">Mantén pulsado «Sentidos» y verás lo que percibe cada uno: tú, un guanaco o el puma. Lo demás queda a oscuras.</p><div id="juego"><div><canvas id="campo" tabindex="0" role="img" aria-label="Mapa del lugar visto desde arriba, oscuro donde no ves. Toca adónde ir, o usa las flechas."></canvas><div class="fila capas"><button type="button" data-capa="ve">Vista</button><button type="button" data-capa="oye">Oído</button><button type="button" data-capa="huele">Olfato</button></div></div><div><div class="fila"><button type="button" data-modo="piedra">La piedra</button><button type="button" data-modo="cruzar">El puma</button><button type="button" data-modo="mirar">Solo mirar</button></div><div aria-live="polite"><p id="palabra"></p><p id="nota"></p></div><div class="fila"><button type="button" id="sentidos">Mantén: Sentidos</button><label><input type="checkbox" id="fija"> Fijar</label></div><div class="fila" id="ojos"></div><div id="barras"></div><div class="fila"><button type="button" data-andar="sigilo">Sigilo</button><button type="button" data-andar="paso">Paso</button><button type="button" data-andar="corre">Correr</button><button type="button" id="espera">Quieto 2 s</button><button type="button" id="piedra">Piedra</button></div><label><input type="checkbox" id="mio"> Ver siempre mi ruido y mi olor</label><label><input type="checkbox" id="justo" checked> El ataque siempre avisa</label><label><input type="checkbox" id="noche"> De noche, con luna</label><div class="fila"><button type="button" id="repite">Repetir</button><button type="button" id="otro">Otro lugar</button></div><p id="estado" class="note"></p></div></div></section><section class="card" id="leer"><p class="eye">Cómo se lee</p><h2>Tres colores, un borde cada uno</h2><ul><li><b style="color:#ffe27a">Vista:</b> zona iluminada. La cortan los troncos, y la quila la va apagando. Al andar, nadie ve a su espalda.</li><li><b style="color:#7fd4ff">Oído:</b> borde azul. Es irregular porque cada suelo suena distinto. Lo oído sale como «?».</li><li><b style="color:#ff9a5c">Olfato:</b> puntos que lleva el viento. El olor dice de quién es, pero no dónde.</li></ul><p>Las tres barras dicen cuánto le llega de cada uno en ese momento. El porcentaje es su certeza.</p><p>Y tu idea: si algo te oye o te huele, tu ruido o tu olor <b>aparece solo</b> unos segundos.</p></section><section class="card" id="otros"><p class="eye">Investigado</p><h2>Quién lo hace ya</h2><table><tr><th>Juego</th><th>Qué enseña</th><th>Qué tomo</th></tr><tr><td><i>Mark of the Ninja</i></td><td>un anillo azul que dice hasta dónde llega el ruido</td><td>el borde azul exacto</td></tr><tr><td><i>Legends of Redwall</i></td><td>viento teñido por el olor; una «respiración honda» que distingue mejor los olores</td><td>tu botón, y los puntos que lleva el viento</td></tr><tr><td>Tu roguelike</td><td>lo explorado queda a media luz; lo desconocido, negro</td><td>los dos niveles de sombra</td></tr></table><p class="note">De <i>Legends of Redwall</i> leí un texto de su equipo de 2019, que avisa de que esos efectos aún no estaban en el juego.</p><p>Tu roguelike usa el campo de visión de Adam Milazzo. Va muy bien con muros, pero ahí una celda tapa o no tapa. La quila tapa <i>a medias</i>, así que aquí uso una línea por celda que se va apagando. Lo tuyo que sí aprovecho es la memoria del mapa.</p><p>También la hice simétrica: si tú ves una celda, desde ella se te ve. 0 fallos en 40.000 pares.</p></section><section class="card" id="sigilo"><p class="eye">Tu pregunta</p><h2>Por qué el sigilo salía peor</h2><p>El sigilo sí esconde. Lo que falla es lo que viene después. En 150 cruces con el puma:</p><table><tr><th></th><th>Andando</th><th>En sigilo</th></tr><tr><td>Te descubre</td><td>131</td><td>96</td></tr><tr><td>Tardas</td><td>49 s</td><td>85 s</td></tr><tr><td>Te alcanza</td><td>8</td><td>35</td></tr><tr><td>Te alcanza, si agacharse no lo tienta</td><td>8</td><td>15</td></tr></table><p><b>Más de la mitad era culpa mía:</b> escribí que agacharte lo animaba. Sin eso baja de 35 a 15. El resto es exposición: vas más lento, así que pasas más tiempo a su alcance.</p><p><b>¿Por qué no pasa en otros juegos?</b> Suelen compensarlo: el guardia tarda más en notarte si vas agachado, patrulla una ruta fija y pierde la pista. Y, sobre todo, quien juega <b>deja el sigilo al ser descubierto</b>. Mi programa seguía agachado con el puma encima.</p><p class="note">Lo de los otros juegos sale de fragmentos de análisis y de lo que sé, no de entrevistas con quienes los diseñaron.</p></section><section class="card" id="come"><p class="eye">Tu pregunta</p><h2>Qué come el guanaco</h2><p>Sobre todo pasto. En Vicuña, Tierra del Fuego chilena, donde no hay ovejas (Muñoz y Simonetti, 2013):</p><table><tr><th>Planta</th><th>En su dieta</th><th>¿Está en NoiseLab?</th></tr><tr><td>Pastos, sobre todo <i>Poa</i></td><td>29 %; en invierno, 38 %</td><td>sí: pasto</td></tr><tr><td>Hierbas parecidas al pasto (juncias)</td><td>16 %</td><td>cerca: pantano y turbera</td></tr><tr><td>Hierbas de hoja</td><td>17 %; 24 % en verano</td><td>no</td></tr><tr><td>Arbustos, como la murtilla</td><td>17 %</td><td>sí, sin especie</td></tr><tr><td>Árboles</td><td>15 %: lenga y ñirre en verano, coigüe de Magallanes en invierno</td><td>sí: árboles de hoja ancha, sin especie</td></tr><tr><td>Coirón (<i>Festuca gracillima</i>)</td><td>7 %, solo en invierno</td><td>sí: coirón</td></tr></table><p>En los bosques del lado argentino la lenga sube a 39 %: come lo que hay.</p><p><b>Propuesta:</b> cada celda alimenta más o menos, y el guanaco va donde más. Con pasto, coirón y arbustos basta para empezar. De ahí saldría que baje al pasto abierto, justo donde el puma lo ve.</p></section><section class="card" id="tiempo"><p class="eye">El tiempo</p><h2>Dos relojes</h2><ul><li><b>El de las entidades</b> avanza con tus pasos: tú, el guanaco, el puma, una piedra en el aire.</li><li><b>El del mundo</b> lleva la hora, el clima, el hambre y el frío, y puede ir a ×10.</li></ul><p>Si algo te acecha o tú acechas, los dos van a ×1. Así una persecución no dura media tarde.</p></section><section class="card" id="piedra"><p class="eye">La piedra</p><h2>Dos usos, sin dados</h2><p>Llega a 10 metros y tienes tres. <b>Acierta</b> si el guanaco no sabe de ti o si estás a menos de 6 metros; nunca si corre. Lo aturde 5 segundos.</p><p>Al caer <b>suena</b>, y quien no sabía de ti cree que estás allí. Tírala lejos y mirarán para otro lado.</p><p>Un programa que se esconde bien tocó a un guanaco en 114 de 150 lugares con piedras, y en ninguno sin ellas. Quizá sea demasiado: dímelo jugando.</p></section><section class="card" id="coste"><p class="eye">El coste</p><h2>Lo que costaría en el teléfono</h2><p>Aquí, en JavaScript y con 1.024 celdas: 0,4 ms lo que ve uno y 0,9 ms sus tres bordes. La ventana de NoiseLab tiene 4.096 celdas, y el doble de ancho alarga cada línea: unas ocho veces más trabajo.</p><p>En Burst y repartido entre núcleos espero menos de 1 ms en el PC y unos pocos en el S22. <b>Sin medir.</b> Solo se calcula al dar un paso y para uno a la vez.</p></section><section class="card" id="ojos-ajenos"><p class="eye">Decisión 1</p><h2>Los ojos ajenos, solo para probar</h2><p>En la partida, «Sentidos» enseñaría <b>los tuyos</b>. Ver con los del guanaco o el puma quedaría en NoiseLab como herramienta, con su interruptor.</p><p><b>A favor:</b> si puedes mirar por los ojos del puma, sabes dónde está y se acaba el miedo. <b>En contra:</b> es lo más bonito de esta página. Podría volver más tarde como algo que se aprende o se sueña.</p></section><section class="card" id="agacharse"><p class="eye">Decisión 2</p><h2>Agacharse no tienta al puma</h2><p>Quito esa regla mía. Correr lo sigue tentando, y saberse visto lo frena.</p></section><section class="card" id="orden"><p class="eye">Decisión 3</p><h2>El orden</h2><ol><li>Destino visible y frío ajustable, ya aceptado.</li><li><b>Sentidos y guanaco:</b> tu vista, la sombra, el oído, el olfato, un guanaco que come y huye, y la piedra. El modo se llama <i>Caza un guanaco</i>; aún no se come.</li><li>Supervivencia: hambre, fuego, cocinar.</li><li>El puma.</li></ol><p>La otra opción es adelantar los sentidos y dejar el destino para después: «Caza un guanaco» ya <i>es</i> un destino.</p></section></div></main>
+<script>// Copia de 2026-12-22_sentidos_wrapped/sentidos.js con: línea simétrica, mapas de cada sentido, piedra, aturdir y agazapo con interruptor.
+// Los sentidos: una misma regla para quien juega y para los animales, en miniatura (32 x 32 celdas de 1,19 m). No es NoiseLab.
+// Cada sentido es un ALCANCE en metros. Si el otro está más cerca que el alcance, la certeza sube; cuanto más adentro, más deprisa.
+// Una especie es una fila de números (ESPECIES). No hay código propio de ninguna. El azar cae solo al empezar.
+const SENTIDOS = (() => {
+  const N = 32, M = 1.19, TIC = 0.5, ALGO = 25, SABE = 75, AVISO = 2.2;
+  // s = segundos por celda; ve = parte de la vista que deja pasar; tapa/agacha = cuánto se ve a quien está dentro, de pie y agachado; ruido = dB a 1 m andando
+  const SUELO = {
+    '.': {n: 'pasto', s: 1.42, ve: 1, tapa: 1, agacha: .75, ruido: 34},
+    ',': {n: 'coirón', s: 1.9, ve: .93, tapa: .9, agacha: .4, ruido: 38},
+    m: {n: 'matorral', s: 2.2, ve: .7, tapa: .6, agacha: .25, ruido: 44},
+    q: {n: 'quila', s: 4.3, ve: .35, tapa: .35, agacha: .1, ruido: 52},
+    h: {n: 'hojarasca', s: 1.6, ve: .95, tapa: .9, agacha: .7, ruido: 48},
+    '~': {n: 'río', s: 2.8, ve: 1, tapa: .9, agacha: .6, ruido: 50, agua: true},
+    T: {n: 'árbol', ve: 0}, O: {n: 'peñasco', ve: 0}};
+  const ANDAR = { // cuánto se nota, dB de más, por cuánto se divide la velocidad
+    quieto: {v: .35, db: -99, t: 1}, sigilo: {v: .5, db: -10, t: 2, bajo: true}, paso: {v: 1, db: 0, t: 1}, corre: {v: 1.6, db: 10, t: .45}};
+  const LUZ = {dia: 1, ocaso: .35, luna: .12, oscuro: .03};
+  // vista, nariz: metros en el mejor caso; noche: exponente de la luz (0 = ve igual de noche); oido: dB de más; campo: grados a cada lado; pisa: dB; tam: cuánto se ve
+  // presa / teme: qué es el otro para esta especie (0 a 1). memoria: segundos hasta olvidar.
+  const ESPECIES = {
+    persona: {vista: 55, noche: 1, campo: 100, oido: 0, nariz: 2, rastro: 0, pisa: 0, tam: 1, vel: 1, memoria: 60, olor: 1, presa: {}, teme: {}},
+    puma: {vista: 55, noche: .3, campo: 100, oido: 8, nariz: 14, rastro: 240, pisa: -14, tam: .75, vel: 1.25, memoria: 90, olor: .7, ataca: 6, presa: {guanaco: 1, persona: .55}, teme: {persona: .45}},
+    guanaco: {vista: 75, noche: .5, campo: 155, oido: 8, nariz: 45, rastro: 0, pisa: 2, tam: 1.1, vel: 1.35, memoria: 40, olor: 1, pasta: true, avisa: true, presa: {}, teme: {puma: 1, persona: .7}}};
+  const dentro = (x, y) => x >= 0 && y >= 0 && x < N && y < N, cl = (v, a, b) => v < a ? a : v > b ? b : v;
+  const cel = (m, x, y) => dentro(x, y) ? m.mapa[y * N + x] : 'O', suelo = (m, x, y) => SUELO[cel(m, x, y)], pisa = (m, x, y) => dentro(x, y) && !!suelo(m, x, y).s;
+  const metros = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * M;
+  const azar = (s, k) => { let h = Math.imul(s + 1, 0x9E3779B1) ^ Math.imul(k + 1, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; h = Math.imul(h, 0x297A2D39); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
+
+  // ---- los tres sentidos y el rastro: alcance en metros
+  function linea(m, a, b) { // lo que deja pasar lo que hay en medio, sin las dos puntas
+    if (a.y > b.y || a.y === b.y && a.x > b.x) { const c = a; a = b; b = c; } const n = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); let t = 1; // siempre desde el mismo extremo: si yo te veo, tú me ves
+    for (let k = 1; k < n && t > .02; k++) t *= suelo(m, Math.round(a.x + (b.x - a.x) * k / n), Math.round(a.y + (b.y - a.y) * k / n)).ve;
+    return t; }
+  function vista(m, o, b) { const e = ESPECIES[o.sp], q = ANDAR[b.andar], s = suelo(m, b.x, b.y);
+    if (o.andar !== 'quieto') { const g = Math.abs(((Math.atan2(b.y - o.y, b.x - o.x) - Math.atan2(o.dy, o.dx)) * 57.2958 + 540) % 360 - 180); if (g > e.campo) return 0; }
+    const base = e.vista * Math.pow(LUZ[m.luz], e.noche) * q.v * ESPECIES[b.sp].tam * (q.bajo || b.echado ? s.agacha : s.tapa);
+    return base <= M ? 0 : base * linea(m, o, b); }
+  const suena = (m, b) => suelo(m, b.x, b.y).ruido + ANDAR[b.andar].db + ESPECIES[b.sp].pisa;
+  function fondo(m, o) { // dB que tapan: la calma, el viento, el río y los pasos propios
+    let p = 100 + Math.pow(10, (14 + 2.2 * m.viento.u) / 10); const r = m.rio[o.y * N + o.x]; if (r < 99) p += Math.pow(10, (50 - 20 * Math.log10(Math.max(1, r * M))) / 10);
+    if (o.andar !== 'quieto') p += Math.pow(10, (suena(m, o) - 8) / 10); return 10 * Math.log10(p); }
+  const oido = (m, o, b) => b.andar === 'quieto' ? 0 : Math.pow(10, (suena(m, b) + ESPECIES[o.sp].oido - fondo(m, o)) / 20);
+  function olfato(m, o, b) { // una pluma: larga a favor del viento, estrecha de lado, nada en contra
+    const S = ESPECIES[o.sp].nariz * ESPECIES[b.sp].olor, u = m.viento.u; if (u < .5) return S * .2;
+    const dx = (o.x - b.x) * M, dy = (o.y - b.y) * M, x = dx * m.viento.x + dy * m.viento.y, y = Math.abs(dx * m.viento.y - dy * m.viento.x);
+    if (x <= 0) return 2; const an = 1 + .22 * x; return Math.max(2, S * Math.min(1, u / 2.5) / (1 + Math.max(0, u - 6) / 6) * Math.exp(-(y / an) * (y / an))); }
+  function siente(m, o, b) { const d = Math.max(M, metros(o, b)); return {d, ve: vista(m, o, b) / d, oye: oido(m, o, b) / d, huele: olfato(m, o, b) / d}; }
+
+  // ---- lo que cree cada uno de cada otro
+  const cree = (o, b) => o.cree[b.id] || (o.cree[b.id] = {c: 0, x: b.x, y: b.y, err: 0, hace: 999, por: null, sp: b.sp});
+  const redondea = (v, e) => Math.floor(v / (2 * e + 1)) * (2 * e + 1) + e;
+  function atiende(m, o, b) { const k = cree(o, b), s = siente(m, o, b), a = Math.max(s.ve, s.oye, s.huele), antes = k.c;
+    if (a > 1) { const por = s.ve > 1 ? 've' : s.oye >= s.huele ? 'oye' : 'huele', err = por === 've' ? 0 : por === 'oye' ? cl(Math.round(s.d / M * .35 / Math.min(s.oye, 3)), 1, 5) : 6;
+      k.c = Math.min(100, k.c + 28 * Math.min(a - 1, 2) * TIC); k.hace = 0;
+      if (por === 've') { k.x = b.x; k.y = b.y; } else if (err <= k.err || k.c < SABE || k.por !== 've') { k.x = cl(redondea(b.x, err), 0, N - 1); k.y = cl(redondea(b.y, err), 0, N - 1); }
+      k.err = err; k.por = por; if (por !== 've') k.c = Math.min(k.c, Math.max(antes, SABE + 5)); k.mira = por === 've' && k.c >= ALGO;
+      k.meMira = por === 've' && b.cree && b.cree[o.id] && b.cree[o.id].c >= SABE; }
+    else { k.hace += TIC; k.mira = false; k.meMira = false; k.c = Math.max(0, k.c - 100 / ESPECIES[o.sp].memoria * TIC); k.err = Math.min(9, k.err + .25 * TIC); }
+    if (antes < ALGO && k.c >= ALGO) m.sucesos.push({t: m.t, quien: o.id, q: 'algo', de: b.id, por: k.por, d: s.d});
+    if (antes < SABE && k.c >= SABE) m.sucesos.push({t: m.t, quien: o.id, q: 'sabe', de: b.id, por: k.por, d: s.d}); }
+
+  // ---- qué conviene: cada acción vale de 0 a 1 y gana la mayor. Es igual para todas las especies.
+  function valora(m, o) { const e = ESPECIES[o.sp], V = [['lo suyo', e.pasta ? .22 + .1 * o.hambre : .24, null]];
+    for (const id in o.cree) { const k = o.cree[id]; if (k.c < ALGO || !(k.sp in e.presa || k.sp in e.teme)) continue;
+      const d = Math.max(M, metros(o, k)), c = cl(k.c / 100, 0, 1), teme = e.teme[k.sp] || 0, b = m.seres[id];
+      if (k.c < SABE) V.push(['mirar', .3 + .35 * c, k]);
+      if (teme) { const cerca = cl(1.25 - d / 42, 0, 1), miedo = teme * c * cerca * (k.ataque ? 1.6 : 1); V.push(['huir', Math.min(1, miedo), k]); if (k.c >= SABE) V.push(['vigilar', .5 * teme * c + .12, k]);
+        if (e.avisa && k.c >= SABE && !o.aviso) V.push(['avisar', teme * c * .98, k]); }
+      const pr = e.presa[k.sp] || 0; if (pr) { const tienta = b && b.sp === 'persona' && k.mira ? (b.andar === 'corre' ? 1.6 : k.meMira ? .55 : 1) : 1, gana = o.hambre * pr * tienta;
+        if (k.c >= SABE || k.err <= 3) V.push(['acechar', gana * c * (k.meMira ? .45 : 1), k]);
+        else V.push(['buscar', gana * c * .9, k]);
+        if (k.mira && d <= e.ataca * M && linea(m, o, k) > .3) V.push(['atacar', Math.min(1, gana * 1.25 * (k.meMira ? .7 : 1)), k]); } }
+    if (e.rastro && !V.some(v => v[0] === 'acechar' || v[0] === 'atacar')) { const r = rastro(m, o); if (r) V.push(['seguir el rastro', o.hambre * (e.presa[r.sp] || 0) * .75, r]); }
+    return V.sort((a, b) => b[1] - a[1]); }
+  function rastro(m, o) { let r = null; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const h = m.huellas[(o.y + y) * N + o.x + x]; // la casilla guarda solo la hora del último paso
+    if (dentro(o.x + x, o.y + y) && h && h.id !== o.id && ESPECIES[o.sp].presa[h.sp] && m.t - h.t < ESPECIES[o.sp].rastro && (!r || h.t > r.t) && !(x === 0 && y === 0)) r = {x: o.x + x, y: o.y + y, t: h.t, sp: h.sp}; } return r && (!o.ultimo || r.t > o.ultimo) ? r : null; }
+
+  // ---- moverse. Para esconderse usa la misma regla al revés: cuánto me notaría el otro en cada casilla
+  const D8 = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
+  function camino(m, o, meta, peso, alli) { // Dijkstra corto; devuelve el primer paso. Con `alli`, elige entre las metas la que menos cuesta sumando estar en ella
+    const C = new Float64Array(N * N).fill(1e9), de = new Int32Array(N * N).fill(-1), ini = o.y * N + o.x, hecho = new Uint8Array(N * N), cola = [ini]; C[ini] = 0; let fin = -1, menos = 1e9; if (alli && meta(o.x, o.y)) { fin = ini; menos = alli(o.x, o.y); }
+    while (cola.length) { let j = 0; for (let k = 1; k < cola.length; k++) if (C[cola[k]] < C[cola[j]]) j = k; const p = cola[j]; cola[j] = cola[cola.length - 1]; cola.pop(); if (hecho[p]) continue; hecho[p] = 1; const x = p % N, y = (p - x) / N;
+      if (C[p] >= menos) break; if (p !== ini && meta(x, y)) { if (!alli) { fin = p; break; } const c = C[p] + alli(x, y); if (c < menos) { menos = c; fin = p; } }
+      for (const [i, j2] of D8) { const X = x + i, Y = y + j2, q = Y * N + X; if (!pisa(m, X, Y) || hecho[q] || ocupada(m, X, Y, o)) continue; const c = C[p] + suelo(m, X, Y).s * (i && j2 ? 1.414 : 1) * (peso ? peso(X, Y) : 1); if (c < C[q]) { if (C[q] === 1e9 || true) cola.push(q); C[q] = c; de[q] = p; } } }
+    if (fin < 0) return null; if (fin === ini) return {x: o.x, y: o.y, ya: true}; while (de[fin] !== ini) fin = de[fin]; return {x: fin % N, y: (fin - fin % N) / N}; }
+  const ocupada = (m, x, y, o) => m.vivos.some(s => s !== o && s.x === x && s.y === y);
+  function huye(m, o, k) { let mejor = null, v = -1e9; for (const [i, j] of D8) { const x = o.x + i, y = o.y + j; if (!dentro(x, y)) { o.fuera = true; m.sucesos.push({t: m.t, quien: o.id, q: 'fuera'}); return null; } if (!pisa(m, x, y) || ocupada(m, x, y, o)) continue;
+      let hondo = 0; for (let n = 2; n <= 4; n++) if (dentro(o.x + i * n, o.y + j * n) && !pisa(m, o.x + i * n, o.y + j * n)) hondo++; const w = Math.hypot(x - k.x, y - k.y) - Math.hypot(o.x - k.x, o.y - k.y) - suelo(m, x, y).s * .15 - hondo * .3 + (i === o.dx && j === o.dy ? .15 : 0); if (w > v) { v = w; mejor = {x, y}; } } return mejor; }
+  function paso(m, o, p, andar) { const s = suelo(m, p.x, p.y).s * (p.x !== o.x && p.y !== o.y ? 1.414 : 1) * ANDAR[andar].t / ESPECIES[o.sp].vel; o.dx = p.x - o.x; o.dy = p.y - o.y; o.x = p.x; o.y = p.y; o.andar = andar; o.echado = false; pisada(m, o); return s; }
+  const pisada = (m, o) => { if (!suelo(m, o.x, o.y).agua) m.huellas[o.y * N + o.x] = {t: m.t, id: o.id, sp: o.sp}; else m.huellas[o.y * N + o.x] = null; };
+  const gira = (o, k) => { o.dx = Math.sign(k.x - o.x) || 0; o.dy = Math.sign(k.y - o.y) || 0; if (!o.dx && !o.dy) o.dx = 1; };
+
+  function actua(m, o) { const e = ESPECIES[o.sp], V = valora(m, o), [q, , k] = V[0]; if (q !== o.hace) { m.sucesos.push({t: m.t, quien: o.id, q: 'cambia', a: q}); o.hace = q; } o.vale = V.slice(0, 4).map(v => [v[0], v[1]]); let p;
+    if (q !== 'huir') o.aviso = q === 'lo suyo' ? false : o.aviso;
+    if (q === 'mirar' || q === 'vigilar') { gira(o, k); o.andar = 'quieto'; o.echado = !!e.ataca; return 1; }
+    if (q === 'avisar') { o.aviso = true; gira(o, k); o.andar = 'quieto'; m.sucesos.push({t: m.t, quien: o.id, q: 'relincha'}); m.grito = {x: o.x, y: o.y, t: m.t};
+      for (const g of m.vivos) if (g !== o && g.sp === o.sp && metros(g, o) < 60) { const c = g.cree[k.id = idDe(m, o, k)] || cree(g, m.seres[k.id]); if (c.c < SABE + 5) { c.c = SABE + 5; c.x = k.x; c.y = k.y; c.err = k.err; c.por = 'aviso'; c.hace = 0; } g.aviso = true; } return 1; }
+    if (q === 'huir') { p = huye(m, o, k); if (o.fuera) return 1; if (!p) { o.andar = 'quieto'; return 1; } return paso(m, o, p, 'corre'); }
+    if (q === 'atacar') { const d = Math.max(Math.abs(o.x - k.x), Math.abs(o.y - k.y)); if (d <= 1) { const b = m.vivos.find(v => v.x === k.x && v.y === k.y); if (b) { b.presa = true; m.sucesos.push({t: m.t, quien: o.id, q: 'atrapa', de: b.id}); if (b.sp !== 'persona') b.fuera = true; o.hambre = .1; o.saciado = true; } o.carga = 0; return 2; }
+      const b = m.seres[idDe(m, o, k)]; if (b && b.cree[o.id]) b.cree[o.id].ataque = true; o.carga = (o.carga || 0) + 1;
+      if (o.carga === 1 && k.sp === 'persona' && m.avisa !== false) { gira(o, k); o.andar = 'quieto'; o.echado = true; m.sucesos.push({t: m.t, quien: o.id, q: 'agazapa'}); // regla del juego, no de los sentidos: contra quien juega, prepararse para saltar siempre deja una señal, sin decir dónde exactamente
+        if (b) { const v = cree(b, o); v.ataque = true; if (v.c < 60) { v.c = 60; v.por = 'oye'; v.err = 2; v.x = cl(redondea(o.x, 2), 0, N - 1); v.y = cl(redondea(o.y, 2), 0, N - 1); v.hace = 0; m.sucesos.push({t: m.t, quien: b.id, q: 'algo', de: o.id, por: 'oye', d: metros(o, b)}); } } return AVISO; }
+      if (o.carga > 8) { o.carga = 0; o.hambre = Math.max(.1, o.hambre - .35); m.sucesos.push({t: m.t, quien: o.id, q: 'desiste'}); return 3; }
+      p = camino(m, o, (x, y) => Math.max(Math.abs(x - k.x), Math.abs(y - k.y)) <= 1); if (!p) return 1; return paso(m, o, p, 'corre'); }
+    o.carga = 0;
+    if (q === 'acechar' || q === 'buscar') { const b = m.seres[idDe(m, o, k)], eb = b && ESPECIES[b.sp], lejos = Math.hypot(o.x - k.x, o.y - k.y); if (k.err <= 1 && !k.mira && lejos <= 2 || lejos <= k.err) { k.c = Math.max(0, k.c - 20); o.andar = 'quieto'; return 1; }
+      const yo = {sp: o.sp, x: 0, y: 0, andar: 'sigilo'}, el = {sp: b.sp, x: k.x, y: k.y, andar: 'quieto', dx: 1, dy: 0, cree: {}}, R = q === 'acechar' ? 5 : Math.max(1, k.err - 1);
+      const nota = (x, y) => { yo.x = x; yo.y = y; const s = siente(m, el, yo), a = Math.max(s.ve, s.oye, s.huele); return a > 1 ? Math.min(6, 1.5 + a) : a; }, cerca = (x, y) => Math.max(Math.abs(x - k.x), Math.abs(y - k.y)) <= R;
+      p = q === 'acechar' ? camino(m, o, (x, y) => cerca(x, y) && linea(m, {x, y}, k) > .3, (x, y) => 1 + 2 * nota(x, y), (x, y) => 14 * nota(x, y)) : camino(m, o, cerca, (x, y) => 1 + 2 * nota(x, y));
+      if (!p || p.ya) { gira(o, k); o.andar = 'quieto'; o.echado = true; return 1; } return paso(m, o, p, 'sigilo'); }
+    if (q === 'seguir el rastro') { o.ultimo = k.t; return paso(m, o, k, 'paso'); }
+    // lo suyo: pastar o vagar hacia un punto propio, que sale de la semilla
+    o.n = (o.n || 0) + 1; if (e.pasta && o.n % 5) { o.andar = 'quieto'; return 1.5; }
+    const r = Math.floor(azar(m.semilla * 31 + o.id, 100 + Math.floor(o.n / 10)) * 8); for (let i = 0; i < 8; i++) { const [x, y] = D8[(r + i) % 8]; if (pisa(m, o.x + x, o.y + y) && !ocupada(m, o.x + x, o.y + y, o)) return paso(m, o, {x: o.x + x, y: o.y + y}, 'paso') + (e.pasta ? 1 : 0); } return 1; }
+  const idDe = (m, o, k) => { for (const id in o.cree) if (o.cree[id] === k) return id; return k.id; };
+
+  function pasa(m, seg) { m.resto = (m.resto || 0) + seg; while (m.resto >= TIC - 1e-9) { m.resto -= TIC; m.t += TIC;
+      for (const o of m.vivos) { if (o.aturdido > 0) continue; for (const b of m.vivos) if (o !== b && o.sp !== b.sp) atiende(m, o, b); }
+      for (const o of m.vivos) { if (o.sp === 'persona' || o.fuera) continue; if (o.aturdido > 0) { o.aturdido -= TIC; o.andar = 'quieto'; o.hace = 'aturdido'; continue; } o.espera = (o.espera || 0) - TIC; if (o.espera <= 0) o.espera += actua(m, o); }
+      m.vivos = m.vivos.filter(o => !o.fuera); if (m.yo && m.yo.presa) return; } }
+
+  // ---- el lugar: un río, manchas de quila, bosque con hojarasca y pampa
+  function mundo(semilla, op = {}) { const mapa = new Array(N * N), rio = new Float64Array(N * N).fill(99), R = k => azar(semilla, k);
+    const mancha = (k, f) => { const g = 6; return (x, y) => { const X = x / g, Y = y / g, i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, h = (a, b) => azar(semilla * 7 + k, a * 57 + b * 131 + 9), s = t => t * t * (3 - 2 * t); return h(i, j) * (1 - s(u)) * (1 - s(v)) + h(i + 1, j) * s(u) * (1 - s(v)) + h(i, j + 1) * (1 - s(u)) * s(v) + h(i + 1, j + 1) * s(u) * s(v); }; };
+    const a = mancha(1), b = mancha(2), rx = op.rio === false ? -99 : 9 + R(3) * 13, fase = R(4) * 6; 
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const va = a(x, y), vb = b(x, y), f = azar(semilla * 13, y * N + x), c = Math.abs(x - rx - 3 * Math.sin(y / 5 + fase)); let t = '.';
+      if (op.llano) t = '.'; else if (c < 1.3) t = '~'; else if (va > .68) t = 'q'; else if (va > .56) t = 'm'; else if (vb > .62) t = f < .14 ? 'T' : 'h'; else if (vb > .42) t = ','; else if (f < .015) t = 'O';
+      mapa[y * N + x] = t; rio[y * N + x] = op.llano || rx < 0 ? 99 : Math.max(1, c); }
+    const g = R(5) * 2 * Math.PI, u = op.u ?? 1.5 + R(6) * 4; return {semilla, mapa, rio, luz: op.luz || 'dia', viento: {x: Math.cos(op.rumbo ?? g), y: Math.sin(op.rumbo ?? g), u}, t: 0, huellas: {}, seres: [], vivos: [], sucesos: [], yo: null}; }
+  function pon(m, sp, x, y, mas = {}) { for (let r = 0; r < N; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && pisa(m, x + i, y + j) && !suelo(m, x + i, y + j).agua && !ocupada(m, x + i, y + j)) {
+      const o = {id: m.seres.length, sp, x: x + i, y: y + j, dx: 0, dy: 1, andar: 'quieto', cree: {}, hambre: .6, hace: 'lo suyo', ...mas}; m.seres.push(o); m.vivos.push(o); if (sp === 'persona') m.yo = o; return o; } }
+  function anda(m, dx, dy, andar) { const o = m.yo, p = {x: o.x + dx, y: o.y + dy}; if (!pisa(m, p.x, p.y) || ocupada(m, p.x, p.y, o)) return 0; const s = paso(m, o, p, andar); pasa(m, s); return s; }
+  function espera(m, s = 2) { m.yo.andar = 'quieto'; pasa(m, s); return s; }
+  // ---- la piedra. Sin dados: acierta si el animal no sabe dónde estás, o si estás a menos de 6 m; nunca si va corriendo. Hay tres. Al caer suena, y quien no sabía de ti cree que estás ahí
+  const TIRO = 10, ATURDE = 5, PIEDRAS = 3;
+  function piedra(m, x, y) { const yo = m.yo, d = Math.hypot(x - yo.x, y - yo.y) * M; if (d > TIRO || d < M || (m.piedras ?? PIEDRAS) < 1) return null; m.piedras = (m.piedras ?? PIEDRAS) - 1; const b = m.vivos.find(o => o !== yo && o.x === x && o.y === y); yo.andar = 'quieto'; yo.dx = Math.sign(x - yo.x); yo.dy = Math.sign(y - yo.y);
+    const tapa = linea(m, yo, {x, y}) < .05, sabe = b && b.cree[yo.id] && b.cree[yo.id].c >= SABE, huye = !!b && b.andar === 'corre', da = !!b && !tapa && !huye && (!sabe || d < 6); if (da) { b.aturdido = ATURDE; b.hace = 'aturdido'; }
+    const golpe = {sp: 'persona', x, y, andar: 'paso'}; for (const o of m.vivos) { if (o === yo || o === b && da) continue; const D = Math.max(M, metros(o, golpe)), k = cree(o, yo); if (Math.pow(10, (60 + ESPECIES[o.sp].oido - fondo(m, o)) / 20) > D && k.c < SABE) { k.c = Math.max(k.c, 50); k.x = x; k.y = y; k.err = 1; k.por = 'oye'; k.hace = 0; m.sucesos.push({t: m.t, quien: o.id, q: 'cae'}); } }
+    pasa(m, 1); return {da, sabe, tapa, huye, b}; }
+  // ---- hasta dónde llega cada sentido de `o`, celda a celda, para alguien como `b` (por defecto, una persona andando)
+  function mapas(m, o, b = {sp: 'persona', andar: 'paso'}) { const R = {ve: new Float32Array(N * N), oye: new Float32Array(N * N), huele: new Float32Array(N * N)}, q = {...b, dx: 0, dy: 1};
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!suelo(m, x, y).s) { continue; } q.x = x; q.y = y; const s = siente(m, o, q); R.ve[i] = s.ve; R.oye[i] = s.oye; R.huele[i] = s.huele; } return R; }
+  // ---- el terreno que se ve: la línea que llega, dentro del campo; un árbol se ve, aunque tape
+  function terreno(m, o) { const e = ESPECIES[o.sp], v = new Uint8Array(N * N), L = e.vista * 3 * Math.pow(LUZ[m.luz], e.noche); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const p = {x, y}, d = metros(o, p); if (d > L) continue;
+      if (d > 2 && o.andar !== 'quieto') { const g = Math.abs(((Math.atan2(y - o.y, x - o.x) - Math.atan2(o.dy, o.dx)) * 57.2958 + 540) % 360 - 180); if (g > e.campo) continue; } if (linea(m, o, p) > .12) v[y * N + x] = 1; } return v; }
+  return {piedra, mapas, terreno, TIRO, PIEDRAS, N, M, ALGO, SABE, AVISO, SUELO, ANDAR, LUZ, ESPECIES, mundo, pon, pasa, anda, espera, siente, suena, fondo, olfato, oido, vista, linea, metros, cel, suelo, pisa, camino, azar, valora};
+})();
+if (typeof module !== 'undefined') module.exports = SENTIDOS;
+</script><script>{const S = SENTIDOS, $ = i => document.getElementById(i), N = S.N, co = Math.round, C = $('campo'), X = C.getContext('2d');
+const COL = {'.': '#c9b46a', ',': '#b8933f', m: '#87924c', q: '#4d6b38', h: '#9a7442', '~': '#5b9db0', T: '#2f4a2c', O: '#8d8a84'}, SEN = {ve: '#ffe27a', oye: '#7fd4ff', huele: '#ff9a5c', aviso: '#fff'};
+const RUMBO = ['este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste', 'norte', 'noreste'], hacia = (a, b) => RUMBO[Math.round(Math.atan2(b.y - a.y, b.x - a.x) / Math.PI * 4 + 8) % 8];
+let m, modo = 'piedra', num = 1, andar = 'sigilo', fin = null, ruta = null, reloj = 0, nota = '', visto = 0, ojos = null, mira = false, tirando = false, conocido, aviso = null, leido = 0;
+const capa = {ve: true, oye: true, huele: true}, nom = o => o === m.yo ? 'Tú' : o.sp === 'puma' ? 'Puma' : 'Guanaco ' + (m.seres.filter(s => s.sp === 'guanaco').indexOf(o) + 1);
+function nuevo() { clearInterval(reloj); reloj = 0; ruta = null; fin = null; visto = 0; leido = 0; aviso = null; tirando = false; conocido = new Uint8Array(N * N); m = S.mundo(num * 7 + 1, {luz: $('noche').checked ? 'luna' : 'dia', u: 1.5 + S.azar(num, 8) * 3.5}); m.avisa = $('justo').checked;
+  const a = S.azar(num, 40) * 6.283, x = 16 + 10 * Math.cos(a), y = 16 + 10 * Math.sin(a), P = (sp, x, y, o) => S.pon(m, sp, co(x), co(y), o), G = () => { for (let g = 0; g < 3; g++) P('guanaco', x + g * 2 - 2, y + g % 2 * 2); };
+  if (modo === 'piedra') { P('persona', 32 - x, 32 - y); G(); nota = 'Dale una pedrada a un guanaco y tócalo antes de que se levante. Tienes tres piedras.'; }
+  if (modo === 'cruzar') { P('persona', 2, 16); P('puma', 13 + 4 * Math.cos(a), 16 + 9 * Math.sin(a), {hambre: .65 + .35 * S.azar(num, 51)}); nota = 'Hay un puma cerca. Llega al borde derecho.'; }
+  if (modo === 'mirar') { P('puma', 32 - x, 32 - y, {hambre: .9}); G(); nota = 'Aquí no estás. Elige los ojos de uno, mantén «Sentidos» y deja correr.'; }
+  ojos = m.yo || m.vivos[0]; if (m.yo) S.pasa(m, .5); pinta(); }
+const blanco = o => o === m.yo || !m.yo ? (o.sp === 'puma' ? {sp: 'guanaco', andar: 'paso'} : {sp: m.yo && modo !== 'cruzar' ? 'guanaco' : 'puma', andar: 'paso'}) : {sp: 'persona', andar};
+function dibuja() { const w = Math.min(C.clientWidth || 360, 640), dp = Math.min(devicePixelRatio || 1, 2), t = w * dp / N; C.width = C.height = co(w * dp); const c = (x, y, r, col) => { X.fillStyle = col; X.beginPath(); X.arc((x + .5) * t, (y + .5) * t, r * t, 0, 7); X.fill(); }, aro = (x, y, r, col, g = 2) => { X.strokeStyle = col; X.lineWidth = g * dp; X.beginPath(); X.arc((x + .5) * t, (y + .5) * t, r * t, 0, 7); X.stroke(); };
+  X.textAlign = 'center'; const letra = (s, x, y, z, col = '#fff') => { X.font = `700 ${z * dp}px Archivo,sans-serif`; X.lineWidth = 4 * dp; X.strokeStyle = '#15110a'; const h = X.measureText(s).width / 2 + 4; x = Math.max(h, Math.min(C.width - h, x)); y = Math.max(z * dp, Math.min(C.height - 3, y)); X.strokeText(s, x, y); X.fillStyle = col; X.fillText(s, x, y); };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = S.cel(m, x, y); X.fillStyle = COL[k === 'T' ? 'h' : k]; X.fillRect(x * t, y * t, t + 1, t + 1); X.fillStyle = 'rgb(0 0 0/.13)'; if (',mq'.includes(k)) for (let i = 0; i < (k === 'q' ? 4 : k === 'm' ? 2 : 1); i++) X.fillRect((x + S.azar(x * 5 + i, y) * .8) * t, (y + S.azar(y * 3 + i, x) * .7) * t, t * .16, t * .32); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (S.cel(m, x, y) === 'T') c(x, y, .72, '#33522f');
+  if (m.luz !== 'dia') { X.fillStyle = 'rgb(16 24 58/.4)'; X.fillRect(0, 0, C.width, C.height); }
+  const yo = m.yo, o = mira ? ojos : yo, sombra = o && !(fin && !mira); // de quién es esta vista
+  if (yo) { const v = S.terreno(m, yo); for (let i = 0; i < N * N; i++) conocido[i] |= v[i]; }
+  if (sombra) { const v = S.terreno(m, o); for (let i = 0; i < N * N; i++) if (!v[i]) { X.fillStyle = o === yo && !conocido[i] ? 'rgb(12 10 8/.86)' : 'rgb(12 10 8/.56)'; celda(i % N, Math.floor(i / N)); } }
+  function celda(x, y) { const a = co(x * t), b = co(y * t); X.fillRect(a, b, co((x + 1) * t) - a, co((y + 1) * t) - b); }
+  const borde = (v, col, g) => { X.strokeStyle = col; X.lineWidth = g * dp; X.beginPath(); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const q = (a, b) => a >= 0 && b >= 0 && a < N && b < N && v[b * N + a] > 1; if (!q(x, y)) continue; if (!q(x - 1, y)) { X.moveTo(x * t, y * t); X.lineTo(x * t, (y + 1) * t); } if (!q(x + 1, y)) { X.moveTo((x + 1) * t, y * t); X.lineTo((x + 1) * t, (y + 1) * t); } if (!q(x, y - 1)) { X.moveTo(x * t, y * t); X.lineTo((x + 1) * t, y * t); } if (!q(x, y + 1)) { X.moveTo(x * t, (y + 1) * t); X.lineTo((x + 1) * t, (y + 1) * t); } } X.stroke(); };
+  if (mira && o) { const R = S.mapas(m, o, blanco(o)); if (capa.ve) { X.fillStyle = 'rgb(255 226 122/.2)'; for (let i = 0; i < N * N; i++) if (R.ve[i] > 1) celda(i % N, Math.floor(i / N)); borde(R.ve, SEN.ve, 1.5); }
+    if (capa.huele) { for (let i = 0; i < N * N; i++) if (R.huele[i] > 1) { const x = i % N, y = (i - x) / N, k = (m.t * .4 + S.azar(x, y)) % 1; c(x + m.viento.x * (k - .5), y + m.viento.y * (k - .5), .15, SEN.huele); } borde(R.huele, SEN.huele, 2); } if (capa.oye) borde(R.oye, SEN.oye, 2.5); }
+  const emite = yo && !fin && !mira && ($('mio').checked || aviso && m.t - aviso.t < 4); if (emite) { const q = {sp: 'guanaco', x: 0, y: 0, andar: 'quieto', dx: 1, dy: 0, cree: {}}, solo = $('mio').checked ? null : aviso.por; if (solo !== 'oye') for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { q.x = x; q.y = y; const d = S.metros(q, yo); if (d > 3 && S.olfato(m, q, yo) > d) c(x, y, .15, SEN.huele); }
+    if (solo !== 'huele') { const r = Math.pow(10, (S.suena(m, {...yo, andar}) + 8 - S.fondo(m, {...yo, sp: 'guanaco', andar: 'quieto'})) / 20) / S.M; X.setLineDash([5 * dp, 5 * dp]); aro(yo.x, yo.y, Math.max(.7, r), SEN.oye); X.setLineDash([]); } }
+  if (ruta) for (const p of ruta) c(p.x, p.y, .14, '#fff'); if (tirando && yo) { X.setLineDash([3 * dp, 4 * dp]); aro(yo.x, yo.y, S.TIRO / S.M, '#fff', 1.5); X.setLineDash([]); }
+  const bicho = (b, x, y, al) => { X.globalAlpha = al; const col = b.sp === 'puma' ? '#a8430f' : b.sp === 'persona' ? '#9fdcff' : '#e8a765', an = Math.atan2(b.dy, b.dx); c(x, y, .78, '#15110a'); c(x, y, .62, col); if (b.sp !== 'persona') { c(x + Math.cos(an) * .55, y + Math.sin(an) * .55, .34, '#15110a'); c(x + Math.cos(an) * .55, y + Math.sin(an) * .55, .24, col); } X.globalAlpha = 1; };
+  for (const b of m.vivos) { if (b === o) continue; const k = o && o.cree[b.id], ve = k && k.mira && k.c >= S.ALGO, libre = !sombra; if (libre || ve) { bicho(b, b.x, b.y, 1); if (b !== yo) letra(b.hace, (b.x + .5) * t, (b.y - .7) * t, 12); if (mira && ve) aro(b.x, b.y, 1.1, SEN.ve, 3); } else if (mira && o !== yo && b === yo || mira && !yo) bicho(b, b.x, b.y, .28);
+    if (sombra && !ve && k && k.c >= S.ALGO && k.hace < 90) { X.globalAlpha = Math.max(.4, k.c / 100); const col = SEN[k.por] || '#fff'; aro(k.x, k.y, k.err + .9, col, 2.5); X.globalAlpha = 1; letra(k.por === 'oye' ? '?' : b.sp + '?', (k.x + .5) * t, (k.y + .9) * t, k.por === 'oye' ? 16 : 12, col); } }
+  if (o) { bicho(o, o.x, o.y, 1); if (mira) aro(o.x, o.y, 1.25, '#fff', 2); }
+  if (modo === 'cruzar') { X.fillStyle = 'rgb(255 255 255/.5)'; X.fillRect(C.width - t, 0, t, C.height); }
+  const v = m.viento, cx = 2.4 * t, cy = 2.4 * t, L = (.7 + v.u / 6) * t; for (const [g, s] of [[6, '#15110a'], [3, '#fff']]) { X.strokeStyle = s; X.lineWidth = g * dp; X.beginPath(); X.moveTo(cx - v.x * L, cy - v.y * L); X.lineTo(cx + v.x * L, cy + v.y * L); X.lineTo(cx + v.x * L - (v.x + v.y) * .6 * t, cy + v.y * L - (v.y - v.x) * .6 * t); X.moveTo(cx + v.x * L, cy + v.y * L); X.lineTo(cx + v.x * L - (v.x - v.y) * .6 * t, cy + v.y * L - (v.y + v.x) * .6 * t); X.stroke(); } }
+function barras() { const o = ojos, T = $('barras'); if (!mira || !o) { T.innerHTML = ''; return; } const f = (k, v) => `<i style="--c:${SEN[k]};--v:${Math.min(100, v * 50).toFixed(0)}%"></i>`;
+  T.innerHTML = `<p class="note">${nom(o)}: lo que le llega ahora de cada uno. Pasada la raya, lo nota.</p>` + m.vivos.filter(b => b !== o && b.sp !== o.sp).map(b => { const s = o.aturdido > 0 ? {ve: 0, oye: 0, huele: 0} : S.siente(m, o, b), k = o.cree[b.id]; return `<div class="b"><b>${nom(b)}</b><span>${f('ve', s.ve)}${f('oye', s.oye)}${f('huele', s.huele)}</span><em>${k ? co(k.c) : 0}%</em></div>`; }).join(''); }
+function dice() { const yo = m.yo; if (mira && ojos) { const q = blanco(ojos), Q = {persona: 'te notaría', puma: 'notaría a un puma', guanaco: 'notaría a un guanaco'}[q.sp]; return [ojos === yo ? 'Tus sentidos' : 'Con los sentidos de: ' + nom(ojos), `Dentro de cada borde ${Q}${q.sp === 'persona' ? {sigilo: ' en sigilo', paso: ' andando', corre: ' corriendo'}[andar] : ' andando'}. ${ojos.aturdido > 0 ? 'Está aturdido: no nota nada.' : ojos.andar === 'quieto' ? 'Está quieto: mira a todos lados.' : 'Se mueve: no ve a su espalda.'}`]; }
+  if (fin) return [fin.t, fin.x]; if (!yo) return [`${co(m.t)} segundos`, nota]; if (tirando) return ['Elige dónde', `Toca un sitio dentro del círculo, a ${S.TIRO} metros como mucho.`];
+  const L = m.vivos.filter(o => o !== yo && yo.cree[o.id] && yo.cree[o.id].c >= S.ALGO).sort((a, b) => yo.cree[b.id].c - yo.cree[a.id].c), av = aviso && m.t - aviso.t < 4 ? (aviso.por === 'oye' ? ' Algo te ha oído.' : ' Algo te ha olido.') : ''; if (!L.length) return [av ? av.trim() : 'No notas nada', nota];
+  const o = L[0], k = yo.cree[o.id], d = co(S.metros(yo, k)); if (k.mira) return [`Ves un ${o.sp}`, `Al ${hacia(yo, k)}, a ${d} metros. ${{'lo suyo': 'Va a lo suyo', mirar: 'Algo notó', vigilar: 'No te quita el ojo', huir: 'Huye', avisar: 'Da la alarma', acechar: 'Te acecha', atacar: 'Se lanza', buscar: 'Te busca', aturdido: 'Está aturdido: ¡corre!'}[o.hace] || 'Sigue un rastro'}.${av}`];
+  return k.hace > 2 ? ['Ya no lo notas', `Lo último fue al ${hacia(yo, k)}, a unos ${d} metros.${av}`] : ['Oyes algo', `Al ${hacia(yo, k)}, a unos ${d} metros.${k.ataque ? ' Muy cerca. Mira hacia allí.' : ''}${av}`]; }
+function pinta() { if (ojos && !m.vivos.includes(ojos)) ojos = m.yo || m.vivos[0]; dibuja(); barras(); const [a, b] = dice(), yo = m.yo; $('palabra').textContent = a; $('nota').textContent = b; $('estado').textContent = `${yo ? 'Pisas ' + S.suelo(m, yo.x, yo.y).n + ' · ' : ''}viento hacia el ${hacia({x: 0, y: 0}, m.viento)} · lugar ${num}`;
+  const f = m.vivos.map(o => o.id).join(); if ($('ojos').dataset.f !== f + num + modo) { $('ojos').dataset.f = f + num + modo; $('ojos').replaceChildren(...m.vivos.map(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = nom(o); b.dataset.id = o.id; b.onclick = () => { ojos = o; mira = true; $('fija').checked = true; pinta(); }; return b; })); }
+  for (const b of $('ojos').children) b.setAttribute('aria-pressed', !!ojos && +b.dataset.id === ojos.id); for (const b of document.querySelectorAll('[data-modo]')) b.setAttribute('aria-pressed', b.dataset.modo === modo); for (const b of document.querySelectorAll('[data-capa]')) b.setAttribute('aria-pressed', capa[b.dataset.capa]); for (const b of document.querySelectorAll('[data-andar]')) { b.setAttribute('aria-pressed', b.dataset.andar === andar); b.disabled = !yo || !!fin; }
+  $('sentidos').setAttribute('aria-pressed', mira); $('espera').textContent = yo ? 'Quieto 2 s' : reloj ? 'Parar' : 'Dejar correr'; $('espera').disabled = !!fin; $('piedra').hidden = modo !== 'piedra'; $('piedra').textContent = `Piedra (${m.piedras ?? S.PIEDRAS})`; $('piedra').disabled = !!fin || (m.piedras ?? S.PIEDRAS) < 1; $('piedra').setAttribute('aria-pressed', tirando); }
+function tras() { const yo = m.yo; for (; leido < m.sucesos.length; leido++) { const e = m.sucesos[leido]; if (yo && e.de === yo.id && (e.por === 'oye' || e.por === 'huele')) aviso = {t: m.t, por: e.por}; } if (!yo || fin) return;
+  const g = m.vivos.filter(o => o.sp === 'guanaco'), s = m.sucesos.find(e => e.de === yo.id && e.q === 'sabe'), como = s ? `El primero que supo de ti ${{ve: 'te vio', oye: 'te oyó', huele: 'te olió', aviso: 'fue avisado'}[s.por]}, a ${co(s.d)} metros. ` : '';
+  if (modo === 'piedra') { if (g.some(o => Math.max(Math.abs(o.x - yo.x), Math.abs(o.y - yo.y)) <= 1)) fin = {t: '¡Lo tocaste!', x: como || 'Ninguno supo de ti.'}; else if (!g.length) fin = {t: 'Se fueron', x: como + 'Repite y mira con sus sentidos.'}; }
+  if (modo === 'cruzar') { if (yo.presa) fin = {t: 'Te alcanzó', x: como + 'Si lo ves o lo oyes, ponte de pie, quieto y mirándolo.'}; else if (yo.x >= N - 1) fin = {t: 'Cruzaste', x: como || 'El puma nunca supo de ti.'}; } if (fin) { ruta = null; clearInterval(reloj); reloj = 0; } }
+const alerta = () => m.sucesos.filter(e => m.yo && e.quien === m.yo.id).length;
+function sigue() { if (!ruta || !ruta.length || fin) { clearInterval(reloj); reloj = 0; ruta = null; pinta(); return; } const p = ruta.shift(), s = S.anda(m, p.x - m.yo.x, p.y - m.yo.y, andar); tras(); const n = alerta(); if (!s || n > visto) { visto = n; ruta = null; } pinta(); }
+function va(x, y) { if (!m.yo || fin) return; if (tirando) { const r = S.piedra(m, x, y); if (r) { tirando = false; tras(); nota = r.da ? '¡Le diste! Corre a tocarlo.' : r.tapa ? 'Algo tapaba el tiro.' : r.huye ? 'Iba corriendo: no acertaste.' : r.sabe ? 'Te vio lanzarla y se apartó.' : 'Cayó al suelo. Quien la oyó mira hacia allí.'; } pinta(); return; }
+  const y0 = {...m.yo}, L = []; for (let k = 0; k < 90; k++) { const p = S.camino(m, y0, (a, b) => a === x && b === y); if (!p) break; L.push(p); y0.x = p.x; y0.y = p.y; if (p.x === x && p.y === y) break; } if (!L.length) return; ruta = L; clearInterval(reloj); reloj = setInterval(sigue, 170); visto = alerta(); sigue(); }
+C.onclick = e => { const r = C.getBoundingClientRect(); if (reloj && m.yo) { clearInterval(reloj); reloj = 0; ruta = null; pinta(); return; } va(Math.floor((e.clientX - r.left) / r.width * N), Math.floor((e.clientY - r.top) / r.height * N)); };
+C.addEventListener('keydown', e => { const d = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]}[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); if (!m.yo || fin) return; S.anda(m, ...d, andar); tras(); pinta(); });
+const B = $('sentidos'), pon = v => { v = v || $('fija').checked; if (mira !== v) { mira = v; pinta(); } }; B.onpointerdown = e => { B.setPointerCapture(e.pointerId); pon(true); }; B.onpointerup = B.onpointercancel = () => pon(false); B.oncontextmenu = e => e.preventDefault(); B.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pon(true); } }; B.onkeyup = B.onblur = () => pon(false);
+$('fija').onchange = () => { mira = $('fija').checked; pinta(); };
+$('espera').onclick = () => { if (m.yo) { S.espera(m, 2); tras(); pinta(); } else if (reloj) { clearInterval(reloj); reloj = 0; pinta(); } else { reloj = setInterval(() => { S.pasa(m, 1); if (m.t >= 300 || m.vivos.length < 2) { clearInterval(reloj); reloj = 0; } pinta(); }, 220); pinta(); } };
+$('piedra').onclick = () => { tirando = !tirando; pinta(); };
+for (const b of document.querySelectorAll('[data-modo]')) b.onclick = () => { modo = b.dataset.modo; nuevo(); }; for (const b of document.querySelectorAll('[data-andar]')) b.onclick = () => { andar = b.dataset.andar; pinta(); }; for (const b of document.querySelectorAll('[data-capa]')) b.onclick = () => { capa[b.dataset.capa] = !capa[b.dataset.capa]; pinta(); };
+$('otro').onclick = () => { num++; nuevo(); }; $('repite').onclick = nuevo; $('mio').onchange = pinta; $('noche').onchange = nuevo; $('justo').onchange = () => { m.avisa = $('justo').checked; }; new ResizeObserver(() => requestAnimationFrame(dibuja)).observe(C); nuevo(); window.__S = {get m() { return m; }, va, pinta}; }
+</script>
+<script>window.RS={"pagina": "ISLANDS-VISTA-DE-SENTIDOS", "items": [{"sel": "#portada", "tipo": "oido", "id": "ver-portada", "titulo": "Jugarlo con «Sentidos»", "pregunta": "¿Se entiende qué percibe cada uno?"}, {"sel": "#leer", "tipo": "oido", "id": "ver-leer", "titulo": "Los tres colores", "pregunta": "¿Se distinguen, o es demasiado a la vez?"}, {"sel": "#piedra", "tipo": "oido", "id": "ver-piedra", "titulo": "La piedra", "pregunta": "¿Fácil, difícil, divertida?"}, {"sel": "#ojos-ajenos", "tipo": "decide", "id": "ojos-ajenos", "titulo": "Los ojos ajenos, solo para probar", "accion": "en la partida solo se ven tus sentidos; los de los animales quedan como herramienta."}, {"sel": "#agacharse", "tipo": "decide", "id": "agacharse", "titulo": "Agacharse no tienta al puma", "accion": "se quita la regla; correr sí lo tienta."}, {"sel": "#orden", "tipo": "decide", "id": "orden", "titulo": "El orden", "accion": "primero el destino visible y el frío; después, sentidos, guanaco y piedra juntos."}]}</script><script>{const D={},G=[],$=i=>document.getElementById(i);
+const calma=matchMedia('(prefers-reduced-motion: reduce)').matches,vs=[...document.querySelectorAll('video')];
+for(const v of vs){const d=D[v.dataset.k]||[],l=$('l-'+v.dataset.k),f=()=>{if(d.length)l.textContent=d[Math.min(d.length-1,Math.floor(v.currentTime*10+.01))]};f();let id;
+ const loop=()=>{f();if(!v.paused)id=requestAnimationFrame(loop)};v.addEventListener('play',()=>{cancelAnimationFrame(id);loop()});v.addEventListener('seeked',f)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!calma)e.target.play().catch(()=>{});else e.target.pause()}),{threshold:.35});vs.forEach(v=>io.observe(v));
+for(const g of G){const s=$(g.id),pinta=()=>{const W=s.clientWidth||600,H=300,L=46,X=x=>L+(W-L-12)*(x-g.x[0])/(g.x[1]-g.x[0]),Y=y=>H-28-(H-44)*(y-g.y[0])/(g.y[1]-g.y[0]);s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let o='';for(const[v,t]of g.ym)o+=`<line x1="${L}" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".2"/><text x="0" y="${Y(v)+5}">${t}</text>`;
+ for(const[v,t]of g.xm)o+=`<text x="${X(v)}" y="${H-6}" text-anchor="${v===g.x[1]?'end':v===g.x[0]?'start':'middle'}">${t}</text>`;
+ for(const[n,c,p,r]of g.series)o+=`<polyline fill="none" stroke="var(--${c})" stroke-width="3.5" stroke-linejoin="round" points="${p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}"/><text class="s" x="${X(r[0])}" y="${Y(r[1])}" style="fill:var(--${c})">${n}</text>`;s.innerHTML=o};new ResizeObserver(pinta).observe(s)}
+}</script><script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script><script>{const deck=document.getElementById('deck'),cs=[...deck.children],q=i=>document.getElementById(i);let i=0;
+const pt=()=>{q('cuenta').textContent=(i+1)+' de '+cs.length;q('antes').disabled=!i;q('luego').disabled=i===cs.length-1;q('avance').style.width=(i+1)/cs.length*100+'%'};
+const ir=n=>{i=Math.max(0,Math.min(cs.length-1,n));deck.scrollTo({left:cs[i].offsetLeft-deck.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});scrollTo({top:0});pt()};
+q('antes').onclick=()=>ir(i-1);q('luego').onclick=()=>ir(i+1);
+addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|VIDEO/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();ir(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();ir(i-1)}});
+let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{i=cs.reduce((b,c,k)=>Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft)<Math.abs(cs[b].offsetLeft-deck.offsetLeft-deck.scrollLeft)?k:b,0);pt()},90)});pt()}</script></body></html>

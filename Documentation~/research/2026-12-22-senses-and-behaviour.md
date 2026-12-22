@@ -128,3 +128,13 @@ Un animal nuevo es otra columna. **Honesto:** quedan tres reglas escritas a prop
 **No encontrado:** dB de un paso a 1 m por tipo de suelo. **Fallidos:** pdf de CONICET (solo la portada), tafonomía en SciELO (403), vigilancia cooperativa en ResearchGate (403).
 
 **Fuera de esta nota:** lomas, niebla, crías y territorio, zorro culpeo, piedras lanzadas para distraer.
+
+## 9. Respuestas de Claudio (2026-12-23)
+
+- **Ruido y olor propios:** ACEPTAR, con interruptor, y automático cuando una entidad los usa para detectarte.
+- **El terreno se ve entero:** NO. Oscurecer lo que no se ve.
+- **El ataque siempre avisa:** PENDIENTE DE EVALUAR. Con interruptor: «Vamos a probarlo».
+- **El guanaco primero:** ACEPTAR. Con piedra que lo aturda y un modo con dos metas (darle y tocarlo); más adelante, cazarlo, cocinarlo y comerlo.
+- **Un animal es una fila de números:** «Me encanta, esto puede ser la base del contexto interno de una entidad del tipo criatura o animal».
+- **Tiempo:** uno el del mundo y otro el de las entidades y sus interacciones.
+- **Pidió investigar** una vista de los sentidos desde cada entidad: [`2026-12-23-senses-view-and-guanaco.md`](2026-12-23-senses-view-and-guanaco.md), que también contesta qué come el guanaco y por qué el sigilo salía peor.

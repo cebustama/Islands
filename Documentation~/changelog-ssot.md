@@ -12,7 +12,8 @@
 ## NoiseLab: senses and animal behaviour, design only
 Date: 2026-12-22. No code of the package or the sample changed. PL-14. Note: `research/2026-12-22-senses-and-behaviour.md`; JavaScript prototype and its checks in `research/2026-12-22_sentidos_wrapped/`.
 - **Proposed:** one rule for player and animals: sight, hearing and smell are reaches in metres, certainty grows inside them, no dice; an animal is a row of numbers and the action worth most wins; a crouch against the player always leaves a sign.
-- **Open, for Claudio:** draw one's own noise and scent; terrain always visible; the guaranteed sign; guanaco before puma.
+- **Answered (2026-12-23):** own noise and scent, yes, with a toggle and on their own when they give you away; unseen terrain goes dark; the guaranteed sign gets a toggle to be tried; guanaco before puma, with stones to throw.
+- **Second design (2026-12-23):** the senses view from any creature, field of view, guanaco diet (Chile), stone, two clocks. Note: `research/2026-12-23-senses-view-and-guanaco.md`. Still no game code.
 
 ## NoiseLab: game logs, a first Adventure and three faults of the body (sample only)
 Date: 2026-12-22 (0.14.17). No runtime code changed. PL-14. Tiles, map code and the door are the same. Note: `research/2026-12-22-telemetry-and-adventure.md`.
