@@ -89,14 +89,34 @@ Wrapped «El puma»: https://claude.ai/artifact/CKBuGoA3qBVmcMgJ7bsPxu. Fuente e
 
 - **Pasar de largo salía gratis** con los primeros números. Moverse sin mirarlo o acercarse sube ahora la cuenta casi tanto como darle la espalda (+12, +14 y +14).
 - **Hacer lo que dice CONAF** termina sin heridas en los tres lugares; correr y quedarse quieto salen mal.
-- **Quien esquiva bien cada salto nunca sale herido.** Es el riesgo de puzzle, visto en la prueba. Propuesta: que esquivar gaste fuerza. Espera la respuesta de Claudio.
+- **Quien esquiva bien cada salto nunca sale herido.** Es el riesgo de puzzle, visto en la prueba. Regla aceptada: que esquivar gaste fuerza.
 - **El suelo decide:** con un aviso de 2,2 s cabe un paso en pasto (1,4 s; 2,0 en diagonal), no uno en quila (4,3) ni retroceder (2,8).
 
 ## *Tangledeep* frente a *Rogue*
 
-*Rogue* 5.4.4 (`fight.c`): 1d20 + bonos ≥ 20 − nivel − armadura; +4 si el otro duerme. La maza inicial contra un hobgoblin acierta el 35 % (55 % dormido) y hace 4–10. Los monstruos persiguen, con prisa o lentitud en pasos dobles o alternos; la vida vuelve tras un rato sin pelear. *NetHack* (`uhitm.c`) mantiene el d20, con +2 si el otro está aturdido, dormido o huyendo.
+*Rogue* 5.4.4 (`fight.c`): 1d20 + bonos ≥ 20 − nivel − armadura. La maza inicial contra un hobgoblin acierta el 35 % en nivel 1 y hace 4–10; cada nivel suma un 5 %, y un acierto lo mata unas 84 de cada 100 veces (tiene 1d8 de vida). **Corregido el mismo día:** hay un +4 contra quien duerme (`fight.c:442`), pero al atacar tú, `fight()` llama antes a `runto()`, que lo despierta: ese bono no llega a contar. Los monstruos persiguen, con prisa o lentitud en pasos dobles o alternos; la vida vuelve tras un rato sin pelear. *NetHack* (`uhitm.c`) mantiene el d20, con +2 si el otro está aturdido, dormido o huyendo.
 
 *Tangledeep* conserva turnos, cuadrícula, tirada y experiencia por matar. Añade el aviso en casillas, armas con forma, habilidades por trabajos, turnos extra acumulados, monstruos con carácter, un frasco que no gasta turno y tres modos de muerte.
+
+## Lo que decidió Claudio (22-dic, en el wrapped)
+
+- **D17 corregida: aceptada** («me parecen buenas reglas»). Pasa a `mundo-islas/PLAN.md`.
+- **Que esquivar canse: aceptada.** Regla de la prueba: cada esquiva a tiempo gasta fuerza; con poca, el paso es más lento y deja de caber en el aviso.
+- **«El puma», primera prueba: aceptada**, en cola detrás de supervivencia. El botón solo dice que hay un puma cerca, **no dónde**; aparece algo fuera de la vista y te percibe con sus sentidos.
+- **Antes, una sesión de sentidos:** `planning/active/ARRANQUE_sentidos.md`.
+- **«El puma no es enemigo, es un animal con instinto.»** No pelear tiene que ser siempre factible. Si ataca, uno se defiende; quien quiera provocarlo, puede, y tendrá que luchar con un puma.
+- **Formidable.** Su referencia es *Red Dead Redemption*: escondido entre arbustos, mata al caballo y ataca en segundos. Más aún si protege a sus crías. Encaja con la regla 3: si no lo percibes, no hay línea roja, solo la señal previa.
+- **Le gustan** los monstruos con carácter y las armas con forma, y quiere comportamiento emergente con reglas propias. Lo de los otros clásicos, al plan: «estamos en hombros de gigantes».
+- **El suelo decide** se nota, pero «para mí, que lo programo»: falta transmitirlo a quien juega.
+
+**Orden:** telemetría y Aventura mínima → supervivencia → sentidos → «El puma» → el segundo animal.
+
+**Sin resolver:** qué pasa si alguien quiere luchar con el puma. La prueba no tiene armas ni heridas del animal.
+
+**Propuestas del agente, sin decidir:**
+- **Siguiente encuentro: el guanaco.** Es el puma al revés: el peligro eres tú, y el viento y el ruido te delatan. Si sale de la misma regla con otros números, el modelo es general. Con los dos en el mapa, el puma puede preferir al guanaco.
+- **Después:** una puma con crías (defender en lugar de cazar) o una jauría de perros (varios a la vez).
+- **Armas con forma, empezando por un palo:** golpea al lado y mantiene a raya; una lanza llega a dos casillas; las boleadoras enredan de lejos.
 
 ## Lo que queda apuntado para después
 

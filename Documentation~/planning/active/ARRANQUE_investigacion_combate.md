@@ -1,5 +1,7 @@
 # Arranque: investigación de combate en roguelikes
 
+> **Cerrado el 2026-12-22.** Resultado y decisiones en [`research/2026-12-22-roguelike-combat.md`](../../research/2026-12-22-roguelike-combat.md). Lo que sigue: [`ARRANQUE_sentidos.md`](ARRANQUE_sentidos.md), antes de programar «El puma».
+
 Escrito el 2026-12-22, tras el wrapped «Los dos azares». Sesión de lectura, sin código. No cambia el foco (ALWTTT y Carrera).
 
 **Por qué aquí (Claudio, 22-dic):** las mecánicas se prueban en NoiseLab. Lo que se valide pasa como diseño a `mundo-islas` (D18 en su `PLAN.md`).
