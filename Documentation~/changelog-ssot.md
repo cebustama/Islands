@@ -13,7 +13,8 @@
 Date: 2026-12-22 (built 21 and 22). No runtime code changed. PL-14.
 - **Rock shelters (aleros):** `NoiseLab.Roof.cs`, a layer of its own (`roofs`) in the tile and in the door; slider *Shelters*, code `ro=`, 0 = none. A cell at the foot of rock goes under it
   2.4 to 9.5 m deep, about one stretch in ten. `GroundCell.Overhead(thing, roof)`. Note: `research/2026-12-21-caves-overhangs-and-roofs.md`.
-- **Heat:** `NoiseLab.Heat.cs` (0.14.13), what one feels on each cell at noon: sun, shade of crowns and rock, slope, snow, and fires and lava put by hand to try it. `HeatRule` is public and has no state. Note: `research/2026-12-22-heat-map.md`. Day, night and tides: researched, not built (`research/2026-12-22-day-night-and-tides.md`).
+- **Hour:** `NoiseLab.Hour.cs` (0.14.14), a slider from 0 to 24: the sun of Heat moves, the window darkens at night, fires and lava give light. `HourRule` is public and has no state. The air does not cool at night yet.
+- **Heat:** `NoiseLab.Heat.cs` (0.14.13), what one feels on each cell at noon: sun, shade of crowns and rock, slope, snow, and fires and lava put by hand to try it. `HeatRule` is public and has no state. Note: `research/2026-12-22-heat-map.md`. Moon, tides, breeze and the air of the night: researched, not built (`research/2026-12-22-day-night-and-tides.md`).
 - **Height:** `NoiseLab.Height.cs`, five buttons that mix, for the picture only: *Lines*, *Tint*, *Levels* (z levels of 1.2 m), *Shade*, *Text* (with the mean temperature of the window).
   Opens with *Levels* and *Text*, the ones Claudio chose; which the game keeps is decided in `mundo-islas`. Note: `research/2026-12-22-height-in-signs.md`.
 - Checked: suite 415/415 on 0.14.10 and 0.14.11; S22 (0.14.10) `roof:` 0 of 65,536 cells differ; Claudio on the S22: the shelters read well, Levels with Text works best.

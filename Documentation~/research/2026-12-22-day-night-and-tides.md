@@ -1,6 +1,6 @@
 # Hora, día y noche, y mareas (investigación corta)
 
-2026-12-22. Pedido de Claudio: un sistema de hora con día y noche; cómo toca a la temperatura, el viento y la luz; y las mareas, «como en Chiloé o las playas de Andalucía». Chile primero. **Nada construido. Las decisiones son una propuesta.**
+2026-12-22. Pedido de Claudio: un sistema de hora con día y noche; cómo toca a la temperatura, el viento y la luz; y las mareas, «como en Chiloé o las playas de Andalucía». Chile primero. **Hecho el paso 1** (reloj, sol y luz; 0.14.14, ver el final). Lo demás es una propuesta.
 
 ## Lo que se encontró
 
@@ -72,3 +72,18 @@ Seis ventanas de 20 km. Las costas son muy planas:
 4. **Brisa.** Al final, porque es lo que menos se ve.
 
 Coste esperado: el sol y la marea son una cuenta por celda; el paso 1 no debería notarse frente al milisegundo de *Heat*. Sin medir. Sin estaciones por ahora: siempre equinoccio.
+
+## Paso 1, hecho y medido (2026-12-22, con el OK de Claudio)
+
+`NoiseLab.Hour.cs`: `HourRule` (pública, sin estado) y el mando *Hour* bajo la fila de *Heat*, de 0 a 24 cada media hora, con su *play*.
+
+![Ocaso, noche y noche con dos fogatas, en el valle y en el bosque](2026-12-22-day-night-and-tides/noche.png)
+
+- **Sol:** fórmula con latitud, hora y declinación (0: siempre equinoccio, sale a las 6 y se pone a las 18). *Heat* lo sigue: la misma ladera sale fría a las 8 y cálida a las 16. El seno es un polinomio propio, con sumas y productos, para que dé los mismos bits en toda máquina.
+- **Luz:** toda con el sol a más de 10°, cálida en el horizonte y azul oscura con el sol 12° por debajo (fin del crepúsculo náutico). **La noche es mucho más clara que la real**, a propósito: con la primera versión (17 %, 23 % y 40 % del color) no se leía el terreno; quedó en 30, 38 y 62.
+- **Fuego:** alumbra 12 m, y la lava 9 (*RimWorld*: 7 celdas la fogata). Troncos y peñascos grandes tapan su luz.
+- **Con *Heat* encendido la ventana no se oscurece:** es una lectura.
+- **Sonda (PC):** C# contra Burst, 0 de 4.096 celdas y 0 de 262.144 píxeles distintos; ventana movida, 0 cambios; el sol contra los senos del sistema, 2·10⁻¹¹ de diferencia. La luz cuesta 0,3–0,4 ms, más los 0,4 de *Heat* si no estaba puesta.
+- A mediodía no se toca ningún píxel, salvo a más de 80° de latitud, donde el sol no pasa de 10°.
+
+Falta: que el aire se enfríe de noche (paso 2), sombras largas, luna, el S22 y el veredicto de Claudio.

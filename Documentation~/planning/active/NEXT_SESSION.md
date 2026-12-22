@@ -11,7 +11,7 @@ Escrito: 2026-12-22, con **los aleros y la altura a la vista hechos** (editor y 
 Proyecto Islands.PCG — PL-14: el detalle que se pisa. El 5d y H0b (la puerta de `mundo-islas`) están hechos. El siguiente hito del juego, H1, ya **no es de Islands**: se hace en `D:\Projects\mundo-islas` («continuemos mundo-islas» abre su `ARRANQUE.md`). Aquí toca elegir (punto 1).
 
 **Lo primero, pedido por Claudio al cerrar el 21-dic:** tras el ritual corto (pasos 1 y 2), **preguntarle qué hilo sigue, antes de leer nada más ni proponer trabajo**, con la herramienta de preguntas y estas cuatro opciones (la primera, recomendada):
-1. **Hora, día y noche, y mareas** (recomendado; pedido por Claudio el 22-dic): investigación hecha, con prueba en costas reales (`research/2026-12-22-day-night-and-tides.md`). Falta su visto bueno y empezar por el paso 1 (reloj, sol y luz).
+1. **Hora, día y noche, y mareas** (recomendado; pedido por Claudio el 22-dic): paso 1 hecho (*Hour*: reloj, sol y luz; `NoiseLab.Hour.cs`, 0.14.14), sin mirar por él. Sigue el paso 2, el aire del día y de la noche; después, luna y mareas, con la costa del mapa como pleamar viva (`research/2026-12-22-day-night-and-tides.md`).
 2. **Ir a `mundo-islas`, H1** (el núcleo por turnos): no se hace aquí; decirle que diga «continuemos mundo-islas» y no seguir en Islands.
 3. **Rematar el 5d:** corriente en lagos, mar y bocas anchas; velocidad que lea la pendiente; camino más allá de la ventana.
 4. **Lo pequeño:** la causa de x64 contra ARM, o el rediseño del panel en el móvil.
@@ -32,11 +32,11 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 - **Grabar:** botón redondo junto a cada play. Deja `NoiseLab-outputs/<fecha>/<versión>_<mando>_<hora>/` con las fotos, `list.txt` e `info.txt`, y en el editor el `.mp4`.
 - **Batería:** *Run battery* lee el JSON del portapapeles o `NoiseLab-outputs/battery.json`. **El agente escribe el JSON de cada tanda y lo deja en ese archivo** (en el S22, con `adb push` a `…/files/NoiseLab-outputs/battery.json`); Claudio pulsa y dice «listo»; el agente lee `battery.txt` y los fotogramas.
 - **Informes de *Run all tests*:** en el editor, `<anfitrión>/NoiseLabPerf/noiselab-tests-<fecha>.txt`; en el S22, `…/files/noiselab-tests-*.txt` (con adb).
-- **Build:** el agente la hace con `ClaudeTests/build.trigger` (`version=0.14.14`, `code=14`), con Unity abierto y fuera de *Play*; las del 21-dic tardaron de 2 a 20 minutos. Después, `adb install -r Builds/NoiseLab-claude.apk` y comprobar `versionName` y «(Burst)» en el informe.
+- **Build:** el agente la hace con `ClaudeTests/build.trigger` (`version=0.14.15`, `code=15`), con Unity abierto y fuera de *Play*; las del 21-dic tardaron de 2 a 20 minutos. Después, `adb install -r Builds/NoiseLab-claude.apk` y comprobar `versionName` y «(Burst)» en el informe.
 - **adb por wifi:** Claudio enciende *Depuración inalámbrica* y da la `IP:puerto` (cambia cada vez; el 21-dic, `192.168.0.20:46379`); `adb connect`. Se desconecta solo si el móvil se bloquea mucho rato.
 
 **0. Lo que quedó (pequeño):**
-- **Del 22-dic:** *Lines* y la temperatura, PASS de Claudio (0.14.11). En la 0.14.12, sin mirar por él: la app abre en *Map > View*, 305 m abre caminando y con signos, el pie es más pequeño y dice «m s. n. m.». **0.14.13:** *Heat*, *Fire* y *Lava* al caminar (`research/2026-12-22-heat-map.md`); falta el veredicto de Claudio y el S22. Con *Levels* y *Text* es como abre; la elección para el juego se toma en `mundo-islas`.
+- **Del 22-dic:** *Lines* y la temperatura, PASS de Claudio (0.14.11). En la 0.14.12, sin mirar por él: la app abre en *Map > View*, 305 m abre caminando y con signos, el pie es más pequeño y dice «m s. n. m.». **0.14.13:** *Heat*, *Fire* y *Lava* al caminar (`research/2026-12-22-heat-map.md`); **0.14.14:** *Hour*. Falta el veredicto de Claudio y el S22 de las dos (ficha en «Pendientes por probar»). Con *Levels* y *Text* es como abre; la elección para el juego se toma en `mundo-islas`.
 - **Hecho al cerrar:** la 0.14.9 en el S22, *Run all tests* de las 17:44 con «(Burst)» y `door:` 0 de 4.096; la hojarasca y el borde, en un pantallazo por adb. Página del paso: «La puerta y la copa», https://claude.ai/artifact/Mzk1AW9dK9tZUk5GSxzuX2 (fuente: `research/2026-12-21_la_puerta/`).
 - **Rediseño del panel en el móvil** (pedido el 21-dic): con la fila propia de *Walk* ya cabe; queda ordenar el resto. Pantallazo de partida: `Islands Audiovisual/Capturas/2026-12-21/h0b_s22_fila-walk-y-renglones.png`.
 - **Casos que `DoorCheck` no cubre:** una ventana sobre varias baldosas por la puerta; pedir una baldosa con una imagen abierta.
@@ -81,7 +81,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 **Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ ·
 herramientas de prueba ✔ · formas de Chile ✔ · leer el mapa ✔ · 5 la zona de 305 m y caminar ✔ (5a–5c) · 5d el suelo cuenta al caminar ✔ · 6 patrones por bioma, a elegir.
 
-**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.13, código de Android 13 (lo sube el puente de build).
+**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.14, código de Android 14 (lo sube el puente de build).
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.
 
 **Pendiente menor (medido, sin arreglar):** un cactus mide menos que un píxel a 1,2 km. Bosque con 240 cosas por hectárea (380 buscadas). Un arroyo que acaba en mar o lago puede
