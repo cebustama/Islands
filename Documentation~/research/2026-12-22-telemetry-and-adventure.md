@@ -63,3 +63,30 @@
 | Fuegos de 0,4 a 200 kW, radiación medida | [NIST TN 1926](https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.1926.pdf) | solo resultado de búsqueda; por leer si se quiere afinar el fuego |
 
 Wrapped con preguntas: «Ya puedes morir», https://claude.ai/artifact/J2uZrf21tqQSRChA9UWjXc (`2026-12-22_telemetria-y-aventura_wrapped/`).
+
+## Respuestas de Claudio (22-dic, wrapped «Ya puedes morir»)
+
+**Aceptadas** (las dos las había propuesto él antes):
+- **Un destino visible en cada aventura, antes de supervivencia.** Sus ideas: «sobrevive X días», «encuentra X (un objeto)» con un marcador en pantalla que guíe en su dirección «para obligar al jugador a viajar», o ir de un punto A a un punto B.
+- **Fuego que cuesta**, en la sesión de supervivencia. Lo más sencillo, una fogata al día; o, «para conectar con el mundo», necesitar madera, lo que pide **inventario y objetos como entidades**.
+
+**«Me gusta»** a la muerte por frío, el final y el fuego nuevo. Con ideas:
+- **Frío ajustable**, con factores que cambien la velocidad: ropa que abrigue, «incluso llegando a anular completamente el daño por frío».
+- **Final:** texto con colores y ayudas al tocar una palabra (*the air*: cómo afecta; *fire*: cómo se hace uno).
+- **Cuenta atrás al ahogarse:** poder usar objetos y hacer acciones mientras corre (comida, poción…), para recuperar energía y salvarse.
+- **Comienzos opcionales:** costa de río, lago o mar; cima; cueva; valle. «Sería interesante tener cierto control expresivo respecto a este momento.»
+- Que quieto no se muera: «esto se balanceará con hambre y sed».
+
+### ¿Cuánto tarda de verdad en matar el frío?
+
+| Caso | Hasta 30 °C de cuerpo |
+| --- | --- |
+| Tikuisis 1995: desnudo, quieto, −10 °C, viento de 1 km/h | 4,1 h |
+| Tikuisis 1995: dos capas holgadas, quieto, −10 °C, viento de 5 km/h | más de 24 h |
+| **NoiseLab 0.14.17:** ropa ligera, caminando, siente de −8 a −10 °C | **69 min** |
+
+Vamos unas 4 veces más rápido que un modelo de una persona **desnuda y quieta**; con ropa y caminando, la distancia es mayor. La comparación no es exacta: su −10 °C es aire, el nuestro es sensación, y el propio autor llama especulativas a sus predicciones. **Causa probable:** `BodyRule.Cools` (0,35 °C por hora y grado) se ajustó con agua fría y se usa igual en el aire; el agua ya entra además como grados de menos en lo que se siente.
+
+**Propuesta, sin construir:** una velocidad para el aire y otra para el agua, un mando para el frío y un número de abrigo (0 = desnudo; alto = el frío no hace daño) que después lleve la ropa. Decidir con pruebas si queda real o expresivo.
+
+Fuente: [Predicting survival time for cold exposure](https://pubmed.ncbi.nlm.nih.gov/8530210/) (Tikuisis, 1995; [DOI](https://link.springer.com/doi/10.1007/BF01212587)). Leída **solo como resumen del buscador**; falta el artículo entero.

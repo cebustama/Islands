@@ -13,7 +13,7 @@ Proyecto Islands.PCG: **los sentidos (vista, oído, olfato)**. Investigación y 
 **Decidido por Claudio (22-dic); no volver a preguntar qué hilo sigue.** El arranque es [`ARRANQUE_sentidos.md`](ARRANQUE_sentidos.md): leerlo entero y seguirlo. Sale una nota en `research/` con una regla por sentido, el modelo de comportamiento de los animales (puma y guanaco), cómo se le cuenta a quien juega y el coste.
 
 **Antes de empezar, en dos minutos:**
-1. Leer las respuestas del wrapped «Ya puedes morir» (https://claude.ai/artifact/J2uZrf21tqQSRChA9UWjXc, slug `89ef7f09-66dd-4358-bf97-65844ed6c64f`, colección `respuestas`) y la ficha `islands-telemetria-y-aventura` de «Pendientes por probar».
+1. El wrapped «Ya puedes morir» **ya está contestado** (22-dic; respuestas al final de `research/2026-12-22-telemetry-and-adventure.md`). Leer solo la ficha `islands-telemetria-y-aventura` de «Pendientes por probar».
 2. Si Claudio jugó en el S22: sacar por adb `…/files/NoiseLab-outputs/partidas/` y los informes, y leerlos con `research/2026-12-22-telemetry-and-adventure/partida.py`. Las líneas `mark` son lo que él señaló. Si algo salió roto, arreglarlo va antes que los sentidos.
 
 ### Lo que hay (0.14.17)
@@ -26,10 +26,11 @@ Proyecto Islands.PCG: **los sentidos (vista, oído, olfato)**. Investigación y 
 **Sin verificar:** nada de la 0.14.17 se ha ejecutado en el S22 (coste por línea, tiempo de empezar una aventura, «(Burst)»). El uso a mano: toque sobre uno mismo, *Mark*, *Wake up*, botones del final. Morir de frío o de calor jugando. Que la corriente salve a quien se ahoga. En el editor, un paso tarda 4,5–4,9 ms de mediana y era 2,1 en la 0.14.9, en otra ventana: no está mirado si es la ventana o el código.
 
 ### Lo que sigue después, ya aceptado
+- **Después de los sentidos y antes de supervivencia, una tanda corta de código:** (1) **un destino visible en cada aventura** (ACEPTAR, 22-dic): marcador que guía hacia un punto u objeto, o «sobrevive X días»; la forma se elige al abrirla. (2) **Frío ajustable** (condición de Claudio): hoy se baja a 30 °C en 69 min y un modelo publicado da 4,1 h desnudo y quieto a −10 °C; propuesta en la nota. (3) Si cabe, comienzos a elegir (costa, cima, cueva, valle).
+- **En supervivencia entra también** (22-dic): fuego que pide madera y se apaga (ACEPTAR), y por tanto **inventario y objetos como entidades**; ropa que abriga, hasta anular el frío; usar objetos durante la cuenta atrás de ahogarse. Para después: el final con colores y ayudas al tocar palabras.
 - **Supervivencia** (`sed` y `refugio`, ACEPTAR; inspiración a investigar, *Fallout 4* Survival): sed, hambre, refugio; mandos para la energía total y la velocidad de gasto; antorcha con tecla (radio de luz permanente por ahora; más adelante se agota y se fabrica); hojas en el suelo en otoño. El clima extremo se queda: «refleja el mundo real y es expresivo».
 - **«El puma»**, primera prueba de combate (https://claude.ai/artifact/CKBuGoA3qBVmcMgJ7bsPxu), detrás de los sentidos y de supervivencia.
 - **H1 de `mundo-islas`** espera al prototipo (D18).
-- **Propuestas en el wrapped, sin decidir:** un destino visible en cada aventura; leña y fuego que se apaga.
 
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.
 
