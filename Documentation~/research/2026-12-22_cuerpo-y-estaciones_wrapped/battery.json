@@ -1,0 +1,214 @@
+{
+ "name": "cuerpo-y-estaciones",
+ "code": "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=15.195;y=-5.46;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-856,344;sh=1;ov=rivers:1;v=2:relief,waves",
+ "tests": [
+  {
+   "name": "heat-day",
+   "code": "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=6.388;y=-1.911;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-932,751;sh=1;ov=rivers:1;v=2:relief,waves",
+   "heat": true,
+   "play": [
+    {
+     "slider": "Hour",
+     "from": 0,
+     "to": 24,
+     "steps": 48
+    }
+   ],
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "heat-cold",
+   "set": "x=5.48;y=-3.725;xf=184,-442",
+   "hour": "13",
+   "tides": "0",
+   "heat": true,
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "heat-warm",
+   "set": "x=9.232;y=-3.609;xf=649,-1021",
+   "hour": "13",
+   "tides": "0",
+   "heat": true,
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "water",
+   "set": "x=5.48;y=-3.725;xf=184,-442",
+   "hour": "12",
+   "tides": "0",
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "day",
+   "code": "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=6.388;y=-1.911;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-932,751;sh=1;ov=rivers:1;v=2:relief,waves",
+   "play": [
+    {
+     "slider": "Hour",
+     "from": 4,
+     "to": 21,
+     "steps": 68
+    }
+   ],
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "newmoon",
+   "code": "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=6.388;y=-1.911;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-932,751;sh=1;ov=rivers:1;v=2:relief,waves",
+   "hour": "24",
+   "moon": "0",
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "fullmoon",
+   "code": "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=6.388;y=-1.911;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-932,751;sh=1;ov=rivers:1;v=2:relief,waves",
+   "hour": "24",
+   "moon": "14.8",
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "moon",
+   "code": "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=6.388;y=-1.911;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-932,751;sh=1;ov=rivers:1;v=2:relief,waves",
+   "hour": "24",
+   "play": [
+    {
+     "slider": "Moon",
+     "from": 0,
+     "to": 29.5,
+     "steps": 59
+    }
+   ],
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "swim-cold",
+   "set": "x=5.48;y=-3.725;xf=184,-442",
+   "hour": "12",
+   "date": "20",
+   "tides": "0",
+   "body": true,
+   "walk": "-60,0;60,0;rest 40",
+   "time": "10",
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "swim-warm",
+   "set": "x=9.232;y=-3.609;xf=649,-1021",
+   "hour": "12",
+   "date": "20",
+   "tides": "0",
+   "body": true,
+   "walk": "60,0;-60,0;rest 40",
+   "time": "10",
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "swim-winter",
+   "set": "x=5.48;y=-3.725;xf=184,-442",
+   "hour": "14",
+   "date": "200",
+   "tides": "0",
+   "fires": "3,1",
+   "body": true,
+   "walk": "-50,0;50,0;2,0;rest 110",
+   "time": "10",
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "wait-tide",
+   "set": "x=5.48;y=-3.725;xf=184,-442",
+   "hour": "12",
+   "date": "355",
+   "fires": "2,1",
+   "body": true,
+   "walk": "rest 540",
+   "time": "60",
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "autumn",
+   "set": "x=-4.363;y=-6.605;xf=0,0",
+   "play": [
+    {
+     "slider": "Date",
+     "from": 1,
+     "to": 365,
+     "steps": 52
+    }
+   ],
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "snow",
+   "set": "x=-12.496;y=-6.168;xf=0,0",
+   "play": [
+    {
+     "slider": "Date",
+     "from": 1,
+     "to": 365,
+     "steps": 52
+    }
+   ],
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "gold",
+   "set": "x=5.301;y=-3.160;xf=0,0",
+   "play": [
+    {
+     "slider": "Date",
+     "from": 1,
+     "to": 365,
+     "steps": 52
+    }
+   ],
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  },
+  {
+   "name": "snow-heat",
+   "set": "x=-12.496;y=-6.168;xf=0,0",
+   "heat": true,
+   "play": [
+    {
+     "slider": "Date",
+     "from": 1,
+     "to": 365,
+     "steps": 52
+    }
+   ],
+   "scale": "305 m",
+   "foot": true,
+   "signs": "small"
+  }
+ ]
+}

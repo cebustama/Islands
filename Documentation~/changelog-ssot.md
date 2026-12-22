@@ -9,6 +9,15 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: the body, the clock and the seasons (sample only)
+Date: 2026-12-22 (0.14.16). No runtime code changed. PL-14. Tiles, map code and the door are the same: all of it lives in the window of *Walk*. Note: `research/2026-12-22-body-clock-and-seasons.md`.
+- **Body:** `NoiseLab.Body.cs`: strength (spent over 3.3 METs, back when still; at 0 one waits for a quarter; its most shrinks with cold and hours awake) and the heat of the body, which keeps the cold after the water. Buttons *Body*, *Rest*, *Sleep*; two bars. `BodyRule` is public and has no state.
+- **Clock:** slider *Time*, 0 to 60, 0 by default: walking moves the hour, the moon and the date.
+- **Seasons:** `NoiseLab.Season.cs`, sliders *Date* and *Seasons*: height of the sun, length of the day, air and sea with their delay, snow of the season (it counts for the step), dry grass, leaves of autumn. `SeasonRule` is public and has no state.
+- **Asked by Claudio on 0.14.15:** Heat has an absolute scale with a legend (blue, grey 17 to 24 °C, yellow to red); darker nights and brighter full moons, stronger dawn and dusk; the lines of *Levels* are no longer drawn over water.
+- **Battery:** fields `body`, `time`, `date`, `seasons`; `walk` with legs and `rest`.
+- Checked: suite 415/415 (15:50, 15:54); probe on three windows, plain C# against Burst 0 of 4,096 and the door 0; battery `cuerpo-y-estaciones` 16 of 16 in the editor. Not checked: the S22 (built, not installed: no room left on the phone); Claudio has not looked.
+
 ## NoiseLab: rock shelters and height seen while walking (sample only)
 Date: 2026-12-22 (built 21 and 22). No runtime code changed. PL-14.
 - **Rock shelters (aleros):** `NoiseLab.Roof.cs`, a layer of its own (`roofs`) in the tile and in the door; slider *Shelters*, code `ro=`, 0 = none. A cell at the foot of rock goes under it
