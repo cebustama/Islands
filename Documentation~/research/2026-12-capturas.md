@@ -2,6 +2,17 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-22 · Two kinds of random: before or after the decision (video, link)
+- **Main entry:** `ALWTTT25/Docs/reference/ideas/2026-12-capturas.md` (Game Maker's Toolkit, https://youtu.be/dwI5b-wRLic); wrapped (in Spanish) https://claude.ai/artifact/Ajcv9mrGTuVLBLUgSJ1UQj.
+- **What Claudio said:** «Creo que este caso también aplica a Islands. […] podríamos incorporar otro marco de análisis para PCG, que aplique a Islands». Draft of that framework, eight questions: `_comun/capturas/marco-pcg.md`.
+- **Randomness in Islands today** (code read, not run): all of it is *input* randomness. One seed per map (`MapContext2D.cs:34`); cover uses a jittered grid with a hash per cell (`NoiseLab.CoverJob.cs:25-40`): minimum separation inside a level, none across levels; region names are drawn independently and can repeat (`RegionNameTableAsset.cs:96`); no world is rejected (`NoiseLab.cs:597`).
+- 💡 agent · **Proposals, not decided:**
+  - **Start-point report:** 100 start points; reachable ground, nearby water, cost to leave. Report first, reject nothing; Claudio judges the worst five. It would give Phase P the rubric it is waiting for.
+  - **Dice rule for mundo-islas, before H1:** no hit rolls; anything drawn on the player's turn is announced first and comes from hash(run seed, turn, actor, use).
+  - **Region names from a shuffled bag** instead of independent draws. Small; tests and goldens to review.
+- **Watch out:** *Slay the Spire 2* had correlated random streams (GamesRadar, 19-Jun-2026). Islands derives fields with `seed + k·7919` (`NoiseLab.cs:1151`); independence between fields has not been measured.
+- **State:** seed. Not on the current path.
+
 ## 2026-12-20 · Flat Earth simulated by its own rules (link)
 - Main entry: `cuaderno-injusticia/notas/2026-12-capturas.md` (CodingWalaXD, «I Simulated the Flat Earth in C++», https://youtu.be/4nCYmLzEWfk); one-pager https://claude.ai/artifact/4TNULJtJpF2ajAWHedNBkD.
 - 💡 agent · For «Si el mundo es una esfera» (`2026-11-05-mundo-finito-o-infinito.md`): on a 6,371 km ball, at 313 km the curvature hides about 7.7 km of height (d²/2R). Only relevant if NPCs ever read the horizon. Proposal, not planned.
