@@ -277,6 +277,7 @@ public partial class NoiseLab
 
         var pixels = new Color32[WalkPixels * WalkPixels];
         bool heights = HeightDrawn;
+        MakeAir();
         var heatWatch = System.Diagnostics.Stopwatch.StartNew();
         heatAdds = heatMade ? MakeHeat(x0, y0, across, useBurst, out fireLit) : null;
         heatMs = (float)heatWatch.Elapsed.TotalMilliseconds;
@@ -642,7 +643,7 @@ public partial class NoiseLab
             }
         }
         return $"walk: {on}{walkSteps} steps; a window of {walkAcross} cells of {KmPerView * 1000f * WalkCell / UnitsPerView:0.00} m; the last step {walkStepMs:0.0} ms; " +
-               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}\n{HourSummary()}";
+               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}\n{HourSummary()}\n{AirSummary()}";
     }
 
     // Burst check, walking: the window cut out of the tiles against the same cells of the zone made as a picture around the

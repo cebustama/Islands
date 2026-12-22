@@ -11,7 +11,7 @@ Escrito: 2026-12-22, con **los aleros y la altura a la vista hechos** (editor y 
 Proyecto Islands.PCG — PL-14: el detalle que se pisa. El 5d y H0b (la puerta de `mundo-islas`) están hechos. El siguiente hito del juego, H1, ya **no es de Islands**: se hace en `D:\Projects\mundo-islas` («continuemos mundo-islas» abre su `ARRANQUE.md`). Aquí toca elegir (punto 1).
 
 **Lo primero, pedido por Claudio al cerrar el 21-dic:** tras el ritual corto (pasos 1 y 2), **preguntarle qué hilo sigue, antes de leer nada más ni proponer trabajo**, con la herramienta de preguntas y estas cuatro opciones (la primera, recomendada):
-1. **Hora, día y noche, y mareas** (recomendado; pedido por Claudio el 22-dic): paso 1 hecho (*Hour*: reloj, sol y luz; `NoiseLab.Hour.cs`, 0.14.14), sin mirar por él. Sigue el paso 2, el aire del día y de la noche; después, luna y mareas, con la costa del mapa como pleamar viva (`research/2026-12-22-day-night-and-tides.md`).
+1. **Hora, día y noche, y mareas** (recomendado; pedido por Claudio el 22-dic): pasos 1 y 2 hechos (*Hour*: reloj, sol y luz, 0.14.14; *Swing*: el aire del día y de la noche, `NoiseLab.Air.cs`, **todavía sin build**), sin mirar por él: **pidió acumular las pruebas para el final de la feature**. Sigue el paso 3, luna y mareas, con la costa del mapa como pleamar viva (`research/2026-12-22-day-night-and-tides.md`).
 2. **Ir a `mundo-islas`, H1** (el núcleo por turnos): no se hace aquí; decirle que diga «continuemos mundo-islas» y no seguir en Islands.
 3. **Rematar el 5d:** corriente en lagos, mar y bocas anchas; velocidad que lea la pendiente; camino más allá de la ventana.
 4. **Lo pequeño:** la causa de x64 contra ARM, o el rediseño del panel en el móvil.

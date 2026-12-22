@@ -1,6 +1,6 @@
 # Hora, día y noche, y mareas (investigación corta)
 
-2026-12-22. Pedido de Claudio: un sistema de hora con día y noche; cómo toca a la temperatura, el viento y la luz; y las mareas, «como en Chiloé o las playas de Andalucía». Chile primero. **Hecho el paso 1** (reloj, sol y luz; 0.14.14, ver el final). Lo demás es una propuesta.
+2026-12-22. Pedido de Claudio: un sistema de hora con día y noche; cómo toca a la temperatura, el viento y la luz; y las mareas, «como en Chiloé o las playas de Andalucía». Chile primero. **Hechos los pasos 1** (reloj, sol y luz; 0.14.14) **y 2** (el aire); ver el final. Lo demás es una propuesta.
 
 ## Lo que se encontró
 
@@ -86,4 +86,32 @@ Coste esperado: el sol y la marea son una cuenta por celda; el paso 1 no deberí
 - **Sonda (PC):** C# contra Burst, 0 de 4.096 celdas y 0 de 262.144 píxeles distintos; ventana movida, 0 cambios; el sol contra los senos del sistema, 2·10⁻¹¹ de diferencia. La luz cuesta 0,3–0,4 ms, más los 0,4 de *Heat* si no estaba puesta.
 - A mediodía no se toca ningún píxel, salvo a más de 80° de latitud, donde el sol no pasa de 10°.
 
-Falta: que el aire se enfríe de noche (paso 2), sombras largas, luna, el S22 y el veredicto de Claudio.
+Falta: sombras largas, luna, el S22 y el veredicto de Claudio.
+
+## Paso 2, hecho y medido (2026-12-22): el aire del día y de la noche
+
+`NoiseLab.Air.cs`: `AirRule` (pública, sin estado) y el mando *Swing* bajo *Hour* (0 = el aire del clima a toda hora; 1 = la regla; 2 = el doble).
+
+**De dónde sale cada parte**
+
+| Parte | Regla | Origen | Cómo se leyó |
+| --- | --- | --- | --- |
+| Curva del día | seno de día, decaimiento de noche; máxima 1,86 h tras el mediodía, decaimiento 2,2 | Parton y Logan (1981), aire a 1,5 m en Denver | los números, en la documentación de TrenchR (completa); **el original no, y las ecuaciones tampoco estaban ahí**: la forma es la que describen los resúmenes, y el cierre de la noche en la mínima es nuestro |
+| De qué depende la amplitud | sube con la distancia al mar y la altura; baja con la nube y la humedad del suelo | Jackson y Forster (2010), *Journal of Climate* | fragmento; el original respondió 403 |
+| Cuánto | 5 °C en la orilla; tierra adentro, 5 más, hasta 8 más por sequedad y 1,5 por km de altura; el mar deja de notarse con una escala de 30 km | **nuestro**, ajustado a ojo con días sueltos de estaciones chilenas | boletines de la DMC, fragmentos |
+
+**La regla contra lo medido.** Son días sueltos de diciembre, no promedios. Distancia y humedad de cada ciudad, puestas a ojo.
+
+| Lugar | Regla | Medido |
+| --- | --- | --- |
+| Antofagasta | 5,4 °C | 5,5 y 5,9 |
+| Calama | 21,1 | 20,7 y 20,7 |
+| Punta Arenas | 5,3 | 4,9 y 9,2 |
+| Valdivia | 8,3 | 15,9 (un solo día): **se queda corta** |
+
+- **En el mapa:** el valle alto a 16°S va de −0,9 a 21,7 °C; un bosque a 113 km del mar, de 4,1 a 18,6; una costa tropical, de 21,3 a 26,3.
+- **Distancia al mar:** una vez por planeta, en su rejilla de 39 km, con la costa situada dentro de la celda. 49–98 ms en el PC, una sola vez; después, cuatro lecturas por paso. Contra todos los puntos de la costa, 3,5 km de error como mucho en 200 celdas. C# contra Burst, 0 de 524.288 distintas.
+- **Ningún píxel cambia:** *Swing* solo mueve los grados del pie. Los colores de *Heat* comparan con el suelo llano a la misma hora.
+- **«view» ya no es la media del clima, sino el aire a esa hora.** Con *Swing* en 0 vuelve a serlo.
+
+**Límites:** sin estaciones ni nubes que cambien de un día a otro; el fondo de un valle no se enfría más que la ladera (en la realidad sí, por el aire frío que baja); quien nada «siente» el aire y el sol, no el agua; la niebla no reduce la amplitud.

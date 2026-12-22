@@ -9,7 +9,7 @@ using UnityEngine;
 // - One number, the hour of the place (0 to 24, the sun at its highest at 12), goes into closed formulas: where the sun is, and how
 //   much light there is. Nothing is simulated or kept, so any hour can be asked for, forwards or back.
 // - Always an equinox: the sun rises at 6 and sets at 18 everywhere. The declination is in the formula, for when there are seasons.
-// - What reads it: Heat (the sun on each slope) and the light over the window. The air does not cool at night yet: step 2.
+// - What reads it: Heat (the sun on each slope) and the light over the window. The air: NoiseLab.Air.
 // - Nights are lighter than real ones: under a clear moonless sky there is a ten-millionth of the light of day.
 public static class HourRule
 {
@@ -93,7 +93,7 @@ public partial class NoiseLab
 
     void HourSlider()
     {
-        walkHour = Slider("Hour", walkHour, 0f, 24f, "0.0", "The hour of the day: 12 = the sun at its highest, 6 and 18 = at the horizon. It moves the sun of Heat and darkens the window; fires and lava give light. With Heat on, the window stays lit, to read it. The air does not cool at night yet.", 0.5f);
+        walkHour = Slider("Hour", walkHour, 0f, 24f, "0.0", "The hour of the day: 12 = the sun at its highest, 6 and 18 = at the horizon. It moves the sun of Heat and darkens the window; fires and lava give light. With Heat on, the window stays lit, to read it. How much the air cools at night: Swing.", 0.5f);
     }
 
     static string HourText(float hour)

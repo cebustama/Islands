@@ -141,16 +141,16 @@ public partial class NoiseLab
     }
 
     // °C of the climate's 0–1 temperature, by the scale CoverJob reads the plants of Chile with: 0.25 = 5 °C, 0.75 = 23 °C. It is
-    // the climate of the place: no hour, no season, no shade and no fire.
+    // the climate of the place: no hour (NoiseLab.Air adds it), no season, no shade and no fire.
     static double Celsius(double t) => 36.0 * t - 4.0;
 
-    // After the height, in the same line: the mean of the window.
+    // After the height, in the same line: the mean of the window, at this hour (NoiseLab.Air).
     string WarmthLine()
     {
         if (!heightText || bigTemp == null || bigTemp.Length == 0) return null;
         double sum = 0.0;
         foreach (float t in bigTemp) sum += t;
-        return $"view {Celsius(sum / bigTemp.Length):0.0} °C";
+        return $"view {Celsius(sum / bigTemp.Length) + walkAir:0.0} °C";
     }
 
     string HeightSummary()

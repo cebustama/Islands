@@ -146,6 +146,7 @@ public partial class NoiseLab
         }
         GUILayout.EndHorizontal();
         HourSlider(); // NoiseLab.Hour
+        SwingSlider(); // NoiseLab.Air
     }
 
     // Of the window whose first cell is x0, y0, out of the tiles kept. What lies past them (a pole) counts as open and flat.
@@ -186,7 +187,7 @@ public partial class NoiseLab
 
     // °C over open flat ground at the same hour.
     double HeatOver(int k) => heatAdds[k] - HeatRule.SunMost * System.Math.Max(0.0, SunHere.z);
-    double FeltAt(int k) => Celsius(bigTemp[k]) + heatAdds[k];
+    double FeltAt(int k) => Celsius(bigTemp[k]) + walkAir + heatAdds[k];
 
     // The two colours of a cell: its own in grey, and over it how it feels. `over` as HeatOver.
     static void HeatColours(double over, ref Color32 dark, ref Color32 light)
@@ -293,7 +294,7 @@ public partial class NoiseLab
                 most = System.Math.Max(most, b[k] - none[k]);
             }
             return $"\nheat at 9:00: a window of {across} cells with a fire and 25 cells of lava: plain C# against Burst {differ} of {a.Length} cells differ; from a window moved by {by} cells {moved} change; {ms[4]:0.00} ms (median of 9, with its copies); " +
-                   $"the sources add {most:0.0} °C at most and make {cooler} cells colder; {crowns} cells under a crown, {roofed} under rock, {snow} of snow" + HourCheck(lb, across);
+                   $"the sources add {most:0.0} °C at most and make {cooler} cells colder; {crowns} cells under a crown, {roofed} under rock, {snow} of snow" + HourCheck(lb, across) + AirCheck();
         }
         finally
         {
