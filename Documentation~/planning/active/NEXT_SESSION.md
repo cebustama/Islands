@@ -48,8 +48,9 @@ Leída en el código y calculada aparte con las mismas fórmulas; **no reproduci
 - Velocidad del mundo en Aventura: probar **×10** (recomendado; es la que usó) o ×1.
 
 ### Lo que sigue después, ya aceptado
+- **Justo después de esta sesión, los sentidos** (orden de Claudio, 22-dic): `ARRANQUE_sentidos.md`, investigación y diseño, sin código. Al cerrar, el arranque nuevo de este archivo es ese.
 - **Supervivencia** (`sed` y `refugio`, ACEPTAR; inspiración a investigar, *Fallout 4* Survival): sed, hambre, refugio; mandos para la energía total y la velocidad de gasto; antorcha con tecla (radio de luz permanente por ahora; más adelante se agota y se fabrica); hojas en el suelo en otoño. El clima extremo se queda: «refleja el mundo real y es expresivo».
-- **Combate:** investigación hecha en otra sesión del 22-dic (`research/2026-12-22-roguelike-combat.md`); primera prueba propuesta, «El puma». **Aceptada por Claudio** el 22-dic en su wrapped (https://claude.ai/artifact/CKBuGoA3qBVmcMgJ7bsPxu), con la D17 corregida y que esquivar canse. Va detrás de supervivencia y después de una **sesión de sentidos** (`ARRANQUE_sentidos.md`; «sigamos con los sentidos»). La telemetría y la muerte de Aventura le sirven tal cual.
+- **Combate:** investigación hecha en otra sesión del 22-dic (`research/2026-12-22-roguelike-combat.md`); primera prueba propuesta, «El puma». **Aceptada por Claudio** el 22-dic en su wrapped (https://claude.ai/artifact/CKBuGoA3qBVmcMgJ7bsPxu), con la D17 corregida y que esquivar canse. Va detrás de los sentidos y de supervivencia. La telemetría y la muerte de Aventura le sirven tal cual.
 - **H1 de `mundo-islas`** espera al prototipo (D18).
 
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.

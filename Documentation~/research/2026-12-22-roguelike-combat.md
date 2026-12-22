@@ -109,7 +109,7 @@ Wrapped «El puma»: https://claude.ai/artifact/CKBuGoA3qBVmcMgJ7bsPxu. Fuente e
 - **Le gustan** los monstruos con carácter y las armas con forma, y quiere comportamiento emergente con reglas propias. Lo de los otros clásicos, al plan: «estamos en hombros de gigantes».
 - **El suelo decide** se nota, pero «para mí, que lo programo»: falta transmitirlo a quien juega.
 
-**Orden:** telemetría y Aventura mínima → supervivencia → sentidos → «El puma» → el segundo animal.
+**Orden:** telemetría y Aventura mínima → sentidos → supervivencia → «El puma» → el segundo animal. (Claudio, 22-dic: los sentidos, justo después de la sesión ya definida.)
 
 **Sin resolver:** qué pasa si alguien quiere luchar con el puma. La prueba no tiene armas ni heridas del animal.
 
