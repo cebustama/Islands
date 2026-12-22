@@ -8,7 +8,7 @@ Escrito: 2026-12-22, con **el cuerpo, el reloj y las estaciones hechos** (0.14.1
 
 ---
 
-Proyecto Islands.PCG — PL-14: el detalle que se pisa. El 5d y H0b (la puerta de `mundo-islas`) están hechos. El siguiente hito del juego, H1, ya **no es de Islands**: se hace en `D:\Projects\mundo-islas` («continuemos mundo-islas» abre su `ARRANQUE.md`). Aquí toca elegir (punto 1).
+Proyecto Islands.PCG — PL-14: el detalle que se pisa. El 5d y H0b (la puerta de `mundo-islas`) están hechos. H1 espera: el prototipo sigue en NoiseLab (D18, 22-dic). Aquí toca elegir (punto 1).
 
 **Lo primero, pedido por Claudio al cerrar el 21-dic:** tras el ritual corto (pasos 1 y 2), **preguntarle qué hilo sigue, antes de leer nada más ni proponer trabajo**, con la herramienta de preguntas y estas cuatro opciones (la primera, recomendada):
 1. **Cerrar el cuerpo y las estaciones, y lo que haya aceptado** (recomendado): *Body*, *Rest*, *Sleep*, *Time*, *Date* y *Seasons* están construidos en la **0.14.16**. Antes de preguntar, leer sus respuestas: `db_list` de `respuestas` en el wrapped «Que el cuerpo recuerde» (https://claude.ai/artifact/Q5PwLP1FRaUzCZMPNM9fEi, slug `badf4cb0-19e6-4bed-aa35-93ca1d8cf893`) y la ficha `islands-cuerpo-y-estaciones` de «Pendientes por probar». Propuestas allí: sed y sombra (`sed`), un refugio para dormir (`refugio`) y llevarlo al juego, H1 (`h1`). **La build está hecha y sin instalar:** el S22 dio `INSTALL_FAILED_INSUFFICIENT_STORAGE` (670 MB libres) y sigue con la 0.14.15; cuando Claudio libere espacio, `adb install -r Builds/NoiseLab-claude.apk`. Falta medir allí. Nota: `research/2026-12-22-body-clock-and-seasons.md`.
@@ -18,7 +18,7 @@ Proyecto Islands.PCG — PL-14: el detalle que se pisa. El 5d y H0b (la puerta d
    - **Modo Aventura** en NoiseLab: el personaje aparece en algún punto y hay que sobrevivir hasta morir; así se prueban todos los sistemas juntos.
    - **Hojas en el suelo** en otoño, con las copas peladas («eventualmente»).
    - El clima extremo se queda: «refleja el mundo real y es expresivo».
-2. **Ir a `mundo-islas`, H1** (el núcleo por turnos): no se hace aquí; decirle que diga «continuemos mundo-islas» y no seguir en Islands.
+2. **Investigar el combate de los roguelikes** (Claudio, 22-dic; lectura, sin código; *Tangledeep* primero): `ARRANQUE_investigacion_combate.md`, en esta carpeta. «Continuemos con la investigación de combate» va directo. **Sustituye a «ir a `mundo-islas`, H1»**: Claudio decidió el 22-dic que las mecánicas se prueban en NoiseLab, `mundo-islas` recoge el diseño de lo validado y su proyecto se abre después de portear (D18 en `mundo-islas/PLAN.md`).
 3. **Rematar el 5d:** corriente en lagos, mar y bocas anchas; velocidad que lea la pendiente; camino más allá de la ventana.
 4. **Lo pequeño:** la causa de x64 contra ARM, o el rediseño del panel en el móvil.
 La opción «otro» de la herramienta deja elegir cualquier otro hilo del punto 1. Con la respuesta, leer solo el material de ese hilo.
@@ -50,7 +50,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 - **Casos que `DoorCheck` no cubre:** una ventana sobre varias baldosas por la puerta; pedir una baldosa con una imagen abierta.
 
 **1. Los hilos (Claudio elige al empezar; ver «Lo primero» arriba):**
-- **Ir a `mundo-islas` (H1, recomendado si Claudio quiere seguir con el juego):** proyecto Unity 6 nuevo, núcleo de turnos que lee el suelo por la puerta. Allí está el arranque.
+- **Investigación de combate** (ver arriba). H1 en `mundo-islas` espera al prototipo (D18).
 - **Cuerpo y estaciones, y lo aceptado en el wrapped** (ver arriba).
 - **Cuevas de verdad, con pisos:** los aleros están hechos (`NoiseLab.Roof.cs`); cuevas, edificios y puentes piden dos suelos en una celda, otra estructura de datos sin diseñar. Nota: `research/2026-12-21-caves-overhangs-and-roofs.md`.
 - **Rematar el 5d** (pequeño): corriente en lagos, mar y bocas anchas (hoy agua quieta); que la velocidad lea la pendiente del río; un camino más allá de la ventana de 76 m. Comprobar la velocidad con aforos de la DGA.
