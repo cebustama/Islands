@@ -4,14 +4,14 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-21 (noche), con **H0b, la puerta, hecha** (editor y S22) y la vista bajo la copa al caminar; commits locales del 21-dic.
+Escrito: 2026-12-22, con **los aleros y la altura a la vista hechos** (editor y S22) y vistos por Claudio.
 
 ---
 
 Proyecto Islands.PCG — PL-14: el detalle que se pisa. El 5d y H0b (la puerta de `mundo-islas`) están hechos. El siguiente hito del juego, H1, ya **no es de Islands**: se hace en `D:\Projects\mundo-islas` («continuemos mundo-islas» abre su `ARRANQUE.md`). Aquí toca elegir (punto 1).
 
 **Lo primero, pedido por Claudio al cerrar el 21-dic:** tras el ritual corto (pasos 1 y 2), **preguntarle qué hilo sigue, antes de leer nada más ni proponer trabajo**, con la herramienta de preguntas y estas cuatro opciones (la primera, recomendada):
-1. **Cuevas, aleros y techos** (recomendado): lo que está «encima» más allá de las copas, sobre `GroundCell.Overhead`. Empieza con investigación corta, Chile primero.
+1. **Mapa de calor** (recomendado; idea de Claudio del 22-dic): temperatura por celda al caminar: sombra y sol, nieve, y más tarde fuego y lava. Empieza con investigación corta, Chile primero. Esquema en `research/2026-12-22-height-in-signs.md`.
 2. **Ir a `mundo-islas`, H1** (el núcleo por turnos): no se hace aquí; decirle que diga «continuemos mundo-islas» y no seguir en Islands.
 3. **Rematar el 5d:** corriente en lagos, mar y bocas anchas; velocidad que lea la pendiente; camino más allá de la ventana.
 4. **Lo pequeño:** la causa de x64 contra ARM, o el rediseño del panel en el móvil.
@@ -32,17 +32,19 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 - **Grabar:** botón redondo junto a cada play. Deja `NoiseLab-outputs/<fecha>/<versión>_<mando>_<hora>/` con las fotos, `list.txt` e `info.txt`, y en el editor el `.mp4`.
 - **Batería:** *Run battery* lee el JSON del portapapeles o `NoiseLab-outputs/battery.json`. **El agente escribe el JSON de cada tanda y lo deja en ese archivo** (en el S22, con `adb push` a `…/files/NoiseLab-outputs/battery.json`); Claudio pulsa y dice «listo»; el agente lee `battery.txt` y los fotogramas.
 - **Informes de *Run all tests*:** en el editor, `<anfitrión>/NoiseLabPerf/noiselab-tests-<fecha>.txt`; en el S22, `…/files/noiselab-tests-*.txt` (con adb).
-- **Build:** el agente la hace con `ClaudeTests/build.trigger` (`version=0.14.10`, `code=10`), con Unity abierto y fuera de *Play*; las del 21-dic tardaron de 2 a 20 minutos. Después, `adb install -r Builds/NoiseLab-claude.apk` y comprobar `versionName` y «(Burst)» en el informe.
+- **Build:** el agente la hace con `ClaudeTests/build.trigger` (`version=0.14.12`, `code=12`), con Unity abierto y fuera de *Play*; las del 21-dic tardaron de 2 a 20 minutos. Después, `adb install -r Builds/NoiseLab-claude.apk` y comprobar `versionName` y «(Burst)» en el informe.
 - **adb por wifi:** Claudio enciende *Depuración inalámbrica* y da la `IP:puerto` (cambia cada vez; el 21-dic, `192.168.0.20:46379`); `adb connect`. Se desconecta solo si el móvil se bloquea mucho rato.
 
 **0. Lo que quedó (pequeño):**
+- **Del 22-dic:** en la 0.14.11, que Claudio mire *Lines* (ahora corta donde *Levels*) y la línea «view: … °C on average». Falta comparar `walk:` y `door:` con aleros dentro de la ventana (en el S22 salió sin ninguno). Con *Levels* y *Text* es como abre; la elección para el juego se toma en `mundo-islas`.
 - **Hecho al cerrar:** la 0.14.9 en el S22, *Run all tests* de las 17:44 con «(Burst)» y `door:` 0 de 4.096; la hojarasca y el borde, en un pantallazo por adb. Página del paso: «La puerta y la copa», https://claude.ai/artifact/Mzk1AW9dK9tZUk5GSxzuX2 (fuente: `research/2026-12-21_la_puerta/`).
 - **Rediseño del panel en el móvil** (pedido el 21-dic): con la fila propia de *Walk* ya cabe; queda ordenar el resto. Pantallazo de partida: `Islands Audiovisual/Capturas/2026-12-21/h0b_s22_fila-walk-y-renglones.png`.
 - **Casos que `DoorCheck` no cubre:** una ventana sobre varias baldosas por la puerta; pedir una baldosa con una imagen abierta.
 
 **1. Los hilos (Claudio elige al empezar; ver «Lo primero» arriba):**
 - **Ir a `mundo-islas` (H1, recomendado si Claudio quiere seguir con el juego):** proyecto Unity 6 nuevo, núcleo de turnos que lee el suelo por la puerta. Allí está el arranque.
-- **Cuevas, aleros y techos** (idea de Claudio del 21-dic): `GroundCell.Overhead` ya es el sitio; la vista bajo la copa y el renglón «under a …» los heredan. Falta decidir de dónde salen (relieve, cosas nuevas o estructuras). Fase de investigación primero, con Chile primero (aleros rocosos, cuevas de basalto, rukas).
+- **Mapa de calor** (idea del 22-dic, ver arriba).
+- **Cuevas de verdad, con pisos:** los aleros están hechos (`NoiseLab.Roof.cs`); cuevas, edificios y puentes piden dos suelos en una celda, otra estructura de datos sin diseñar. Nota: `research/2026-12-21-caves-overhangs-and-roofs.md`.
 - **Rematar el 5d** (pequeño): corriente en lagos, mar y bocas anchas (hoy agua quieta); que la velocidad lea la pendiente del río; un camino más allá de la ventana de 76 m. Comprobar la velocidad con aforos de la DGA.
 - **Rematar el paso 5** (cosmético): la línea negra de sombra en la orilla sur a 305 m; arroyos de 0,01 m³/s con curva; baldosas vecinas por adelantado para quitar el tirón de 45–130 ms (lo nota también la puerta); ventanas con orilla de lago, boca ancha y cauce viejo dentro de una zona.
 - **La causa de x64 contra ARM** (unas 40 celdas de 4.096 en un paseo): primer paso sensato antes de la migración. No tocar `Runtime/` sin hablarlo.
@@ -79,7 +81,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 **Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ ·
 herramientas de prueba ✔ · formas de Chile ✔ · leer el mapa ✔ · 5 la zona de 305 m y caminar ✔ (5a–5c) · 5d el suelo cuenta al caminar ✔ · 6 patrones por bioma, a elegir.
 
-**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.9, código de Android 9 (lo sube el puente de build).
+**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.11, código de Android 11 (lo sube el puente de build).
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.
 
 **Pendiente menor (medido, sin arreglar):** un cactus mide menos que un píxel a 1,2 km. Bosque con 240 cosas por hectárea (380 buscadas). Un arroyo que acaba en mar o lago puede
@@ -163,8 +165,8 @@ Las 75 capturas rescatadas del 12 al 17-dic, sin describir (`Islands Audiovisual
 - **El 5d (21-dic):** al editar los `.cs` con un guion de Python, abrir siempre con `encoding='utf-8'`: sin eso, lo que se escribe con ×, ° o é queda en otra codificación (pasó en cinco líneas; se arregló). Trabajo nuevo de la sonda, `step5d` (`nombre|step5d|este,norte,corriente[,signos,check,seek]|código`; `seek` pone al caminante junto al agua más rápida de la vista de 1,2 km): código en `research/2026-12-21-walking-cost-water-and-current/probe-step5d-job.cs.txt`. Un río que arrastra se encuentra con `find.py "(river>0.002)&(river<0.006)&(h>0.02)"` y `seek`; el río de siempre es somero y nunca se nada. Lo que bloquea tiene que verse y leerse: Claudio lo pidió en cuanto lo probó.
 - La sonda sigue en `AppData/Local/Temp/claude/s/832378187973/scratchpad` con los trabajos nuevos `walk` y `walkwin` (código en `research/2026-12-20-cell-view-and-walking/probe-walk-job.cs.txt`); a su copia del paquete le falta `DrawWalker`: copiar los `.cs` del repo.
 
-**Código de prueba** (es el `TestCode` actual: un bosque a 55°S junto a un río que arrastra; *Map > View > Open 305 m*, *Walk: on* y tocar al otro lado del río):
-`NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-8.176;y=-5.38;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;xf=-736,1033;sh=1;ov=rivers:1;v=2:relief,waves`
+**Código de prueba** (es el `TestCode` actual: un valle seco a 16°S; *Map > View > Open 305 m*, *Walk: on*, se empieza bajo un alero):
+`NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=6.388;y=-1.911;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-932,751;sh=1;ov=rivers:1;v=2:relief,waves`
 
 **Otras ventanas útiles, con el mismo código (sin el `xf`):** las de la batería de arriba · `x=-1.871;y=0.949` (coirón y bofedal) · `x=14.621;y=2.879` (38°N, ladera y puya) · `x=-11.512;y=-3.668` (36°S, puyas) · `x=-15.566;y=-6.730` y `x=-3.285;y=-6.512` (70°S, bosque lluvioso con turbera) · `x=-3.895;y=-0.223` (palmar) · `x=-4.887;y=-3.348` (desierto fresco) · `x=0.402;y=-3.324`
 (interior seco) · `x=1.684;y=-3.480` (costa seca) · `x=1.176;y=-2.309` (oasis) · `x=5.141;y=0.156` (el río de siempre) · `x=-12.410;y=-6.590` (69°S, coníferas) ·

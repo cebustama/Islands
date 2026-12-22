@@ -548,6 +548,7 @@ public partial class NoiseLab
         cellDepths = nDepths.ToArray();
         cellThings = levels > 0 ? nThings.ToArray() : null;
         cellFacts = cellRead ? nFacts.ToArray() : null;
+        MakeRoofs(nSmooth, nAround, nNear, x, y, pixel, n, rows, wide, margin, burst); // what is overhead but a thing (NoiseLab.Roof)
         // Step 5d: the current of the picture's own pixels, out of the rivers' rectangle (wider by the margin).
         cellFlowX = cellFlowY = null;
         if (bedFlowWanted && bedFlowX != null)
@@ -617,7 +618,7 @@ public partial class NoiseLab
         }
         return $"cells: {string.Join(", ", parts)}; bars of the rivers {100f * bars / cellTypes.Length:0.0}%, deepest water {deepest:0.0} m; " +
                $"{cellMs:0} ms: ground and water with a margin of {KmPerView * 1000f * CellReach / UnitsPerView:0} m {cellAroundMs:0} ms, the inside of the rivers {cellBedMs:0} ms ({bedPiecesMade} pieces of curve: {bedNew} stretches new {bedNewMs:0.0}, lines {bedLinesMs:0.0}, squares {bedSquaresMs:0.0}; {streamPieces} stretches of stream in {streamPoints} points {streamMs:0.0}), distances {cellFarMs:0} ms, " +
-               $"types {cellJobMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(cellState)})" + (FineOn ? "" : "; Gullies is 0: no height over the water") + (aspect > 0f ? $"; aspect {F(aspect)}: {AspectBy:0.0#} of the sun's" : "") + (soak > 0f ? $"; waterlogging {F(soak)}" : "") + (fog > 0f ? $"; fog {F(fog)}: here the sea could give {fogMost:0.00} of its fog at most ({fogCells} cells of the planet's land with half or more)" : "") + CoverSummary();
+               $"types {cellJobMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(cellState)})" + (FineOn ? "" : "; Gullies is 0: no height over the water") + (aspect > 0f ? $"; aspect {F(aspect)}: {AspectBy:0.0#} of the sun's" : "") + (soak > 0f ? $"; waterlogging {F(soak)}" : "") + (fog > 0f ? $"; fog {F(fog)}: here the sea could give {fogMost:0.00} of its fog at most ({fogCells} cells of the planet's land with half or more)" : "") + RoofSummary() + CoverSummary();
     }
 
     // Burst check, cells: the 4.9 km picture in plain C# and with Burst, and moved a quarter. The climate is not the place's: the

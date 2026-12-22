@@ -22,6 +22,7 @@ public sealed class GroundCellTile
     public float[] depths;         // metres of water; 0 or less = none
     public float[] heights;        // of the ground; times HeightMetres, metres
     public float[] flowX, flowY;   // the current, m/s to the east and to the north; null = no river near
+    public byte[] roofs;           // what is overhead that is not a thing: GroundCell.Sky or GroundCell.Shelter; null = none anywhere (Shelters at 0)
 }
 
 public interface IGroundSource
@@ -43,14 +44,18 @@ public static class GroundCell
     public static int Kind(byte thing) => thing & CoverRule.KindBits;          // an index of KindNames; 0 = nothing
     public static int Level(byte thing) => thing >> CoverRule.LevelShift & 3;  // 0 = large, 1 = medium, 2 = small
     public static bool Middle(byte thing) => (thing & CoverRule.Middle) != 0;  // the cell that holds its trunk
+    public const byte Sky = RoofJob.Sky, Shelter = RoofJob.Shelter;           // of GroundCellTile.roofs: open sky; a rock shelter (alero)
 
-    // The thing is over the head of who stands on the cell: one is under it, not among it. Today the crown of a tree; the place
-    // for a cave, an overhang or a roof when there are any. The rest (shrubs, reeds, bamboo, nalca) is walked through.
+    // The thing is over the head of who stands on the cell: one is under it, not among it: the crown of a tree. The rest (shrubs,
+    // reeds, bamboo, nalca) is walked through. Rock overhead is not a thing: it is in GroundCellTile.roofs (the second form).
     public static bool Overhead(byte thing)
     {
         int kind = thing & CoverRule.KindBits;
         return kind == CoverRule.Broadleaf || kind == CoverRule.Conifer || kind == CoverRule.Palm || kind == CoverRule.Riverside;
     }
+
+    // Anything over the head: a crown, or a roof of rock.
+    public static bool Overhead(byte thing, byte roof) => roof != Sky || Overhead(thing);
 }
 
 public partial class NoiseLab : IGroundSource
@@ -104,7 +109,7 @@ public partial class NoiseLab : IGroundSource
         TrimCellTiles();
         return tile.ground ??= new GroundCellTile
         {
-            tx = tx, ty = ty, types = tile.types, things = tile.things, depths = tile.depths, heights = tile.heights, flowX = tile.flowX, flowY = tile.flowY
+            tx = tx, ty = ty, types = tile.types, things = tile.things, depths = tile.depths, heights = tile.heights, flowX = tile.flowX, flowY = tile.flowY, roofs = tile.roofs
         };
     }
 
@@ -138,12 +143,12 @@ public partial class NoiseLab : IGroundSource
             MakeBigPicture(WalkScale);
             int across = walkAcross;
             long x0 = closeX / WalkCell, y0 = closeY / WalkCell;
-            byte[] types = cellTypes, things = cellThings;
+            byte[] types = cellTypes, things = cellThings, roofs = cellRoofs;
             float[] depths = cellDepths, heights = bigHeights, flowX = walkFlowX, flowY = walkFlowY;
             walking = false;
             cellTiles.Clear();
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            string line = DoorCheck.Run(this, x0, y0, across, types, things, depths, heights, flowX, flowY);
+            string line = DoorCheck.Run(this, x0, y0, across, types, things, depths, heights, flowX, flowY, roofs);
             return $"\ndoor: {line}; asked in {watch.Elapsed.TotalMilliseconds:0} ms; the view {(ViewX == keepX && ViewY == keepY ? "where it was" : "MOVED")}";
         }
         finally
@@ -167,10 +172,10 @@ public static class DoorCheck
     static long FloorDiv(long a, long b) => a >= 0 ? a / b : -((b - 1 - a) / b);
 
     // The window of `across` cells whose south-west cell is x0, y0 (cells of the world), against the layers Walk had of it.
-    public static string Run(IGroundSource source, long x0, long y0, int across, byte[] types, byte[] things, float[] depths, float[] heights, float[] flowX, float[] flowY)
+    public static string Run(IGroundSource source, long x0, long y0, int across, byte[] types, byte[] things, float[] depths, float[] heights, float[] flowX, float[] flowY, byte[] roofs = null)
     {
         if (source.Key == null) return "no ground to give";
-        int n = source.TileCells, missing = 0, typesDiffer = 0, thingsDiffer = 0, depthsDiffer = 0, heightsDiffer = 0, flowDiffer = 0;
+        int n = source.TileCells, missing = 0, typesDiffer = 0, thingsDiffer = 0, depthsDiffer = 0, heightsDiffer = 0, flowDiffer = 0, roofsDiffer = 0, under = 0;
         var modes = new int[4];
         var asked = new HashSet<long>();
         GroundCellTile tile = null;
@@ -195,11 +200,14 @@ public static class DoorCheck
                 if (tile.depths[at] != depths[k]) depthsDiffer++;
                 if (tile.heights[at] != heights[k]) heightsDiffer++;
                 if (fx != (flowX != null ? flowX[k] : 0.0) || fy != (flowY != null ? flowY[k] : 0.0)) flowDiffer++;
+                byte roof = tile.roofs != null ? tile.roofs[at] : GroundCell.Sky;
+                if (roof != (roofs != null ? roofs[k] : GroundCell.Sky)) roofsDiffer++;
+                if (GroundCell.Overhead(thing, roof)) under++;
                 modes[StepRule.Mode(tile.types[at], thing, tile.depths[at], System.Math.Sqrt(fx * fx + fy * fy))]++;
             }
         string last = tile != null ? $"; the last cell is {source.TypeNames[tile.types[n * n - 1]]}" : "";
         return $"{asked.Count} tiles of {n} cells of {source.CellMetres:0.00} m asked through IGroundSource by a class that is not NoiseLab; against the window of Walk, of {across * across} cells: " +
-               $"{typesDiffer} types, {thingsDiffer} things, {depthsDiffer} depths, {heightsDiffer} heights and {flowDiffer} currents differ, {missing} cells without a tile; " +
-               $"by StepRule {modes[StepRule.Walk]} walked, {modes[StepRule.Wade]} waded, {modes[StepRule.Swim]} swum, {modes[StepRule.Blocked]} blocked{last}";
+               $"{typesDiffer} types, {thingsDiffer} things, {depthsDiffer} depths, {heightsDiffer} heights, {flowDiffer} currents and {roofsDiffer} roofs differ, {missing} cells without a tile; " +
+               $"by StepRule {modes[StepRule.Walk]} walked, {modes[StepRule.Wade]} waded, {modes[StepRule.Swim]} swum, {modes[StepRule.Blocked]} blocked, {under} with something overhead{last}";
     }
 }

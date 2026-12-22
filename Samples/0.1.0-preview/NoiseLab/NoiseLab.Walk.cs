@@ -32,10 +32,17 @@ public partial class NoiseLab
 
     // The floor under what is overhead: leaf litter under a forest, any other ground in its own colour, in shade.
     static Color32 UnderFloor(byte type) => type == CellJob.Forest ? ForestFloor : Color32.Lerp(Color.black, CellColours[type], 0.8f);
+    // Under rock: the floor in deeper shade than under a crown.
+    static Color32 UnderRock(byte type) => Color32.Lerp(Color.black, CellColours[type], 0.6f);
+
+    // What is overhead at a cell of the window: a crown, or a roof of rock (NoiseLab.Roof).
+    bool OverheadAt(int k) => GroundCell.Overhead(cellThings != null ? cellThings[k] : CoverRule.None, cellRoofs != null ? cellRoofs[k] : GroundCell.Sky);
+    bool RoofedAt(int k) => cellRoofs != null && cellRoofs[k] != GroundCell.Sky;
 
     sealed class CellTile
     {
         public byte[] types, things;                   // things: null with Cover at 0
+        public byte[] roofs;                           // NoiseLab.Roof: null with Shelters at 0
         public float[] depths, facts, temp, moist, heights; // facts: null while Tap: reads is off
         public float[] flowX, flowY;                   // step 5d: the current, m/s east and north; null = no river near
         public Color32[] colours;
@@ -152,7 +159,7 @@ public partial class NoiseLab
             if (closeX != x || closeY != y) Debug.LogWarning($"[NoiseLab] walk: the tile {tx}, {ty} was made at {closeX}, {closeY} and not at {x}, {y}");
             return new CellTile
             {
-                types = cellTypes, things = cellThings, depths = cellDepths, facts = cellFacts, flowX = cellFlowX, flowY = cellFlowY,
+                types = cellTypes, things = cellThings, roofs = cellRoofs, depths = cellDepths, facts = cellFacts, flowX = cellFlowX, flowY = cellFlowY,
                 temp = (float[])bigTemp.Clone(), moist = (float[])bigMoist.Clone(), heights = (float[])bigHeights.Clone(),
                 colours = bigPicture.GetPixels32()
             };
@@ -233,6 +240,7 @@ public partial class NoiseLab
         bigOrigin = new Vector2((float)(closeX / (double)UnitsPerView), (float)(closeY / (double)UnitsPerView - LatitudeSpan));
         cellTypes = CutTiles(cellTiles, x0, y0, across, t => t.types);
         cellThings = CutTiles(cellTiles, x0, y0, across, t => t.things);
+        cellRoofs = CutTiles(cellTiles, x0, y0, across, t => t.roofs);
         cellDepths = CutTiles(cellTiles, x0, y0, across, t => t.depths);
         cellFacts = CutTiles(cellTiles, x0, y0, across, t => t.facts, CellJob.Facts);
         bigTemp = CutTiles(cellTiles, x0, y0, across, t => t.temp);
@@ -252,6 +260,7 @@ public partial class NoiseLab
         CountThings(closePixel);
 
         var pixels = new Color32[WalkPixels * WalkPixels];
+        bool heights = HeightDrawn;
         int walker = (int)(wy - y0) * across + (int)(wx - x0);
         // What is overhead (today the crown of a tree) lets the ground show through around the walker, the more the nearer, under it or not
         // yet: one sees where one is about to go in. Only the picture: the cells are the same.
@@ -261,14 +270,16 @@ public partial class NoiseLab
                 int k = j * across + i;
                 Color32 c = colours[k];
                 bool seenThrough = false;
-                if (cellThings != null && walkMode[k] != StepRule.Blocked && GroundCell.Overhead(cellThings[k]))
+                bool rock = RoofedAt(k);
+                if (walkMode[k] != StepRule.Blocked && OverheadAt(k))
                 {
                     int di = i - walker % across, dj = j - walker / across, far = di * di + dj * dj;
                     if (far <= WalkCrownRadius * WalkCrownRadius)
                     {
                         seenThrough = true;
-                        c = Color32.Lerp(c, UnderFloor(cellTypes[k]), 0.95f - 0.35f * far / (WalkCrownRadius * WalkCrownRadius));
+                        c = Color32.Lerp(c, rock ? UnderRock(cellTypes[k]) : UnderFloor(cellTypes[k]), 0.95f - 0.35f * far / (WalkCrownRadius * WalkCrownRadius));
                     }
+                    else if (rock) c = Color32.Lerp(c, CellColours[CellJob.Rock], 0.85f); // from above, the rock that hangs over the floor
                 }
                 Color32 dark = c, light = c;
                 ulong sign = 0UL;
@@ -278,8 +289,8 @@ public partial class NoiseLab
                     light = Color32.Lerp(c, Color.white, 0.45f);
                     byte type = cellTypes[k], thing = cellThings != null ? cellThings[k] : CoverRule.None;
                     int kind = thing & CoverRule.KindBits;
-                    sign = CellGlyphs[type];
-                    if (kind != 0 && !seenThrough && ThingSays(kind, thing >> CoverRule.LevelShift & 3, type)) // under a crown, the sign of the ground
+                    sign = rock && !seenThrough ? CellGlyphs[CellJob.Rock] : CellGlyphs[type];
+                    if (kind != 0 && !seenThrough && !rock && ThingSays(kind, thing >> CoverRule.LevelShift & 3, type)) // under a crown, the sign of the ground
                     {
                         sign = KindGlyphs[kind];
                         light = Color32.Lerp(KindColours[kind], Color.white, 0.45f);
@@ -292,6 +303,7 @@ public partial class NoiseLab
                     light = stone ? new Color32(0xD8, 0xD8, 0xD0, 255) : new Color32(0x6E, 0x44, 0x22, 255);
                     dark = stone ? new Color32(0x50, 0x50, 0x4C, 255) : new Color32(0x1C, 0x12, 0x08, 255);
                 }
+                if (heights) HeightColours(k, walker, ref dark, ref light); // NoiseLab.Height
                 if (k == walker)
                 {
                     sign = walkMode[k] == StepRule.Swim ? SwimmerGlyph : WalkerGlyph;
@@ -309,7 +321,7 @@ public partial class NoiseLab
                     for (int side = 0; side < 4; side++)
                     {
                         int ni = i + (side == 0 ? 1 : side == 1 ? -1 : 0), nj = j + (side == 2 ? 1 : side == 3 ? -1 : 0);
-                        if (ni >= 0 && nj >= 0 && ni < across && nj < across && GroundCell.Overhead(cellThings[nj * across + ni])) continue;
+                        if (ni >= 0 && nj >= 0 && ni < across && nj < across && OverheadAt(nj * across + ni)) continue;
                         for (int r = 0; r < block; r++)
                             for (int e = 0; e < edge; e++)
                             {
@@ -319,6 +331,7 @@ public partial class NoiseLab
                     }
                 }
             }
+        if (heights) HeightEdges(pixels, across, block, dot);
         if (bigPicture != null && (bigPicture.width != WalkPixels || bigPicture.height != WalkPixels)) { Destroy(bigPicture); bigPicture = null; }
         if (bigPicture == null)
             bigPicture = new Texture2D(WalkPixels, WalkPixels, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
@@ -531,25 +544,27 @@ public partial class NoiseLab
         Outline(new Rect(mark.x - 1f, mark.y - 1f, mark.width + 2f, mark.height + 2f), new Color(0f, 0f, 0f, 0.8f));
         Outline(mark, Color.white);
 
-        // What one stands on, at the foot of the window and new at every step: two short lines (43 letters fit the phone's 373 units).
+        // What one stands on, at the foot of the window and new at every step: two to four short lines (43 letters fit the phone's 373 units).
         string[] lines = WalkLines();
         if (lines == null) return;
         const float lineHigh = 20f;
-        DrawRect(new Rect(r.x, r.yMax - 2f * lineHigh - 4f, Mathf.Min(8.5f * Mathf.Max(lines[0].Length, lines[1].Length) + 8f, r.width), 2f * lineHigh + 4f), new Color(0f, 0f, 0f, 0.6f));
-        GUI.Label(new Rect(r.x + 4f, r.yMax - 2f * lineHigh - 3f, r.width - 4f, lineHigh + 2f), lines[0]);
-        GUI.Label(new Rect(r.x + 4f, r.yMax - lineHigh - 3f, r.width - 4f, lineHigh + 2f), lines[1]);
+        int longest = 0;
+        foreach (string text in lines) longest = Mathf.Max(longest, text.Length);
+        float high = lines.Length * lineHigh;
+        DrawRect(new Rect(r.x, r.yMax - high - 4f, Mathf.Min(8.5f * longest + 8f, r.width), high + 4f), new Color(0f, 0f, 0f, 0.6f));
+        for (int l = 0; l < lines.Length; l++) GUI.Label(new Rect(r.x + 4f, r.yMax - high - 3f + l * lineHigh, r.width - 4f, lineHigh + 2f), lines[l]);
     }
 
     static readonly string[] CompassNames = { "E", "NE", "N", "NW", "W", "SW", "S", "SE" };
 
-    // The cell under the walker in two lines: how one is and on what; then the water and its current, the last step and what stopped it.
+    // The cell under the walker: how one is and on what; the water and its current, the last step and what stopped it; its height (NoiseLab.Height).
     string[] WalkLines()
     {
         if (!WalkWindowReady) return null;
         int k = (int)(WalkY - closeY / WalkCell) * walkAcross + (int)(WalkX - closeX / WalkCell);
         if (k < 0 || k >= walkMode.Length) return null;
         byte type = cellTypes[k], thing = cellThings != null ? cellThings[k] : CoverRule.None;
-        string first = $"{StepRule.Names[walkMode[k]]} · {CellNames[type]}" + (thing != CoverRule.None ? $" · {(GroundCell.Overhead(thing) ? "under a " : "")}{KindNames[thing & CoverRule.KindBits]}" : "");
+        string first = $"{StepRule.Names[walkMode[k]]} · {CellNames[type]}" + (thing != CoverRule.None ? $" · {(GroundCell.Overhead(thing) ? "under a " : "")}{KindNames[thing & CoverRule.KindBits]}" : "") + (RoofedAt(k) ? " · under a rock shelter" : "");
         string second;
         if (cellDepths[k] > 0f && type <= CellJob.Shallow)
         {
@@ -559,7 +574,10 @@ public partial class NoiseLab
         else second = "dry";
         if (walkSteps > 0) second += $" · step {walkLastMs / 1000f:0.00} s" + (walkCarried > 0 ? $" · carried {walkCarried}" : "");
         if (walkNote != "") second = walkNote;
-        return new[] { first, second };
+        var lines = new List<string> { first, second };
+        if (HeightLine(k) is string high) lines.Add(high);
+        if (WarmthLine() is string warm) lines.Add(warm);
+        return lines.ToArray();
     }
 
     // ---------------------------------------------------------------------------------
@@ -574,7 +592,7 @@ public partial class NoiseLab
         if (k >= 0 && k < cellTypes.Length)
         {
             byte thing = cellThings != null ? cellThings[k] : CoverRule.None;
-            on = $"standing on {CellNames[cellTypes[k]]}" + (thing != CoverRule.None ? $", under a {KindNames[thing & CoverRule.KindBits]}" : "") + "; ";
+            on = $"standing on {CellNames[cellTypes[k]]}" + (thing != CoverRule.None ? $", under a {KindNames[thing & CoverRule.KindBits]}" : "") + (RoofedAt(k) ? ", under a rock shelter" : "") + "; ";
             if (WalkWindowReady) // step 5d
             {
                 double speed = WalkSpeedAt(k);
@@ -586,7 +604,7 @@ public partial class NoiseLab
             }
         }
         return $"walk: {on}{walkSteps} steps; a window of {walkAcross} cells of {KmPerView * 1000f * WalkCell / UnitsPerView:0.00} m; the last step {walkStepMs:0.0} ms; " +
-               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms";
+               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}";
     }
 
     // Burst check, walking: the window cut out of the tiles against the same cells of the zone made as a picture around the
@@ -603,12 +621,12 @@ public partial class NoiseLab
             bigColour = BigColour.Ground;
             walking = false;
             MakeBigPicture(WalkScale);
-            byte[] types = cellTypes, things = cellThings;
+            byte[] types = cellTypes, things = cellThings, roofs = cellRoofs;
             long zx = closeX, zy = closeY;
             cellTiles.Clear();
             walking = true;
             MakeBigPicture(WalkScale);
-            int tiles = walkTilesMade, across = walkAcross, differ = 0, thingsDiffer = 0, seen = 0;
+            int tiles = walkTilesMade, across = walkAcross, differ = 0, thingsDiffer = 0, roofsDiffer = 0, roofed = 0, seen = 0;
             float tileMs = walkTileMs;
             for (int j = 0; j < across; j++)
                 for (int i = 0; i < across; i++)
@@ -619,6 +637,8 @@ public partial class NoiseLab
                     seen++;
                     if (cellTypes[a] != types[b]) differ++;
                     if (things != null && cellThings != null && cellThings[a] != things[b]) thingsDiffer++;
+                    if ((roofs != null ? roofs[b] : GroundCell.Sky) != (cellRoofs != null ? cellRoofs[a] : GroundCell.Sky)) roofsDiffer++;
+                    if (RoofedAt(a)) roofed++;
                 }
             // Step 5d: how one is on the cells of the window, and the way to its far corner.
             var modes = new int[4];
@@ -651,7 +671,7 @@ public partial class NoiseLab
                 newTiles += cellTiles.Count - before;
             }
             System.Array.Sort(ms);
-            return $"\nwalk: a window of {across} cells from {tiles} tiles of {WalkN} made in {tileMs:0} ms; against the zone made as a picture: {differ} types and {thingsDiffer} things differ of {seen} cells; " +
+            return $"\nwalk: a window of {across} cells from {tiles} tiles of {WalkN} made in {tileMs:0} ms; against the zone made as a picture: {differ} types, {thingsDiffer} things and {roofsDiffer} roofs differ of {seen} cells ({roofed} under rock); " +
                    $"{steps} steps to the east: median {ms[steps / 2]:0.0} ms, the slowest {ms[steps - 1]:0.0} ms, {newTiles} new tiles" + ground;
         }
         finally

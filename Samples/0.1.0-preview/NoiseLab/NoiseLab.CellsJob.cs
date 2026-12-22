@@ -73,7 +73,7 @@ struct CellJob : IJobFor
     const double MoistNoise = 0.10, TempNoise = 0.04;
     const double MarshTop = 2.0, MarshSlope = 0.0105, MarshMoist = 0.5, MarshTemp = 0.25; // 0.6°
     const double MudNear = 8.0, MudWander = 6.0, MudTop = 3.0, MudMoist = 0.3;            // metres from the water
-    const double GravelSlope = 0.0875, RockSlope = 0.1228, SlopeWander = 0.0175;          // 5°, 7° and 1°: the land is gentle (99 % of a mountain under 11°)
+    public const double GravelSlope = 0.0875, RockSlope = 0.1228, SlopeWander = 0.0175; // public: RoofJob reads rock as this does          // 5°, 7° and 1°: the land is gentle (99 % of a mountain under 11°)
     const double DryBank = 10.0;             // metres of stones beside the water of dry land
     const double Beach = 25.0, BeachWander = 15.0, BeachTop = 2.0, BeachTemp = 0.25;      // metres from the sea, and over it
     const double Thin = 0.25, Thinner = 0.55, Thinnest = 0.78;                            // over the density of a biome: forest to scrub, to grass, to bare

@@ -9,6 +9,15 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: rock shelters and height seen while walking (sample only)
+Date: 2026-12-22 (built 21 and 22). No runtime code changed. PL-14.
+- **Rock shelters (aleros):** `NoiseLab.Roof.cs`, a layer of its own (`roofs`) in the tile and in the door; slider *Shelters*, code `ro=`, 0 = none. A cell at the foot of rock goes under it
+  2.4 to 9.5 m deep, about one stretch in ten. `GroundCell.Overhead(thing, roof)`. Note: `research/2026-12-21-caves-overhangs-and-roofs.md`.
+- **Height:** `NoiseLab.Height.cs`, five buttons that mix, for the picture only: *Lines*, *Tint*, *Levels* (z levels of 1.2 m), *Shade*, *Text* (with the mean temperature of the window).
+  Opens with *Levels* and *Text*, the ones Claudio chose; which the game keeps is decided in `mundo-islas`. Note: `research/2026-12-22-height-in-signs.md`.
+- Checked: suite 415/415 on 0.14.10 and 0.14.11; S22 (0.14.10) `roof:` 0 of 65,536 cells differ; Claudio on the S22: the shelters read well, Levels with Text works best.
+- Not checked: `walk:` and `door:` with shelters inside their window; 0.14.11 (lines on the levels, temperature) looked at by Claudio.
+
 ## NoiseLab: the door (H0b of mundo-islas) and what one stands on (sample only)
 Date: 2026-12-21. No runtime code changed. PL-14; the door is the milestone H0b of `mundo-islas`. Explained in https://claude.ai/artifact/Mzk1AW9dK9tZUk5GSxzuX2 (source:
 `research/2026-12-21_la_puerta/`). Three choices of Claudio's, as recommended:
