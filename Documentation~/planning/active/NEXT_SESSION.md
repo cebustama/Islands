@@ -4,24 +4,53 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-22, con **el cuerpo, el reloj y las estaciones hechos** (0.14.16), sin mirar por Claudio.
+Escrito: 2026-12-22, noche, con la **0.14.16 probada por Claudio en el S22** y la sesión siguiente ya decidida por él.
 
 ---
 
-Proyecto Islands.PCG — PL-14: el detalle que se pisa. El 5d y H0b (la puerta de `mundo-islas`) están hechos. H1 espera: el prototipo sigue en NoiseLab (D18, 22-dic). Aquí toca elegir (punto 1).
+Proyecto Islands.PCG — PL-14, en NoiseLab: **telemetría de partidas y un modo Aventura mínimo**.
 
-**Lo primero, pedido por Claudio al cerrar el 21-dic:** tras el ritual corto (pasos 1 y 2), **preguntarle qué hilo sigue, antes de leer nada más ni proponer trabajo**, con la herramienta de preguntas y estas cuatro opciones (la primera, recomendada):
-1. **Cerrar el cuerpo y las estaciones, y lo que haya aceptado** (recomendado): *Body*, *Rest*, *Sleep*, *Time*, *Date* y *Seasons* están construidos en la **0.14.16**. Antes de preguntar, leer sus respuestas: `db_list` de `respuestas` en el wrapped «Que el cuerpo recuerde» (https://claude.ai/artifact/Q5PwLP1FRaUzCZMPNM9fEi, slug `badf4cb0-19e6-4bed-aa35-93ca1d8cf893`) y la ficha `islands-cuerpo-y-estaciones` de «Pendientes por probar». Propuestas allí: sed y sombra (`sed`), un refugio para dormir (`refugio`) y llevarlo al juego, H1 (`h1`). **Instalada en el S22** el 22-dic a las 17:10 (0.14.16, por adb). Falta medir allí. Nota: `research/2026-12-22-body-clock-and-seasons.md`.
-   **Contestado por Claudio (22-dic), manda sobre lo anterior:** `sed` ACEPTAR y `refugio` ACEPTAR («me gusta mucho la idea»); `h1` PENDIENTE: seguir en NoiseLab hasta afinar mecánicas y sistemas, y portar al motor (Islands PCG y Noise) por partes mientras tanto. Los cinco «ver-*», ME GUSTA. **Siguiente sesión: sistemas de supervivencia** (cansancio afinado, sed, hambre, refugio), con el modo Survival de *Fallout 4* como inspiración a investigar. Sus ideas, por orden de tamaño:
-   - **Mandos** para la energía total y la velocidad de gasto (pedido para las pruebas).
-   - **Antorcha** con tecla: radio de luz alrededor del personaje, permanente por ahora; más adelante se agota y se fabrica con madera del suelo o de un árbol.
-   - **Modo Aventura** en NoiseLab: el personaje aparece en algún punto y hay que sobrevivir hasta morir; así se prueban todos los sistemas juntos.
-   - **Hojas en el suelo** en otoño, con las copas peladas («eventualmente»).
-   - El clima extremo se queda: «refleja el mundo real y es expresivo».
-2. **Investigar el combate de los roguelikes** (Claudio, 22-dic; lectura, sin código; *Tangledeep* primero): `ARRANQUE_investigacion_combate.md`, en esta carpeta. «Continuemos con la investigación de combate» va directo. **Sustituye a «ir a `mundo-islas`, H1»**: Claudio decidió el 22-dic que las mecánicas se prueban en NoiseLab, `mundo-islas` recoge el diseño de lo validado y su proyecto se abre después de portear (D18 en `mundo-islas/PLAN.md`).
-3. **Rematar el 5d:** corriente en lagos, mar y bocas anchas; velocidad que lea la pendiente; camino más allá de la ventana.
-4. **Lo pequeño:** la causa de x64 contra ARM, o el rediseño del panel en el móvil.
-La opción «otro» de la herramienta deja elegir cualquier otro hilo del punto 1. Con la respuesta, leer solo el material de ese hilo.
+**Decidido por Claudio (22-dic); no volver a preguntar qué hilo sigue.** En sus palabras: «URGENTE: Deberíamos implementar una forma de obtener telemetría detallada de todas las acciones y eventos de una partida para poder analizarla correctamente»; «(1) tener herramientas de telemetría robustas para las pruebas y (2) implementar un modo Aventura básico con comienzo (spawn en un lugar del mundo) y fin (morir). Por ejemplo, quedarse sin energía nadando causaría que el personaje se ahogue y game over. Podríamos partir con eso (en base a las mecánicas ya existentes) y de a poco vamos iterando».
+
+**Orden:** telemetría → los tres arreglos de abajo, comprobados con ella → Aventura mínima → build. Si no cabe todo, se recorta la Aventura, no la telemetría.
+
+### Lo que falló en el S22, con su causa
+Leída en el código y calculada aparte con las mismas fórmulas; **no reproducida todavía en la app**.
+1. **Quedarse pegado en el agua fría sin recuperar energía** (paso 2). Flotar cuesta 2,5 MET y tiritar 1,0: 3,5, más que los 3,3 que el cuerpo sostiene (`BodyRule.Float`, `Shiver`, `Sustained`). En agua de 11 y 14 °C la barra no vuelve **nunca**; a 18 °C se mueve otra vez a los 78 s reales; a 24 °C, a los 4 s. `BodyCheck` no lo vio porque solo mide la recuperación en tierra a 22 °C.
+   - **El objetivo marcado:** al volver a un cuarto, el paseo sigue solo y vuelve a agotarse; y agotado no hay forma de cancelarlo (`BodyStep` corta antes que `WalkStep`). Que además impida recuperar no se ve en el código: comprobarlo con la telemetría.
+   - Propuesta: agotarse borra el objetivo, y un toque sobre uno mismo lo cancela siempre.
+2. **Desmayarse junto al fuego** (paso 4). *Rest* pasa 20 minutos del mundo por segundo real y no para por calor (*Sleep* sí para, pero solo por frío). Sintiendo 40 °C: 38 °C por dentro a los 6 s reales, 40 °C a los 18 s, inconsciente a los 30 s. Sintiendo 60 °C, a los 3 s. Al pasar de 38 °C la barra ya se encoge: es la energía que perdía.
+   - El fuego da 60 °C a 1 m y cae con el cuadrado: +42 en la celda de al lado (1,19 m) y +11 a dos celdas, **sobre** el aire y el sol de mediodía. Claudio: «a 2 cuadros hay 40 grados. Creo que es demasiado».
+   - Propuesta: *Rest* se para al empezar a ganar calor o a perderlo, y dice por qué; fuego más suave, con mando. Buscar antes números reales de una fogata.
+3. **Inconsciente no tiene salida:** `BodyRule.Out` para todo y solo se arregla con *Body* apagado y encendido. En Aventura es la muerte; fuera de ella, que haya un botón o que despierte.
+
+**PASS de Claudio (0.14.16, S22):** el cansancio al nadar, la recuperación, *Time* y *Sleep*, el otoño («hermoso») y la noche («hermoso»). *Run all tests* de las 17:40, con «(Burst)»: copia en `<anfitrión>/NoiseLabPerf/s22-noiselab-tests-20261222-174046.txt`.
+
+### 1. Telemetría (propuesta, sin construir)
+- **Antes de diseñar, mirar lo que ya funciona en casa:** `D:/Projects/ALWTTT25/Assets/Scripts/DevMode/DevRunTelemetryLogger.cs` y `Docs/telemetria/` (319 gigs en `partidas.jsonl`), y `D:/Projects/Bird Boxing/Assets/Scripts/FightTelemetry.cs`. Tomar la idea, no copiar código sin pedirlo.
+- **Un archivo por partida**, una línea JSON por evento, escrita al momento (si la app se cierra, no se pierde). En el editor, `NoiseLab-outputs/partidas/`; en el S22, en la carpeta de la app, y se saca por adb. Sin subir nada a internet.
+- **Cabecera:** versión, aparato, código NL1 entero, mandos (*Time*, *Hour*, *Date*, *Tides*, *Current*…), lugar de salida.
+- **Eventos:** toque y destino, camino planeado, paso, bloqueo y por qué, arrastre de la corriente, agotarse y recuperarse, empezar y acabar *Rest* o *Sleep* y por qué, fuego puesto o apagado, cambio de mando, cambio de estado del cuerpo, muerte y su causa.
+- **En cada línea:** segundos reales y del mundo, celda, tipo de suelo, hondura, y el cuerpo entero. **El calor, por partes** (aire, sol, fuego, viento, agua, mojado, esfuerzo): sin eso no se sabe de dónde salen los 40 °C.
+- **Botón «Marcar»:** Claudio lo pulsa cuando ve algo raro y queda señalado el momento.
+- **Un guion que lo lea** y saque un resumen: duración, recorrido, gráfica de energía y temperatura, causa de la muerte, minutos sin poder moverse.
+- **Sitio natural:** `SpendTime`, por donde pasa todo el tiempo del caminante (`NoiseLab.Body.cs`), más `WalkTap`, `WalkOneStep`, `BodyStep` y los botones.
+- **Comprobar:** apagada no cambia ningún bit; dos pasadas de la misma batería dan los mismos eventos; coste por paso medido en el S22.
+
+### 2. Aventura mínima (propuesta, sin construir)
+- **Comienzo:** botón *Adventure*; el personaje aparece en tierra, en un lugar que sale de la semilla y del número de partida, con cuerpo nuevo, hora y fecha. *Time* encendido.
+- **Fin:** ahogarse (energía a 0 nadando), frío (< 28 °C) o calor (> 42 °C). Pantalla con la causa, qué la habría evitado (idea de la nota de combate), tiempo vivido, metros andados y «otra vez».
+- **Fuera de esta vuelta:** hambre, sed, refugio, antorcha, combate. Vienen después, uno a uno.
+
+**Decisiones de Claudio, a preguntar juntas al empezar** (con recomendación):
+- Dónde se aparece: **cualquier tierra habitable** (recomendado), siempre una costa, o de verdad cualquier sitio.
+- Ahogarse: **unos segundos de aviso en 0 antes de morir** (recomendado) o al instante.
+- Velocidad del mundo en Aventura: probar **×10** (recomendado; es la que usó) o ×1.
+
+### Lo que sigue después, ya aceptado
+- **Supervivencia** (`sed` y `refugio`, ACEPTAR; inspiración a investigar, *Fallout 4* Survival): sed, hambre, refugio; mandos para la energía total y la velocidad de gasto; antorcha con tecla (radio de luz permanente por ahora; más adelante se agota y se fabrica); hojas en el suelo en otoño. El clima extremo se queda: «refleja el mundo real y es expresivo».
+- **Combate:** investigación hecha en otra sesión del 22-dic (`research/2026-12-22-roguelike-combat.md`); primera prueba propuesta, «El puma». **Espera la respuesta de Claudio** en su wrapped (https://claude.ai/artifact/CKBuGoA3qBVmcMgJ7bsPxu). La telemetría y la muerte de Aventura le sirven tal cual.
+- **H1 de `mundo-islas`** espera al prototipo (D18).
 
 El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en **una línea**.
 
@@ -29,6 +58,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 0 = apagado), observabilidad y pruebas con números. Más adelante quiere elementos fantásticos o de ciencia ficción sobre los mismos sistemas.
 
 **Material (leer primero):**
+- `Samples/0.1.0-preview/NoiseLab/NoiseLab.Body.cs` (entero), `NoiseLab.Heat.cs` (`HeatRule`, `FeltAt`) y `NoiseLab.Record.cs` (dónde escribe la app). Nota: `research/2026-12-22-body-clock-and-seasons.md`.
 - `Samples/0.1.0-preview/NoiseLab/NoiseLab.Door.cs`: la puerta (`IGroundSource`, `GroundCellTile`, `GroundCell` con `Overhead`, `DoorCheck`). Diseño: `Hydrology_Module_Design.md` §5c, paso 5, «La puerta».
 - `Samples/0.1.0-preview/NoiseLab/NoiseLab.Walk.cs` (modo caminar, renglones al pie, la vista bajo la copa) y `NoiseLab.StepRule.cs`.
 - `Documentation~/research/2026-12-21-walking-cost-water-and-current.md` y `research/2026-12-20-cell-view-and-walking.md`.
@@ -49,9 +79,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 - **Rediseño del panel en el móvil** (pedido el 21-dic): con la fila propia de *Walk* ya cabe; queda ordenar el resto. Pantallazo de partida: `Islands Audiovisual/Capturas/2026-12-21/h0b_s22_fila-walk-y-renglones.png`.
 - **Casos que `DoorCheck` no cubre:** una ventana sobre varias baldosas por la puerta; pedir una baldosa con una imagen abierta.
 
-**1. Los hilos (Claudio elige al empezar; ver «Lo primero» arriba):**
-- **Investigación de combate** (ver arriba). H1 en `mundo-islas` espera al prototipo (D18).
-- **Cuerpo y estaciones, y lo aceptado en el wrapped** (ver arriba).
+**1. Otros hilos en cola (no son para esta sesión):**
 - **Cuevas de verdad, con pisos:** los aleros están hechos (`NoiseLab.Roof.cs`); cuevas, edificios y puentes piden dos suelos en una celda, otra estructura de datos sin diseñar. Nota: `research/2026-12-21-caves-overhangs-and-roofs.md`.
 - **Rematar el 5d** (pequeño): corriente en lagos, mar y bocas anchas (hoy agua quieta); que la velocidad lea la pendiente del río; un camino más allá de la ventana de 76 m. Comprobar la velocidad con aforos de la DGA.
 - **Rematar el paso 5** (cosmético): la línea negra de sombra en la orilla sur a 305 m; arroyos de 0,01 m³/s con curva; baldosas vecinas por adelantado para quitar el tirón de 45–130 ms (lo nota también la puerta); ventanas con orilla de lago, boca ancha y cauce viejo dentro de una zona.

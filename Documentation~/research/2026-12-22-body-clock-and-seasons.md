@@ -56,3 +56,13 @@ Sonda, tres ventanas (valle, turbera, mar), C# contra Burst 0 de 4.096 celdas di
 - El color de la hoja lee la media anual, no la especie.
 
 Wrapped: https://claude.ai/artifact/Q5PwLP1FRaUzCZMPNM9fEi (fuente `research/2026-12-22_cuerpo-y-estaciones_wrapped/`, con su `battery.json`).
+
+## Probado por Claudio en el S22 (0.14.16, 22-dic, 17:40)
+
+PASS: cansarse al nadar, recuperarse, *Time*, *Sleep*, otoño y noche. Quedan tres fallos, con su causa leída en el código y calculada aparte, sin reproducir aún en la app:
+
+- **Flotar en agua fría no devuelve energía nunca:** 2,5 MET de flotar + 1,0 de tiritar superan los 3,3 sostenibles. Calculado: 11 y 14 °C, nunca; 18 °C, 65 min del mundo; 24 °C, 3.
+- **_Rest_ junto al fuego lleva al desmayo:** pasa 20 min del mundo por segundo y no para por calor. Sintiendo 40 °C, inconsciente en 10 h del mundo, 30 s reales.
+- **De inconsciente no se vuelve** sin apagar *Body*.
+
+Arreglos propuestos: `planning/active/NEXT_SESSION.md`.
