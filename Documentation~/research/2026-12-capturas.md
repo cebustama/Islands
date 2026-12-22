@@ -11,7 +11,8 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
   - **Dice rule for mundo-islas, before H1:** no hit rolls; anything drawn on the player's turn is announced first and comes from hash(run seed, turn, actor, use).
   - **Region names from a shuffled bag** instead of independent draws. Small; tests and goldens to review.
 - **Watch out:** *Slay the Spire 2* had correlated random streams (GamesRadar, 19-Jun-2026). Islands derives fields with `seed + k·7919` (`NoiseLab.cs:1151`); independence between fields has not been measured.
-- **State:** seed. Not on the current path.
+- **Claudio's answers (2026-12-22):** start-point report **accepted** (Phase P of `PCG_Roadmap.md`); dice rule **accepted as a starting point**, after researching roguelike combat (`mundo-islas/PLAN.md`, D17); PCG framework **accepted** (step 4c of `/capturar`). He also asked whether the walking window could grow with height: yes, notes in `mundo-islas/ideas/2026-12-capturas.md`.
+- **State:** decided; no date. Region names from a bag: still a proposal, not asked.
 
 ## 2026-12-20 · Flat Earth simulated by its own rules (link)
 - Main entry: `cuaderno-injusticia/notas/2026-12-capturas.md` (CodingWalaXD, «I Simulated the Flat Earth in C++», https://youtu.be/4nCYmLzEWfk); one-pager https://claude.ai/artifact/4TNULJtJpF2ajAWHedNBkD.

@@ -1326,6 +1326,11 @@ Planning only.
 
 - `IMapValidator2D` interface with validate-and-retry loop.
 - Depends on: at least Phase M for biome diversity validation.
+- **First step, accepted by Claudio (2026-12-22, no date): start-point report.** A script takes 100
+  start points and lists, for each, the reachable ground, the distance to fresh water and the cost
+  of leaving (`StepRule` seconds). It rejects nothing. Claudio looks at the five worst and says what
+  is wrong with them; that is where the rubric this phase waits for comes from. Origin:
+  `../../research/2026-12-capturas.md` (2026-12-22).
 
 ### Phase W — Hierarchical World-to-Local Generation (Zoom-In)
 **Active. W.a complete 2026-08-09; W-aux.a through W-aux.h and W.b closed.
