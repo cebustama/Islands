@@ -3195,6 +3195,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (same < 0) GUILayout.Label($"{BigColourNames[(int)bigColour]} is only in the pictures: the view stays as it was.");
         if (!planet) GUILayout.Label("×32, Plates, Landmasses, Rivers, River flow and Basins need Planet (Climate > Ocean).");
         else if (!RiversAvailable) GUILayout.Label("Rivers, River flow and Basins need Biomes (Climate).");
+        if (chosen == WalkScale) WalkFromHere();
         if (chosen != 1f) MakeBigPicture(chosen);
     }
 
@@ -3701,7 +3702,11 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUILayout.BeginHorizontal();
         float chosen = ScaleSelector(bigWanted);
         if (chosen == 1f) close = true;
-        else bigWanted = chosen;
+        else
+        {
+            if (chosen == WalkScale && bigWanted != WalkScale) WalkFromHere();
+            bigWanted = chosen;
+        }
         GUILayout.Space(12f);
         if (GUILayout.Button(new GUIContent("Back", "Back to the view where it was (or Esc). Tapping the picture takes the view to that point."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f)))
             close = true;
@@ -5066,7 +5071,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     const float VirtualHeight = 800f;
 
     enum Page { Noise, Shape, Map, Climate, Code, Perf }
-    Page page = Page.Noise;
+    Page page = Page.Map; // the app opens on Map > View, where the pictures are
 
     static readonly string[] PageLabels = { "Noise", "Shape", "Map", "Climate", "Code", "Perf" };
     static readonly string[] CutsLabels = { "% of the view", "% of the world" };
@@ -5730,7 +5735,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
     // v4: two sub-tabs, so the overlay list fits on a phone.
     static readonly string[] MapTabLabels = { "Bands", "Layers", "View", "Time" };
-    int mapTab;
+    int mapTab = 2; // View
 
     void MapPage()
     {

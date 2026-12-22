@@ -43,7 +43,7 @@ Los valores son nuestros, elegidos por el aspecto. No se leyeron fuentes: Dwarf 
 
 ## Idea para después: mapa de calor (Claudio, 2026-12-22)
 
-Una capa de temperatura por celda que se pueda ver: el calor alrededor de un fuego o de la lava, el frío de la nieve o el hielo, la sombra de un árbol frente al sol directo. Sin investigar ni decidir. Primer esquema del agente:
+Una capa de temperatura por celda que se pueda ver: el calor alrededor de un fuego o de la lava, el frío de la nieve o el hielo, la sombra de un árbol frente al sol directo. Investigada después en [`2026-12-22-heat-map.md`](2026-12-22-heat-map.md). Primer esquema del agente:
 
 - **Temperatura sentida = clima del lugar + sombra o sol + fuentes cercanas.** Cada fuente suma o resta grados y se apaga con la distancia.
 - Ya existen la nieve (tipo de celda), las copas y los techos (`GroundCell.Overhead`) y la ladera al sol (*Aspect*). No existen el fuego, la lava ni la hora del día.

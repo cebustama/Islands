@@ -129,27 +129,27 @@ public partial class NoiseLab
                 pixels[side == 0 ? r * WalkPixels + e : e * WalkPixels + r] = colour;
     }
 
-    // The third line at the foot of the window.
+    // The last line at the foot of the window. Metres over the sea of this planet, with the sea where Sea rise puts it.
     string HeightLine(int k)
     {
         if (!heightText || bigHeights == null) return null;
         SlopeAt(k, out double east, out double north);
         double metres = HeightAt(k), slope = System.Math.Atan(System.Math.Sqrt(east * east + north * north)) * Mathf.Rad2Deg;
-        string up = slope < 0.5 ? "level ground" : $"slope {slope:0}° up to {CompassNames[(Mathf.RoundToInt(Mathf.Atan2((float)north, (float)east) * Mathf.Rad2Deg / 45f) + 8) % 8]}";
-        return $"{metres:0.0} m · {up} · z {HeightRule.Band(metres, HeightRule.LevelMetres)}";
+        string up = slope < 0.5 ? "level" : $"{slope:0}° up to {CompassNames[(Mathf.RoundToInt(Mathf.Atan2((float)north, (float)east) * Mathf.Rad2Deg / 45f) + 8) % 8]}";
+        return $"{metres:0} m s. n. m. · {up} · z {HeightRule.Band(metres, HeightRule.LevelMetres)}";
     }
 
     // °C of the climate's 0–1 temperature, by the scale CoverJob reads the plants of Chile with: 0.25 = 5 °C, 0.75 = 23 °C. It is
     // the climate of the place: no hour, no season, no shade and no fire.
     static double Celsius(double t) => 36.0 * t - 4.0;
 
-    // The fourth line at the foot: the mean of the window.
+    // After the height, in the same line: the mean of the window.
     string WarmthLine()
     {
         if (!heightText || bigTemp == null || bigTemp.Length == 0) return null;
         double sum = 0.0;
         foreach (float t in bigTemp) sum += t;
-        return $"view: {Celsius(sum / bigTemp.Length):0.0} °C on average";
+        return $"view {Celsius(sum / bigTemp.Length):0.0} °C";
     }
 
     string HeightSummary()

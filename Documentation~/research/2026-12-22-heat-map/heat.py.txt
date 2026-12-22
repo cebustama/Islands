@@ -1,0 +1,24 @@
+import numpy as np
+from PIL import Image,ImageDraw,ImageFont
+f=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',19); CELL=1.192; N=64
+def load(p,n,dt): return np.fromfile(p,dt).reshape(256,256)
+def dist(mask):
+    ys,xs=np.nonzero(mask); Y,X=np.mgrid[0:N,0:N]
+    return np.full((N,N),99.) if len(ys)==0 else np.sqrt(((Y[...,None]-ys)**2+(X[...,None]-xs)**2).min(-1))*CELL
+def felt(ty,th,ro,H,tanlat,fire=None,lava=None,sun=8.0):
+    k=th&15; crown=np.isin(k,[1,2,3,CR]); sky=np.where(ro>0,0.,np.where(crown,.25,1.))
+    gy,gx=np.gradient(H,CELL); s=np.clip((1+gy*tanlat)/np.sqrt(1+gx*gx+gy*gy),0,1.5)
+    parts=[sun*sky*s]                                     # sun
+    d=dist(ty==11); parts.append(-3*np.exp(-d/2.5))        # snow: -3 on it, gone in some 6 m
+    q=np.zeros((N,N)); Y,X=np.mgrid[0:N,0:N]
+    for src,p in((fire,60.),(lava,14.)):
+        if src is not None:
+            for (j,i) in src: q+=p/np.maximum(1,((Y-j)**2+(X-i)**2)*CELL**2)
+    parts.append(np.minimum(q,45)); return parts
+CR=4
+def panel(img,d):
+    g=img.mean(-1,keepdims=True)*.55+45; g=np.repeat(g,3,-1)
+    c=np.clip(-d/6,0,1)[...,None]; h=np.clip(d/20,0,1)[...,None]
+    cold=np.array([60,120,255.]); w=np.array([255,190,60.])*(1-h)+np.array([255,50,20.])*h
+    a=np.where(d[...,None]<0,c*.75,np.clip(d/3,0,1)[...,None]*.8)
+    return Image.fromarray(np.clip(g*(1-a)+np.where(d[...,None]<0,cold,w)*a,0,255).astype(np.uint8)[::-1]).resize((512,512),0)

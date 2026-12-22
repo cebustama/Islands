@@ -75,6 +75,25 @@ public partial class NoiseLab
     bool WalkOn => walking && WalkAvailable && !makingTile;
     float BigSpan => WalkOn ? WalkScale * walkAcross / WalkN : bigScale; // of a view: what the picture shows across
 
+    void WalkReset()
+    {
+        walkGoing = false;
+        readPinned = false;
+        walkSeconds = walkDriftX = walkDriftY = 0.0;
+        walkSteps = 0;
+        walkPath.Clear();
+        walkNote = "";
+    }
+
+    // The zone of 305 m, opened or reached with the scale's arrows: on foot and with signs (large ones stay). Walk: off is one tap away.
+    void WalkFromHere()
+    {
+        bigColour = BigColour.Ground;
+        if (cellGlyphs == 0) cellGlyphs = 1;
+        walking = true;
+        WalkReset();
+    }
+
     void WalkButton()
     {
         if (!WalkAvailable) return;
@@ -82,12 +101,7 @@ public partial class NoiseLab
                 GUILayout.MinWidth(60f), GUILayout.MaxWidth(130f), GUILayout.Height(30f)))
         {
             walking = !walking;
-            walkGoing = false;
-            readPinned = false;
-            walkSeconds = walkDriftX = walkDriftY = 0.0;
-            walkSteps = 0;
-            walkPath.Clear();
-            walkNote = "";
+            WalkReset();
         }
         if (walking && GUILayout.Button(new GUIContent("Current: " + CurrentNames[walkCurrent], "How much the current of a river counts on foot. x1 = as the river gives it: who swims is carried downstream, and fast shallow water takes the footing (depth × speed over 0.8 m²/s). x2 = twice as fast. off = still water: nothing carries."),
                 GUILayout.MinWidth(60f), GUILayout.MaxWidth(130f), GUILayout.Height(30f)))
@@ -544,17 +558,19 @@ public partial class NoiseLab
         Outline(new Rect(mark.x - 1f, mark.y - 1f, mark.width + 2f, mark.height + 2f), new Color(0f, 0f, 0f, 0.8f));
         Outline(mark, Color.white);
 
-        // What one stands on, at the foot of the window and new at every step: two to four short lines (43 letters fit the phone's 373 units).
+        // What one stands on, at the foot of the window and new at every step: up to three short lines, in small letters.
         string[] lines = WalkLines();
         if (lines == null) return;
-        const float lineHigh = 20f;
-        int longest = 0;
-        foreach (string text in lines) longest = Mathf.Max(longest, text.Length);
+        const float lineHigh = 14f;
+        footStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = false, clipping = TextClipping.Clip, padding = new RectOffset(0, 0, 0, 0), margin = new RectOffset(0, 0, 0, 0), alignment = TextAnchor.MiddleLeft };
+        float longest = 0f;
+        foreach (string text in lines) longest = Mathf.Max(longest, footStyle.CalcSize(new GUIContent(text)).x);
         float high = lines.Length * lineHigh;
-        DrawRect(new Rect(r.x, r.yMax - high - 4f, Mathf.Min(8.5f * longest + 8f, r.width), high + 4f), new Color(0f, 0f, 0f, 0.6f));
-        for (int l = 0; l < lines.Length; l++) GUI.Label(new Rect(r.x + 4f, r.yMax - high - 3f + l * lineHigh, r.width - 4f, lineHigh + 2f), lines[l]);
+        DrawRect(new Rect(r.x, r.yMax - high - 4f, Mathf.Min(longest + 8f, r.width), high + 4f), new Color(0f, 0f, 0f, 0.6f));
+        for (int l = 0; l < lines.Length; l++) GUI.Label(new Rect(r.x + 4f, r.yMax - high - 2f + l * lineHigh, r.width - 4f, lineHigh), lines[l], footStyle);
     }
 
+    GUIStyle footStyle;
     static readonly string[] CompassNames = { "E", "NE", "N", "NW", "W", "SW", "S", "SE" };
 
     // The cell under the walker: how one is and on what; the water and its current, the last step and what stopped it; its height (NoiseLab.Height).
@@ -571,12 +587,12 @@ public partial class NoiseLab
             double speed = WalkSpeedAt(k);
             second = $"water {cellDepths[k]:0.00} m · " + (speed > 0.0 ? $"{speed:0.00} m/s {CompassNames[(Mathf.RoundToInt(Mathf.Atan2(walkFlowY[k], walkFlowX[k]) * Mathf.Rad2Deg / 45f) + 8) % 8]}" : "still");
         }
-        else second = "dry";
-        if (walkSteps > 0) second += $" · step {walkLastMs / 1000f:0.00} s" + (walkCarried > 0 ? $" · carried {walkCarried}" : "");
+        else second = ""; // dry
+        if (walkSteps > 0) second += (second == "" ? "" : " · ") + $"step {walkLastMs / 1000f:0.00} s" + (walkCarried > 0 ? $" · carried {walkCarried}" : "");
         if (walkNote != "") second = walkNote;
-        var lines = new List<string> { first, second };
-        if (HeightLine(k) is string high) lines.Add(high);
-        if (WarmthLine() is string warm) lines.Add(warm);
+        var lines = new List<string> { first };
+        if (second != "") lines.Add(second);
+        if (HeightLine(k) is string high) lines.Add(high + (WarmthLine() is string warm ? " · " + warm : ""));
         return lines.ToArray();
     }
 

@@ -1,0 +1,26 @@
+import sys; sys.path.insert(0,'hd')
+from heat import *
+def win(p,j,i,rf=False):
+    z=np.array(Image.open(p+'_zone.png').convert('RGB'))[::-1]; b=z.shape[0]//256; z=z[b//2::b,b//2::b][:256,:256].astype(float)
+    g=lambda n,o,dt:np.fromfile(p+('_'+o if rf else '_'+n)+'.bin',dt).reshape(256,256)[j:j+64,i:i+64]
+    ty=g('cellTypes','types',np.uint8); ro=g('cellRoofs','roofs',np.uint8); H=g('bigHeights','h',np.float32).astype(float)*8800
+    th=np.zeros((64,64),np.uint8) if rf else g('cellThings','',np.uint8); return z[j:j+64,i:i+64],ty,th,ro,H
+th=np.fromfile('hd/riv_cellThings.bin',np.uint8).reshape(256,256); ty=np.fromfile('hd/riv_cellTypes.bin',np.uint8).reshape(256,256)
+cr=np.isin(th&15,[1,2,3,4]); best=max(((abs(cr[j:j+64,i:i+64].mean()-.4)+abs((ty[j:j+64,i:i+64]<2).mean()-.12),j,i) for j in range(0,192,8) for i in range(0,192,8)),key=lambda a:-a[0]); print(best)
+A=win('hd/riv',best[1],best[2]); c=~np.isin(A[2]&15,[1,2,3,4,8]); c&=A[1]>1
+fj,fi=min(((abs(j-32)+abs(i-32),j,i) for j in range(64) for i in range(64) if c[j-1:j+2,i-1:i+2].all() and 5<j<58 and 5<i<58))[1:]
+t=np.fromfile('rf1/s59_types.bin',np.uint8).reshape(256,256); sn=t==11
+bj,bi=min(((abs(sn[j:j+64,i:i+64].mean()-.4),j,i) for j in range(0,192,8) for i in range(0,192,8)))[1:]
+B=win('rf1/s59',bj,bi,True); r=np.fromfile('hd/dry_cellRoofs.bin',np.uint8).reshape(256,256)
+_,rj,ri=max(((r[j:j+64,i:i+64]>0).sum(),-0,j*1000+i)[0:1]+(j,i) for j in range(0,192,8) for i in range(0,192,8)); C=win('hd/dry',rj,ri)
+lava=[(int(48+4*np.sin(i/9)+w),i) for i in range(0,40) for w in (-1,0,1)]
+P=[('Bosque a 55° S, río. Mediodía; fogata inventada',A,dict(tanlat=-1.4,fire=[(fj,fi)])),('Nieve sobre roca, 59° S',B,dict(tanlat=-1.66)),('Valle a 16° S con aleros; lava inventada',C,dict(tanlat=-.29,lava=lava))]
+o=Image.new('RGB',(3*522,2*512+70),(18,18,22)); d=ImageDraw.Draw(o)
+for k,(n,W,a) in enumerate(P):
+    img=W[0].copy()
+    for (j,i) in a.get('fire') or []: img[j,i]=(255,220,90)
+    for (j,i) in a.get('lava') or []: img[j,i]=(255,90,10)
+    s,w,q=felt(W[1],W[2],W[3],W[4],**a); tot=s+w+q
+    x=k*522; d.text((x+4,4),n,font=f,fill='white'); o.paste(Image.fromarray(img.astype(np.uint8)[::-1]).resize((512,512),0),(x,32)); ref=np.median(s[(W[2]&15)==0]); p=panel(img,tot-ref); print('ref',ref.round(1),'shade',(tot-ref).min().round(1))
+    o.paste(p,(x,32+518)); print(n,'sun',s.min().round(1),s.max().round(1),'snow',w.min().round(1),'src',q.max().round(1),'tot',tot.min().round(1),np.median(tot).round(1),tot.max().round(1))
+o.save('hd/calor.png')
