@@ -15,6 +15,10 @@ using UnityEngine;
 //       "signs": "large",                 off, small, large; empty = off
 //       "walk": "40,-12",                 at 305 m: Walk on, and so many cells east and north on foot, a picture per step (no play then)
 //       "current": "x2",                  on foot: how much the current of a river counts: off, x1, x2; empty = x1
+//       "foot": true,                     at 305 m: Walk on, standing, and its plays run there
+//       "hour": "22", "moon": "14.5", "tides": "1", "swing": "1", "breeze": "1", "water": "1",   the sliders of that name; empty = as the app opens
+//       "heat": true, "fires": "1,0;-14,12", "lava": "8,0",   on foot: the button Heat; fires, and pools of lava, so many cells east and north
+//       "height": "levels,text",          on foot: which of lines, tint, levels, shade, text are on; empty = levels and text; "none" = none
 //       "play": [ { "slider": "Aspect", "from": 0, "to": 0.75, "steps": 15 } ] }   from = to: the whole slider; steps 0: as by hand
 //   ]
 // }
@@ -27,7 +31,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
-    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height; public bool foot, heat; public BatteryPlay[] play; }
     [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
 
     BatteryFile battery;              // the one running, null = none
@@ -54,9 +58,10 @@ public partial class NoiseLab
         }
     }
 
-    string StartBattery()
+    // onlyFile: the editor bridge asks for the file, whatever the clipboard holds.
+    string StartBattery(bool onlyFile = false)
     {
-        string text = GUIUtility.systemCopyBuffer, from = "the clipboard";
+        string text = onlyFile ? null : GUIUtility.systemCopyBuffer, from = "the clipboard";
         if (text == null || !text.TrimStart().StartsWith("{"))
         {
             string path = System.IO.Path.Combine(OutputsDir(), "battery.json");
@@ -122,6 +127,51 @@ public partial class NoiseLab
         return false;
     }
 
+    // The controls that are not in the code, all of them: what a test does not name is as the app opens.
+    string BatteryControls(BatteryTest test)
+    {
+        string wrong = null;
+        float Of(string text, float none, string name)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return none;
+            if (float.TryParse(text.Trim(), System.Globalization.NumberStyles.Float, Inv, out float value)) return value;
+            wrong = $"{name} is a number, not {text}";
+            return none;
+        }
+        walkHour = Mathf.Clamp(Of(test.hour, 12f, "hour"), 0f, 24f);
+        moonDay = Mathf.Clamp(Of(test.moon, 0f, "moon"), 0f, 29.5f);
+        tides = Mathf.Clamp(Of(test.tides, 1f, "tides"), 0f, 2f);
+        airSwing = Mathf.Clamp(Of(test.swing, 1f, "swing"), 0f, 2f);
+        breeze = Mathf.Clamp(Of(test.breeze, 1f, "breeze"), 0f, 2f);
+        water = Mathf.Clamp01(Of(test.water, 1f, "water"));
+        heatShown = test.heat;
+        heatSources.Clear();
+        string high = string.IsNullOrWhiteSpace(test.height) ? "levels,text" : test.height.ToLowerInvariant();
+        heightLines = high.Contains("lines");
+        heightTint = high.Contains("tint") && !heatShown;
+        heightLevels = high.Contains("levels");
+        heightShade = high.Contains("shade");
+        heightText = high.Contains("text");
+        return wrong;
+    }
+
+    bool BatterySources(BatteryTest test)
+    {
+        void Add(string list, bool lava)
+        {
+            foreach (string pair in (list ?? "").Split(';'))
+            {
+                string[] by = pair.Split(',');
+                if (by.Length != 2 || !int.TryParse(by[0].Trim(), out int east) || !int.TryParse(by[1].Trim(), out int north)) continue;
+                if (lava) LavaPool(WalkX + east, WalkY + north);
+                else heatSources.Add((WalkX + east, WalkY + north, false));
+            }
+        }
+        Add(test.fires, false);
+        Add(test.lava, true);
+        return heatSources.Count > 0;
+    }
+
     // Update, after the pictures and before the recording's step.
     void BatteryStep()
     {
@@ -161,7 +211,9 @@ public partial class NoiseLab
                 if (error != null) { Skip("the code is not read: " + error); return; }
                 bigColour = colour;
                 cellGlyphs = signs;
-                walking = !string.IsNullOrWhiteSpace(test.walk);
+                walking = test.foot || !string.IsNullOrWhiteSpace(test.walk);
+                string wrong = BatteryControls(test);
+                if (wrong != null) { Skip(wrong); return; }
                 walkCurrent = System.Array.IndexOf(CurrentNames, (test.current ?? "").Trim()); // step 5d
                 if (walkCurrent < 0) walkCurrent = 1;
                 walkGoing = false;
@@ -175,6 +227,7 @@ public partial class NoiseLab
                 ScaleCalled(string.IsNullOrEmpty(test.scale) ? ScaleName(CloseScale) : test.scale, out float scale);
                 MakeBigPicture(scale);
                 if (bigPicture == null) { Skip("the picture could not be opened"); return; }
+                if (WalkOn && BatterySources(test)) MakeBigPicture(scale);
                 batteryLines.Add($"{head}: {BigColourNames[(int)bigColour]} {ScaleName(bigScale)}" + (bigScale != scale ? $" (asked for {ScaleName(scale)}: not available with this map)" : ""));
                 batteryLines.Add("  code: " + BuildCode());
                 batteryPlay = 0;

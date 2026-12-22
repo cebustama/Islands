@@ -138,3 +138,29 @@ Falta: sombras largas, luna, el S22 y el veredicto de Claudio.
 ```
 NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=15.195;y=-5.46;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-856,344;sh=1;ov=rivers:1;v=2:relief,waves
 ```
+
+## Paso 4, hecho y medido (2026-12-22): el agua en la que se está y la brisa
+
+`NoiseLab.Exposure.cs`: `PlaceRule` (pública, sin estado) y los mandos *Water* (0 a 1) y *Breeze* (0 a 2; 0 = nada). Wrapped con los videos de toda la función: https://claude.ai/artifact/9BFmBhTfCtDhw4tn2kdquY (fuente: `2026-12-22_calor-y-hora_wrapped/`).
+
+**De dónde sale:** Claudio contó que las playas de Chile «duelen hasta los huesos» incluso en verano y que las del Mediterráneo dan gusto.
+
+| Mar, mes más cálido | Media | Cómo se leyó |
+| --- | --- | --- |
+| Valparaíso, febrero | 17,7 °C (15,6–19,8) | seatemperature.org, página abierta con resumen automático; dice usar satélite de NOAA |
+| Cabo de Gata, agosto | 25 °C (otro sitio, 26,1) | seatemperature.net y temperaturadomar.pt, igual |
+| Valencia, agosto | 26,9 °C (24,9–29,9) | seatemperature.info, igual |
+
+No se abrieron: Viña del Mar y Valencia en seatemperature.org (403). No se encontró la fuerza medida de la brisa en Chile central.
+
+- **El mar tiene la temperatura de sus corrientes** (`RiverSeaAnomaly`, la misma que lee la costa). En un mismo continente: costa oeste a 36°S, 11,4 °C (por latitud, 17,5); costa este a 35°S, 23,9 (18,1). A 21°S, 16,3 (24,1).
+- **Se siente** 1,5 °C menos por cada grado bajo 33, según cuánto cubre: 14 °C se sienten 4,5; 25, 21,0. Los dos números son nuestros y exagerados a propósito. Ríos y lagos toman la media del aire (estimación).
+- **La brisa** va del lado frío al cálido: hasta 7 m/s del mar y 2,5 de tierra, un tercio a 40 km (nuestros). Enfría 0,7 °C por m/s (coeficiente de la temperatura aparente de Steadman, leído solo en resultados de búsqueda). La copa para la mitad; la roca, el 80 %. Junto al mar frío no se da la vuelta de noche; junto al cálido, sí.
+- **Mapa de calor:** el azul se saturaba a −6 °C y dos mares muy distintos se veían iguales; desde ahí va hacia blanco hielo hasta −34. Aun así compara con el aire de cada sitio, no entre sitios.
+- **Comprobado:** suite 415/415 con el código final; sonda, C# contra Burst 0 de 4.096 y ventana movida 0 cambios en tres mapas (antes de cambiar el color); 22 pruebas de la batería, ninguna saltada. **Sin medir:** el S22.
+
+**La batería** puede ahora estar a pie sin andar (`foot`) y fijar `hour`, `moon`, `tides`, `swing`, `breeze`, `water`, `heat`, `fires`, `lava` y `height`; `info.txt` guarda los renglones del pie de cada foto. `ClaudeTests/battery.trigger` (anfitrión, `ClaudeBatteryBridge.cs`) la lanza sin manos: entra en *Play*, corre `battery.json`, sale y deja la escena que había. Tarda unos dos minutos.
+
+**Mapas de prueba:** en el código de arriba, playa fría `x=5.48;y=-3.725;xf=184,-442`; playa cálida `x=9.232;y=-3.609;xf=649,-1021`.
+
+**Límites:** sin estaciones; al salir del agua el frío se va al instante (el cuerpo es de `mundo-islas`); no hay más viento que la brisa.

@@ -114,6 +114,8 @@ public partial class NoiseLab
     readonly List<(long x, long y, bool lava)> heatSources = new List<(long, long, bool)>(); // cells of the world
 
     static readonly Color32 HeatCold = new Color32(0x3C, 0x78, 0xFF, 255), HeatWarm = new Color32(0xFF, 0xBE, 0x3C, 255), HeatHot = new Color32(0xFF, 0x32, 0x14, 255);
+    static readonly Color32 HeatIce = new Color32(0xE8, 0xF6, 0xFF, 255); // cold water: past the full blue it goes to ice
+    const double HeatIceFull = 34.0;
     static readonly Color32 LavaDark = new Color32(0xB4, 0x28, 0x08, 255), LavaLight = new Color32(0xFF, 0xB0, 0x30, 255);
     const ulong FireGlyph = 0x0810183C7E7E3C00UL, LavaGlyph = 0x0062940C62940C00UL;
     const double HeatColdFull = 6.0, HeatHotFull = 20.0; // °C under and over open ground at which the colour is full
@@ -130,7 +132,7 @@ public partial class NoiseLab
             return;
         }
         GUILayout.BeginHorizontal();
-        bool on = HeightButton(heatShown, "Heat", "What one feels on each cell, at the hour below: grey = as on open flat ground, blue = colder (shade, a roof of rock, snow), orange to red = hotter (a slope to the sun, a fire, lava). Turns Tint off.");
+        bool on = HeightButton(heatShown, "Heat", "What one feels on each cell, at the hour below: grey = as on open flat ground, blue = colder (shade, a roof of rock, snow, water; very cold water goes to white), orange to red = hotter (a slope to the sun, a fire, lava). Turns Tint off.");
         if (on && !heatShown) heightTint = false;
         heatShown = on;
         if (GUILayout.Button(new GUIContent("Fire", "To try Heat: a fire on the cell to the east of you. It only warms, lights and is drawn. Trunks and large boulders hide it."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f)))
@@ -140,9 +142,7 @@ public partial class NoiseLab
         }
         if (GUILayout.Button(new GUIContent("Lava", "To try Heat: a pool of lava 6 m across, 10 m to the east of you. It only warms, lights and is drawn."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f)))
         {
-            for (int j = -2; j <= 2; j++)
-                for (int i = -2; i <= 2; i++)
-                    if (i * i + j * j <= 5) heatSources.Add((WalkX + 8 + i, WalkY + j, true));
+            LavaPool(WalkX + 8, WalkY);
             bigDirty = true;
         }
         if (heatSources.Count > 0 && GUILayout.Button(new GUIContent("Put out", "Takes every fire and all the lava away."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f)))
@@ -154,6 +154,14 @@ public partial class NoiseLab
         HourSlider(); // NoiseLab.Hour
         SwingSlider(); // NoiseLab.Air
         MoonSliders(); // NoiseLab.Tide
+        ExposureSliders(); // NoiseLab.Exposure
+    }
+
+    void LavaPool(long x, long y)
+    {
+        for (int j = -2; j <= 2; j++)
+            for (int i = -2; i <= 2; i++)
+                if (i * i + j * j <= 5) heatSources.Add((x + i, y + j, true));
     }
 
     // Of the window whose first cell is x0, y0, out of the tiles kept. What lies past them (a pole) counts as open and flat.
@@ -193,13 +201,13 @@ public partial class NoiseLab
     }
 
     // °C over open flat ground at the same hour.
-    double HeatOver(int k) => heatAdds[k] - HeatRule.SunMost * System.Math.Max(0.0, SunHere.z);
+    double HeatOver(int k) => heatAdds[k] - HeatRule.SunMost * System.Math.Max(0.0, SunHere.z) + OpenWind;
     double FeltAt(int k) => Celsius(bigTemp[k]) + walkAir + heatAdds[k];
 
     // The two colours of a cell: its own in grey, and over it how it feels. `over` as HeatOver.
     static void HeatColours(double over, ref Color32 dark, ref Color32 light)
     {
-        Color32 to = over < 0.0 ? HeatCold : Color32.Lerp(HeatWarm, HeatHot, (float)(over / HeatHotFull));
+        Color32 to = over < 0.0 ? Color32.Lerp(HeatCold, HeatIce, (float)((-over - HeatColdFull) / (HeatIceFull - HeatColdFull))) : Color32.Lerp(HeatWarm, HeatHot, (float)(over / HeatHotFull));
         float by = (float)(over < 0.0 ? 0.75 * System.Math.Min(1.0, -over / HeatColdFull) : 0.8 * System.Math.Min(1.0, over / 3.0));
         dark = Color32.Lerp(Grey(dark), Color32.Lerp(Color.black, to, 0.6f), by);
         light = Color32.Lerp(Grey(light), to, by);
@@ -230,7 +238,7 @@ public partial class NoiseLab
     string FeelsLine(int k)
     {
         if (!heightText || heatAdds == null || bigTemp == null) return null;
-        string why = SunHere.z <= 0.0 ? "" : RoofedAt(k) ? " (shade of rock)" : cellThings != null && GroundCell.Overhead(cellThings[k]) ? " (shade)" : "";
+        string why = water > 0f && cellTypes[k] <= CellJob.Shallow && cellDepths[k] > 0f ? $" (water {WaterCelsius(k):0} °C)" : SunHere.z <= 0.0 ? "" : RoofedAt(k) ? " (shade of rock)" : cellThings != null && GroundCell.Overhead(cellThings[k]) ? " (shade)" : "";
         return $"{HourText(walkHour)} · feels {FeltAt(k):0} °C{why}";
     }
 
@@ -301,7 +309,7 @@ public partial class NoiseLab
                 most = System.Math.Max(most, b[k] - none[k]);
             }
             return $"\nheat at 9:00: a window of {across} cells with a fire and 25 cells of lava: plain C# against Burst {differ} of {a.Length} cells differ; from a window moved by {by} cells {moved} change; {ms[4]:0.00} ms (median of 9, with its copies); " +
-                   $"the sources add {most:0.0} °C at most and make {cooler} cells colder; {crowns} cells under a crown, {roofed} under rock, {snow} of snow" + HourCheck(lb, across) + AirCheck() + TideCheck();
+                   $"the sources add {most:0.0} °C at most and make {cooler} cells colder; {crowns} cells under a crown, {roofed} under rock, {snow} of snow" + HourCheck(lb, across) + AirCheck() + TideCheck() + ExposureCheck();
         }
         finally
         {

@@ -129,15 +129,18 @@ public partial class NoiseLab
         return to.ToArray();
     }
 
-    // km from the sea of a point in units of the world; 0 in it. Between the four cells around.
-    double SeaKm(long x, long y)
+    // km from the sea of a point in units of the world; 0 in it.
+    double SeaKm(long x, long y) => System.Math.Max(0.0, SeaFar(x, y) * KmPerView / RiverPerView);
+
+    // The same in cells of the planet grid, between the four around; under 0 in the sea.
+    double SeaFar(long x, long y)
     {
         double gx = x / (double)UnitsPerView * RiverPerView - 0.5, gy = System.Math.Min(System.Math.Max(y / (double)UnitsPerView * RiverPerView - 0.5, 0.0), RiverH - 1.0);
         long x0 = (long)System.Math.Floor(gx);
         int y0 = System.Math.Min((int)gy, RiverH - 2), a = (int)((x0 % RiverW + RiverW) % RiverW), b = (a + 1) % RiverW;
         double u = gx - x0, v = gy - y0;
         double low = seaFar[y0 * RiverW + a] * (1.0 - u) + seaFar[y0 * RiverW + b] * u, high = seaFar[(y0 + 1) * RiverW + a] * (1.0 - u) + seaFar[(y0 + 1) * RiverW + b] * u;
-        return System.Math.Max(0.0, (low * (1.0 - v) + high * v) * KmPerView / RiverPerView);
+        return low * (1.0 - v) + high * v;
     }
 
     // For the window: called when its arrays are made.

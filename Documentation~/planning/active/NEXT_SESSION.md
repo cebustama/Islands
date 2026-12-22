@@ -4,14 +4,14 @@ Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. C
 «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** por el
 arranque nuevo (no se acumula: el historial está en `changelog-ssot.md` y en `planning/archive/`).
 
-Escrito: 2026-12-22, con **los aleros y la altura a la vista hechos** (editor y S22) y vistos por Claudio.
+Escrito: 2026-12-22, con **el calor, la hora, las mareas, el agua y la brisa hechos** (0.14.15), sin mirar por Claudio.
 
 ---
 
 Proyecto Islands.PCG — PL-14: el detalle que se pisa. El 5d y H0b (la puerta de `mundo-islas`) están hechos. El siguiente hito del juego, H1, ya **no es de Islands**: se hace en `D:\Projects\mundo-islas` («continuemos mundo-islas» abre su `ARRANQUE.md`). Aquí toca elegir (punto 1).
 
 **Lo primero, pedido por Claudio al cerrar el 21-dic:** tras el ritual corto (pasos 1 y 2), **preguntarle qué hilo sigue, antes de leer nada más ni proponer trabajo**, con la herramienta de preguntas y estas cuatro opciones (la primera, recomendada):
-1. **Hora, día y noche, y mareas** (recomendado; pedido por Claudio el 22-dic): pasos 1, 2 y 3 hechos (*Hour*: reloj, sol y luz, 0.14.14; *Swing*: el aire del día y de la noche, `NoiseLab.Air.cs`; *Moon* y *Tides*: luna y mareas, `NoiseLab.Tide.cs`; los pasos 2 y 3, **todavía sin build**), sin mirar por él: **pidió acumular las pruebas para el final de la feature**. Quedan la temperatura del agua para quien nada (propuesta «aire, sitio y cuerpo» en `research/2026-12-22-heat-map.md`), el paso 4, la brisa, y la build con todas las pruebas juntas (`research/2026-12-22-day-night-and-tides.md`).
+1. **Cerrar el calor y la hora, y lo que haya aceptado** (recomendado): la función entera está construida (*Heat*, *Hour*, *Swing*, *Moon*, *Tides*, *Water*, *Breeze*) y la **0.14.15 está en el S22**, sin mirar por Claudio. Antes de preguntar, leer sus respuestas: `db_list` de `respuestas` en el wrapped «El agua que duele» (https://claude.ai/artifact/9BFmBhTfCtDhw4tn2kdquY, slug `4237a4ee-68aa-494a-9568-678aa1ce5757`) y la ficha `islands-sentir-el-sitio` de «Pendientes por probar». Propuestas allí: el calor del cuerpo (plan de `mundo-islas`), estaciones (*Season*) y que caminar gaste el tiempo. Falta medir en el S22. Nota: `research/2026-12-22-day-night-and-tides.md`, paso 4.
 2. **Ir a `mundo-islas`, H1** (el núcleo por turnos): no se hace aquí; decirle que diga «continuemos mundo-islas» y no seguir en Islands.
 3. **Rematar el 5d:** corriente en lagos, mar y bocas anchas; velocidad que lea la pendiente; camino más allá de la ventana.
 4. **Lo pequeño:** la causa de x64 contra ARM, o el rediseño del panel en el móvil.
@@ -30,9 +30,9 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 
 **Las herramientas, en dos líneas (para usarlas desde ya en cada prueba):**
 - **Grabar:** botón redondo junto a cada play. Deja `NoiseLab-outputs/<fecha>/<versión>_<mando>_<hora>/` con las fotos, `list.txt` e `info.txt`, y en el editor el `.mp4`.
-- **Batería:** *Run battery* lee el JSON del portapapeles o `NoiseLab-outputs/battery.json`. **El agente escribe el JSON de cada tanda y lo deja en ese archivo** (en el S22, con `adb push` a `…/files/NoiseLab-outputs/battery.json`); Claudio pulsa y dice «listo»; el agente lee `battery.txt` y los fotogramas.
+- **Batería:** *Run battery* lee el JSON del portapapeles o `NoiseLab-outputs/battery.json`. **El agente escribe el JSON de cada tanda y lo deja en ese archivo** (en el S22, con `adb push` a `…/files/NoiseLab-outputs/battery.json`); en el editor la lanza el agente con `ClaudeTests/battery.trigger` (línea `version=…` opcional; resultado en `battery.txt`); en el S22 pulsa Claudio; el agente lee `battery.txt` y los fotogramas.
 - **Informes de *Run all tests*:** en el editor, `<anfitrión>/NoiseLabPerf/noiselab-tests-<fecha>.txt`; en el S22, `…/files/noiselab-tests-*.txt` (con adb).
-- **Build:** el agente la hace con `ClaudeTests/build.trigger` (`version=0.14.15`, `code=15`), con Unity abierto y fuera de *Play*; las del 21-dic tardaron de 2 a 20 minutos. Después, `adb install -r Builds/NoiseLab-claude.apk` y comprobar `versionName` y «(Burst)» en el informe.
+- **Build:** el agente la hace con `ClaudeTests/build.trigger` (`version=0.14.16`, `code=16`), con Unity abierto y fuera de *Play*; las del 21-dic tardaron de 2 a 20 minutos. Después, `adb install -r Builds/NoiseLab-claude.apk` y comprobar `versionName` y «(Burst)» en el informe.
 - **adb por wifi:** Claudio enciende *Depuración inalámbrica* y da la `IP:puerto` (cambia cada vez; el 21-dic, `192.168.0.20:46379`); `adb connect`. Se desconecta solo si el móvil se bloquea mucho rato.
 
 **0. Lo que quedó (pequeño):**
@@ -43,7 +43,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 
 **1. Los hilos (Claudio elige al empezar; ver «Lo primero» arriba):**
 - **Ir a `mundo-islas` (H1, recomendado si Claudio quiere seguir con el juego):** proyecto Unity 6 nuevo, núcleo de turnos que lee el suelo por la puerta. Allí está el arranque.
-- **Hora, día y noche, y mareas** (ver arriba).
+- **Calor y hora, y lo aceptado en el wrapped** (ver arriba).
 - **Cuevas de verdad, con pisos:** los aleros están hechos (`NoiseLab.Roof.cs`); cuevas, edificios y puentes piden dos suelos en una celda, otra estructura de datos sin diseñar. Nota: `research/2026-12-21-caves-overhangs-and-roofs.md`.
 - **Rematar el 5d** (pequeño): corriente en lagos, mar y bocas anchas (hoy agua quieta); que la velocidad lea la pendiente del río; un camino más allá de la ventana de 76 m. Comprobar la velocidad con aforos de la DGA.
 - **Rematar el paso 5** (cosmético): la línea negra de sombra en la orilla sur a 305 m; arroyos de 0,01 m³/s con curva; baldosas vecinas por adelantado para quitar el tirón de 45–130 ms (lo nota también la puerta); ventanas con orilla de lago, boca ancha y cauce viejo dentro de una zona.
@@ -81,7 +81,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 **Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ ·
 herramientas de prueba ✔ · formas de Chile ✔ · leer el mapa ✔ · 5 la zona de 305 m y caminar ✔ (5a–5c) · 5d el suelo cuenta al caminar ✔ · 6 patrones por bioma, a elegir.
 
-**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.14, código de Android 14 (lo sube el puente de build).
+**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.15, código de Android 15 (lo sube el puente de build).
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.
 
 **Pendiente menor (medido, sin arreglar):** un cactus mide menos que un píxel a 1,2 km. Bosque con 240 cosas por hectárea (380 buscadas). Un arroyo que acaba en mar o lago puede

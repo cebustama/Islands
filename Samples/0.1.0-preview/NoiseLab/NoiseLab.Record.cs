@@ -37,6 +37,7 @@ public partial class NoiseLab
         public bool still; // one picture, no slider
         public float min, max;
         public readonly List<string> values = new List<string>();
+        public readonly List<string> foots = new List<string>(); // on foot: what the lines at the foot of the window said
         public readonly List<float> stepMs = new List<float>();
         public float lastAt;
         public int frames, width, height;
@@ -121,6 +122,7 @@ public partial class NoiseLab
             recordFirst = r.summaryAtStart = bigPicture != null && CellsShown ? CellSummary() : null;
         }
         r.values.Add(value);
+        r.foots.Add(WalkOn && WalkLines() is string[] said ? string.Join(" | ", said) : "");
         r.stepMs.Add((now - r.lastAt) * 1000f);
         r.lastAt = now;
         string path = System.IO.Path.Combine(r.dir, $"frame_{r.frames:0000}.png");
@@ -189,8 +191,8 @@ public partial class NoiseLab
                 if (r.summaryAtStart != null) info.AppendLine("at the start: " + r.summaryAtStart);
                 info.AppendLine("code at the end: " + codeAtEnd);
                 if (summaryAtEnd != null) info.AppendLine("at the end: " + summaryAtEnd);
-                info.AppendLine("frame, value, ms since the one before:");
-                for (int i = 0; i < r.frames; i++) info.AppendLine($"{i:0000}, {r.values[i]}, {r.stepMs[i].ToString("0", Inv)}");
+                info.AppendLine("frame, value, ms since the one before, the foot of the window:");
+                for (int i = 0; i < r.frames; i++) info.AppendLine($"{i:0000}, {r.values[i]}, {r.stepMs[i].ToString("0", Inv)}{(r.foots[i] == "" ? "" : ", " + r.foots[i])}");
                 System.IO.File.WriteAllText(System.IO.Path.Combine(r.dir, "info.txt"), info.ToString());
 
                 string video = editor ? JoinFrames(r.dir, r.name) : null;

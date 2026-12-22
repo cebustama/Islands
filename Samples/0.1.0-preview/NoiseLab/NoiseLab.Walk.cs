@@ -279,8 +279,10 @@ public partial class NoiseLab
         var pixels = new Color32[WalkPixels * WalkPixels];
         bool heights = HeightDrawn;
         MakeAir();
+        MakeExposure(); // NoiseLab.Exposure
         var heatWatch = System.Diagnostics.Stopwatch.StartNew();
         heatAdds = heatMade ? MakeHeat(x0, y0, across, useBurst, out fireLit) : null;
+        AddExposure();
         heatMs = (float)heatWatch.Elapsed.TotalMilliseconds;
         int walker = (int)(wy - y0) * across + (int)(wx - x0);
         bool heat = heatShown && heatAdds != null;
@@ -372,6 +374,7 @@ public partial class NoiseLab
         if (bigPicture != null && (bigPicture.width != WalkPixels || bigPicture.height != WalkPixels)) { Destroy(bigPicture); bigPicture = null; }
         if (bigPicture == null)
             bigPicture = new Texture2D(WalkPixels, WalkPixels, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        DrawBreeze(pixels, WalkPixels);
         bigPicture.filterMode = FilterMode.Point;
         bigPicture.SetPixels32(pixels);
         bigPicture.Apply();
@@ -618,6 +621,7 @@ public partial class NoiseLab
         if (second != "") lines.Add(second);
         if (HeightLine(k) is string high) lines.Add(high + (WarmthLine() is string warm ? " · " + warm : ""));
         if (TideLine() is string tide) lines.Add(tide);
+        if (BreezeLine() is string blows) lines.Add(blows);
         return lines.ToArray();
     }
 
@@ -645,7 +649,7 @@ public partial class NoiseLab
             }
         }
         return $"walk: {on}{walkSteps} steps; a window of {walkAcross} cells of {KmPerView * 1000f * WalkCell / UnitsPerView:0.00} m; the last step {walkStepMs:0.0} ms; " +
-               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}\n{HourSummary()}\n{AirSummary()}\n{TideSummary()}";
+               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}\n{HourSummary()}\n{AirSummary()}\n{TideSummary()}\n{ExposureSummary()}";
     }
 
     // Burst check, walking: the window cut out of the tiles against the same cells of the zone made as a picture around the
