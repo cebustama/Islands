@@ -1,0 +1,319 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>El río que reacciona</title>
+<meta name="claude:search" content="Investigación para los ríos de NoiseLab: tres reglas para que el cauce lea la pendiente y la roca, con un río interactivo visto desde arriba, comparación con secciones medidas, estaciones de los ríos de Chile y tres decisiones.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap">
+<style>
+:root{--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;--mono:"Barlow",system-ui,sans-serif;
+ --bg:#e4d3b0;--surface:#f6ecd6;--surface-2:#ead9b8;--line:#c9b185;--fg:#22180d;--muted:#655236;--ember:#a63d12;--ember-ink:#fff4e4;--teal:#17604a;--warn:#7a4a00;--agua:#b07a3c;--agua2:#1c5d8c;--tierra:#b9bf8a;--roca:#5b4a38;--rs-hi:#e9a23b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120b;--surface:#241c12;--surface-2:#33281a;--line:#54432c;--fg:#f3e8d2;--muted:#bda985;--ember:#f0894a;--ember-ink:#1d0f05;--teal:#7fcfae;--warn:#ecc06a;--agua:#9a6a34;--agua2:#7db9e0;--tierra:#4a5136;--roca:#463a2d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17120b;--surface:#241c12;--surface-2:#33281a;--line:#54432c;--fg:#f3e8d2;--muted:#bda985;--ember:#f0894a;--ember-ink:#1d0f05;--teal:#7fcfae;--warn:#ecc06a;--agua:#9a6a34;--agua2:#7db9e0;--tierra:#4a5136;--roca:#463a2d;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-family:var(--mono);font-size:12.5px;color:var(--muted);flex:1 1 220px;min-width:0}
+.bar .src a{color:var(--teal)}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 15px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--ember)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted);letter-spacing:0;text-transform:none}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(38px,8vw,66px)}
+h2{font-size:clamp(28px,5.4vw,42px)}
+p{margin:0;max-width:64ch}
+.lead{font-size:1.12em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:64ch}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.games span i{font-style:italic;color:var(--fg)}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0}
+.tag{font:600 11.5px var(--mono);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--teal);color:var(--bg)}
+.tag.idea{background:var(--ember);color:var(--ember-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+.hero > *{min-width:0}
+@media (max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.hub-line{stroke:var(--line);stroke-width:2;fill:none}
+.hub-back{stroke:var(--ember);stroke-width:2;stroke-dasharray:4 5;fill:none}
+.hub-node{fill:var(--surface-2);stroke:var(--line);stroke-width:2}
+.hub-core{fill:var(--ember)}
+.hub-glow{fill:var(--ember);opacity:.16}
+.hub-txt{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}
+.hub-core-txt{font:800 15px var(--display);fill:var(--ember-ink);text-anchor:middle}
+@media (prefers-reduced-motion:no-preference){.hub-glow{animation:breathe 4s ease-in-out infinite;transform-origin:150px 130px}
+  @keyframes breathe{50%{transform:scale(1.18);opacity:.28}}}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--ember)}
+a{color:var(--teal)}
+
+.eyebrow,.yours h3,th,.tag{text-transform:none!important;letter-spacing:0!important}.eyebrow,.yours h3{font-size:15px;font-weight:600}.tag,th,.bar .src{font-size:13px}
+h1,h2{font-weight:700}.prop h3{margin:0;font:700 22px/1.15 var(--display)}.prop{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:8px}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:6px}figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:12px}
+.si,.medio,.no{display:block;font-size:14px}.si{color:var(--teal)}.medio{color:var(--warn)}.no{color:var(--ember)}
+code{font-size:.92em;overflow-wrap:anywhere}.t{font:600 16px var(--body);fill:var(--fg)}.t.e{fill:var(--ember)}
+.lab{display:grid;gap:12px}.lab canvas{width:100%;display:block;border-radius:6px}.lab label{display:grid;grid-template-columns:1fr auto;font-size:15px;font-weight:600}.lab input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--ember)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.read b{display:block;font:700 27px/1.1 var(--display)}.read span{font-size:14px;color:var(--muted)}.read p{grid-column:1/-1;font-size:15px}
+.pre{display:flex;flex-wrap:wrap;gap:8px}.pre button{font:600 15px var(--body);min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--fg);cursor:pointer}.pre button[aria-pressed=true]{background:var(--ember);color:var(--ember-ink)}
+.br{display:grid;grid-template-columns:minmax(120px,200px) 1fr 56px;gap:10px;align-items:center;font-size:15px;padding:5px 0}.br i{display:block;height:16px;background:var(--teal);border-radius:3px}
+@media(max-width:640px){#tabla table,.card table{min-width:560px}.card table.cr{min-width:0}.cr td{padding:8px 5px;font-size:14px}}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+</style></head><body>
+<div class="wrap"><div class="bar"><div class="src">NoiseLab, mejora de los ríos · investigación previa al código</div>
+<div class="nav"><button id="prev" type="button" aria-label="Tarjeta anterior">←</button><span class="count" id="count"></span><button id="next" type="button" aria-label="Tarjeta siguiente">→</button></div></div>
+<div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+<section class="card">
+  <div class="eyebrow">Ríos de NoiseLab · investigación · 23-dic-2026</div>
+  <h1>El río que reacciona</h1>
+  <p>Tres maneras de que el cauce lea la pendiente y la roca, probadas con ríos medidos y con los de tu planeta. Mueve el dibujo antes de decidir.</p>
+  <div class="lab">
+    <canvas id="cv" role="img" aria-label="Río visto desde arriba, con su hondura o su corriente"></canvas>
+    <canvas id="pf" role="img" aria-label="Hondura y velocidad a lo largo del río"></canvas>
+    <div class="read" id="read" aria-live="polite"></div>
+    <div class="pre" id="modo" role="group" aria-label="Regla"></div>
+    <div class="pre" id="ver" role="group" aria-label="Qué se pinta"></div>
+    <label>Narrows <output id="on"></output><input id="n" type="range" min="0" max="1" step="0.01" value="1"></label>
+    <label>Pendiente, contra la normal de un río así <output id="os"></output><input id="s" type="range" min="-1" max="1" step="0.01" value="0.4"></label>
+    <label>Dureza de la roca <output id="oh"></output><input id="h" type="range" min="0" max="1" step="0.01" value="0.9"></label>
+    <label>Caudal, m³/s <output id="oq"></output><input id="q" type="range" min="2" max="4.6" step="0.01" value="3.2"></label>
+  </div>
+  <p class="note">El río va de izquierda a derecha. El dibujo es un prototipo de esta página, no una imagen de NoiseLab. El ancho está exagerado 3 veces frente al largo.</p>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Las tres maneras</div>
+  <h2>Recomiendo la B</h2>
+  <div class="tblwrap"><table class="cr"><thead><tr><th>Regla</th><th>Cómo decide</th><th>Resultado en tu planeta</th></tr></thead><tbody>
+  <tr><td><strong>A. Suave</strong></td><td>Ancho según pendiente y roca de la celda de 39 km</td><td>Entre 0,6 y 1,2 veces el ancho de hoy. En pantalla caben 5 km: el cambio apenas se ve</td></tr>
+  <tr><td><strong>B. Suave y con gargantas</strong> <span class="tag idea">Recomendada</span></td><td>La A, más un sorteo con semilla cada 60 anchos. Con más pendiente y roca más dura, más probable</td><td id="resB"></td></tr>
+  <tr><td><strong>C. Manning</strong></td><td>La hondura sale de la pendiente (como en Veloren)</td><td>El 1 % de los tramos sale unas 5 veces más hondo que hoy, o más, sobre todo los casi planos</td></tr>
+  </tbody></table></div>
+  <p>La B cuesta poco: el sorteo y el ancho se calculan una vez por tramo de río, y cada píxel solo lee un número más.</p>
+  <p class="note">Coste estimado, sin medir: menos de 1 ms por imagen sobre los 3–7 ms en el PC y 5–15 ms en el S22 que cuesta hoy el interior del río.</p>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Contra ríos medidos</div>
+  <h2>A mitad de ancho, doble de hondo</h2>
+  <p>En la captura propuse otra regla, que se queda corta en las gargantas. Dividir la hondura por el estrechamiento se acerca más.</p>
+  <div class="tblwrap"><table class="cr"><thead><tr><th>Garganta</th><th>Ancho, contra el motor</th><th>Hondura medida</th><th>Regla de la captura</th><th>Regla nueva</th></tr></thead><tbody>
+  <tr><td>Gran Cañón</td><td>× 0,36</td><td>× 3,0</td><td>× 2,0</td><td>× 2,8</td></tr>
+  <tr><td>Bulu, una (Congo)</td><td>× 0,40</td><td>× 3,2</td><td>× 1,8</td><td>× 2,5</td></tr>
+  <tr><td>Cañón Black (Fraser)</td><td>× 0,41</td><td>× 4,5</td><td>× 1,8</td><td>× 2,4</td></tr>
+  <tr><td>Bulu, otra (Congo)</td><td>× 0,46</td><td>× 4,6</td><td>× 1,7</td><td>× 2,2</td></tr>
+  </tbody></table></div>
+  <p>Lo que falta en las dos últimas es la poza, que entra en el paso siguiente.</p>
+  <p class="note">Fuentes: <a href="https://pubs.usgs.gov/publication/70156715">Oberg 2009</a>, <a href="https://pubs.usgs.gov/pp/1493/report.pdf">Schmidt y Graf 1990</a>, <a href="https://summit.sfu.ca/_flysystem/fedora/2023-05/etd22368.pdf">Kusack 2023</a>. Son cuatro secciones, no una ley. Dos anchas (Luozi y Pioka) no las explica ninguna de las dos reglas.</p>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Lo que cambia del plan</div>
+  <h2>El rápido acelera, la garganta no</h2>
+  <ul>
+    <li><strong>La garganta sola no corre más.</strong> Gana en hondo lo que pierde en ancho. La velocidad la ponen los rápidos: en el Gran Cañón, la mitad de la caída ocurre en el 9 % del recorrido.</li>
+    <li><strong>Por eso conviene hacer juntos los pasos 1 y 2.</strong> Solo con el primero, la garganta se cruza mejor que el resto, por ser más estrecha.</li>
+    <li><strong>La contracorriente es suave:</strong> alrededor de un sexto de la velocidad del chorro, y ocupa de un tercio a la mitad del cauce.</li>
+    <li><strong>No habrá paredes.</strong> La altura del terreno no se toca, así que la garganta se notará en el agua, no en el paisaje. Las paredes son otra tanda.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Chile, para el vado</div>
+  <h2>El Itata cambia 25 veces</h2>
+  <p>Cuántas veces más agua lleva el mes más caudaloso que el más seco.</p>
+  <div id="bar"></div>
+  <p>Donde la lluvia es de invierno el río se abre y se cierra. En el sur austral y en el ecuador casi no cambia. Es la diferencia que tendrá que dar el paso 3.</p>
+  <p class="note">Calculado con <a href="https://doi.pangaea.de/10.1594/PANGAEA.894885">CAMELS-CL</a> desde 1979, y el Congo con la climatología <a href="https://www.compositerunoff.sr.unh.edu/html/Data/index.html">GRDC/UNH</a>.</p>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Decide</div>
+  <h2>Tres respuestas y queda listo</h2>
+  <div class="prop" id="p1"><h3>1. La regla B, con gargantas sorteadas</h3>
+    <p>Mando <i>Narrows</i>, apagado en 0. Unas 9 gargantas por cada 1.000 km en los ríos grandes, y más en los pequeños.</p></div>
+  <div class="prop" id="p2"><h3>2. Rápidos y pozas en la misma tanda</h3>
+    <p>Un segundo mando, <i>Rapids</i>. La contracorriente entraría aquí también, y así la garganta se juega y no solo se mira.</p></div>
+  <div class="prop" id="p3"><h3>3. Paredes de garganta, más adelante</h3>
+    <p>Subir el terreno a los lados cambia alturas en todo el mapa y toca una decisión tuya anterior. La dejaría apuntada, sin fecha.</p></div>
+</section>
+
+</div><div class="dots" id="dots" aria-label="Ir a una tarjeta"></div></div>
+<script>window.RS={"pagina": "2026-12-23-rio-que-reacciona", "items": [{"sel": "#p1", "tipo": "decide", "id": "regla-b", "titulo": "1. La regla B, con gargantas sorteadas", "accion": "dejo escrita la tanda R1 en el arranque de los ríos, con esta regla, su mando y sus pruebas."}, {"sel": "#p2", "tipo": "decide", "id": "rapidos-juntos", "titulo": "2. Rápidos y pozas en la misma tanda", "accion": "junto R1 y R2 en una sola tanda. Si dices que no, van por separado."}, {"sel": "#p3", "tipo": "decide", "id": "paredes-despues", "titulo": "3. Paredes de garganta, más adelante", "accion": "las apunto en el diseño de hidrología sin fecha. No toco alturas."}]}</script>
+<script>(function(){
+  const $=i=>document.getElementById(i),cv=$('cv'),pf=$('pf'),nf=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}),n0=new Intl.NumberFormat('es-ES',{maximumFractionDigits:0});
+  const L=60,G0=24,G1=36;let modo='BR',ver='hondura';                    // widths along; the gorge
+  const ss=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function rule(){
+    const N=+$('n').value,rel=Math.pow(10,+$('s').value),hard=+$('h').value,Q=Math.pow(10,+$('q').value),W=5*Math.sqrt(Q),H=.27*Math.pow(Q,.375);
+    const A=cl((1.12-.25*hard)*Math.pow(rel,-3/16),.3,1.2),on=modo!=='hoy',gor=modo==='B'||modo==='BR',R=modo==='BR';
+    const inG=x=>gor?ss(G0-1.5,G0+1.5,x)*(1-ss(G1-1,G1+1,x)):0;
+    const c=x=>on?1+N*(cl(A*(1-.52*inG(x)),.3,1.2)-1):1;
+    const U=Q/(W*H),cg=c((G0+G1)/2),jump=(c(G1+6)-cg)/2,eL=R?4*jump*3:0;  // eddy: 12 steps, the expressive end
+    const pool=x=>R?1+.65*N*ss(G1-1,G1+2,x)*(1-ss(G1+2,G1+6,x)):1;
+    const rap=x=>R?N*ss(G0-1,G0+1,x)*(1-ss(G0+4,G0+6,x)):0;
+    const h=x=>H/c(x)*pool(x)/(1+rap(x)*1.2),u=x=>Q/(W*c(x)*h(x));      // the water is kept at every x
+    return{N,Q,W,H,A,c,h,u,U,R,jump,eL,cg};
+  }
+  const cs=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+  const fit=(k,ch)=>{const w=k.clientWidth,r=Math.min(2,devicePixelRatio||1);k.width=w*r;k.height=ch*r;k.style.height=ch+'px';const x=k.getContext('2d');x.setTransform(r,0,0,r,0,0);return[x,w,ch,r]};
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  function draw(){
+    const r=rule();$('on').value=nf.format(r.N*100)+' %';$('os').value='× '+nf.format(Math.pow(10,+$('s').value));$('oh').value=n0.format(100*$('h').value)+' %';$('oq').value=n0.format(r.Q);
+    const cw=cv.clientWidth,[x,w,ch]=fit(cv,Math.max(150,Math.min(250,cw*.3))),k=w/L,wide=3*k;
+    x.fillStyle=cs('--tierra');x.fillRect(0,0,w,ch);
+    const mid=t=>ch/2+Math.sin(t/L*6.28)*ch*.13;
+    for(let px=0;px<w;px++){const t=px/k,half=wide*r.c(t)/2,h=r.h(t),u=r.u(t),e=t-36,ed=r.eL>0&&e>0&&e<r.eL?Math.sin(Math.PI*e/r.eL):0;
+      for(let y=-half;y<half;y+=2){const v=y/half,d=1.25*(1-v*v*v*v),back=ed>0&&Math.abs(v)>1-.36*ed;let col;
+        if(ver==='hondura')col=mix([150,196,190],[14,48,82],cl(h*d/(r.H*4),0,1));
+        else col=back?[214,96,30]:mix([176,206,200],[20,60,110],cl(u*Math.sqrt(d)/(r.U*2.4),0,1));
+        x.fillStyle='rgb('+col.map(Math.round)+')';x.fillRect(px,mid(t)+y,1.5,2.5)}}
+    x.font='600 14px Barlow, sans-serif';x.fillStyle=cs('--fg');
+    if(r.N>0&&(modo==='B'||modo==='BR')){x.fillText('garganta',G0*k,20);if(r.R){x.fillText('rápido',G0*k,ch-10);x.fillText('poza',38*k,ch-10)}}
+    const[p,pw,ph]=fit(pf,120),top=16,bot=ph-20,mh=r.H*6.2,mu=r.U*2.8;p.font='600 13px Barlow, sans-serif';
+    p.strokeStyle=cs('--line');p.beginPath();p.moveTo(0,bot);p.lineTo(pw,bot);p.stroke();
+    for(const[f,m,c,l,lx]of[[r.h,mh,'--agua2','hondura media',8],[r.u,mu,'--ember','velocidad media',120]]){p.strokeStyle=cs(c);p.lineWidth=2.5;p.beginPath();for(let i=0;i<=pw;i+=2){const Y=bot-(bot-top)*Math.min(1,f(i/pw*L)/m);i?p.lineTo(i,Y):p.moveTo(i,Y)}p.stroke();p.fillStyle=cs(c);p.fillText(l,lx,ph-4)}
+    const g=30,row=[['Ancho en la garganta',n0.format(r.W*r.c(g))+' m'],['Hondura media ahí',nf.format(r.h(g))+' m'],['Velocidad del rápido',nf.format(r.u(26))+' m/s'],['Cruzar a nado',nf.format(r.W*r.c(g)/.4/60)+' min'],['NoiseLab hoy',n0.format(r.W)+' × '+nf.format(r.H)+' m, '+nf.format(r.U)+' m/s']];
+    if(modo==='hoy'||modo==='A')row[0][0]='Ancho a mitad del tramo';if(!r.R)row[2][0]='Velocidad media';
+    $('read').replaceChildren(...row.map(([a,b])=>{const d=document.createElement('div'),s=document.createElement('span'),t=document.createElement('b');s.textContent=a;t.textContent=b;d.append(t,s);return d}));
+  }
+  const grp=(id,L,get,set)=>{const ps=()=>[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(L[i][0]===get())));
+    $(id).replaceChildren(...L.map(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{set(v);ps();draw()};return b}));ps()};
+  grp('modo',[['hoy','Hoy'],['A','A. Suave'],['B','B. Con gargantas'],['BR','B con rápido y poza']],()=>modo,v=>modo=v);
+  grp('ver',[['hondura','Pintar hondura'],['corriente','Pintar corriente']],()=>ver,v=>ver=v);
+  for(const i of['n','s','h','q']){$(i).addEventListener('input',draw);$(i).addEventListener('keydown',e=>e.stopPropagation())}
+  $('resB').textContent='Gargantas en el 2,6 % del recorrido, con entre 0,3 y 0,6 veces el ancho de hoy. En los ríos de más de 1.000 m³/s, una cada 115 km';
+  const B=[['Itata, Coelemu',24.6],['Maule, Forel (intervenido)',7.2],['Biobío, desembocadura',7.1],['Aconcagua',5.6],['Maipo',3.3],['Loa, Lequena',1.9],['Baker',1.8],['Congo, para comparar',1.8]];
+  $('bar').replaceChildren(...B.map(([t,v])=>{const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('i'),c=document.createElement('b');d.className='br';a.textContent=t;b.style.width=v/24.6*100+'%';c.textContent='× '+nf.format(v);const z=document.createElement('div');z.append(b);d.append(a,z,c);return d}));
+  new ResizeObserver(draw).observe(cv.parentElement);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  window.__rule=rule;draw();
+})();
+</script><script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script><script>
+(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script></body></html>

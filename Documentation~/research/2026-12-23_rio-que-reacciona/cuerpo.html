@@ -1,0 +1,74 @@
+<section class="card">
+  <div class="eyebrow">Ríos de NoiseLab · investigación · 23-dic-2026</div>
+  <h1>El río que reacciona</h1>
+  <p>Tres maneras de que el cauce lea la pendiente y la roca, probadas con ríos medidos y con los de tu planeta. Mueve el dibujo antes de decidir.</p>
+  <div class="lab">
+    <canvas id="cv" role="img" aria-label="Río visto desde arriba, con su hondura o su corriente"></canvas>
+    <canvas id="pf" role="img" aria-label="Hondura y velocidad a lo largo del río"></canvas>
+    <div class="read" id="read" aria-live="polite"></div>
+    <div class="pre" id="modo" role="group" aria-label="Regla"></div>
+    <div class="pre" id="ver" role="group" aria-label="Qué se pinta"></div>
+    <label>Narrows <output id="on"></output><input id="n" type="range" min="0" max="1" step="0.01" value="1"></label>
+    <label>Pendiente, contra la normal de un río así <output id="os"></output><input id="s" type="range" min="-1" max="1" step="0.01" value="0.4"></label>
+    <label>Dureza de la roca <output id="oh"></output><input id="h" type="range" min="0" max="1" step="0.01" value="0.9"></label>
+    <label>Caudal, m³/s <output id="oq"></output><input id="q" type="range" min="2" max="4.6" step="0.01" value="3.2"></label>
+  </div>
+  <p class="note">El río va de izquierda a derecha. El dibujo es un prototipo de esta página, no una imagen de NoiseLab. El ancho está exagerado 3 veces frente al largo.</p>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Las tres maneras</div>
+  <h2>Recomiendo la B</h2>
+  <div class="tblwrap"><table class="cr"><thead><tr><th>Regla</th><th>Cómo decide</th><th>Resultado en tu planeta</th></tr></thead><tbody>
+  <tr><td><strong>A. Suave</strong></td><td>Ancho según pendiente y roca de la celda de 39 km</td><td>Entre 0,6 y 1,2 veces el ancho de hoy. En pantalla caben 5 km: el cambio apenas se ve</td></tr>
+  <tr><td><strong>B. Suave y con gargantas</strong> <span class="tag idea">Recomendada</span></td><td>La A, más un sorteo con semilla cada 60 anchos. Con más pendiente y roca más dura, más probable</td><td id="resB"></td></tr>
+  <tr><td><strong>C. Manning</strong></td><td>La hondura sale de la pendiente (como en Veloren)</td><td>El 1 % de los tramos sale unas 5 veces más hondo que hoy, o más, sobre todo los casi planos</td></tr>
+  </tbody></table></div>
+  <p>La B cuesta poco: el sorteo y el ancho se calculan una vez por tramo de río, y cada píxel solo lee un número más.</p>
+  <p class="note">Coste estimado, sin medir: menos de 1 ms por imagen sobre los 3–7 ms en el PC y 5–15 ms en el S22 que cuesta hoy el interior del río.</p>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Contra ríos medidos</div>
+  <h2>A mitad de ancho, doble de hondo</h2>
+  <p>En la captura propuse otra regla, que se queda corta en las gargantas. Dividir la hondura por el estrechamiento se acerca más.</p>
+  <div class="tblwrap"><table class="cr"><thead><tr><th>Garganta</th><th>Ancho, contra el motor</th><th>Hondura medida</th><th>Regla de la captura</th><th>Regla nueva</th></tr></thead><tbody>
+  <tr><td>Gran Cañón</td><td>× 0,36</td><td>× 3,0</td><td>× 2,0</td><td>× 2,8</td></tr>
+  <tr><td>Bulu, una (Congo)</td><td>× 0,40</td><td>× 3,2</td><td>× 1,8</td><td>× 2,5</td></tr>
+  <tr><td>Cañón Black (Fraser)</td><td>× 0,41</td><td>× 4,5</td><td>× 1,8</td><td>× 2,4</td></tr>
+  <tr><td>Bulu, otra (Congo)</td><td>× 0,46</td><td>× 4,6</td><td>× 1,7</td><td>× 2,2</td></tr>
+  </tbody></table></div>
+  <p>Lo que falta en las dos últimas es la poza, que entra en el paso siguiente.</p>
+  <p class="note">Fuentes: <a href="https://pubs.usgs.gov/publication/70156715">Oberg 2009</a>, <a href="https://pubs.usgs.gov/pp/1493/report.pdf">Schmidt y Graf 1990</a>, <a href="https://summit.sfu.ca/_flysystem/fedora/2023-05/etd22368.pdf">Kusack 2023</a>. Son cuatro secciones, no una ley. Dos anchas (Luozi y Pioka) no las explica ninguna de las dos reglas.</p>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Lo que cambia del plan</div>
+  <h2>El rápido acelera, la garganta no</h2>
+  <ul>
+    <li><strong>La garganta sola no corre más.</strong> Gana en hondo lo que pierde en ancho. La velocidad la ponen los rápidos: en el Gran Cañón, la mitad de la caída ocurre en el 9 % del recorrido.</li>
+    <li><strong>Por eso conviene hacer juntos los pasos 1 y 2.</strong> Solo con el primero, la garganta se cruza mejor que el resto, por ser más estrecha.</li>
+    <li><strong>La contracorriente es suave:</strong> alrededor de un sexto de la velocidad del chorro, y ocupa de un tercio a la mitad del cauce.</li>
+    <li><strong>No habrá paredes.</strong> La altura del terreno no se toca, así que la garganta se notará en el agua, no en el paisaje. Las paredes son otra tanda.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Chile, para el vado</div>
+  <h2>El Itata cambia 25 veces</h2>
+  <p>Cuántas veces más agua lleva el mes más caudaloso que el más seco.</p>
+  <div id="bar"></div>
+  <p>Donde la lluvia es de invierno el río se abre y se cierra. En el sur austral y en el ecuador casi no cambia. Es la diferencia que tendrá que dar el paso 3.</p>
+  <p class="note">Calculado con <a href="https://doi.pangaea.de/10.1594/PANGAEA.894885">CAMELS-CL</a> desde 1979, y el Congo con la climatología <a href="https://www.compositerunoff.sr.unh.edu/html/Data/index.html">GRDC/UNH</a>.</p>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Decide</div>
+  <h2>Tres respuestas y queda listo</h2>
+  <div class="prop" id="p1"><h3>1. La regla B, con gargantas sorteadas</h3>
+    <p>Mando <i>Narrows</i>, apagado en 0. Unas 9 gargantas por cada 1.000 km en los ríos grandes, y más en los pequeños.</p></div>
+  <div class="prop" id="p2"><h3>2. Rápidos y pozas en la misma tanda</h3>
+    <p>Un segundo mando, <i>Rapids</i>. La contracorriente entraría aquí también, y así la garganta se juega y no solo se mira.</p></div>
+  <div class="prop" id="p3"><h3>3. Paredes de garganta, más adelante</h3>
+    <p>Subir el terreno a los lados cambia alturas en todo el mapa y toca una decisión tuya anterior. La dejaría apuntada, sin fecha.</p></div>
+</section>

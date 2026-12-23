@@ -1,0 +1,37 @@
+// TEMPORARY: probe of the rivers (23-dic). Writes arrays, changes nothing.
+using System; using System.IO; using System.Linq; using System.Reflection; using UnityEngine;
+public static class ClaudeRiverProbe
+{
+    const BindingFlags B = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static;
+    static Type T => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("NoiseLab") ?? a.GetTypes().FirstOrDefault(t => t.Name == "NoiseLab")).First(t => t != null);
+    static object Call(object o, string m, params object[] a) => T.GetMethods(B).First(x => x.Name == m && x.GetParameters().Length == a.Length).Invoke(o, a);
+    static object Get(object o, string f) => T.GetField(f, B).GetValue(o);
+    static void W(string p, Array a) { var b = new byte[Buffer.ByteLength(a)]; Buffer.BlockCopy(a, 0, b, 0, b.Length); File.WriteAllBytes(p, b); }
+    public static void Run()
+    {
+        string dir = Environment.GetEnvironmentVariable("NLP_DIR"), log = "";
+        try
+        {
+            string baseCode = (string)T.GetField("TestCode", B).GetValue(null);
+            foreach (int s in new[] { 88775, 5, 2026 })
+            {
+                var go = new GameObject("p"); var nl = go.AddComponent(T);
+                string code = System.Text.RegularExpressions.Regex.Replace(baseCode, @";s=\d+", ";s=" + s);
+                log += $"## {s} err={Call(nl, "ApplyCode", code)}\n{code}\n";
+                Call(nl, "RefreshView"); Call(nl, "EnsureRivers");
+                var r = Get(nl, "rivers"); var rt = r.GetType();
+                foreach (var f in new[] { "flow", "dir", "filled", "lake", "closed" }) { var fi = rt.GetField(f, B); if (fi != null) W(Path.Combine(dir, $"{s}_{f}.bin"), (Array)fi.GetValue(r)); }
+                foreach (var f in new[] { "riverHeight", "sedimentAt", "baseHeight", "erosionRockAt", "riverTemp", "riverRain" }) { var v = (Array)Get(nl, f); if (v != null) W(Path.Combine(dir, $"{s}_{f}.bin"), v); }
+                var m = T.GetMethods(B).First(x => x.Name == "SampleInto" && x.GetParameters().Length == 8); var ft = m.GetParameters()[1].ParameterType;
+                var c = ft.GetConstructors(B).First(k => k.GetParameters().Length == 5); var nt = c.GetParameters()[0].ParameterType;
+                var noise = new float[1024 * 512];
+                m.Invoke(nl, new object[] { noise, c.Invoke(new object[] { Enum.Parse(nt, "SimplexPerlinOnSimplex"), 1f, 4, 2, 0.5f }), s + 9 * 7919, 1024, 512, 0.5f / 32, -8f + 0.5f / 32, 1f / 32 });
+                W(Path.Combine(dir, $"{s}_noise.bin"), noise);
+                log += $"threshold {Get(nl, "threshold")} cellflow {T.GetField("CellFlow", B).GetValue(null)} fineFrom {T.GetField("FineRiverFrom", B).GetValue(null)} rock {Get(nl, "erosionRock")}\n";
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+        catch (Exception e) { log += "EXC " + e; }
+        File.WriteAllText(Path.Combine(dir, "out.txt"), log);
+    }
+}
