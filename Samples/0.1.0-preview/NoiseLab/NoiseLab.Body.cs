@@ -287,9 +287,17 @@ public partial class NoiseLab
 
     static readonly Color32 FeelsCold = new Color32(0x7C, 0xC4, 0xFF, 255), FeelsHot = new Color32(0xFF, 0x8A, 0x3C, 255);
 
-    // Nothing while all is well. Under the walker, a thin line of strength when it is not full, and one that grows from its middle to the
-    // left when it is cold or to the right when it is hot; the edges of the picture take that colour. Part of the picture, so that a
-    // recording has them. (Asked for by Claudio on 2026-12-23: elegant, not intrusive.)
+    // Harm begins here: the first marks of ColdMarks and HotMarks, those that stop Idle as the app opens.
+    const double HarmCold = 36.5, HarmHot = 37.5;
+    static readonly Color32 SunYellow = new Color32(0xFF, 0xD2, 0x3C, 255);
+
+    static readonly string[] Flake = { "...#...", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "...#..." };
+    static readonly string[] Sun = { "...#...", ".#...#.", "..###..", "#.###.#", "..###..", ".#...#.", "...#..." };
+
+    // Nothing while all is well. Under the walker, a thin line of strength when it is not full, and a flake or a sun once the body is
+    // harmed by the cold or the heat; the edges of the picture take that colour, and before it, faintly, as soon
+    // as it is felt. Part of the picture, so that a recording has them. (Asked for by Claudio on 2026-12-23: elegant, not intrusive, and
+    // later that day an icon in place of a bar of temperature.)
     void DrawBody(Color32[] pixels, int wide)
     {
         if (!bodyOn || AdventureOver) return;
@@ -313,13 +321,18 @@ public partial class NoiseLab
             Fill(cx - half, At(body.strength), top - thick, top, body.spent ? BarSpent : body.strength < 0.3 ? BarLow : BarGreen, 1f);
             top -= thick + 2 * unit;
         }
-        if (System.Math.Abs(feeling) > 0.02)
-        {
-            int far = Mathf.Max(unit, (int)System.Math.Round(half * System.Math.Abs(feeling)));
-            Fill(cx - half - 1, cx + half + 1, top - thick - 1, top + 1, BarBack, 0.7f);
-            Fill(feeling < 0.0 ? cx - far : cx, feeling < 0.0 ? cx : cx + far, top - thick, top, feeling < 0.0 ? FeelsCold : FeelsHot, 1f);
-            Fill(cx - unit / 2, cx - unit / 2 + Mathf.Max(1, unit / 2), top - thick - 1, top + 1, Color.white, 1f);
-        }
+        bool cold = body.celsius < HarmCold;
+        if (!cold && body.celsius <= HarmHot) return;
+        string[] icon = cold ? Flake : Sun;
+        int dot = unit, side = icon.Length, x0 = cx - side * dot / 2;
+        for (int pass = 0; pass < 2; pass++) // its dark rim first, to be read over snow and over water
+            for (int y = 0; y < side; y++)
+                for (int x = 0; x < side; x++)
+                {
+                    if (icon[y][x] != '#') continue;
+                    int px = x0 + x * dot, py = top - (y + 1) * dot, rim = pass == 0 ? Mathf.Max(1, unit / 2) : 0;
+                    Fill(px - rim, px + dot + rim, py - rim, py + dot + rim, pass == 0 ? BarBack : cold ? FeelsCold : SunYellow, 1f);
+                }
     }
 
     // A colour that comes in from the edges of the picture, over a seventh of it.

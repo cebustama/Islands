@@ -9,6 +9,13 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: a flake or a sun in place of the bar of temperature (sample only)
+Date: 2026-12-23 (0.14.23). No runtime code changed. PL-14. Asked for by Claudio: the bar under the walker was too intrusive.
+- **Icon:** 7 × 7 points under the walker, only once the body is harmed: a flake under 36.5 °C, a sun over 37.5 °C. The bar of temperature is gone; the line of strength and the colour at the edges stay.
+- **Test map:** it opens in the rapid (`xf=-184,350`).
+- Checked in the editor, in recordings: none at 37 °C, the flake at 36.5, the sun at 37.5; the stop of Idle for heat was seen to fire too.
+- **0.14.22 on the S22:** panel and stops PASS (Claudio). *Run all tests* (07:07, 39 s): plain C# against Burst, 0 differ. For a picture on foot, flecks 2.45 ms and logs 0.69; the field of the river 66 ms each time it is made (4 to 5 on the PC). Moon foam not yet seen by him.
+
 ## NoiseLab: a panel that folds, stops one can choose, and foam under the moon (sample only)
 Date: 2026-12-23 (0.14.22). No runtime code changed. PL-14. Tiles, map code and the door are the same. Design: `planning/active/ARRANQUE_tiempo_y_panel.md`.
 - **Sections:** `NoiseLab.Sections.cs`: On foot, Time and stops, Sky and sea, Ground and rivers, Planet, Place and seed, Readings. The device remembers which are open; the first two are, at first. The scale, Back, the signs, Walk and Idle are always in sight. A battery finds a slider in a folded section.

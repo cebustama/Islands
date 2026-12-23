@@ -68,6 +68,7 @@ Con el ancla a mitad de vida el recorrido hasta ella es la mitad, y el margen qu
 | Roca | quien flota se detiene contra ella |
 | Idle con frío (*Cold* 10, de noche) | se para a los 168 s, al bajar de 36,5 °C |
 | Coste a pie | el campo, 4–5 ms cada vez que se rehace; motas y troncos, 0,6–1 ms por imagen |
+| Coste en el S22 (0.14.22, *Run all tests*) | el campo, 66 ms cada vez que se rehace; motas 2,45 ms y troncos 0,69 por imagen; C# contra Burst, 0 distintas |
 
 - Con el remolino doble apareció un fallo anterior: una brazada que la corriente deshacía entera se tomaba por un polo y soltaba el camino. Corregido.
 - El rango de *Flecks* se dobló a pie: con el previsto se veían pocas.

@@ -8,13 +8,13 @@ using UnityEngine;
 // - The values of the component in the scene are only used if this code cannot be read.
 public partial class NoiseLab
 {
-    const string TestName = "PL-14, water one can read: Map > View > Open 1.2 km for the whole gorge, or 305 m on foot, on the bank of its pool. Press Idle (or the space bar) and look: flecks of foam, leaves and logs go down the middle and turn back along the banks. In the rapid, upstream to the northwest, rocks with a wake block who swims. Flecks, Driftwood, Drift time, Eddy and Rocks are under Narrows and Rapids; at 0 (Eddy 0.17) the river is the one of before.";
+    const string TestName = "PL-14, the rapid: Map > View > Open 305 m, on foot. You stand in the white water of a rapid, with a rock just south of you. Hour 0 and Moon 14.8, in Sky and sea, for its foam under the moon";
     const string TestCode =
         "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-8.16178;y=-5.36552;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;" +
         "n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;" +
         "c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;" +
         "k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;" +
-        "wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;nw=1;rp=1;ed=0.34;rk=0.5;xf=188,-328;sh=1;" +
+        "wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;nw=1;rp=1;ed=0.34;rk=0.5;xf=-184,350;sh=1;" +
         "ov=rivers:1;v=2:relief,waves";
 
     const BigColour TestColour = BigColour.Ground; // what the pictures of other scales show at first: what this test is about
