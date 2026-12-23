@@ -310,8 +310,8 @@ public partial class NoiseLab
         double danger = 0.0, feeling = k < 0 ? 0.0 : BodyFeeling(k, out danger), most = BodyRule.Most(body);
         if (System.Math.Abs(feeling) > 0.02 && !heatShown) TintEdges(pixels, wide, feeling < 0.0 ? FeelsCold : FeelsHot, (float)(0.25 * System.Math.Abs(feeling) + 0.55 * danger));
 
-        int block = wide / walkAcross, unit = Mathf.Max(1, wide / 256), half = 10 * unit, thick = Mathf.Max(2, 3 * unit / 2);
-        int cx = (int)((WalkX - closeX / WalkCell + 0.5) * block), top = (int)((WalkY - closeY / WalkCell) * block) - 5 * unit;
+        int block = wide / shownAcross, unit = Mathf.Max(1, wide / 256), half = 10 * unit, thick = Mathf.Max(2, 3 * unit / 2);
+        int cx = (int)((WalkX - closeX / WalkCell - shownI + 0.5) * block), top = (int)((WalkY - closeY / WalkCell - shownJ) * block) - 5 * unit;
         if (top < 6 * thick) top += block + 10 * unit + 5 * thick; // by the south pole: over it
         void Fill(int x0, int x1, int y0, int y1, Color32 c, float a)
         {

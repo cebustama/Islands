@@ -73,7 +73,7 @@ public partial class NoiseLab
 
     bool WalkAvailable => bigScale == WalkScale && bigColour == BigColour.Ground && RiversAvailable;
     bool WalkOn => walking && WalkAvailable && !makingTile;
-    float BigSpan => WalkOn ? WalkScale * walkAcross / WalkN : bigScale; // of a view: what the picture shows across
+    float BigSpan => WalkOn ? WalkScale * walkAcross / WalkN / Near : bigScale; // of a view: what the picture shows across
 
     void WalkReset()
     {
@@ -123,10 +123,10 @@ public partial class NoiseLab
     // A tap on the window, at this share of its width from its lower left corner: walk to that cell.
     void WalkTap(float fx, float fy)
     {
-        long toX = closeX / WalkCell + Mathf.Clamp((int)(fx * walkAcross), 0, walkAcross - 1), toY = closeY / WalkCell + Mathf.Clamp((int)(fy * walkAcross), 0, walkAcross - 1);
+        CellAt(fx, fy, out long toX, out long toY); // NoiseLab.Near
         if (throwing) { Throw(toX, toY); return; } // NoiseLab.Hunt
         // On oneself (or a cell or two away: a finger is no finer) while on the way: stop here.
-        bool stops = (walkGoing || restMode != 0) && System.Math.Abs(toX - WalkX) <= StopNear && System.Math.Abs(toY - WalkY) <= StopNear;
+        bool stops = (walkGoing || restMode != 0) && System.Math.Abs(toX - WalkX) <= FingerCells && System.Math.Abs(toY - WalkY) <= FingerCells;
         if (TraceBegin("tap", WalkerCell))
         {
             TraceAdd("toX", toX);
@@ -142,8 +142,6 @@ public partial class NoiseLab
         walkDue = 0f;
         walkLeft = 64 + 4 * (int)System.Math.Max(System.Math.Abs(walkToX - WalkX), System.Math.Abs(walkToY - WalkY)); // a walk that does not arrive ends
     }
-
-    const int StopNear = 2; // cells
 
     // Update, before the picture is made again: one step towards where a tap asked, once the last one has been drawn.
     void WalkStep()
@@ -477,12 +475,12 @@ public partial class NoiseLab
         if (ViewX == beforeX && ViewY == beforeY && carried == 0) return false; // a pole; carried back to where it was, a stroke counts all the same
         double run = WalkMetres * (sx != 0 && sy != 0 ? 1.4142135623730951 : 1.0), rise = bigHeights != null ? ((double)bigHeights[to] - bigHeights[cj * across + ci]) * MetresPerHeight : 0.0;
         double effort = BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), rise / run, run, ms / 1000.0);
-        byte how = mode == StepRule.Swim || mode == StepRule.Wade && gait == SenseRule.Run ? SenseRule.Walk : gait;
+        byte how = GoesAs(mode, gait); // NoiseLab.Near
         if (how == SenseRule.Run) effort = System.Math.Max(effort, SenseRule.RunEffort(rise / run, run, ms / 1000.0));
         else if (how == SenseRule.Sneak) effort += SenseRule.SneakEffort;
         faceX = sx;
         faceY = sy;
-        lookedRound = false;
+        lookedRound = gaitTold = false;
         SpendTime(to, ms / 1000.0, effort, false, how); // NoiseLab.Body
         drownTicks = 0;
         walkMetresGone += run;
@@ -622,18 +620,19 @@ public partial class NoiseLab
     void DrawWalker(Rect r)
     {
         if (!WalkOn || Event.current.type != EventType.Repaint) return;
-        float unit = r.width / walkAcross, w = Mathf.Max(9f, unit) + 4f;
+        float unit = r.width / shownAcross, w = Mathf.Max(9f, unit) + 4f; // NoiseLab.Near
+        long left = closeX / WalkCell + shownI, low = closeY / WalkCell + shownJ;
         if (walkGoing) // step 5d: the way planned, a dot per cell
         {
             float dot = Mathf.Max(2f, 0.35f * unit);
             for (int p = 0; p + 1 < walkPath.Count; p += 2)
             {
-                float px = r.x + (walkPath[p] - closeX / WalkCell + 0.5f) * unit, py = r.yMax - (walkPath[p + 1] - closeY / WalkCell + 0.5f) * unit;
+                float px = r.x + (walkPath[p] - left + 0.5f) * unit, py = r.yMax - (walkPath[p + 1] - low + 0.5f) * unit;
                 if (px < r.x || py < r.y || px > r.xMax || py > r.yMax) continue;
                 DrawRect(new Rect(px - 0.5f * dot, py - 0.5f * dot, dot, dot), new Color(1f, 1f, 1f, 0.85f));
             }
         }
-        float cx = r.x + (WalkX - closeX / WalkCell + 0.5f) * unit, cy = r.yMax - (WalkY - closeY / WalkCell + 0.5f) * unit;
+        float cx = r.x + (WalkX - left + 0.5f) * unit, cy = r.yMax - (WalkY - low + 0.5f) * unit;
         var mark = new Rect(cx - 0.5f * w, cy - 0.5f * w, w, w);
         Outline(new Rect(mark.x - 1f, mark.y - 1f, mark.width + 2f, mark.height + 2f), new Color(0f, 0f, 0f, 0.8f));
         Outline(mark, Color.white);

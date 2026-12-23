@@ -389,7 +389,9 @@ public partial class NoiseLab
 
     void WalkSigns(Color32[] pixels)
     {
-        DrawSenses(pixels, WalkPixels); // NoiseLab.Senses
+        DrawDark(pixels, WalkPixels); // NoiseLab.Senses
+        Nearer(pixels, WalkPixels); // NoiseLab.Near: from here on, by the cells that are shown
+        DrawSenses(pixels, WalkPixels);
         DrawBreeze(pixels, WalkPixels);
         DrawGoal(pixels, WalkPixels); // NoiseLab.Goal
         DrawAdventure(pixels, WalkPixels); // NoiseLab.Adventure

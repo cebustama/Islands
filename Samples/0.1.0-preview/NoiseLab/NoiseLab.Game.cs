@@ -58,7 +58,8 @@ public partial class NoiseLab
         public int nudgeX, nudgeY;
         public float cold, warm, fire, goal, time, hour, day, moon, seasons, tides, swing, breeze, water, idle, wanted, scale;
         public int current, start, glyphs;
-        public bool body, walking, heat, lines, tint, levels, shade, read, animals, senses, own, torch, hunt;
+        public bool body, walking, heat, lines, tint, levels, shade, read, animals, senses, noise, smell, torch, hunt;
+        public int near, keen;
         public float dark, remembers;
         public byte gait;
         public BigColour colour;
@@ -72,7 +73,7 @@ public partial class NoiseLab
         offset = offset, nudgeX = nudgeX, nudgeY = nudgeY, cold = coldBites, warm = warmth, fire = fireWarms, goal = goalMetres, time = walkTime, hour = walkHour, day = yearDay, moon = moonDay,
         seasons = seasons, tides = tides, swing = airSwing, breeze = breeze, water = water, idle = idleSpeed, wanted = bigWanted, scale = bigScale,
         current = walkCurrent, start = startKind, glyphs = cellGlyphs, body = bodyOn, walking = walking, heat = heatShown, lines = heightLines, tint = heightTint,
-        levels = heightLevels, shade = heightShade, read = cellRead, colour = bigColour, animals = animalsOn, senses = sensesOn, own = ownSenses, torch = torchOn, hunt = hunting, dark = darkness, remembers = remembers, gait = gait, sources = heatSources.ToArray()
+        levels = heightLevels, shade = heightShade, read = cellRead, colour = bigColour, animals = animalsOn, senses = sensesOn, noise = showNoise, smell = showSmell, near = walkNear, keen = animalKeen, torch = torchOn, hunt = hunting, dark = darkness, remembers = remembers, gait = gait, sources = heatSources.ToArray()
     };
 
     void GiveToolsBack()
@@ -85,7 +86,7 @@ public partial class NoiseLab
         seasons = t.seasons; tides = t.tides; airSwing = t.swing; breeze = t.breeze; water = t.water; idleSpeed = t.idle; bigWanted = t.wanted; bigScale = t.scale;
         walkCurrent = t.current; startKind = t.start; cellGlyphs = t.glyphs; bodyOn = t.body; walking = t.walking; heatShown = t.heat; heightLines = t.lines; heightTint = t.tint;
         heightLevels = t.levels; heightShade = t.shade; cellRead = t.read; bigColour = t.colour;
-        animalsOn = t.animals; sensesOn = t.senses; ownSenses = t.own; torchOn = t.torch; hunting = t.hunt; darkness = t.dark; remembers = t.remembers; gait = t.gait;
+        animalsOn = t.animals; sensesOn = t.senses; showNoise = t.noise; showSmell = t.smell; walkNear = t.near; animalKeen = t.keen; torchOn = t.torch; hunting = t.hunt; darkness = t.dark; remembers = t.remembers; gait = t.gait;
         heatSources.Clear();
         heatSources.AddRange(t.sources);
         stopsRead = false; // those of this device again
@@ -176,8 +177,9 @@ public partial class NoiseLab
         int goal = gameAgain ? gameLast[4] : gameGoal;
         hunting = goal == GoalHunt;
         goalMetres = Mathf.Max(0, goal);
-        animalsOn = sensesOn = true; // NoiseLab.Senses
-        ownSenses = torchOn = throwing = false;
+        animalsOn = true;
+        ReadHands(); // NoiseLab.Near: also which senses are drawn
+        torchOn = throwing = crossAsked = false;
         darkness = 0.5f;
         remembers = 4f;
         gait = SenseRule.Walk;
@@ -185,6 +187,7 @@ public partial class NoiseLab
         playHour = gameAgain ? gameLast[6] : gameHour;
         playSeason = gameAgain ? gameLast[7] : gameSeason;
         playMoon = gameAgain ? gameLast[8] : gameMoon;
+        animalKeen = gamePlays;
         coldBites = HardCold[gamePlays];
         warmth = 0f;
         fireWarms = (float)HeatRule.FireWarms;
@@ -384,11 +387,12 @@ public partial class NoiseLab
     void DrawGame(float width, float height)
     {
         if (bigPicture == null) return;
-        const float margin = 12f, high = 44f, gap = 8f, strip = 50f;
+        const float margin = 12f, high = 44f, gap = 8f, strip = 50f, low = 32f;
         const int buttons = 5;
         bool tall = width < height * 0.9f;
-        float side = tall ? Mathf.Min(width - 2f * margin, height - high - strip - 6f * margin) : height - 2f * margin;
-        var r = tall ? new Rect(0.5f * (width - side), Mathf.Max(margin, 0.42f * (height - side - high - strip)), side, side) : new Rect(0.5f * (width - side), margin, side, side);
+        float below = strip + 1.5f * margin + high + gap + low + gap + (crossOn ? CrossTall : low); // what goes under the picture
+        float side = tall ? Mathf.Min(width - 2f * margin, height - below - 2f * margin) : height - 2f * margin;
+        var r = tall ? new Rect(0.5f * (width - side), Mathf.Max(margin, 0.42f * (height - side - below)), side, side) : new Rect(0.5f * (width - side), margin, side, side);
         GUI.DrawTexture(r, bigPicture);
         if (!gameMapOpen)
         {
@@ -415,13 +419,22 @@ public partial class NoiseLab
         if (GameButton(Place(3), "Mapa", gameMapOpen, !busy, false, true)) OpenGameMap(!gameMapOpen);
         bool asks = Time.unscaledTime - gameLeaveAt < LeaveAsks, leaves = GameButton(Place(4), asks ? "¿Seguro?" : "Salir", asks, !busy, false, true);
 
-        // How one goes, the torch and the stone: smaller, under the others, or to the left of the picture. With the map open, its distance.
-        const float low = 32f;
+        // How one goes, the torch, the stone, the closer view and the cross: smaller, under the others, or to the left of the picture. With the
+        // map open, its distance.
         Rect Lower(int i)
         {
-            if (!tall) return new Rect(r.x - margin - Mathf.Min(96f, r.x - 2f * margin), r.yMax - (5 - i) * (low + gap) + gap, Mathf.Min(96f, r.x - 2f * margin), low);
+            if (!tall) return new Rect(r.x - margin - Mathf.Min(96f, r.x - 2f * margin), r.y + i * (low + gap), Mathf.Min(96f, r.x - 2f * margin), low);
             float each = (r.width - 4f * gap) / 5f;
             return new Rect(r.x + i * (each + gap), r.yMax + strip + 1.5f * margin + high + gap, each, low);
+        }
+        // The cross under them, in the middle, or in the corner; and the three senses to its left, or in a row where it would be.
+        float crossLeft = tall ? r.center.x - 0.5f * CrossAcross : Mathf.Max(margin, 0.5f * (r.x - CrossAcross)), crossTop = tall ? r.yMax + strip + 1.5f * margin + high + low + 2f * gap : r.yMax - CrossTall;
+        Rect Sense(int i)
+        {
+            if (!tall) { Rect by = Lower(i); float wide = Mathf.Min(96f, by.x - gap - margin); return new Rect(by.x - gap - wide, by.y, wide, low); }
+            if (crossOn) return new Rect(r.x, crossTop + i * (CrossHigh + CrossGap) + 0.5f * (CrossHigh - low), Mathf.Min(80f, crossLeft - r.x - gap), low);
+            float third = (r.width - 2f * gap) / 3f;
+            return new Rect(r.x + i * (third + gap), crossTop, third, low);
         }
         if (gameMapOpen)
         {
@@ -430,10 +443,16 @@ public partial class NoiseLab
         }
         else
         {
-            for (byte g = SenseRule.Sneak; g <= SenseRule.Run; g++)
-                if (GameButton(Lower(g - SenseRule.Sneak), GaitNamesEs[g], gait == g, alive, false, true) && gait != g) { gait = g; TraceSay("gait", WalkerCell, "is", SenseRule.GaitNames[g]); bigDirty = true; }
-            if (GameButton(Lower(3), "Antorcha", torchOn, alive, false, true)) SetTorch(!torchOn);
-            if (GameButton(Lower(4), $"Piedra {stones}", throwing, alive && stones > 0, false, true)) { throwing = !throwing; gameLooks = lookSet = false; }
+            StunSays(); // whether one has to run: NoiseLab.Near
+            if (GameButton(Lower(0), GaitNamesEs[gait], gait != SenseRule.Walk, alive, stunRun, true)) NextGait();
+            if (GameButton(Lower(1), "Antorcha", torchOn, alive, false, true)) SetTorch(!torchOn);
+            if (GameButton(Lower(2), $"Piedra {stones}", throwing, alive && stones > 0, false, true)) { throwing = !throwing; gameLooks = lookSet = gaitTold = false; bigDirty = true; }
+            if (GameButton(Lower(3), $"Zoom ×{walkNear}", walkNear > 1, !busy, false, true)) { walkNear = walkNear == 4 ? 1 : 2 * walkNear; WriteHands(); }
+            if (GameButton(Lower(4), "Cruceta", crossOn, !busy, false, true)) { crossOn = !crossOn; WriteHands(); }
+            if (GameButton(Sense(0), "Vista", sensesOn, !busy, false, true)) { sensesOn = !sensesOn; WriteHands(); }
+            if (GameButton(Sense(1), "Oído", showNoise, !busy, false, true)) { showNoise = !showNoise; WriteHands(); }
+            if (GameButton(Sense(2), "Olfato", showSmell, !busy, false, true)) { showSmell = !showSmell; WriteHands(); }
+            if (crossOn) DrawCross(crossLeft, crossTop, alive);
         }
 
         // Under the picture, or at the top of its right: the zooms of the map, or what happens and what one stands on or looks at.
@@ -449,7 +468,7 @@ public partial class NoiseLab
         }
         else if (!busy && !AdventureOver && Event.current.type == EventType.Repaint)
         {
-            string note = Said(walkNote), ground = throwing ? $"Toca a qué tirarle la piedra: llega a {StoneReach:0} m. {Capital(StonesLeftEs)}." : gameLooks ? lookSet ? LookSays(LookCell) : "Toca una celda para saber qué es." : TreadSays(); // NoiseLab.Spanish
+            string stun = StunSays(), note = stun != "" ? stun : Said(walkNote), ground = throwing ? ThrowSays() : gaitTold && !gameLooks ? NoiseSays() : gameLooks ? lookSet ? LookSays(LookCell) : "Toca una celda para saber qué es." : TreadSays(); // NoiseLab.Spanish
             float tallNote = note == "" ? 0f : gameSays2.CalcHeight(new GUIContent(note), words.width);
             if (note != "") Tell(new Rect(words.x, words.y, words.width, tallNote), note, gameSays2, GameGold);
             Tell(new Rect(words.x, words.y + tallNote, words.width, tall && note != "" ? Mathf.Max(16f, strip - tallNote) : words.height), ground, gameSays2, new Color(1f, 1f, 1f, 0.8f));
@@ -459,7 +478,7 @@ public partial class NoiseLab
         if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) // on the phone, also its Back
         {
             e.Use();
-            if (gameMapOpen) OpenGameMap(false); else if (gameLooks || throwing) gameLooks = lookSet = throwing = false; else leaves = !busy;
+            if (gameMapOpen) OpenGameMap(false); else if (gameLooks || throwing) { gameLooks = lookSet = throwing = false; bigDirty = true; } else leaves = !busy;
         }
         if (leaves)
         {
@@ -493,10 +512,9 @@ public partial class NoiseLab
 
     void LookAt(float fx, float fy)
     {
-        lookX = closeX / WalkCell + Mathf.Clamp((int)(fx * walkAcross), 0, walkAcross - 1);
-        lookY = closeY / WalkCell + Mathf.Clamp((int)(fy * walkAcross), 0, walkAcross - 1);
+        CellAt(fx, fy, out lookX, out lookY); // NoiseLab.Near
         foreach (Animal a in animals) // a finger is no finer
-            if (Shown(a) && System.Math.Abs(EastOf(lookX, a.x)) <= 2 && System.Math.Abs(a.y - lookY) <= 2) { lookX = a.x; lookY = a.y; break; }
+            if (Shown(a) && System.Math.Abs(EastOf(lookX, a.x)) <= FingerCells && System.Math.Abs(a.y - lookY) <= FingerCells) { lookX = a.x; lookY = a.y; break; }
         lookSet = true;
     }
 
@@ -515,7 +533,9 @@ public partial class NoiseLab
         if (!gameLooks || !lookSet || AdventureOver || Event.current.type != EventType.Repaint || !WalkWindowReady) return;
         int k = LookCell;
         if (k < 0) { lookSet = false; return; }
-        float unit = r.width / walkAcross, w = Mathf.Max(9f, unit) + 2f, cx = r.x + (k % walkAcross + 0.5f) * unit, cy = r.yMax - (k / walkAcross + 0.5f) * unit;
+        int i = k % walkAcross - shownI, j = k / walkAcross - shownJ;
+        if (i < 0 || j < 0 || i >= shownAcross || j >= shownAcross) return; // in the window, but not drawn
+        float unit = r.width / shownAcross, w = Mathf.Max(9f, unit) + 2f, cx = r.x + (i + 0.5f) * unit, cy = r.yMax - (j + 0.5f) * unit;
         Outline(new Rect(cx - 0.5f * w - 1f, cy - 0.5f * w - 1f, w + 2f, w + 2f), new Color(0f, 0f, 0f, 0.8f));
         Outline(new Rect(cx - 0.5f * w, cy - 0.5f * w, w, w), GameGold);
     }

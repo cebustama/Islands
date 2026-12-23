@@ -12,7 +12,7 @@ public partial class NoiseLab
     static readonly string[] GameGoalNames = { "150 m", "300 m", "500 m", "ninguno", "guanaco" };
     static readonly string[] GaitNamesEs = { "", "Sigilo", "Andar", "Correr" };
     static readonly string[] HardNamesEs = { "suave", "normal", "difícil" };
-    static readonly string[] HardSays = { "El frío, como en la Tierra.", "El frío muerde el doble de rápido.", "El frío, tres veces más rápido; los ríos, el doble." };
+    static readonly string[] HardSays = { "Frío como en la Tierra; guanacos confiados.", "Frío ×2; guanacos atentos.", "Frío ×3, ríos ×2; guanacos ariscos." };
     static readonly string[] TowardsEs = { "este", "noreste", "norte", "noroeste", "oeste", "suroeste", "sur", "sureste" }; // as CompassNames
 
     static readonly string[] CellNamesEs = { "agua honda", "agua baja", "arena", "grava", "barro", "pantano", "tierra desnuda", "pasto", "matorral", "suelo de bosque", "roca", "nieve", "turbera" };
@@ -40,7 +40,6 @@ public partial class NoiseLab
         { "no guanacos found near here", "No hay guanacos cerca: camina y búscalos." },
         { "no stones left", "No te quedan piedras." },
         { "too far for a stone: 10 m at most", "Está muy lejos: la piedra llega a 10 m." },
-        { "you hit it: it is stunned for five seconds", "¡Le diste! Queda aturdido cinco segundos: corre a tocarlo." },
         { "the stone falls", "La piedra cae. Quien la oiga mirará hacia ahí." },
         { "you missed: there is something in between", "Fallaste: hay algo en medio." },
         { "you missed: it was running", "Fallaste: iba corriendo." },
@@ -98,6 +97,7 @@ public partial class NoiseLab
             int kind = System.Array.IndexOf(KindNames, note.Substring(blocked.Length));
             return kind > 0 && kind < BlocksEs.Length && BlocksEs[kind] != "" ? $"Te cierra el paso {BlocksEs[kind]}." : "Algo te cierra el paso.";
         }
+        if (note.StartsWith(HitNote)) return $"¡Le diste! Corre a tocarlo: despierta en {Comma(note.Substring(HitNote.Length))}.";
         if (note.StartsWith(under)) return "tu cuerpo bajó de " + Comma(note.Substring(under.Length));
         if (note.StartsWith(over)) return "tu cuerpo pasó de " + Comma(note.Substring(over.Length));
         if (note.StartsWith(taken)) return "el río te lleva a " + Comma(note.Substring(taken.Length));

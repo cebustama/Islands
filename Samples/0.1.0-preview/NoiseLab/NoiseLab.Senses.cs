@@ -12,7 +12,7 @@ using UnityEngine;
 // - Views are kept by the place where they were looked from: making the picture again (the map, a slider) adds none.
 public partial class NoiseLab
 {
-    bool sensesOn = true, ownSenses;             // the dark; one's own noise and smell always drawn
+    bool sensesOn = true, showNoise, showSmell;  // the dark; one's own noise and smell always drawn
     float darkness = 0.5f, remembers = 4f;       // of what was never seen; steps that what was seen takes to go dark
     const float SeenBefore = 0.6f;               // of the dark, over what was seen some time
     const double OwnShows = 4.0;                 // s of the animals' clock
@@ -122,22 +122,29 @@ public partial class NoiseLab
 
     // ---- On the picture, under the signs of the body and of the goal
 
+    void DrawDark(Color32[] pixels, int wide)
+    {
+        int n = walkAcross;
+        if (!WalkOn || !WalkWindowReady || viewShade == null || viewShade.Length != n * n) return;
+        using NativeArray<Color32> p = In(pixels);
+        using NativeArray<float> s = In(viewShade);
+        Rows(new DarkJob { pixels = p, shade = s, across = n, block = wide / n }, wide, useBurst);
+        p.CopyTo(pixels);
+    }
+
     void DrawSenses(Color32[] pixels, int wide)
     {
         if (!WalkOn || !WalkWindowReady) return;
-        int n = walkAcross, block = wide / n;
-        if (viewShade != null && viewShade.Length == n * n)
-        {
-            using NativeArray<Color32> p = In(pixels);
-            using NativeArray<float> s = In(viewShade);
-            Rows(new DarkJob { pixels = p, shade = s, across = n, block = block }, wide, useBurst);
-            p.CopyTo(pixels);
-        }
+        int n = shownAcross, block = wide / n; // NoiseLab.Near
         if (!animalsOn || heatShown || AdventureOver && !hunting) return;
-        bool always = ownSenses || GameOn && gameLooks;
-        if (always || animalClock < ownNoise) DrawNoise(pixels, wide);
-        if (always || animalClock < ownSmell) DrawSmell(pixels, wide);
-        long x0 = closeX / WalkCell, y0 = closeY / WalkCell;
+        bool looks = GameOn && gameLooks;
+        if (!AdventureOver)
+        {
+            if (looks || showNoise || gaitTold || animalClock < ownNoise) DrawNoise(pixels, wide);
+            if (looks || showSmell || animalClock < ownSmell) DrawSmell(pixels, wide);
+            if (throwing) DrawStoneReach(pixels, wide);
+        }
+        long x0 = closeX / WalkCell + shownI, y0 = closeY / WalkCell + shownJ;
         foreach (Animal a in animals)
         {
             if (a.yours.sure < SenseRule.Hint) continue;
@@ -145,7 +152,7 @@ public partial class NoiseLab
             {
                 long i = EastOf(x0, a.x), j = a.y - y0;
                 if (i < 0 || j < 0 || i >= n || j >= n) continue;
-                int cx = (int)i * block + block / 2, cy = (int)j * block + block / 2, dot = Mathf.Max(1, wide / 256);
+                int cx = (int)i * block + block / 2, cy = (int)j * block + block / 2, dot = Mathf.Max(Mathf.Max(1, wide / 256), block / GlyphSize);
                 Glyph(pixels, wide, cx, cy, GuanacoGlyph, a.faceX < 0, dot, GuanacoColour);
                 string[] mark = a.does == Stunned ? StunMark : a.ofYou.sure >= SenseRule.Sure ? KnowMark : a.ofYou.sure >= SenseRule.Hint ? AskMark : null;
                 if (mark != null) Mark(pixels, wide, cx, cy + 9 * dot, mark, dot, a.does == Stunned ? HearBlue : SeeYellow);
@@ -159,27 +166,38 @@ public partial class NoiseLab
             Ring(pixels, wide, mx, my, (System.Math.Max(1.0, a.yours.doubt) + 0.5) * block, 1.5 * unit, colour, 0.8f * fades);
             Mark(pixels, wide, mx, my - 2 * unit, AskMark, unit, colour);
         }
+        DrawOutside(pixels, wide); // NoiseLab.Near
     }
 
     bool Shown(Animal a) => a.yours.looks && a.yours.sure >= SenseRule.Sure;
 
-    // Where a guanaco would hear one's last steps from: each cell with its wind and its river. Its edge.
+    // Where a guanaco would hear one from: each cell with its wind and its river. Its edge. Of the last steps, or standing, of the next one; and
+    // when the gait has just been chosen, of all three, the chosen one the strongest.
     void DrawNoise(Color32[] pixels, int wide)
     {
-        if (gaitNow == SenseRule.Still || !FootAt(WalkX, WalkY, out Foot me)) return;
-        double loud = SenseRule.Loud(me.type, me.thing) * SenseRule.Sounds(gaitNow), calm = SenseRule.Calm(System.Math.Sqrt(windX * windX + windY * windY));
-        Border(pixels, wide, HearBlue, (dx, dy, k) => SenseRule.Hearing(Species.Guanaco, loud, calm, riverLoud != null && riverLoud.Length == walkMode.Length ? riverLoud[k] : 0.0, 0.0) > WalkMetres * System.Math.Sqrt(dx * dx + dy * dy));
+        if (!FootAt(WalkX, WalkY, out Foot me)) return;
+        byte mode = ModeOf(me), mine = GoesAs(mode, gaitTold || gaitNow == SenseRule.Still ? gait : gaitNow);
+        double steps = SenseRule.Loud(me.type, me.thing), calm = SenseRule.Calm(System.Math.Sqrt(windX * windX + windY * windY));
+        void Of(byte how, float a)
+        {
+            double loud = steps * SenseRule.Sounds(how);
+            Border(pixels, wide, HearBlue, a, (dx, dy, k) => SenseRule.Hearing(Species.Guanaco, loud, calm, riverLoud != null && riverLoud.Length == walkMode.Length ? riverLoud[k] : 0.0, 0.0) > WalkMetres * System.Math.Sqrt(dx * dx + dy * dy));
+        }
+        if (gaitTold) for (byte how = SenseRule.Sneak; how <= SenseRule.Run; how++) if (how != mine) Of(how, 0.35f);
+        Of(mine, 0.85f);
     }
 
     void DrawSmell(Color32[] pixels, int wide) =>
-        Border(pixels, wide, SmellOrange, (dx, dy, k) => SenseRule.Smell(Species.Guanaco, dx * WalkMetres, dy * WalkMetres, windX, windY) > WalkMetres * System.Math.Sqrt(dx * dx + dy * dy));
+        Border(pixels, wide, SmellOrange, 0.75f, (dx, dy, k) => SenseRule.Smell(Species.Guanaco, dx * WalkMetres, dy * WalkMetres, windX, windY) > WalkMetres * System.Math.Sqrt(dx * dx + dy * dy));
 
-    void Border(Color32[] pixels, int wide, Color32 colour, System.Func<int, int, int, bool> inside)
+    // inside: cells from who walks, and the cell of the window. Where it goes on past the picture, dashes along the picture's own edge.
+    void Border(Color32[] pixels, int wide, Color32 colour, float a, System.Func<int, int, int, bool> inside)
     {
-        int n = walkAcross, block = wide / n, walker = WalkerCell, line = Mathf.Max(1, wide / 256);
+        int n = shownAcross, block = wide / n, walker = WalkerCell, line = Mathf.Max(1, wide / 256), dash = wide / 64;
         if (walker < 0) return;
+        int wi = walker % walkAcross - shownI, wj = walker / walkAcross - shownJ;
         var on = new bool[n * n];
-        for (int k = 0; k < on.Length; k++) on[k] = inside(k % n - walker % n, k / n - walker / n, k);
+        for (int k = 0; k < on.Length; k++) on[k] = inside(k % n - wi, k / n - wj, (k / n + shownJ) * walkAcross + k % n + shownI);
         for (int k = 0; k < on.Length; k++)
         {
             if (!on[k]) continue;
@@ -187,12 +205,14 @@ public partial class NoiseLab
             for (int side = 0; side < 4; side++)
             {
                 int ni = i + (side == 0 ? 1 : side == 1 ? -1 : 0), nj = j + (side == 2 ? 1 : side == 3 ? -1 : 0);
-                if (ni < 0 || nj < 0 || ni >= n || nj >= n || on[nj * n + ni]) continue;
+                bool past = ni < 0 || nj < 0 || ni >= n || nj >= n;
+                if (!past && on[nj * n + ni]) continue;
                 for (int r = 0; r < block; r++)
                     for (int e = 0; e < line; e++)
                     {
                         int px = i * block + (side == 0 ? block - 1 - e : side == 1 ? e : r), py = j * block + (side == 2 ? block - 1 - e : side == 3 ? e : r);
-                        pixels[py * wide + px] = Color32.Lerp(pixels[py * wide + px], colour, 0.75f);
+                        if (past && ((side < 2 ? py : px) / dash & 1) != 0) continue;
+                        pixels[py * wide + px] = Color32.Lerp(pixels[py * wide + px], colour, a);
                     }
             }
         }
@@ -249,15 +269,18 @@ public partial class NoiseLab
         if (on != animalsOn) { animalsOn = on; ClearAnimals(); bigDirty = true; }
         on = HeightButton(sensesOn, "Dark", "What you do not see goes dark: behind you as you walk, past bamboo, trunks and rises of the ground, and far off at night.");
         if (on != sensesOn) { sensesOn = on; bigDirty = true; }
-        on = HeightButton(ownSenses, "My traces", "Draws all the time from where a guanaco would hear your last step (blue) and smell you (orange). Off: only for some seconds when they give you away.");
-        if (on != ownSenses) { ownSenses = on; bigDirty = true; }
+        on = HeightButton(showNoise, "My noise", "Draws all the time from where a guanaco would hear your steps (blue; dashes = farther than the picture). Off: only for some seconds when they give you away, and when you choose how to go.");
+        if (on != showNoise) { showNoise = on; bigDirty = true; }
+        on = HeightButton(showSmell, "My smell", "Draws all the time from where a guanaco would smell you (orange). Off: only for some seconds when it gives you away.");
+        if (on != showSmell) { showSmell = on; bigDirty = true; }
         GUILayout.EndHorizontal();
         GUILayout.BeginHorizontal();
         if (GUILayout.Button(new GUIContent("Gait: " + SenseRule.GaitNames[gait], "Sneaking takes twice as long, is a third as loud and hides you among bushes. Running is twice as fast, three times as loud, and nobody runs for long."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) NextGait();
         on = HeightButton(torchOn, "Torch", "Lights 12 m around you. At night it lets you see, and be seen as if by day. It gives no heat and does not burn out yet.");
         if (on != torchOn) SetTorch(on);
-        if (GUILayout.Button(new GUIContent(throwing ? "Throw: tap it" : $"Stone: {stones}", "Throw a stone at an animal, 10 m at most: the next tap on the picture says where. It stuns for 5 s if the animal does not know of you, or from under 6 m; never one that runs."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) throwing = !throwing && stones > 0;
+        if (GUILayout.Button(new GUIContent(throwing ? "Throw: tap it" : $"Stone: {stones}", "Throw a stone at an animal, 10 m at most: the next tap on the picture says where. It stuns if the animal does not know of you, or from under 6 m; never one that runs."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) { throwing = !throwing && stones > 0; bigDirty = true; }
         if (GUILayout.Button(new GUIContent(hunting ? "Hunt: on" : "Hunt: off", "The next adventure has no goal but a herd near you: hit a guanaco with a stone, and touch it."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(100f), GUILayout.Height(30f))) hunting = !hunting;
+        if (GUILayout.Button(new GUIContent("They: " + HardNames[animalKeen], "How soon guanacos are sure of you, how far off they run and how long a stone stuns them for: gentle, normal or hard. A game takes it from its difficulty."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) animalKeen = (animalKeen + 1) % HardNames.Length;
         GUILayout.EndHorizontal();
         if (sensesOn)
         {
@@ -270,7 +293,8 @@ public partial class NoiseLab
 
     void NextGait()
     {
-        gait = gait == SenseRule.Walk ? SenseRule.Sneak : gait == SenseRule.Sneak ? SenseRule.Run : SenseRule.Walk;
+        gait = gait == SenseRule.Run ? SenseRule.Sneak : (byte)(gait + 1);
+        gaitTold = true; // NoiseLab.Near
         TraceSay("gait", WalkerCell, "is", SenseRule.GaitNames[gait]);
         bigDirty = true;
     }

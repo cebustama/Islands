@@ -42,7 +42,11 @@ public partial class NoiseLab
     const int HerdLeast = 3, HerdMore = 3, HerdReach = 5; // animals; cells around the first
     const int HerdFar = 34;                // cells: none appears nearer than this to who walks
     const double HerdWarmest = 22.0;       // °C of the place: over it there are none (ours)
-    const double FleesWithin = 42.0;       // metres in which fear fades
+    // By the difficulty (Claudio, 2026-12-23; the numbers, ours). The middle one is that of 0.14.27.
+    static readonly double[] KeenLearns = { 0.7, 1.0, 1.4 };   // times as fast sure of one
+    static readonly double[] KeenFlees = { 34.0, 42.0, 52.0 }; // metres in which fear fades
+    static readonly double[] KeenStuns = { 8.0, 5.0, 3.5 };    // seconds that a stone stuns for
+    int animalKeen = 1;                    // as HardNames
     const double KeepsFleeing = 0.3;       // more worth to go on running than to begin: it stops some 40 m off and not at 13, to turn and run again (ours)
     const double EatenFor = 3.0 * 86400.0; // seconds of the world until a cell grows back (ours)
     const double WindInland = 3.0;         // m/s near the ground, of the wind of the map (ours); it turns a little every day
@@ -72,7 +76,7 @@ public partial class NoiseLab
         senseNote = "";
         for (int s = 0; s < saidAt.Length; s++) saidAt[s] = -1e9;
         stones = StonesEach;
-        huntPlaced = huntHit = throwing = false;
+        huntPlaced = huntHit = throwing = gaitTold = false;
         huntsDone = 0;
         ownNoise = ownSmell = -1.0;
         ForgetViews();
@@ -312,7 +316,7 @@ public partial class NoiseLab
         double smellsMe = SenseRule.Smell(Species.Guanaco, dx, dy, windX, windY);
         if (a.stunned <= 0.0)
         {
-            byte was = Learn(a.ofYou, seesMe * line / far, hearsMe / far, smellsMe / far, far, WalkX, WalkY, Species.Guanaco.memory, out byte by);
+            byte was = Learn(a.ofYou, seesMe * line / far, hearsMe / far, smellsMe / far, far, WalkX, WalkY, Species.Guanaco.memory, KeenLearns[animalKeen], out byte by);
             if (by == SenseRule.Hears && a.ofYou.sure >= SenseRule.Hint) ownNoise = animalClock + OwnShows;
             if (by == SenseRule.Smells && a.ofYou.sure >= SenseRule.Hint) ownSmell = animalClock + OwnShows;
             if (was < 2 && a.ofYou.sure >= SenseRule.Sure)
@@ -323,7 +327,7 @@ public partial class NoiseLab
                 else if (by != SenseRule.Sees) Notice(2, by == SenseRule.Hears ? "something has heard you" : "something smells you");
             }
         }
-        byte knew = Learn(a.yours, seesIt * line / far, hearsIt / far, 0.0, far, a.x, a.y, Species.Person.memory, out byte mine);
+        byte knew = Learn(a.yours, seesIt * line / far, hearsIt / far, 0.0, far, a.x, a.y, Species.Person.memory, 1.0, out byte mine);
         bool sees = a.yours.looks && a.yours.sure >= SenseRule.Sure;
         if (sees && !a.saw)
         {
@@ -337,7 +341,7 @@ public partial class NoiseLab
     static readonly string[] SenseNames = { "none", "sight", "hearing", "smell", "the others" };
 
     // The rule of the certainty. How sure it was before: 0 = not, 1 = of something, 2 = that it is there. by: the sense that tells it now, or None.
-    static byte Learn(Belief k, double see, double hear, double smell, double far, long x, long y, double memory, out byte by)
+    static byte Learn(Belief k, double see, double hear, double smell, double far, long x, long y, double memory, double quick, out byte by)
     {
         double most = System.Math.Max(see, System.Math.Max(hear, smell)), before = k.sure;
         by = SenseRule.None;
@@ -345,7 +349,7 @@ public partial class NoiseLab
         {
             by = see > 1.0 ? SenseRule.Sees : hear >= smell ? SenseRule.Hears : SenseRule.Smells;
             double doubt = by == SenseRule.Sees ? 0.0 : by == SenseRule.Smells ? 6.0 : System.Math.Min(5.0, System.Math.Max(1.0, System.Math.Floor(far / WalkMetres * 0.35 / System.Math.Min(hear, 3.0) + 0.5)));
-            k.sure = System.Math.Min(100.0, k.sure + 28.0 * System.Math.Min(most - 1.0, 2.0) * SenseRule.Tick);
+            k.sure = System.Math.Min(100.0, k.sure + 28.0 * quick * System.Math.Min(most - 1.0, 2.0) * SenseRule.Tick);
             if (by == SenseRule.Sees) { k.x = x; k.y = y; }
             else
             {
@@ -397,7 +401,7 @@ public partial class NoiseLab
         void Worth(byte what, double value) { if (value > best) { best = value; does = what; } }
         if (k.sure >= SenseRule.Hint)
         {
-            double dx = EastOf(a.x, k.x), dy = k.y - a.y, far = System.Math.Max(WalkMetres, WalkMetres * System.Math.Sqrt(dx * dx + dy * dy)), near = System.Math.Min(1.0, System.Math.Max(0.0, 1.25 - far / FleesWithin));
+            double dx = EastOf(a.x, k.x), dy = k.y - a.y, far = System.Math.Max(WalkMetres, WalkMetres * System.Math.Sqrt(dx * dx + dy * dy)), near = System.Math.Min(1.0, System.Math.Max(0.0, 1.25 - far / KeenFlees[animalKeen]));
             if (k.sure < SenseRule.Sure) Worth(Looking, 0.3 + 0.35 * sure);
             else
             {

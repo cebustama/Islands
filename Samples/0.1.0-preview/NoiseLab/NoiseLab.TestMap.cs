@@ -8,7 +8,7 @@ using UnityEngine;
 // - The values of the component in the scene are only used if this code cannot be read.
 public partial class NoiseLab
 {
-    const string TestName = "PL-14, the guanaco: Play, Destino: guanaco. Or here: Map > View > Open 305 m, on foot in a valley with scrub; Senses and animals > Hunt, and then Adventure";
+    const string TestName = "PL-14, the hands of the hunt: Play, Destino: guanaco; Zoom, Cruceta, Piedra and the gait. Or here: Map > View > Open 305 m, on foot in a valley with scrub; Senses and animals > Hunt, and then Adventure";
     const string TestCode =
         "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-2.01;y=-1.291;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;" +
         "n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;" +

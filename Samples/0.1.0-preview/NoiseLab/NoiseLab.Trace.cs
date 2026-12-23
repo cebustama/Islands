@@ -189,6 +189,8 @@ public partial class NoiseLab
         if (adventure) TraceAdd("adventure", adventureNo);
         TraceAdd("animals", animalsOn ? 1 : 0); // NoiseLab.Animals
         if (hunting) TraceAdd("hunt", 1);
+        if (animalsOn) TraceAdd("animalsAre", HardNames[animalKeen]);
+        TraceAdd("near", Near); // NoiseLab.Near
         if (adventure)
         {
             TraceAdd("place", StartNames[adventureKind]);

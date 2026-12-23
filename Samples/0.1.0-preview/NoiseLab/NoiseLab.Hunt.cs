@@ -12,7 +12,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     const int StonesEach = 3;
-    const double StoneReach = 10.0, StoneSure = 6.0, StunsFor = 5.0; // metres; from under so many also one that knows; seconds
+    const double StoneReach = 10.0, StoneSure = 6.0; // metres; from under so many also one that knows. How long it stuns for: KeenStuns (NoiseLab.Animals)
     const double StoneLoud = 1000.0;                                 // at a metre: 60 dB
 
     bool torchOn, throwing;      // the next tap throws
@@ -20,15 +20,17 @@ public partial class NoiseLab
     bool hunting, huntPlaced, huntHit;
     int huntsDone;               // herds touched with the same body
     int hunterSteps;             // of a battery: those its program may still take
+    bool hunterCreeps;           // it goes on sneaking after a hit, as Claudio did
     string hunterSaid = "";
 
     // At a cell of the world: the animal seen there, or one or two cells away, as a finger is no finer.
     void Throw(long x, long y)
     {
+        bool byHand = throwing;
         throwing = false;
         if (!WalkWindowReady || bigDirty || BodyStops) return;
         Animal at = null;
-        double nearest = 2.6;
+        double nearest = 0.6 + FingerCells; // NoiseLab.Near
         foreach (Animal a in animals)
         {
             if (!Shown(a) && battery == null) continue;
@@ -36,9 +38,10 @@ public partial class NoiseLab
             if (off < nearest) { nearest = off; at = a; }
         }
         if (at != null) { x = at.x; y = at.y; }
+        bigDirty = true; // its reach goes from the picture
         double far = MetresTo(x, y);
         if (stones <= 0) { walkNote = "no stones left"; return; }
-        if (far > StoneReach) { walkNote = "too far for a stone: 10 m at most"; return; }
+        if (far > StoneReach) { walkNote = "too far for a stone: 10 m at most"; throwing = byHand; return; }
         if (x == WalkX && y == WalkY) return;
         stones--;
         FootAt(WalkX, WalkY, out Foot me);
@@ -48,7 +51,7 @@ public partial class NoiseLab
         faceY = System.Math.Sign(y - WalkY);
         if (hits)
         {
-            at.stunned = StunsFor;
+            at.stunned = KeenStuns[animalKeen] + 1.0; // the throw itself takes one
             at.does = Stunned;
             at.gait = SenseRule.Still;
             huntHit = true;
@@ -70,11 +73,13 @@ public partial class NoiseLab
         SpendTime(WalkerCell, 1.0, BodyRule.Still + 1.0);
         stillSince = Time.unscaledTime;
         senseNote = "";
-        walkNote = hits ? "you hit it: it is stunned for five seconds" : at == null ? "the stone falls" : shut ? "you missed: there is something in between" : runs ? "you missed: it was running" : "you missed: it saw it coming";
+        walkNote = hits ? $"{HitNote}{KeenStuns[animalKeen].ToString("0.#", Inv)} s" : at == null ? "the stone falls" : shut ? "you missed: there is something in between" : runs ? "you missed: it was running" : "you missed: it saw it coming";
         AdventureCheck(WalkerCell);
         viewStale = bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; }
     }
+
+    const string HitNote = "you hit it: run, it wakes in ";
 
     // Beside one that has not been touched yet.
     Animal TouchHere()
@@ -120,7 +125,7 @@ public partial class NoiseLab
         FootAt(WalkX, WalkY, out Foot me);
         FootAt(a.x, a.y, out Foot it);
         if (stones > 0 && far <= StoneReach && a.stunned <= 0.0 && a.gait != SenseRule.Run && (!knows || far < StoneSure) && LineBetween(WalkX, WalkY, me.height + Species.Person.eye, a.x, a.y, it.height + 1.0) >= 0.05) { Throw(a.x, a.y); return; }
-        gait = a.stunned > 0.0 ? SenseRule.Run : SenseRule.Sneak;
+        gait = a.stunned > 0.0 && !hunterCreeps ? SenseRule.Run : SenseRule.Sneak;
         walkToX = a.x;
         walkToY = a.y;
         double u = System.Math.Sqrt(windX * windX + windY * windY);
@@ -145,6 +150,7 @@ public partial class NoiseLab
         float keepWanted = bigWanted, keepScale = bigScale, keepHour = walkHour, keepDay = yearDay, keepMoon = moonDay, keepTime = walkTime;
         long keepX = ViewX, keepY = ViewY;
         byte keepGait = gait;
+        int keepKeen = animalKeen;
         double keepClock = clockHour, keepDrift = driftClock, keepWorld = walkWorld;
         Body keepBody = body;
         try
@@ -173,6 +179,9 @@ public partial class NoiseLab
                 end = says.ToString();
                 return $"{animals.Count} animals, two minutes, the second one running on the spot: {known} seconds of one that knows, {calls} calling, {runs} running; {ms[ms.Count / 2]:0.00} ms for each second (median), {ms[ms.Count - 1]:0.00} the slowest";
             }
+            string keen = "";
+            foreach (int how in new[] { 0, 2 }) { animalKeen = how; keen += $"\nsenses, {HardNames[how]}: {Live(out _)}"; }
+            animalKeen = 1;
             string lived = Live(out string once);
             Live(out string twice);
             byte[] plain = ViewFrom(false), fast = null;
@@ -198,7 +207,7 @@ public partial class NoiseLab
             }
             string Heard(byte type, byte thing, double river) => $"{SenseRule.Hearing(Species.Guanaco, SenseRule.Loud(type, thing), SenseRule.Calm(3.0), river, 0.0):0}";
             double quiet = SenseRule.RiverLoud / 4.0; // two metres from a river of 1 m/s
-            return $"\nsenses: the view from here: plain C# against Burst {differ} of {plain.Length} cells differ, {seen} seen, {by[4]:0.00} ms (median of 9, with its copies); of {pairs} lines, {oneWay} are not the same back; the same two minutes lived twice {(once == twice ? "are the same" : "DIFFER")}: {lived}" +
+            return $"\nsenses: the view from here: plain C# against Burst {differ} of {plain.Length} cells differ, {seen} seen, {by[4]:0.00} ms (median of 9, with its copies); of {pairs} lines, {oneWay} are not the same back; the same two minutes lived twice {(once == twice ? "are the same" : "DIFFER")}: {lived}{keen}" +
                    $"\nsenses, metres from which a guanaco hears a person walking, wind of 3 m/s (and two metres from a river): grass {Heard(CellJob.Grass, 0, 0)} ({Heard(CellJob.Grass, 0, quiet)}), scrub {Heard(CellJob.Scrub, CoverRule.Shrub, 0)} ({Heard(CellJob.Scrub, CoverRule.Shrub, quiet)}), forest {Heard(CellJob.Forest, 0, 0)} ({Heard(CellJob.Forest, 0, quiet)}), bamboo {Heard(CellJob.Forest, CoverRule.Bamboo, 0)} ({Heard(CellJob.Forest, CoverRule.Bamboo, quiet)}); " +
                    $"sees one on grass by day running, walking, sneaking, still: {SenseRule.Sight(Species.Guanaco, Species.Person, SenseRule.Run, 1.0, 1.0):0}, {SenseRule.Sight(Species.Guanaco, Species.Person, SenseRule.Walk, 1.0, 1.0):0}, {SenseRule.Sight(Species.Guanaco, Species.Person, SenseRule.Sneak, 0.75, 1.0):0}, {SenseRule.Sight(Species.Guanaco, Species.Person, SenseRule.Still, 1.0, 1.0):0}, and walking under a full moon {SenseRule.Sight(Species.Guanaco, Species.Person, SenseRule.Walk, 1.0, 0.12):0}; " +
                    $"smells one 30 m up the wind: {(SenseRule.Smell(Species.Guanaco, 30, 0, 3, 0) > 30 ? "yes" : "no")}, down the wind: {(SenseRule.Smell(Species.Guanaco, -30, 0, 3, 0) > 30 ? "yes" : "no")}; running on the level {SenseRule.RunEffort(0, 1, 0.536):0.0} METs";
@@ -210,6 +219,7 @@ public partial class NoiseLab
             hunting = keepHunting;
             sensesOn = keepSenses;
             gait = keepGait;
+            animalKeen = keepKeen;
             walkTime = keepTime;
             walkHour = keepHour;
             clockHour = keepClock;

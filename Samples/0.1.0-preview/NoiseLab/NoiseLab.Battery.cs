@@ -24,7 +24,8 @@ using UnityEngine;
 //       "moonfoam": "0", "glints": "0", "flecks": "0", "driftwood": "0",  the sliders of that name; empty = as the app opens
 //       "animals": "on", "hunt": true,   on foot: guanacos, and a herd near the start instead of a goal (hunt also puts them on); empty = none, and nothing goes dark
 //       "dark": "0.5", "remembers": "4", "traces": true, "gait": "sneak", "torch": true,   the sliders Darkness and Remembers, My traces, how one goes, the torch; parts of a walk can be
-//                                         hunt N: the program that hunts, so many steps at most; gait run; torch: on or off; stone 6,2: thrown so many cells east and north
+//       "hard": "gentle", "near": "2",    how the animals are (gentle, normal, hard) and how many times larger the window is drawn (1, 2, 4); empty = normal, 1
+//                                         hunt N: the program that hunts, so many steps at most; creep N: the same, that does not run after a hit; gait run; torch: on or off; stone 6,2: thrown so many cells east and north
 //       "fireheat": "60", "log": "off",   on foot: Fire heat, empty = as the app opens; no log of the test (empty = one, beside its pictures)
 //       "current": "x2",                  on foot: how much the current of a river counts: off, x1, x2; empty = x1
 //       "foot": true,                     at 305 m: Walk on, standing, and its plays run there
@@ -43,7 +44,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
-    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth, start, flecks, driftwood, moonfoam, glints, stops, animals, gait, dark, remembers; public bool hunt, torch, traces, foot, heat, body, hand; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth, start, flecks, driftwood, moonfoam, glints, stops, animals, gait, dark, remembers, near, hard; public bool hunt, torch, traces, foot, heat, body, hand; public BatteryPlay[] play; }
     [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
 
     BatteryFile battery;              // the one running, null = none
@@ -191,7 +192,11 @@ public partial class NoiseLab
         darkness = Mathf.Clamp01(Of(test.dark, 0.5f, "dark"));
         sensesOn = animalsOn || !string.IsNullOrWhiteSpace(test.dark);
         remembers = Mathf.Clamp(Of(test.remembers, 4f, "remembers"), 0f, 12f);
-        ownSenses = test.traces;
+        showNoise = showSmell = test.traces;
+        animalKeen = string.IsNullOrWhiteSpace(test.hard) ? 1 : System.Array.IndexOf(HardNames, test.hard.Trim());
+        if (animalKeen < 0) { animalKeen = 1; wrong = $"hard is one of {string.Join(", ", HardNames)}, not {test.hard}"; }
+        walkNear = (int)Of(test.near, 1f, "near");
+        if (walkNear != 1 && walkNear != 2 && walkNear != 4) { walkNear = 1; wrong = $"near is 1, 2 or 4, not {test.near}"; }
         torchOn = test.torch;
         int goes = string.IsNullOrWhiteSpace(test.gait) ? SenseRule.Walk : System.Array.IndexOf(SenseRule.GaitNames, test.gait.Trim());
         if (goes < SenseRule.Sneak) { goes = SenseRule.Walk; wrong = $"gait is sneak, walk or run, not {test.gait}"; }
@@ -244,13 +249,15 @@ public partial class NoiseLab
     {
         leg = leg.Trim();
         if (leg == "torch") { if (does) SetTorch(!torchOn); return true; }
+        if (leg == "aim") { if (does) { throwing = !throwing; bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } } return true; } // the reach of the stone, on or off
         if (leg.StartsWith("gait "))
         {
             int goes = System.Array.IndexOf(SenseRule.GaitNames, leg.Substring(5).Trim());
-            if (goes >= SenseRule.Sneak && does) { gait = (byte)goes; bigDirty = true; }
+            if (goes >= SenseRule.Sneak && does) { gait = (byte)goes; gaitTold = showNoise; bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } }
             return goes >= SenseRule.Sneak;
         }
-        if (leg.StartsWith("hunt ") && int.TryParse(leg.Substring(5).Trim(), out int steps)) { if (does) hunterSteps = steps; return steps > 0; }
+        bool creeps = leg.StartsWith("creep ");
+        if ((creeps || leg.StartsWith("hunt ")) && int.TryParse(leg.Substring(5).Trim(), out int steps)) { if (does) { hunterSteps = steps; hunterCreeps = creeps; } return steps > 0; }
         if (!leg.StartsWith("stone ") || !WalkLeg(leg.Substring(6), out int east, out int north, out double rests) || rests > 0.0) return false;
         if (does) Throw(WalkX + east, WalkY + north);
         return true;

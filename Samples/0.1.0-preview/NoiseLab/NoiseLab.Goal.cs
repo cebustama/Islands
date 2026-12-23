@@ -231,8 +231,8 @@ public partial class NoiseLab
     void DrawGoal(Color32[] pixels, int wide)
     {
         if (!goalSet || AdventureOver) return;
-        int across = walkAcross, block = wide / across;
-        long x0 = closeX / WalkCell, y0 = closeY / WalkCell;
+        int across = shownAcross, block = wide / across; // NoiseLab.Near
+        long x0 = closeX / WalkCell + shownI, y0 = closeY / WalkCell + shownJ;
         long gi = EastOf(x0, goalX), gj = goalY - y0;
         void Put(int x, int y, Color32 c, float a) { if (x >= 0 && y >= 0 && x < wide && y < wide) pixels[y * wide + x] = Color32.Lerp(pixels[y * wide + x], c, a); }
         var dark = new Color32(20, 16, 8, 255);
@@ -252,17 +252,7 @@ public partial class NoiseLab
         dy /= length;
         double size = wide / 56.0, side = 1.4 * size, head = 0.075 * wide, foot = 0.13 * wide; // the title and the lines at the foot are over the picture
         double run = System.Math.Min(dx > 0.0 ? (wide - side - wx) / dx : dx < 0.0 ? (side - wx) / dx : 1e9, dy > 0.0 ? (wide - head - wy) / dy : dy < 0.0 ? (foot - wy) / dy : 1e9);
-        double cx = wx + run * dx, cy = wy + run * dy;
-        int reach = (int)(1.5 * size) + 2;
-        for (int y = -reach; y <= reach; y++)
-            for (int x = -reach; x <= reach; x++)
-            {
-                double along = x * dx + y * dy, off = System.Math.Abs(-x * dy + y * dx);
-                // A point with a notch behind it: a chevron.
-                bool In(double more) => along <= size + more && off <= 0.62 * (size - along) + more && along >= -0.8 * size + 0.55 * (size - off) - more;
-                if (In(0.0)) Put((int)cx + x, (int)cy + y, GoalGold, 1f);
-                else if (In(1.5)) Put((int)cx + x, (int)cy + y, dark, 0.6f);
-            }
+        Chevron(pixels, wide, wx + run * dx, wy + run * dy, dx, dy, size, GoalGold, dark); // NoiseLab.Near
     }
 
     string GoalLine()

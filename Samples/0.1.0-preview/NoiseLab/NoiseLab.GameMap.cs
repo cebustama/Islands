@@ -206,10 +206,10 @@ public partial class NoiseLab
 
     const string MapMetresKey = "NoiseLab.mapMetres";
 
-    // Whether the map also says how far the goal is: chosen there, and kept on this device. Off as the app opens.
+    // Whether the map also says how far the goal is: chosen there, and kept on this device. On as the app opens (Claudio, 2026-12-23).
     bool MapMetres
     {
-        get => PlayerPrefs.GetInt(MapMetresKey, 0) != 0;
+        get => PlayerPrefs.GetInt(MapMetresKey, 1) != 0;
         set { PlayerPrefs.SetInt(MapMetresKey, value ? 1 : 0); PlayerPrefs.Save(); }
     }
 
