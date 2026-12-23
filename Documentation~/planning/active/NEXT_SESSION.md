@@ -20,7 +20,7 @@ Proyecto Islands.PCG: **el juego, segunda vuelta** (NoiseLab 0.14.26, código 25
 2. **Contestado el 23-dic:** «Un juego aparte», todo gusta y las dos propuestas aceptadas; 0.14.25, PASS en el S22. Lo pedido está en `ARRANQUE_juego_segunda_vuelta.md`. Ya registrado; no hace falta releerlo.
 3. Fichas de Islands en «Pendientes por probar»: `islands-jugar-el-puma`.
 4. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
-5. La 0.14.25 (código 24) está instalada en el S22 desde el 23-dic a las 13:54 (`versionName` leído con adb), sin abrir. Si Claudio jugó, sacar por adb `…/files/NoiseLab-outputs/partidas/`: las del juego llevan `mode: game` y `difficulty`.
+5. La 0.14.25 (código 24) está en el S22, jugada por Claudio (PASS). Las dos primeras partidas ya están sacadas; si hay más, están en el móvil, en `…/files/NoiseLab-outputs/partidas/` (las del juego llevan `mode: game` y `difficulty`).
 
 ## Lo que hay desde la 0.14.25
 - **Tres pantallas** (`NoiseLab.Game.cs`, `Screens`): Home, Game y Tools. `OnGUI` llama a `DrawGameScreens` y no sigue si no son las herramientas. La app abre en Home.
