@@ -2,6 +2,8 @@
 
 Escrito el 2026-12-23 con las respuestas de Claudio al wrapped «Un juego aparte», tras jugar la 0.14.25 en el S22 («Excelente, prueba exitosa! Está muy bien!»).
 
+**Reparto aceptado (23-dic):** va antes que los animales. En esta tanda, 1 a 5 y, si cabe, 8. Los puntos 6 y 7 van con los sentidos; el equipo inicial, con supervivencia.
+
 ## Aceptado por Claudio
 1. **Un mapa de lo andado:** añadir al mapa una vista de 1,2 km con el recorrido y la dirección del destino. Pide además **un selector de nivel de zoom** en el mapa.
 2. **El juego en castellano:** inicio, partida y final (unas cincuenta frases, que él revisa). Las herramientas siguen en inglés.

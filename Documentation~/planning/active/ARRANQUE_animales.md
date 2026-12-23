@@ -5,7 +5,7 @@ De aquí para abajo, lo que cuelga de «Las herramientas», «Reglas aprendidas�
 
 ---
 
-Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.26). Tanda de código, la primera con animales.
+Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.27). Tanda de código, la primera con animales. **Va después de `ARRANQUE_juego_segunda_vuelta.md`** (Claudio, 23-dic) y suma dos cosas pedidas ese día: un botón de luz o antorcha y un selector de sigilo, andar y correr.
 
 **Ya aceptado por Claudio (23-dic); no volver a preguntar qué hilo sigue.** Orden: sentidos, guanaco y piedra → supervivencia → puma.
 
@@ -21,7 +21,7 @@ Notas: `research/2026-12-22-senses-and-behaviour.md` (la regla) y `research/2026
 **Aceptado (23-dic):** el guanaco antes que el puma, con piedra y modo «Caza un guanaco»; el terreno que no se ve, a oscuras; ruido y olor propios con interruptor, y solos cuando te delatan; el aviso del ataque, con interruptor. La sombra lleva dos mandos pedidos por Claudio: *Oscuridad* (50 %) y *Pasos que recuerdas* (4). En la partida solo se ven los sentidos propios.
 **Por resolver al programarlo:** los animales al ritmo de los pasos y no a ×10, y el viento tierra adentro (la brisa es solo de costa).
 
-**Hecho cuando:** suite en verde, *Run all tests* con 0 distintas, batería que se graba sola en el editor, build 0.14.26 (código 25) y wrapped con preguntas.
+**Hecho cuando:** suite en verde, *Run all tests* con 0 distintas, batería que se graba sola en el editor, build 0.14.27 (código 26) y wrapped con preguntas.
 **Fuera:** puma, inventario, sed y hambre.
 
 ### Lo último (0.14.20, segunda vuelta del destino)
