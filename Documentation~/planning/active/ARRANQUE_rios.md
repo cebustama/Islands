@@ -12,6 +12,10 @@ Aceptado por Claudio el 23-dic. El río baja con la estación y deja pasos a pie
 
 **Hecho cuando:** mandos a 0, mismos bits; C# = Burst; ventana movida, 0 distintas; batería con el mismo río en dos estaciones, cruzado a pie en una y a nado en la otra; y wrapped.
 
+## Pedido el 23-dic: cuánto brilla cada río
+Claudio, con los destellos de la 0.14.24: «habría que pensar qué determina qué tanto brilla un río en particular y así cubrimos múltiples niveles de brillo según el río». Le gustan entre 0,3 y 0,6: ese es el tramo central.
+**Hipótesis del agente, sin investigar:** agua blanca y pendiente (más facetas), sedimento (turbia, brilla menos; el Baker y el Nef como caso), ancho y copas (cuánto cielo ve el agua) y viento. *Glints* pasaría a multiplicar lo que diga cada río. Toca investigar antes de programar; cabe en la misma tanda que R3, porque la estación cambia caudal y sedimento.
+
 ## Después
 
 R4, islas, y R5, cañón submarino. Paredes de garganta, sin fecha.
