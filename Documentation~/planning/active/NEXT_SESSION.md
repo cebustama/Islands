@@ -73,7 +73,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 - **Casos que `DoorCheck` no cubre:** una ventana sobre varias baldosas por la puerta; pedir una baldosa con una imagen abierta.
 
 **1. Otros hilos en cola (no son para esta sesión):**
-- **Ríos** («sigamos con los ríos»): R1 y R2 hechas el 23-dic (0.14.19, mandos *Narrows* y *Rapids*; sin build en el S22). Sigue R3, el vado: `ARRANQUE_rios.md`.
+- **Ríos** («sigamos con los ríos»): R1 y R2 hechas el 23-dic (0.14.19, mandos *Narrows* y *Rapids*; sin build en el S22). Sigue R2b, que el agua se lea (motas, madera a la deriva, rocas, contracorriente más fuerte), y luego R3, el vado: `ARRANQUE_rios.md`.
 - **Cuevas de verdad, con pisos:** los aleros están hechos (`NoiseLab.Roof.cs`); cuevas, edificios y puentes piden dos suelos en una celda, otra estructura de datos sin diseñar. Nota: `research/2026-12-21-caves-overhangs-and-roofs.md`.
 - **Rematar el 5d** (pequeño): corriente en lagos, mar y bocas anchas (hoy agua quieta); que la velocidad lea la pendiente del río; un camino más allá de la ventana de 76 m. Comprobar la velocidad con aforos de la DGA.
 - **Rematar el paso 5** (cosmético): la línea negra de sombra en la orilla sur a 305 m; arroyos de 0,01 m³/s con curva; baldosas vecinas por adelantado para quitar el tirón de 45–130 ms (lo nota también la puerta); ventanas con orilla de lago, boca ancha y cauce viejo dentro de una zona.
