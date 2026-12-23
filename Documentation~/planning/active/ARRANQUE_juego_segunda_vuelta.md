@@ -1,6 +1,6 @@
 # Arranque: el juego, segunda vuelta (NoiseLab)
 
-**Estado (23-dic, 0.14.26): hechos 1, 2, 3 (hora, estación y luna), 4 y 5. Quedan 6 y 7 (con los sentidos), el equipo inicial (con supervivencia) y 8, la ventana rectangular, propuesta como tanda propia.**
+**Estado (23-dic, 0.14.26): hechos 1, 2, 3 (hora, estación y luna), 4 y 5. Quedan 6 y 7 (con los sentidos), el equipo inicial (con supervivencia) y 8, la ventana rectangular, aceptada como tanda propia después del guanaco. La distancia en el mapa, con interruptor, en la tanda de los sentidos.**
 
 Escrito el 2026-12-23 con las respuestas de Claudio al wrapped «Un juego aparte», tras jugar la 0.14.25 en el S22 («Excelente, prueba exitosa! Está muy bien!»).
 

@@ -12,17 +12,17 @@ Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.27
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. Leer las respuestas de «Saber dónde pisas» (https://claude.ai/artifact/LGZJYhWhmSzkqYUPRsoNpH, slug `9c09b2bf-21c1-42ab-9b3d-7d1a4baf8dfa`, colección `respuestas`): las frases que él cambie van a `NoiseLab.Spanish.cs`; hay dos propuestas, la ventana rectangular y la distancia en el mapa.
-3. Fichas de Islands en «Pendientes por probar»: `islands-juego-segunda-vuelta` e `islands-jugar-el-puma`.
+2. **Contestado el 23-dic, ya registrado:** «Saber dónde pisas», todo gusta y ninguna frase cambia. **La ventana rectangular, aceptada**, en tanda propia después de los sentidos y el guanaco. **La distancia en el mapa, con interruptor** (sus palabras: «lo dejaría con toggle»): entra en esta tanda, pequeña; por decidir con él, si viene encendida (propuesta: apagada).
+3. Las fichas de Islands en «Pendientes por probar» están cerradas las dos: la 0.14.26 y el encuentro de «El puma», PASS (sin nota sobre si da miedo o parece un acertijo; preguntárselo al diseñar el puma).
 4. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
-5. La 0.14.26 (código 25) está instalada en el S22 (23-dic, 16:33) y sin abrir allí. Sin medir: cuánto tarda cada mapa en el móvil (en el PC, de 98 a 619 ms).
+5. La 0.14.26 (código 25) está en el S22, jugada por Claudio (PASS). Sus partidas siguen en el móvil: sacarlas por adb de `…/files/NoiseLab-outputs/partidas/` cuando esté conectado. Los milisegundos de cada mapa en el móvil, sin medir.
 
 ## Lo que hay desde la 0.14.26
 - **Castellano** (`NoiseLab.Spanish.cs`): las reglas y el registro siguen en inglés; `Said` traduce al dibujar. **Toda nota nueva que salga en una partida necesita su línea en `NotesEs`**; `screens.trigger` cuenta las que faltan.
 - **Mapa** (`NoiseLab.GameMap.cs`): cinco niveles, lo andado (`gameTrack`), y del destino solo la dirección. No sabe de estación ni de hora.
 - **Cuándo** (`NoiseLab.When.cs`): hora, estación y luna, en Home.
 - **Mirar** (`LookAt`): lee una celda sin gastar tiempo. Los animales tendrán que poder mirarse.
-- **Sin hacer:** la ventana rectangular. `walkAcross` es el lado de un cuadrado en todo el código; pide tanda propia.
+- **Sin hacer:** la ventana rectangular. `walkAcross` es el lado de un cuadrado en todo el código; aceptada en tanda propia, después del guanaco.
 - **`screens.trigger`** acepta `adventure=N` y `start=N` (6 = rápido).
 
 ## Lo que hay desde la 0.14.25
