@@ -9,6 +9,19 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: the senses, the guanaco and the stone (sample only)
+Date: 2026-12-23 (0.14.27). No runtime code changed. PL-14. Order accepted by Claudio; the torch, the gaits and the distance on the map asked for by him.
+- **One rule of the senses** (`NoiseLab.SenseRule.cs`) for who walks and for an animal: sight, hearing and smell add up to a certainty. What one does not see goes dark (*Darkness* 0.5, *Remembers* 4 steps; the ground is remembered, animals are not). Own noise and smell show by themselves for some seconds when they give one away, without saying to whom.
+- **Guanacos** (`NoiseLab.Animals.cs`): herds by tile that graze, look, watch, call, flee and tell each other. They live by the seconds of who walks; while one flees the world goes at x1. Inland wind of 3 m/s that turns by day: **ours, not measured anywhere**.
+- **Stone, torch, gaits** (`NoiseLab.Hunt.cs`): three stones, 10 m, sure under 6 m, stun for 5 s. *Sigilo*, *Andar*, *Correr*. The torch gives light, not heat. A fifth goal, *guanaco*: hit one and touch it.
+- **Map:** *Distancia* says how far the goal is; kept, off as it comes.
+- **Tools:** section *Senses and animals*; an Idle stop, *Noticed*. Battery: `animals`, `gait`, `dark`, `remembers`, `hunt`, `torch`, `traces`, and the legs `hunt N`, `gait x`, `torch`, `stone e,n`. *Run all tests* ends with `senses:`.
+- `screens.trigger` plays a hunt to its end from Home and checks 47 notes in Spanish.
+- With the final code, in the editor: suite 415/415 (17:21); *Run all tests* (17:22): senses, 0 of 4096 cells differ and two equal lives are the same; screens, everything True; battery `sentidos` 10 of 10, 4 of 7 hunts done by the program.
+- Build 0.14.27 (code 26, 549 s) installed on the S22 by adb at 17:33 (`versionName` read). **Not opened there yet.**
+- **Known limits:** the cost on the S22, not measured; the nine stones thrown in the battery hit; the difficulty does not change the animals.
+- Note: `research/2026-12-23-senses-in-noiselab.md`. Wrapped, to be answered: https://claude.ai/artifact/ViXhFU3QTjAcJSYotzsEur (`research/2026-12-23_el-guanaco-y-la-piedra_wrapped/`).
+
 ## NoiseLab: the game, second round: in Spanish, with a map of the way walked (sample only)
 Date: 2026-12-23 (0.14.26). No runtime code changed. PL-14. Asked for by Claudio in the wrapped of 0.14.25.
 - **Spanish** (`NoiseLab.Spanish.cs`): Home, the game and its end. The rules, `walkNote` and the log still speak English; `Said` translates what is drawn, by a list. A new note of the rules needs its line there.

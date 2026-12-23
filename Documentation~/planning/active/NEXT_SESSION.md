@@ -2,42 +2,37 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-23, al cerrar la 0.14.26.
+Escrito: 2026-12-23, al cerrar la 0.14.27.
 
 ---
 
-Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.27, código 26). El arranque completo es `ARRANQUE_animales.md`: leerlo entero después de esto. Orden aceptado por Claudio (23-dic); no volver a preguntarlo. En la misma tanda, pedidos por él: la antorcha y el selector de sigilo, andar y correr (`ARRANQUE_juego_segunda_vuelta.md`, 6 y 7).
+Proyecto Islands.PCG: **supervivencia, para que cazar sirva** (NoiseLab 0.14.28, código 27). Es lo que sigue en el orden aceptado por Claudio (sentidos, guanaco y piedra → supervivencia → «El puma»); no volver a preguntar qué hilo sigue. Es una tanda grande: **empezar por una investigación corta y un reparto en rebanadas**, y preguntar a Claudio solo lo que cambie el diseño.
 
-**Hecho cuando:** suite en verde, *Run all tests* sin diferencias nuevas, `screens.trigger` con todo en True, batería que se graba sola, build 0.14.27 en el S22 y wrapped con preguntas.
+**Lo ya aceptado para supervivencia (22-dic):** sed, hambre y refugio; fuego que pide madera y se apaga, y por tanto **inventario y objetos como entidades**; ropa que abriga (`Body.warmth` ya existe); mandos para la energía total y la velocidad de gasto; la antorcha, que hoy es eterna, se agota y se fabrica. Inspiración por investigar: *Fallout 4* Survival. Primera rebanada propuesta, sin aceptar: el guanaco cazado da carne y piel, y el hambre las pide.
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. **Contestado el 23-dic, ya registrado:** «Saber dónde pisas», todo gusta y ninguna frase cambia. **La ventana rectangular, aceptada**, en tanda propia después de los sentidos y el guanaco. **La distancia en el mapa, con interruptor** (sus palabras: «lo dejaría con toggle»): entra en esta tanda, pequeña; por decidir con él, si viene encendida (propuesta: apagada).
-3. Las fichas de Islands en «Pendientes por probar» están cerradas las dos: la 0.14.26 y el encuentro de «El puma», PASS (sin nota sobre si da miedo o parece un acertijo; preguntárselo al diseñar el puma).
-4. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
-5. La 0.14.26 (código 25) está en el S22, jugada por Claudio (PASS). Sus partidas siguen en el móvil: sacarlas por adb de `…/files/NoiseLab-outputs/partidas/` cuando esté conectado. Los milisegundos de cada mapa en el móvil, sin medir.
+2. Leer las respuestas del wrapped «El guanaco y la piedra» (https://claude.ai/artifact/ViXhFU3QTjAcJSYotzsEur, slug `e88c4af9-a639-4534-a159-a0908d9b960d`, colección `respuestas`). Lleva tres decisiones: `distancia` (que venga encendida; hoy, apagada), `dificultad` (que cambie a los animales) y `supervivencia`. Si acepta las dos primeras, son pequeñas y van al empezar.
+3. Leer su ficha `islands-guanaco-y-piedra` en «Pendientes por probar» (slug `46c0d1d9-b8f5-4092-989f-49425fca8276`).
+4. La 0.14.27 (código 26) está instalada en el S22 (17:33), **sin abrir todavía**. Las tres partidas de la 0.14.26 ya están en `<anfitrión>/NoiseLab-outputs/2026-12-23/s22-0.14.26/`. Con el móvil conectado, sacar las nuevas por adb de `…/files/NoiseLab-outputs/partidas/` y, si pasó *Run all tests*, el informe, para leer los ms de `senses:`.
+5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 
-## Lo que hay desde la 0.14.26
-- **Castellano** (`NoiseLab.Spanish.cs`): las reglas y el registro siguen en inglés; `Said` traduce al dibujar. **Toda nota nueva que salga en una partida necesita su línea en `NotesEs`**; `screens.trigger` cuenta las que faltan.
-- **Mapa** (`NoiseLab.GameMap.cs`): cinco niveles, lo andado (`gameTrack`), y del destino solo la dirección. No sabe de estación ni de hora.
-- **Cuándo** (`NoiseLab.When.cs`): hora, estación y luna, en Home.
-- **Mirar** (`LookAt`): lee una celda sin gastar tiempo. Los animales tendrán que poder mirarse.
-- **Sin hacer:** la ventana rectangular. `walkAcross` es el lado de un cuadrado en todo el código; aceptada en tanda propia, después del guanaco.
-- **`screens.trigger`** acepta `adventure=N` y `start=N` (6 = rápido).
+## Lo que hay desde la 0.14.27
+- **La regla de los sentidos** (`NoiseLab.SenseRule.cs`), la misma para quien camina y para un animal: certeza 25 = sospecha, 75 = seguro. Lo dibuja `NoiseLab.Senses.cs`.
+- **Animales** (`NoiseLab.Animals.cs`): `Species` tiene Person y Guanaco; el puma entra ahí. **Dos relojes:** los animales viven por los segundos de quien camina, no por el del mundo.
+- **Piedra, antorcha, paso y caza** (`NoiseLab.Hunt.cs`): `stones` es un contador, no un objeto; el inventario lo sustituye.
+- **Toda nota nueva de una partida** pide su línea en `NotesEs` o `SenseSaid`, y en `Notes()` de `ClaudeScreensBridge.cs`. Todo mando que afecte a una partida se fija en `GameStep` y va en `ToolsKept`.
+- **Batería:** `animals`, `gait`, `dark`, `remembers`, `hunt`, `torch`, `traces`, y tramos `hunt N`, `gait x`, `torch`, `stone e,n`. Ejemplo: `research/2026-12-23_el-guanaco-y-la-piedra_wrapped/battery.json`.
+- **`screens.trigger`** juega además una caza entera desde el inicio.
 
-## Lo que hay desde la 0.14.25
-- **Tres pantallas** (`NoiseLab.Game.cs`, `Screens`): Home, Game y Tools. `OnGUI` llama a `DrawGameScreens` y no sigue si no son las herramientas. La app abre en Home.
-- **Una partida** la abre `GameStep` (guarda los mandos con `KeepTools`, pone los suyos) y la empieza `StartAdventure`, la misma de las herramientas. `LeaveGame` lo devuelve todo con `GiveToolsBack`.
-- **Regla para lo nuevo:** cada mando que afecte a una partida (los de los animales, también) se fija en `GameStep` y se añade a `ToolsKept`. En la partida no hay mandos ni números: solo lo que pasa (`WalkLines` devuelve únicamente `walkNote`).
-- **El mapa** (`gameMapOpen`) para el tiempo desde `Update`. Los animales tienen que pararse también ahí.
-- **Dificultad:** `HardCold`, `HardCurrent`. Decidido por Claudio: frío y corriente. Que cambie también a los animales es una pregunta para él.
+## Estado comprobado (23-dic, editor, código final)
+Suite 415/415 (17:21). *Run all tests* (17:22): sentidos, 0 de 4.096 distintas; dos vidas iguales, iguales. Pantallas, todo True, 47 frases en castellano. Batería `sentidos`, 10 de 10; el cazador automático logra 4 de 7. Vista, 0,31 ms; animales, 0,04 ms por segundo suyo.
+**Sin verificar:** el coste en el S22; si la caza divierte con un dedo; la piedra acertó 9 de 9 y puede ser demasiado fácil.
 
-## Herramienta nueva
-`ClaudeTests/screens.trigger` (línea `adventure=12` opcional) recorre las pantallas en el editor, las captura en `NoiseLab-outputs/screens/` y escribe en `screens.txt` si el mapa para el tiempo, si las herramientas recuperan lo suyo y si la partida es la misma por los tres caminos. Tarda menos de un minuto. Está en el anfitrión, sin git: `Assets/Editor/ClaudeScreensBridge.cs`.
-
-## Estado comprobado (23-dic, 0.14.25, editor)
-Suite 415/415; batería de 18 pruebas con los mismos registros que la 0.14.24; *Run all tests* (13:47) sin diferencias nuevas. **S22:** PASS de Claudio (botones a mano y Atrás incluidos en los pasos). **Sin verificar:** *hard* jugada entera; *Run all tests* en el S22.
+## Fuera de la próxima tanda
+«El puma» (después), la ventana rectangular (aceptada, en tanda propia), `Runtime/`.
 
 ## Material
-- `ARRANQUE_juego_segunda_vuelta.md` y `ARRANQUE_animales.md` (herramientas, reglas y cola de hilos), `CURRENT_STATE.md`, `changelog-ssot.md`.
+- `ARRANQUE_animales.md` (herramientas, reglas aprendidas y cola de hilos), `CURRENT_STATE.md`, `changelog-ssot.md`.
+- `research/2026-12-23-senses-in-noiselab.md`; `research/2026-12-22-body-clock-and-seasons.md` (el cuerpo).
 - «Sigamos con los ríos»: `ARRANQUE_rios.md`.

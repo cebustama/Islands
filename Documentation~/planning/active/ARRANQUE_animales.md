@@ -1,5 +1,7 @@
 # Arranque: los sentidos, el guanaco y la piedra
 
+**HECHO el 2026-12-23 (NoiseLab 0.14.27).** Se conserva por «Las herramientas», «Reglas aprendidas» y «Otros hilos en cola», que siguen valiendo. El arranque vigente es `NEXT_SESSION.md` (supervivencia).
+
 Va **después** de la Aventura como juego (Claudio, 23-dic), que es `NEXT_SESSION.md`. Al cerrar esa tanda, este archivo vuelve a ser el arranque.
 De aquí para abajo, lo que cuelga de «Las herramientas», «Reglas aprendidas» y «Otros hilos en cola» vale para cualquier sesión.
 

@@ -1,0 +1,108 @@
+{
+ "name": "sentidos",
+ "code": "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-8.16178;y=-5.36552;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;nw=1;rp=1;ed=0.34;rk=0.5;xf=-184,350;sh=1;ov=rivers:1;v=2:relief,waves",
+ "tests": [
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "caza-1",
+   "adventure": "3",
+   "start": "valley",
+   "hunt": true,
+   "walk": "hunt 90"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "caza-2-rastros",
+   "adventure": "1",
+   "start": "valley",
+   "hunt": true,
+   "traces": true,
+   "walk": "hunt 90"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "caza-3",
+   "adventure": "2",
+   "start": "valley",
+   "hunt": true,
+   "walk": "hunt 90"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "alarma-corriendo",
+   "adventure": "3",
+   "start": "valley",
+   "hunt": true,
+   "walk": "hunt 26;gait run;0,14;gait walk;idle 30"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "cumbre",
+   "adventure": "4",
+   "start": "summit",
+   "hunt": true,
+   "walk": "hunt 90"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "costa",
+   "adventure": "5",
+   "start": "coast",
+   "hunt": true,
+   "walk": "hunt 90"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "bosque",
+   "adventure": "6",
+   "start": "anywhere",
+   "hunt": true,
+   "walk": "hunt 90"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "noche-antorcha",
+   "set": "x=-2.01;y=-1.291;xf=909,512",
+   "adventure": "0",
+   "animals": "on",
+   "hour": "0",
+   "moon": "0",
+   "walk": "0,8;torch;0,10;torch;0,6"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "noche-luna",
+   "set": "x=-2.01;y=-1.291;xf=909,512",
+   "adventure": "0",
+   "hunt": true,
+   "hour": "0",
+   "moon": "14.8",
+   "walk": "hunt 60"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "oscuridad",
+   "set": "x=-11.916;y=-4.046;xf=513,-458",
+   "foot": true,
+   "animals": "on",
+   "play": [
+    {
+     "slider": "Darkness",
+     "from": 0,
+     "to": 1,
+     "steps": 10
+    }
+   ]
+  }
+ ]
+}
