@@ -1,0 +1,127 @@
+{
+ "name": "rastros",
+ "code": "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-8.16178;y=-5.36552;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;nw=1;rp=1;ed=0.34;rk=0.5;xf=-184,350;sh=1;ov=rivers:1;v=2:relief,waves",
+ "tests": [
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "valley",
+   "hunt": true,
+   "near": "1",
+   "name": "huellas",
+   "adventure": "3",
+   "walk": "track 60"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "valley",
+   "hunt": true,
+   "near": "2",
+   "name": "rastreo-3",
+   "adventure": "3",
+   "walk": "track 260"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "valley",
+   "hunt": true,
+   "near": "2",
+   "name": "rastreo-1",
+   "adventure": "1",
+   "walk": "track 260"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "valley",
+   "hunt": true,
+   "near": "2",
+   "name": "rastreo-5",
+   "adventure": "5",
+   "walk": "track 260"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "valley",
+   "hunt": true,
+   "near": "2",
+   "name": "rastreo-7",
+   "adventure": "7",
+   "walk": "track 260"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "coast",
+   "hunt": true,
+   "near": "2",
+   "name": "rastreo-costa",
+   "adventure": "4",
+   "walk": "track 260"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "valley",
+   "hunt": true,
+   "near": "2",
+   "name": "caza-directa",
+   "adventure": "3",
+   "walk": "hunt 90"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "valley",
+   "hunt": true,
+   "near": "1",
+   "name": "mirar",
+   "adventure": "3",
+   "walk": "hunt 26;look;hunt 14;look"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "valley",
+   "hunt": true,
+   "near": "2",
+   "name": "alcances",
+   "adventure": "3",
+   "walk": "hunt 24;aim;hunt 12;throw;hunt 3;throw;hunt 3;throw"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "valley",
+   "hunt": true,
+   "near": "1",
+   "name": "sed",
+   "adventure": "7",
+   "time": "",
+   "walk": "track 40;idle 300"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "name": "sin-caza",
+   "adventure": "21",
+   "start": "valley",
+   "animals": "on",
+   "goal": "300",
+   "walk": "goal"
+  },
+  {
+   "scale": "305 m",
+   "signs": "small",
+   "start": "valley",
+   "hunt": true,
+   "near": "1",
+   "name": "lejos",
+   "adventure": "3",
+   "walk": "-120,0;-120,0;-120,0;track 150"
+  }
+ ]
+}

@@ -9,6 +9,21 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: finding the guanaco (sample only)
+Date: 2026-12-24 (0.14.29). No runtime code changed. PL-14. Asked for by Claudio after 1,754 steps without a guanaco. Research and rule: `research/2026-12-24-tracks-and-water.md`.
+- **Signs** (`NoiseLab.Tracks.cs`): footprints, browsed branches, dung and dust baths, with their time and direction, found from close by. A herd is born with the way it came by.
+- **More herds:** two of each three tiles of 305 m, also in forest. In a hunt, another comes by when the nearest is over 110 m away.
+- **Thirst:** every four hours of the world (ours) they go down to fresh water within 80 cells.
+- **An animal looked at** (`NoiseLab.Insight.cs`): *Mirar* on a seen guanaco shows from where it would see, hear and smell one, by the rule that decides (`SensesOf`). This replaces «only one's own senses» for a chosen animal, asked for by Claudio.
+- **Why one was noticed:** every sense that counted, in the note and as dots; also when the one that sees is not seen. The note stays 4 s.
+- **Stone:** a third reach, 10 to 20 m, 70 % to 30 %, told before throwing. Up to 10 m still without dice.
+- **Cross:** an arrow held goes on; a notice, the body or deep water stops it.
+- **A place of one's own:** a tap on the planet of the start screen, or *Play here* in the tools; *La misma* repeats it.
+- Log: `herd`, `sign`, `drank`; the herd of a hunt is now written. Battery: legs `track N`, `look`, `throw`.
+- With the final code, in the editor: suite 415/415 (00:23); screens, everything True (adventure 1, start 2), 61 notes in Spanish; *Run all tests* (00:20, 58.9 s), senses 0 of 4096 cells differ and the same lived twice, signs included; battery `rastros`, 12 of 12.
+- Build 0.14.29 (code 28, 416 s) installed on the S22 at 00:33 over wireless adb (version read from the phone); it starts, not played yet. Wrapped: https://claude.ai/artifact/DpGLedzjSLwq9RxmvW1bnh.
+- **Known limits:** nobody has tracked or held an arrow with a finger; four of five tracking games touched one, all begun some 60 m from a herd; without a hunt, a 313 m walk found no sign.
+
 ## NoiseLab: the hands of the hunt (sample only)
 Date: 2026-12-23 (0.14.28). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.27.
 - **Zoom** (`NoiseLab.Near.cs`): x1, x2, x4. It only magnifies the middle of the picture; the window stays at 64 cells, so heat, paths and animals do not change (the same hunt at x1, x2 and x4: 48 steps, the same two hits). Known animals out of the picture leave a mark at its edge. x1 as it comes.
