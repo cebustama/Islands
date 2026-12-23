@@ -2,6 +2,78 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-23 · The river that fits in a gorge: what makes the Congo, and what NoiseLab lacks (video)
+- **Type and origin:** video, *Exploring The Deepest River On Earth*, Planet Proof, 27:43, published 2026-12-12 (https://youtu.be/CuGhtOVahYw). Automatic captions read in full.
+- **What Claudio said:** «Cómo integramos esto en la generación del mundo? Qué características definen el río y pueden representarse en el motor? Si no, qué falta?»
+- **Wrapped (in Spanish, private, answered on the page):** https://claude.ai/artifact/VY9iApzFjxUmpPCqT8kYqg · source: `2026-12-23_rio-congo_wrapped/` (`build.py` joins it) · 19 frames in `D:/Projects/_bandeja/capturas/2026-12-23-rio-congo/`.
+- **Short answer:** the water is there (flow from rain, meanders, mean current, deltas). Missing: the channel does not react to the ground. Width and depth come from the flow alone.
+
+| Trait | Congo | NoiseLab today (code read, not run) | Missing |
+| --- | --- | --- | --- |
+| Flow | 40,500 m³/s mean | done; 50,245 m³/s in test reports (seed 88775) | — |
+| Width, depth | 388 to 2,190 m with the same water | 5·√Q and 0.27·Q^(3/8) (`RiverBedJob.cs:100-101`): ~1,000 m and 14 m always | slope and rock |
+| Hard rock | gorge in rock | *Rock*, *Layers* slow the erosion (`Erosion.cs:143`) | the channel does not read them |
+| Rapids, falls | 66 in 498 km | riffles every 6 widths, no drop (`RiverBed.cs:22,100`) | spread the drop of the stretch |
+| Current | > 4 m/s, back up along the banks | Q/(wH)·√(d/H), always downstream (`RiverBedJob.cs`, `Run`) | slope, eddies |
+| Islands, pools | Malebo Pool, ~35 × 23 km | islands in deltas only | several threads inland |
+| Seasons | max/min 1.77 | mean year; `Season.cs` never touches the flow | one wave per basin |
+| Mouth | submarine canyon | delta, mouth, bar | carving the sea floor |
+| Floodplain, peat | 167,600 km² of peatland | *Waterlogging*, swamp, levees | flooding |
+
+- **Check that pays:** the four sections measured in 2008 (Oberg 2009, table 1) keep Q = width × mean depth × mean speed within 2 %, the same sum as our current. The deepest point is 1.57 to 2.0 times the mean; ours is capped at 1.65. So the shape is right and only the mean depth is wrong.
+
+| Section | Q m³/s | Width m | Depth mean / max m | Mean speed m/s | c = width / ours | Pool factor P |
+| --- | --- | --- | --- | --- | --- | --- |
+| Luozi | 35,800 | 2,190 | 12 / 24 | 1.39 | 2.31 | 1.5 |
+| Bulu, loc. 5 | 36,800 | 388 | 44 / 79 | 2.15 | 0.40 | 1.7 |
+| Bulu, loc. 7 | 34,200 | 429 | 62 / 102 | 1.28 | 0.46 | 2.7 |
+| Pioka | 36,700 | 1,460 | 75 / 118 | 0.33 | 1.52 | 7.1 |
+
+  Rule tried: depth = 0.27·Q^(3/8) · c^(−2/3) · P. The exponent is Chézy's at the same slope (ours); P is what is left, not a law. **Pioka does not follow from narrowing:** wide and very deep. Extreme depth is a local pool, not the depth of a stretch.
+- 💡 agent · **Proposals, in order (none accepted yet):**
+  1. **Narrows** (code; start here): width and depth per point from the drop of the stretch (`Reach.level`, kept and not read) and the rock noise. Enters in `BedOf` (`RiverBed.cs:78`), leaves to `RiverBedJob.cs:152`. `Zoom`, `Rivers`, `Meanders` and `Streams` work out the width on their own: unify, or the river changes width with the zoom. `Reach.level` serves for differences, not as an absolute height. 0 = same bits. *Measure:* Q = wHu at every point; the four sections inside the range of the slider.
+  2. **Rapid, pool, back current** (code, after 1). No visible falls (that changes heights: D-HZ-18). *Measure:* the steps add up to the drop; a swimmer at the bank of a pool ends upstream. Read Kusack 2024 first.
+  3. **The village where the river is cut** (`mundo-islas`, design): settlement rule «end of the navigable stretch». *Measure:* share of large rapids with a village within a day's walk.
+  4. **The ford has a season** (code, independent): signed seasonal rain added downstream like the flow; a basin on both sides of the equator cancels by itself. One wave does not give the Congo's two peaks; the sign should come from the climate (Chile central: winter rain). *Measure:* a basin on both sides varies less than one of the same size on one side.
+  5. **River islands** (code, after 1): two or three threads where the channel is wide. The river's inside looks 5 km around (`BedAround`): no Malebo Pool. *Measure:* the threads add up to the flow.
+  6. **Submarine canyon:** not now.
+- **Already planned, not new:** speed that reads the slope (`planning/active/NEXT_SESSION.md`, «Rematar el 5d»); braided rivers and floods (`Hydrology_Module_Design.md` §7); canyons by a falling sea (H2c); canyon depth from relief (`2026-11-capturas.md`, 2026-11-01).
+
+**PCG framework** (`_comun/capturas/marco-pcg.md`), for proposals 1, 2 and 4:
+
+| Question | Islands |
+| --- | --- |
+| 1 What and what for | contrast between stretches of one river: a road, a wall, a ford |
+| 2 Input or output | input: all fixed before one walks |
+| 3 What is known, when | a gorge should be readable from afar (narrow on the map) and heard near; no sign of it today |
+| 4 With memory | yes: a pool needs a narrowing just upstream |
+| 5 Guarantee, bad case | flow kept at every point; a river with no ford must have another way or a bridge (not checked) |
+| 6 Reproducible | hash of the stretch (`r.salt`); + − × ÷ √ only; C# = Burst |
+| 7 Expressive | gorges must be rare: count them per 1,000 km of river. Not measured |
+| 8 What there is, what to decide | table above; decide whether 1 enters after the Adventure batch |
+
+- **Contrast with the field (as of 2026-12-23).** How it was read: O original, P part, F search fragment, X failed.
+
+| Claim (min.) | State | What the field says | Source, how read |
+| --- | --- | --- | --- |
+| 220 m deep (19:29) | ✅ | one kayak pass, not corrected; Bulu 160–165 m, corrected | [Oberg 2009](https://pubs.usgs.gov/publication/70156715) O; [Jackson 2009](https://pubs.usgs.gov/publication/70158956) O |
+| 95 % of the bed unmapped (20:01) | ❓ | origin of the figure not found | — |
+| Pressure drills the rock (18:29) | ❓ | not found; capture of an inner basin and uplift; in the Fraser, plunging flow after a narrowing | [Stiassny & Alter 2021](https://par.nsf.gov/servlets/purl/10327604) O; [Hunt 2017](https://summit.sfu.ca/_flysystem/fedora/sfu_migrate/17239/etd10037_BHunt.pdf) O |
+| Steady: crosses the equator twice (0:44) | ✅ | also a sandy aquifer and the Cuvette | [Laraque 2020](https://www.mdpi.com/2073-4441/12/9/2613) P; [Kitambo 2022](https://hess.copernicus.org/articles/26/1857/2022/) O |
+| 2 million years without stopping (0:52) | ⚖️ | possible low-flow phases at 2.8, 1.7 and 1 Ma | Stiassny O |
+| Opposite currents (20:16) | ✅ | back flow > 2 m/s at the banks, core > 4 m/s | Jackson O |
+| Blind fish dies of decompression (21:21) | ✅ | gas seen in one specimen; living very deep is «speculative» | Stiassny O |
+| Submarine flow of 2020 (24:47) | ✅ | > 1,130 km, two cables | [Talling 2022](https://www.nature.com/articles/s41467-022-31689-3) O |
+| Peatland, 30 billion t of carbon (15:26) | ✅ | 167,600 km², 29.0 Pg C | [Crezee 2022](https://eprints.whiterose.ac.uk/id/eprint/188144/) F |
+| Coetzee killed in this river (12:21) | ⚖️ | in the Lukuga, a tributary | Wikipedia F |
+| Inga 3: 37,000 people (26:07) | ⚖️ | estimate for 11 GW; > 10,000 for 4.8 GW; the USD 250 M are not for building the dam | World Bank F; BankTrack P |
+
+  *New:* the bed of the Fraser canyons moved up to 15 m between surveys of 2021–2023 ([Ross 2026](https://esurf.copernicus.org/articles/14/553/2026/), P). Not read: Kusack 2024 (citation only), Flügel 2014 (X).
+- **Chile first:** Baker, mean 642 and 948 m³/s at the two dam sites that were studied ([U. of Michigan report](https://graham.umich.edu/media/files/gsp-report09.pdf), P); Futaleufú 458.9 m³/s. No depth of a Chilean gorge was found, so the depth numbers are the Congo's.
+- **Watch out:** the Congo is the exception; on foot, 14 m and 160 m are the same (one swims from 1.2 m), so what is played is width, current and noise.
+- **Connects with:** `mundo-islas/ideas/2026-10-25-guia-generacion-asentamientos.md` (no rule for rivers); `videojuego-colonizacion/historia/2026-10-22-premisa.md` (wind and water to navigate); `cuaderno-civilizaciones/conocimiento/encuentros/encuentros.csv` (`congo-leopoldo`; Stanley 1876–77 is missing).
+- **State:** seed; waiting for Claudio's answers on the page.
+
 ## 2026-12-22 · Two kinds of random: before or after the decision (video, link)
 - **Main entry:** `ALWTTT25/Docs/reference/ideas/2026-12-capturas.md` (Game Maker's Toolkit, https://youtu.be/dwI5b-wRLic); wrapped (in Spanish) https://claude.ai/artifact/Ajcv9mrGTuVLBLUgSJ1UQj.
 - **What Claudio said:** «Creo que este caso también aplica a Islands. […] podríamos incorporar otro marco de análisis para PCG, que aplique a Islands». Draft of that framework, eight questions: `_comun/capturas/marco-pcg.md`.

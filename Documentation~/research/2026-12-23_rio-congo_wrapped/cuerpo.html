@@ -1,0 +1,205 @@
+<section class="card">
+  <div class="eyebrow">Wrapped de una captura · 23-dic-2026</div>
+  <h1>El río que cabe en una garganta</h1>
+  <p class="lead">El Congo lleva 41.000 m³ de agua por segundo. En un sitio la reparte en 2 km de ancho y en otro la mete en menos de 400 m. Qué hace que un río sea ese río, qué sabe hacer ya NoiseLab y qué le falta.</p>
+  <figure><img src="img/1715.jpg" alt="El Congo visto desde el espacio: un ensanche con islas y, a la izquierda, la salida estrecha hacia los rápidos"><figcaption>17:15. Malebo Pool desde la Estación Espacial (NASA). A la derecha, el lago con islas; abajo a la izquierda, el mismo río entra en los rápidos.</figcaption></figure>
+  <p class="note">Avanza con las flechas, los botones o deslizando. Se contesta en la propia página.</p>
+</section>
+
+<section class="card" id="tabla">
+  <div class="eyebrow">Tu pregunta, contestada <span class="min">comprobado en el código, sin ejecutarlo</span></div>
+  <h2>Diez rasgos de un río</h2>
+  <p>NoiseLab ya tiene el agua. Lo que no tiene es la <strong>reacción del cauce al terreno</strong>: el ancho y la hondura salen solo del caudal, así que dos ríos con la misma agua son iguales en una llanura y entre paredes de roca.</p>
+  <div class="tblwrap"><table><thead><tr><th>Rasgo</th><th>En el Congo</th><th>NoiseLab hoy</th><th>Qué falta</th></tr></thead><tbody>
+  <tr><td>Caudal</td><td>40.500 m³/s de media</td><td><b class="si">Sí</b> De la lluvia de cada cuenca. En las pruebas salen ríos de 50.245 m³/s</td><td>—</td></tr>
+  <tr><td>Curvas y cauces viejos</td><td>Poco en el tramo de roca</td><td><b class="si">Sí</b> <i>Meanders</i></td><td>—</td></tr>
+  <tr><td>Ancho y hondura</td><td>De 388 a 2.190 m con la misma agua</td><td><b class="medio">A medias</b> 5·√Q y 0,27·Q^⅜: siempre ~1.000 m y 14 m</td><td>Leer la pendiente y la roca</td></tr>
+  <tr><td>Roca dura y blanda</td><td>Garganta tallada en roca</td><td><b class="medio">A medias</b> <i>Rock</i> y <i>Layers</i> frenan la erosión</td><td>El cauce no las mira</td></tr>
+  <tr><td>Rápidos y saltos</td><td>66 en 498 km</td><td><b class="no">No</b> Solo vados cada 6 anchos, sin desnivel</td><td>Repartir la caída del tramo</td></tr>
+  <tr><td>Corriente</td><td>Más de 4 m/s, con agua que sube por las orillas</td><td><b class="medio">A medias</b> Q/(ancho × hondura), siempre río abajo</td><td>Pendiente y contracorriente</td></tr>
+  <tr><td>Islas y ensanches</td><td>Malebo: ~35 × 23 km</td><td><b class="medio">A medias</b> Islas solo en los deltas</td><td>Varios canales tierra adentro</td></tr>
+  <tr><td>Estaciones</td><td>Muy regular: cuenca en los dos hemisferios</td><td><b class="no">No</b> El caudal es el de un año medio</td><td>Una onda por cuenca</td></tr>
+  <tr><td>Desembocadura</td><td>Un cañón bajo el mar</td><td><b class="medio">A medias</b> Delta, boca y barra; nada talla el fondo</td><td>Cañón submarino</td></tr>
+  <tr><td>Llanura y turbera</td><td>167.600 km² de turbera</td><td><b class="medio">A medias</b> <i>Waterlogging</i>, pantano, diques</td><td>Inundación</td></tr>
+  </tbody></table></div>
+  <p class="note">Fuentes: NoiseLab.RiverBedJob.cs:100-101 y 198-204, RiverBed.cs:78-100, Erosion.cs:143, Rivers.cs, Season.cs, Mouths.cs. Los 50.245 m³/s salen de informes de pruebas con la semilla 88775.</p>
+</section>
+
+<section class="card" id="garganta">
+  <div class="eyebrow">Rasgo 1 <span class="min">17:27–18:37</span></div>
+  <h2>La misma agua, otra forma</h2>
+  <p class="lead">Aprieta el río y mira qué pasa: si pierde ancho, tiene que ganar hondura o velocidad. El dibujo está a escala real, igual a lo ancho que a lo hondo.</p>
+  <div class="lab">
+    <canvas id="cv" role="img" aria-label="Sección del río a escala real"></canvas>
+    <div class="read" id="read" aria-live="polite"></div>
+    <div class="pre" id="pre"></div>
+    <label>Ancho, contra el del motor <output id="oc"></output><input type="range" id="c" min="0.3" max="2.5" step="0.001" value="0.46"></label>
+    <label>Poza excavada <output id="op"></output><input type="range" id="p" min="1" max="8" step="0.01" value="2.74"></label>
+    <label>Caudal, m³/s <output id="oq"></output><input type="range" id="q" min="500" max="41000" step="100" value="34200"></label>
+  </div>
+  <p>Cuatro secciones que el USGS midió en 2008 están en los botones. En las cuatro, ancho × hondura × velocidad da el caudal con un error de un 2 % como mucho. Es la misma cuenta que ya hace la corriente de NoiseLab.</p>
+  <div class="yours"><h3>En tus proyectos</h3>
+    <p><span class="tag ok">Ya existe el dato</span>Cada tramo guarda el nivel del agua (<code>Reach.level</code>) y la dureza de la roca se puede leer en cualquier punto. El cauce no usa ninguno de los dos.</p>
+    <p><span class="tag idea">Propuesta 1</span>Un mando <i>Narrows</i>: donde el tramo cae deprisa y la roca es dura, el río se estrecha y se ahonda; en lo llano y blando, se abre.</p>
+    <p class="note">La regla: hondura = 0,27·Q^⅜ × c^(−⅔) × poza, con c = ancho real / ancho del motor. El exponente sale de la fórmula de Chézy con la misma pendiente; la poza es un factor aparte. Medidas: Oberg y otros, 2009, tabla 1.</p></div>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Rasgo 2 <span class="min">18:29–20:08</span></div>
+  <h2>Los 220 metros son un pozo, no un río</h2>
+  <p class="lead">Estrecharse no basta para llegar a 220 m. La hondura extrema es local: una poza excavada al pie de un estrechamiento.</p>
+  <figure><img src="img/1936.jpg" alt="Perfil del lecho que baja hasta 720 pies"><figcaption>19:36. El lecho, según el vídeo. El dibujo es un esquema, no la medida.</figcaption></figure>
+  <ul>
+    <li>✅ <strong>Medidos en 2008</strong> por el USGS y el museo AMNH, en una sola pasada y sin corregir el cabeceo del kayak. La poza mejor medida, la de Bulu, tiene unos 160 m.</li>
+    <li>❓ <strong>«La presión taladra hacia abajo»</strong> no aparece en lo que se pudo leer. En las gargantas del río Fraser, en Canadá, se ha descrito que el agua rápida se hunde al salir de un estrechamiento y excava el fondo.</li>
+    <li>En Luozi, entre un tramo hondo y otro, el mismo río mide 2.190 m de ancho y 12 de hondo.</li>
+  </ul>
+  <div class="yours"><h3>En tus proyectos</h3>
+    <p><span class="tag ok">Encaja</span>La sección de NoiseLab ya tiene la forma buena: su punto más hondo es 1,65 veces la media, y en las cuatro secciones del Congo va de 1,6 a 2. Solo falla la media.</p>
+    <p><span class="tag idea">Propuesta 2</span>El patrón que se repite es <strong>estrechamiento → poza → ensanche</strong>. Con eso, el río tiene ritmo: rápido y somero, hondo y lento.</p>
+    <p class="note">El tope de hondura está en RiverBedJob.cs:179. La celda guarda metros sin límite, así que 220 m caben; el color del agua deja de cambiar a los 20 m.</p></div>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Rasgo 3 <span class="min">7:42–8:36</span></div>
+  <h2>Rápidos: donde se corta el camino</h2>
+  <p class="lead">Un río grande es una carretera hasta que cae. Donde cae hay que bajar de la canoa, cargarla y seguir a pie. Ahí se para la gente.</p>
+  <figure><img src="img/0814.jpg" alt="Grabado de pescadores wagenia sobre trípodes de madera en los rápidos"><figcaption>8:14. Pescadores wagenia en los rápidos de Boyoma. Clavan trípodes en la roca y dejan que la corriente empuje el pez dentro de la nasa.</figcaption></figure>
+  <ul>
+    <li>Boyoma: siete saltos de 5 m como mucho, unos 61 m en 100 km. Justo debajo está Kisangani.</li>
+    <li>El Bajo Congo cae 270 m en 350 km. Justo encima están Kinshasa y Brazzaville.</li>
+    <li>Entre las dos ciudades, unos 1.700 km navegables.</li>
+  </ul>
+  <div class="yours"><h3>En tus proyectos</h3>
+    <p><span class="tag idea">Propuesta 3</span><strong>mundo-islas.</strong> Regla de aldeas que tu guía de asentamientos no tiene: puntuar alto el sitio donde un tramo navegable termina en un rápido. Da puerto, porteo, pesca con nasas y alguien que controla el paso.</p>
+    <p><span class="tag ok">Conexión fuerte</span><strong>El videojuego.</strong> En tu premisa los dos protagonistas unen viento y agua para navegar. El rápido es el límite natural de esa magia, y el lugar donde el afuerino necesita a quien conoce el río.</p>
+    <p class="note">mundo-islas/ideas/2026-10-25-guia-generacion-asentamientos.md; videojuego-colonizacion/historia/2026-10-22-premisa.md, líneas 59 y 72. La relación entre rápidos y ciudades es lectura del agente sobre el mapa.</p></div>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Rasgo 4 <span class="min">20:08–20:25</span></div>
+  <h2>El río que también sube</h2>
+  <p class="lead">En el centro el agua baja a más de 4 m/s. En las orillas, a la vez, puede subir a más de 2.</p>
+  <svg viewBox="0 0 640 230" role="img" aria-label="Río visto desde arriba: estrecho, luego ancho; corriente fuerte en el centro y remolinos que suben por las orillas">
+    <path d="M0 78 L200 92 C260 96 270 20 350 20 C440 20 470 70 640 72 L640 158 C470 160 440 210 350 210 C270 210 260 134 200 138 L0 152Z" fill="var(--agua)"/>
+    <g fill="none" stroke="var(--fg)" stroke-width="4" stroke-linecap="round"><path d="M20 115H180M215 115H400M440 115H620"/><path d="M168 105l13 10-13 10M388 105l13 10-13 10M608 105l13 10-13 10"/></g>
+    <g fill="none" stroke="var(--ember)" stroke-width="4" stroke-linecap="round"><path d="M405 78C370 92 300 88 292 62C290 44 340 36 372 46"/><path d="M312 44l-20 18 4-26"/><path d="M405 152C370 138 300 142 292 168C290 186 340 194 372 184"/><path d="M312 186l-20-18 4 26"/></g>
+    <text x="70" y="70" class="t">estrecho</text><text x="318" y="12" class="t">poza</text><text x="455" y="212" class="t e">el agua sube</text>
+  </svg>
+  <ul>
+    <li>✅ Medido en la poza de Bulu: el agua que vuelve ocupa hasta el 40 % del ancho.</li>
+    <li>Con esa corriente hay peces de la misma especie que son genéticamente distintos a 1,5 km. Que los separe el agua es lo que se infiere, no lo que se midió.</li>
+    <li>El rótulo del vídeo dice «direcciones opuestas», pero en el fotograma capturado todas las flechas apuntan hacia abajo.</li>
+  </ul>
+  <div class="yours"><h3>En tus proyectos</h3>
+    <p><span class="tag ok">Ya planeado</span>Que la velocidad lea la pendiente del río está en la cola («Rematar el 5d»).</p>
+    <p><span class="tag idea">Propuesta 2</span>La orilla de la poza devuelve al nadador hacia arriba. Con «El río te lleva», quien aprende a leer el agua puede salir donde otro se ahoga.</p>
+    <p class="note">Hoy la corriente se calcula en RiverBedJob.cs, función Run, siempre paralela al eje y hacia abajo.</p></div>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Rasgo 5 <span class="min">0:44–1:06</span></div>
+  <h2>Dos lluvias que se compensan</h2>
+  <p class="lead">El Congo cruza el ecuador dos veces. Cuando una mitad de su cuenca está seca, en la otra llueve, y el río casi no lo nota.</p>
+  <figure><img src="img/0053.jpg" alt="Mapa de África con el Congo cruzando el ecuador en dos puntos"><figcaption>0:53. Los dos cruces del ecuador.</figcaption></figure>
+  <ul>
+    <li>✅ Su caudal máximo es 1,77 veces el mínimo; el del Amazonas en Óbidos, unas 2,4. Vienen de fuentes distintas, y la del Congo no explica cómo lo calcula.</li>
+    <li>También ayudan un gran acuífero de arena y los pantanos, que sueltan el agua despacio. El vídeo no lo cuenta.</li>
+  </ul>
+  <div class="yours"><h3>En tus proyectos</h3>
+    <p><span class="tag idea">Propuesta 4</span><strong>El vado tiene temporada.</strong> Cada celda aporta su lluvia con signo: más en el verano de su hemisferio. Al sumarlas río abajo, una cuenca con dos hemisferios se anula sola, y una de un solo lado crece y baja. El río regular <strong>sale</strong> de la geografía, sin programarlo.</p>
+    <p class="note">Season.cs ya da el día del año, y el caudal ya se suma por cuenca. Límite: una sola onda no da los dos picos anuales del Congo real. En Chile central la lluvia es de invierno; habría que leer el signo del clima, no solo de la latitud.</p></div>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Rasgos 6 y 7 <span class="min">16:47–17:11 · 23:47–25:35</span></div>
+  <h2>Un lago con islas y un cañón bajo el mar</h2>
+  <figure><img src="img/2514.jpg" alt="Mapa de la avalancha submarina de 2020 cruzando dos cables"><figcaption>25:14. La avalancha de barro de enero de 2020: más de 1.130 km por el fondo del Atlántico, y dos cables de internet rotos.</figcaption></figure>
+  <ul>
+    <li>Malebo Pool: el río se abre, frena y deja arena. Unos 500 km² con islas y 3–10 m de fondo.</li>
+    <li>✅ En la boca no hay un gran delta: la cabeza del cañón submarino entra en el propio estuario, y el barro baja por ahí hasta el fondo del océano.</li>
+  </ul>
+  <div class="yours"><h3>En tus proyectos</h3>
+    <p><span class="tag idea">Propuesta 5</span><strong>Islas de río.</strong> Donde el cauce se abre mucho, partirlo en dos o tres hilos con islas entre ellos. Hoy solo hay islas en los deltas, y toda barra es arena pelada.</p>
+    <p><span class="tag warn">No ahora</span><strong>El cañón submarino.</strong> Sería la excepción que NoiseLab no tiene: un río enorme sin delta. Pero nadie camina por el fondo del mar todavía.</p>
+    <p class="note">Los ríos trenzados ya estaban en el diseño de hidrología, §7, «después de H4, sin orden». El cañón del Congo ya se citaba en research/2026-11-capturas.md.</p></div>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Lo que vive del río <span class="min">6:10–7:40 · 9:00–10:27 · 15:26</span></div>
+  <h2>Cada orilla tiene su peligro</h2>
+  <ul>
+    <li>✅ La mosca negra, que causa la ceguera de los ríos, cría en agua <strong>rápida</strong>. La tsé-tsé ribereña vive en la <strong>sombra</strong> de los bosques de orilla.</li>
+    <li>✅ La turbera de la Cuvette Centrale guarda unas 29.000 millones de toneladas de carbono. Si baja el agua, puede arder.</li>
+    <li>⚖️ El vídeo cuenta que Leopoldo II se quedó con la cuenca y da de 1 a 10 millones de muertos. Las estimaciones van de 1,5 a 13 y siguen en discusión.</li>
+  </ul>
+  <div class="yours"><h3>En tus proyectos</h3>
+    <p><span class="tag idea">Sin decidir</span><strong>Islands.</strong> La forma del río puede dar el riesgo: agua rápida, orilla en sombra, remanso. Los tres datos ya están en la baldosa. Es para cuando haya animales.</p>
+    <p><span class="tag ok">Ya apuntado</span><strong>Catálogo de encuentros.</strong> El Estado Libre del Congo ya está (<code>congo-leopoldo</code>). Falta el paso anterior: Stanley baja el río en 1876–77 y su mapa abre la puerta a Leopoldo. Primero el mapa, después el despojo.</p>
+    <p class="note">cuaderno-civilizaciones/conocimiento/encuentros/encuentros.csv, línea 59.</p></div>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Contraste con el campo <span class="min">estado a 23-dic-2026</span></div>
+  <h2>Cuánto creerse</h2>
+  <div class="tblwrap"><table class="cr"><thead><tr><th>Dice el vídeo</th><th></th><th>Qué hay detrás</th></tr></thead><tbody>
+  <tr><td>220 m de hondo (19:29)</td><td>✅</td><td>Sí, con margen: medida sin corregir. <a href="https://pubs.usgs.gov/publication/70156715">Oberg 2009</a></td></tr>
+  <tr><td>95 % del fondo sin cartografiar (20:01)</td><td>❓</td><td>No se encontró de dónde sale el porcentaje</td></tr>
+  <tr><td>La presión taladra la roca (18:29)</td><td>❓</td><td>Se habla de captura de una cuenca interior y de un borde continental que sube. <a href="https://par.nsf.gov/servlets/purl/10327604">Stiassny y Alter 2021</a></td></tr>
+  <tr><td>Fluye sin parar desde hace 2 millones de años (0:52)</td><td>⚖️</td><td>Hay indicios de fases de poca agua hacia 1,7 y 1 millón de años</td></tr>
+  <tr><td>Agua en sentidos opuestos (20:16)</td><td>✅</td><td>Medido. <a href="https://pubs.usgs.gov/publication/70158956">Jackson 2009</a></td></tr>
+  <tr><td>El pez ciego muere al subir (21:21)</td><td>✅</td><td>Se vieron burbujas de gas en un ejemplar. Que viva muy hondo es «especulativo»</td></tr>
+  <tr><td>Avalancha submarina de 2020 (24:47)</td><td>✅</td><td>Más de 1.130 km. <a href="https://www.nature.com/articles/s41467-022-31689-3">Talling 2022</a></td></tr>
+  <tr><td>El kayakista Hendrik Coetzee muere «en este río» (12:21)</td><td>⚖️</td><td>Fue en el Lukuga, un afluente (leído solo en el resumen del buscador)</td></tr>
+  <tr><td>Inga 3 desplazará a 37.000 personas (26:07)</td><td>⚖️</td><td>Es la estimación de un diseño de 11 GW; con otro de 4,8 son más de 10.000. Los 250 M$ no son para construir la presa</td></tr>
+  </tbody></table></div>
+  <p>Lo nuevo: en el río Fraser el fondo del cañón cambia hasta 15 m entre un año y otro (<a href="https://esurf.copernicus.org/articles/14/553/2026/">Ross 2026</a>). Una poza también se llena.</p>
+  <p class="note">Sin batimetría nueva del Bajo Congo. Pocas fuentes leídas enteras; el registro de cómo se leyó cada una está en la entrada de la captura.</p>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Propuestas del agente, 1 a 3</div>
+  <h2>Empezar por el cauce</h2>
+  <div class="prop" id="p1"><h3>1. Narrows: el río reacciona al terreno <span class="tag idea">Empezaría por esta</span></h3>
+    <p><strong>Islands · código.</strong> Hoy: ancho y hondura solo del caudal. Cambia: dos números por punto del río, a partir de la caída del tramo y la dureza de la roca. Con el mando a 0, los mismos bits.</p>
+    <p class="note">Entra en BedOf (RiverBed.cs:78) y sale hasta RiverBedJob.cs:152. Riesgo: otras cuatro partes del código calculan el ancho por su cuenta (Zoom, Rivers, Meanders, Streams) y hay que unificarlas, o el río cambia de ancho al acercarse. Se mide: ancho × hondura × velocidad = caudal en todos los puntos, y las cuatro secciones de 2008 dentro del rango que da el mando.</p></div>
+  <div class="prop" id="p2"><h3>2. Rápido, poza y contracorriente</h3>
+    <p><strong>Islands · código, después de la 1.</strong> La caída del tramo se reparte en escalones; tras cada estrechamiento, una poza; en sus orillas, agua que sube.</p>
+    <p class="note">Sin saltos visibles: una cascada cambia alturas y pide reabrir una decisión tuya (D-HZ-18). El peligro sale solo, porque caminar ya mira hondura × velocidad. Se mide: la suma de escalones iguala la caída del tramo, y un nadador en la orilla de la poza acaba río arriba.</p></div>
+  <div class="prop" id="p3"><h3>3. El pueblo donde se corta el río</h3>
+    <p><strong>mundo-islas · solo diseño.</strong> Hoy la guía de asentamientos no tiene regla para ríos. Cambia: una fila nueva, «fin de lo navegable», con porteo, nasas y quien cobra el paso.</p>
+    <p class="note">Se medirá al generarlo: cuántos rápidos grandes tienen aldea a menos de un día a pie.</p></div>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Propuestas del agente, 4 a 6</div>
+  <h2>Después, con calma</h2>
+  <div class="prop" id="p4"><h3>4. El vado tiene temporada</h3>
+    <p><strong>Islands · código, independiente de la 1.</strong> Hoy el caudal no cambia con el día. Cambia: una onda por cuenca que sube y baja el agua; el vado se abre en la estación seca.</p>
+    <p class="note">Se mide: una cuenca a los dos lados del ecuador varía menos que una de igual tamaño en un solo lado.</p></div>
+  <div class="prop" id="p5"><h3>5. Islas de río</h3>
+    <p><strong>Islands · código, después de la 1.</strong> En los ensanches, dos o tres hilos de agua con islas que tienen vegetación.</p>
+    <p class="note">Límite: el dibujo del río por dentro mira 5 km alrededor. Un Malebo de 23 km no cabe; una isla de 300 m, sí. Se mide: los hilos suman el caudal del río.</p></div>
+  <div class="prop" id="p6"><h3>6. Cañón submarino</h3>
+    <p><strong>Islands · código. No lo haría ahora.</strong> Un río grande de cada varios sin delta y con el fondo del mar tallado. Se ve en el mapa, pero no se juega.</p></div>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Galería · 19 fotogramas</div>
+  <h2>Míralos antes de aceptar</h2>
+  <p>Destino propuesto para cada uno. Los esquemas del vídeo se quedan fuera: sirven aquí, no como referencia. Miden 1.183 px de ancho, algo menos de lo habitual, porque la ventana de Chrome salió estrecha.</p>
+  <div class="gal" id="gal"></div>
+</section>
+
+<section class="card">
+  <div class="eyebrow">Antes de aplicarlo</div>
+  <h2>Te cuestiono</h2>
+  <ul>
+    <li><strong>El Congo es la excepción.</strong> Si el mando <i>Narrows</i> hace una garganta en cada río, deja de sorprender. Lo que vale es el contraste: que sea raro y que se vea venir.</li>
+    <li><strong>A pie no se nota la diferencia</strong> entre 14 y 160 m de agua: desde 1,2 m ya se nada. Lo que se juega es el ancho, la corriente y el ruido. Por eso la 1 y la 2 van delante de la hondura por la hondura.</li>
+    <li><strong>Chile primero.</strong> El caso cercano es el Baker, con unas gargantas estudiadas para las represas que no se hicieron. Hay caudales (642 y 948 m³/s en dos de ellas), pero no se encontró ninguna hondura. Los números de hondura serán del Congo.</li>
+    <li>El vídeo vende miedo: monstruos, «dinosaurios», un río «horrible». Un río donde se pesca con trípodes desde hace siglos es también una casa.</li>
+  </ul>
+  <div class="yours"><h3>Foco</h3><p>Lo principal sigue siendo Carrera y ALWTTT. En Islands, lo siguiente ya está decidido: el destino visible y el frío ajustable. Esto va detrás, sin fecha.</p></div>
+  <div class="yours"><h3>Para profundizar</h3><p>Finnegan y otros, 2005, sobre el ancho de los ríos en roca (<a href="https://doi.org/10.1130/G21171.1">Geology</a>). Kusack 2024, experimentos sobre pozas en cañones (<a href="https://doi.org/10.1029/2024JF007808">JGR</a>): conviene leerlo antes de programar la 2. Conrad, <i>El corazón de las tinieblas</i>, junto a la crítica de Chinua Achebe.</p></div>
+</section>
