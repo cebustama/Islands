@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Saber dónde pisas</title>
+<meta name="claude:search" content="Baraja de tarjetas en español con capturas de un generador de mundos: mapa con recorrido y cinco niveles, texto de lo que se pisa, botón de mirar, hora, estación y luna, y frases para revisar. Se avanza con flechas y se responde en cada tarjeta. También: wrapped, resumen visual de una función.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap"><style>
+:root{color-scheme:dark;--bg:#0d1017;--ink:#f2f4f8;--linea:#2c3342;--frio:#8fc3e0;--calor:#e39a5b;--sol:#ffd130;--hi:#ffd130}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Archivo",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 0}
+nav span{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+nav button{font:600 16px "Archivo",sans-serif;min-height:44px;padding:0 18px;color:var(--bg);background:var(--sol);border:0;border-radius:6px;cursor:pointer}nav button:disabled{opacity:.3}
+nav i{position:absolute;left:0;bottom:0;height:3px;background:var(--calor)}
+:focus-visible{outline:3px solid var(--calor);outline-offset:2px}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:32px;align-items:flex-start;scrollbar-width:none}
+.card{flex:0 0 100%;scroll-snap-align:start;padding:18px 0}
+h1,h2{font-family:"Archivo",sans-serif;font-stretch:118%;font-weight:800;line-height:1.05;margin:0 0 16px;text-wrap:balance}h1{font-size:clamp(38px,7vw,58px)}h2{font-size:clamp(28px,5vw,42px)}
+h3{font-size:17px;margin:22px 0 8px}p{margin:0 0 12px;max-width:66ch}.lead{font-size:19px}.eye{color:var(--sol);margin:0 0 6px;font-weight:600}.note{font-size:15px;opacity:.85}
+li{margin-bottom:10px;max-width:66ch}ul{padding-left:1.1em}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+figure{margin:0 0 18px;max-width:620px}figure video,figure img{width:100%;aspect-ratio:1;display:block;background:rgb(0 0 0/.35);image-rendering:pixelated}
+.lee{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:var(--sol);margin:8px 0 2px;min-height:1.6em}figcaption{font-size:15px;padding-top:4px}
+.b{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 0}.b i{height:26px;display:block}.b span{font-size:15px}.b b{font-variant-numeric:tabular-nums}
+.graf{width:100%;display:block;margin:10px 0 16px}.graf text{fill:currentColor;font-size:14px}.graf .s{font-weight:700;font-size:15px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0 0 14px}td,th{padding:7px 18px 7px 0;text-align:left;border-bottom:1px solid var(--linea)}td+td,th+th{text-align:right}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+</style></head><body><main>
+<nav aria-label="Tarjetas"><button id="antes" type="button">Antes</button><span id="cuenta"></span><button id="luego" type="button">Sigue</button><i id="avance"></i></nav>
+<div class="deck" id="deck"><section class="card" id="portada"><h2>Saber dónde pisas</h2><style>.toda img{aspect-ratio:auto;image-rendering:auto}.toda{max-width:420px}</style><p class="lead">El juego habla castellano, el mapa recuerda por dónde fuiste y puedes preguntar qué es cada cosa. NoiseLab 0.14.26.</p><figure class="toda"><img src="media/mapa.png" alt="Mapa de un meandro con el recorrido y la dirección del destino" loading="lazy"><figcaption>1,2 km alrededor: el anillo es donde despertaste; el punto blanco, tú; la punta dorada, hacia dónde queda el destino.</figcaption></figure></section><section class="card" id="mapa"><p class="eye">Lo que pediste</p><h2>Cinco niveles de mapa</h2><figure class="toda"><img src="media/mapa5.png" alt="Mapa de 5 km" loading="lazy"><figcaption>El mismo sitio, a 5 km.</figcaption></figure><p>1,2, 5, 20 y 80 km, y el planeta entero. El tiempo sigue parado mientras miras.</p><p>Del destino solo ves <b>hacia dónde</b> queda, no el punto exacto: encontrarlo es parte del juego.</p></section><section class="card" id="piso"><p class="eye">Lo que pediste</p><h2>Qué estás pisando</h2><figure class="toda"><img src="media/partida.png" alt="Partida con el texto del suelo bajo la ventana" loading="lazy"><figcaption>Un renglón bajo la imagen, sin números.</figcaption></figure><p>Suelo, plantas, pendiente, y en el agua, hasta dónde te llega y qué fuerza lleva. En dorado, lo que te acaba de pasar.</p></section><section class="card" id="mirar"><p class="eye">Lo que pediste</p><h2>Mirar</h2><figure class="toda"><img src="media/mirar.png" alt="Celda señalada en el río y su descripción" loading="lazy"><figcaption>El cuadro dorado es la celda tocada.</figcaption></figure><p>Con <b>Mirar</b> encendido, tocar no te mueve: te dice qué hay ahí, a qué distancia, y si se vadea, se nada o cierra el paso. No gasta tiempo.</p></section><section class="card" id="cuando"><p class="eye">Lo que pediste</p><h2>Elegir el momento</h2><figure class="toda"><img src="media/amanecer.png" alt="Costa con luz de amanecer" loading="lazy"><figcaption>Amanecer de verano, con luna llena.</figcaption></figure><figure class="toda"><img src="media/noche.png" alt="Bosque de noche con luna" loading="lazy"><figcaption>Las once de la noche en el bosque, con luna llena.</figcaption></figure><p>Hora, estación y luna. El amanecer y el atardecer son los del sitio, y el verano es el de tu hemisferio. Si no tocas nada, todo empieza como antes.</p></section><section class="card" id="frases1"><p class="eye">Para revisar</p><h2>Las frases: inicio y partida</h2><ul><li>Despiertas en una costa / en una cumbre / bajo un alero de roca / en un valle / junto a un rápido.</li><li>Sin fuerzas: recuperas el aliento.</li><li>Te ahogas: no te quedan fuerzas.</li><li>Hace demasiado frío para quedarse aquí.</li><li>Te cierra el paso una roca enorme.</li><li>El tiempo se detiene: tu cuerpo bajó de 36,5 °C.</li><li>No hay camino hasta ahí.</li><li>El frío muerde el doble de rápido.</li></ul><p class="note">Botones: Jugar, La misma, Esperar, Descansar, Mirar, Mapa, Salir.</p></section><section class="card" id="frases2"><p class="eye">Para revisar</p><h2>Las frases: plantas y finales</h2><p><b>Plantas:</b> chagual, coirón, llareta, quila, nalca, tillandsia, juncos, árbol frondoso, árbol de ribera.</p><ul><li>¡Llegaste!</li><li>Te ahogaste. Volver cuesta lo mismo que ir: da la vuelta con media barra.</li><li>Te venció el frío. Muévete: caminar da calor, y de noche hará más frío.</li><li>Te venció el calor. Busca sombra al mediodía, o agua.</li></ul><p class="note">Sobre la imagen: LLEGASTE, TE AHOGASTE, HIPOTERMIA, GOLPE DE CALOR.</p></section><section class="card" id="dudas"><p class="eye">Te cuestiono</p><h2>Lo que no está cerrado</h2><ul><li><b>La ventana sigue siendo cuadrada.</b> Aprovechar la pantalla entera toca casi todo lo que se dibuja: pide una tanda propia.</li><li><b>El mapa no sabe de estaciones.</b> En invierno, la nieve sale en la partida y no en el mapa.</li><li><b>«Corriente violenta»</b> empieza en 1,5 m/s. El corte es nuestro, no de una fuente.</li><li><b>Sigue faltando reto.</b> Esta tanda informa mejor, pero no pone nada en tu contra.</li><li><b>Probado solo en el editor.</b> Los botones los accionó un programa, no un dedo.</li></ul></section><section class="card" id="ventana"><p class="eye">Propuesta · Islands</p><h2>La ventana rectangular</h2><p>Ver unas 64 × 100 celdas en vertical, y más a los lados en apaisado.</p><p class="note">Hoy: 64 × 64, cuadrada. Esfuerzo: una tanda. Mi recomendación: después de los sentidos y el guanaco, que son los que traen el reto.</p></section><section class="card" id="distancia"><p class="eye">Propuesta · Islands</p><h2>La distancia, en el mapa</h2><p>Que el mapa diga también cuánto falta: «al noreste, a 340 m».</p><p class="note">Hoy: solo la dirección. Esfuerzo: mínimo. Ayuda, pero quita algo de búsqueda.</p></section></div></main>
+<script>window.RS={"pagina": "ISLANDS-SABER-DONDE-PISAS", "items": [{"sel": "#mapa", "tipo": "oido", "id": "ver-mapa", "titulo": "El mapa", "pregunta": "¿Te orientas con la huella? ¿Sobra algún nivel?"}, {"sel": "#piso", "tipo": "oido", "id": "ver-piso", "titulo": "El renglón del suelo", "pregunta": "¿Ayuda o acaba estorbando?"}, {"sel": "#mirar", "tipo": "oido", "id": "ver-mirar", "titulo": "Mirar", "pregunta": "¿Qué más te gustaría que dijera?"}, {"sel": "#cuando", "tipo": "oido", "id": "ver-cuando", "titulo": "Hora, estación y luna", "pregunta": "¿Falta algún momento?"}, {"sel": "#frases1", "tipo": "oido", "id": "ver-frases1", "titulo": "Frases de inicio y partida", "pregunta": "¿Cuáles cambiarías? Escribe la tuya."}, {"sel": "#frases2", "tipo": "oido", "id": "ver-frases2", "titulo": "Plantas y finales", "pregunta": "¿Algún nombre que dirías de otra forma?"}, {"sel": "#ventana", "tipo": "decide", "id": "ventana", "titulo": "La ventana rectangular", "accion": "hacerla en una tanda propia, después de los sentidos y el guanaco."}, {"sel": "#distancia", "tipo": "decide", "id": "distancia", "titulo": "La distancia, en el mapa", "accion": "añadir los metros que faltan al texto del mapa."}]}</script><script>{const D={},G=[],$=i=>document.getElementById(i);
+const calma=matchMedia('(prefers-reduced-motion: reduce)').matches,vs=[...document.querySelectorAll('video')];
+for(const v of vs){const d=D[v.dataset.k]||[],l=$('l-'+v.dataset.k),f=()=>{if(d.length)l.textContent=d[Math.min(d.length-1,Math.floor(v.currentTime*10+.01))]};f();let id;
+ const loop=()=>{f();if(!v.paused)id=requestAnimationFrame(loop)};v.addEventListener('play',()=>{cancelAnimationFrame(id);loop()});v.addEventListener('seeked',f)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!calma)e.target.play().catch(()=>{});else e.target.pause()}),{threshold:.35});vs.forEach(v=>io.observe(v));
+for(const g of G){const s=$(g.id),pinta=()=>{const W=s.clientWidth||600,H=300,L=46,X=x=>L+(W-L-12)*(x-g.x[0])/(g.x[1]-g.x[0]),Y=y=>H-28-(H-44)*(y-g.y[0])/(g.y[1]-g.y[0]);s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let o='';for(const[v,t]of g.ym)o+=`<line x1="${L}" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".2"/><text x="0" y="${Y(v)+5}">${t}</text>`;
+ for(const[v,t]of g.xm)o+=`<text x="${X(v)}" y="${H-6}" text-anchor="${v===g.x[1]?'end':v===g.x[0]?'start':'middle'}">${t}</text>`;
+ for(const[n,c,p,r]of g.series)o+=`<polyline fill="none" stroke="var(--${c})" stroke-width="3.5" stroke-linejoin="round" points="${p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}"/><text class="s" x="${X(r[0])}" y="${Y(r[1])}" style="fill:var(--${c})">${n}</text>`;s.innerHTML=o};new ResizeObserver(pinta).observe(s)}
+}</script><script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script><script>{const deck=document.getElementById('deck'),cs=[...deck.children],q=i=>document.getElementById(i);let i=0;
+const pt=()=>{q('cuenta').textContent=(i+1)+' de '+cs.length;q('antes').disabled=!i;q('luego').disabled=i===cs.length-1;q('avance').style.width=(i+1)/cs.length*100+'%'};
+const ir=n=>{i=Math.max(0,Math.min(cs.length-1,n));deck.scrollTo({left:cs[i].offsetLeft-deck.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});scrollTo({top:0});pt()};
+q('antes').onclick=()=>ir(i-1);q('luego').onclick=()=>ir(i+1);
+addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|VIDEO/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();ir(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();ir(i-1)}});
+let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{i=cs.reduce((b,c,k)=>Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft)<Math.abs(cs[b].offsetLeft-deck.offsetLeft-deck.scrollLeft)?k:b,0);pt()},90)});pt()}</script></body></html>

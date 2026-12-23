@@ -9,6 +9,18 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: the game, second round: in Spanish, with a map of the way walked (sample only)
+Date: 2026-12-23 (0.14.26). No runtime code changed. PL-14. Asked for by Claudio in the wrapped of 0.14.25.
+- **Spanish** (`NoiseLab.Spanish.cs`): Home, the game and its end. The rules, `walkNote` and the log still speak English; `Said` translates what is drawn, by a list. A new note of the rules needs its line there.
+- **Map** (`NoiseLab.GameMap.cs`): 1.2, 5, 20 and 80 km and the planet, with the way walked, the start, the walker and which way the goal lies (not where it is). Each is made when first asked for and again once one is a quarter of its width from its middle. The arrays of the window are made again at once from its tiles.
+- **When** (`NoiseLab.When.cs`): hour (dawn, morning, noon, afternoon, dusk, night), season and moon, on Home. Dawn, dusk and the season are of each place looked at. As it opens (morning, any, any) a game begins as in 0.14.25. Kept in `NoiseLab.game` and `gameLast` (three numbers more; the old ones are read); log: `chosenHour`, `chosenSeason`, `chosenMoon`.
+- **Words under the window:** what happens (gold) and what one stands on, without numbers. **Mirar:** a tap reads a cell, takes no time and does not walk. The cuts of the current (0.5 and 1.5 m/s) and of the depth are ours.
+- **Not done:** the rectangular window. `walkAcross` is the side of a square in the window, the heat, the way, the drawing and the battery.
+- **Known limits:** the map has neither the season nor the hour.
+- Checked in the editor with `screens.trigger` (adventure 12 on a coast, 7 by a rapid): the same game from Home, *Again* and the tools; 0 s go by with the map open; the window (picture, modes, heights, temperatures) equal before and after making four maps; tools given back; 28 of 28 notes in Spanish; the track has every cell walked; 12 games at other hours, seasons and moons. Maps, 98 to 531 ms on the PC.
+- With the final code: suite 415/415 (16:31), screens again with the same results, *Run all tests* with the same differences as 0.14.25 in its 40 comparisons. Build 0.14.26 (code 25) installed on the S22 by adb at 16:33 (`versionName` read); not opened there.
+- Wrapped with the phrases to review: https://claude.ai/artifact/LGZJYhWhmSzkqYUPRsoNpH (`research/2026-12-23_el-juego-en-castellano_wrapped/`).
+
 ## NoiseLab: the adventure as a game, apart from the tools (sample only)
 Date: 2026-12-23 (0.14.25). No runtime code changed. PL-14. Asked for by Claudio; he decided that the app opens on a start screen, that the difficulty is the cold and the current, and that a button opens the map.
 - **Three screens** (`NoiseLab.Game.cs`): *Home* (start, goal, difficulty, *Play*, *Again* and *Tools*), the game (the window, the icons of the body, the gold point, one line only when something happens, and *Idle*, *Rest*, *Map* and *Leave*, which asks twice) and the tools as they were.

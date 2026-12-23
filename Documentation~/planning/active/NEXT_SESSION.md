@@ -2,25 +2,28 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-23, al cerrar la 0.14.25.
+Escrito: 2026-12-23, al cerrar la 0.14.26.
 
 ---
 
-Proyecto Islands.PCG: **el juego, segunda vuelta** (NoiseLab 0.14.26, código 25). Lo pedido, lo aceptado y lo que se sabe de cada cosa: `ARRANQUE_juego_segunda_vuelta.md`; leerlo entero después de esto.
+Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.27, código 26). El arranque completo es `ARRANQUE_animales.md`: leerlo entero después de esto. Orden aceptado por Claudio (23-dic); no volver a preguntarlo. En la misma tanda, pedidos por él: la antorcha y el selector de sigilo, andar y correr (`ARRANQUE_juego_segunda_vuelta.md`, 6 y 7).
 
-**Orden y reparto aceptados por Claudio (23-dic); no volver a preguntarlos:**
-1. **Esta tanda:** el castellano; el mapa con zoom y lo andado; la hora, la estación y la luna al empezar; el texto de lo que se pisa y el botón de mirar; la ventana rectangular, al final y solo si cabe.
-2. **Después, con los sentidos y el guanaco** (`ARRANQUE_animales.md`): la antorcha y el selector de sigilo, andar y correr.
-3. **Con supervivencia:** equipo y características iniciales.
-
-**Hecho cuando:** suite en verde, *Run all tests* sin diferencias nuevas, `screens.trigger` con la misma partida por los tres caminos, build 0.14.26 en el S22 y wrapped con preguntas, con las frases en castellano para que él las revise.
+**Hecho cuando:** suite en verde, *Run all tests* sin diferencias nuevas, `screens.trigger` con todo en True, batería que se graba sola, build 0.14.27 en el S22 y wrapped con preguntas.
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. **Contestado el 23-dic:** «Un juego aparte», todo gusta y las dos propuestas aceptadas; 0.14.25, PASS en el S22. Lo pedido está en `ARRANQUE_juego_segunda_vuelta.md`. Ya registrado; no hace falta releerlo.
-3. Fichas de Islands en «Pendientes por probar»: `islands-jugar-el-puma`.
+2. Leer las respuestas de «Saber dónde pisas» (https://claude.ai/artifact/LGZJYhWhmSzkqYUPRsoNpH, slug `9c09b2bf-21c1-42ab-9b3d-7d1a4baf8dfa`, colección `respuestas`): las frases que él cambie van a `NoiseLab.Spanish.cs`; hay dos propuestas, la ventana rectangular y la distancia en el mapa.
+3. Fichas de Islands en «Pendientes por probar»: `islands-juego-segunda-vuelta` e `islands-jugar-el-puma`.
 4. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
-5. La 0.14.25 (código 24) está en el S22, jugada por Claudio (PASS). Las dos primeras partidas ya están sacadas; si hay más, están en el móvil, en `…/files/NoiseLab-outputs/partidas/` (las del juego llevan `mode: game` y `difficulty`).
+5. La 0.14.26 (código 25) está instalada en el S22 (23-dic, 16:33) y sin abrir allí. Sin medir: cuánto tarda cada mapa en el móvil (en el PC, de 98 a 619 ms).
+
+## Lo que hay desde la 0.14.26
+- **Castellano** (`NoiseLab.Spanish.cs`): las reglas y el registro siguen en inglés; `Said` traduce al dibujar. **Toda nota nueva que salga en una partida necesita su línea en `NotesEs`**; `screens.trigger` cuenta las que faltan.
+- **Mapa** (`NoiseLab.GameMap.cs`): cinco niveles, lo andado (`gameTrack`), y del destino solo la dirección. No sabe de estación ni de hora.
+- **Cuándo** (`NoiseLab.When.cs`): hora, estación y luna, en Home.
+- **Mirar** (`LookAt`): lee una celda sin gastar tiempo. Los animales tendrán que poder mirarse.
+- **Sin hacer:** la ventana rectangular. `walkAcross` es el lado de un cuadrado en todo el código; pide tanda propia.
+- **`screens.trigger`** acepta `adventure=N` y `start=N` (6 = rápido).
 
 ## Lo que hay desde la 0.14.25
 - **Tres pantallas** (`NoiseLab.Game.cs`, `Screens`): Home, Game y Tools. `OnGUI` llama a `DrawGameScreens` y no sigue si no son las herramientas. La app abre en Home.

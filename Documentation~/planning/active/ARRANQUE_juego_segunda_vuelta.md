@@ -1,5 +1,7 @@
 # Arranque: el juego, segunda vuelta (NoiseLab)
 
+**Estado (23-dic, 0.14.26): hechos 1, 2, 3 (hora, estación y luna), 4 y 5. Quedan 6 y 7 (con los sentidos), el equipo inicial (con supervivencia) y 8, la ventana rectangular, propuesta como tanda propia.**
+
 Escrito el 2026-12-23 con las respuestas de Claudio al wrapped «Un juego aparte», tras jugar la 0.14.25 en el S22 («Excelente, prueba exitosa! Está muy bien!»).
 
 **Reparto aceptado (23-dic):** va antes que los animales. En esta tanda, 1 a 5 y, si cabe, 8. Los puntos 6 y 7 van con los sentidos; el equipo inicial, con supervivencia.
