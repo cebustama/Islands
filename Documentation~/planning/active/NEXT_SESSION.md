@@ -13,8 +13,8 @@ Proyecto Islands.PCG: **un destino visible en cada aventura y el frío ajustable
 **Ya aceptado por Claudio (22-dic); no volver a preguntar qué hilo sigue.**
 
 **Antes de empezar, en dos minutos:**
-1. Leer las respuestas del wrapped «Con sus sentidos» (https://claude.ai/artifact/B2zP5NJAkbPS756VEYu1uW, colección `respuestas`) o lo que Claudio pegue, y anotarlas al final de `research/2026-12-23-senses-view-and-guanaco.md`. **Su decisión 3 (el orden) puede adelantar los sentidos a esta tanda:** mirarla antes de empezar.
-2. Leer sus fichas de Islands en «Pendientes por probar» (`islands-telemetria-y-aventura`, `islands-sentidos`, `islands-jugar-el-puma`).
+1. El wrapped «Con sus sentidos» **ya está contestado** (23-dic; §9 de `research/2026-12-23-senses-view-and-guanaco.md`). Orden aceptado: esta tanda → sentidos, guanaco y piedra → supervivencia → puma.
+2. Leer sus fichas de Islands en «Pendientes por probar» (`islands-telemetria-y-aventura`, `islands-vista-de-sentidos`, `islands-jugar-el-puma`).
 3. Si jugó en el S22: sacar por adb `…/files/NoiseLab-outputs/partidas/` y los informes, y leerlos con `research/2026-12-22-telemetry-and-adventure/partida.py`. Las líneas `mark` son lo que él señaló. Si algo salió roto, arreglarlo va primero.
 
 ### Qué hay que hacer
@@ -26,7 +26,7 @@ Proyecto Islands.PCG: **un destino visible en cada aventura y el frío ajustable
 **Fuera:** animales, inventario, sed y hambre.
 
 ### Los sentidos (diseñados, sin código)
-Nota: `research/2026-12-22-senses-and-behaviour.md`. Regla y pruebas en JavaScript: `research/2026-12-22_sentidos_wrapped/`. **Aceptado (23-dic):** el guanaco antes que el puma, con piedra y modo «Caza un guanaco»; el terreno que no se ve, a oscuras; ruido y olor propios con interruptor, y solos cuando te delatan; el aviso del ataque, con interruptor. La vista de los sentidos, la dieta del guanaco y la piedra: `research/2026-12-23-senses-view-and-guanaco.md` (prototipo en `research/2026-12-23_vista-de-sentidos_wrapped/`). Dos cosas por resolver al programarlo: los animales al ritmo de los pasos y no a ×10, y el viento tierra adentro (la brisa es solo de costa).
+Nota: `research/2026-12-22-senses-and-behaviour.md`. Regla y pruebas en JavaScript: `research/2026-12-22_sentidos_wrapped/`. **Aceptado (23-dic):** el guanaco antes que el puma, con piedra y modo «Caza un guanaco»; el terreno que no se ve, a oscuras; ruido y olor propios con interruptor, y solos cuando te delatan; el aviso del ataque, con interruptor. La vista de los sentidos, la dieta del guanaco y la piedra: `research/2026-12-23-senses-view-and-guanaco.md` (prototipo en `research/2026-12-23_vista-de-sentidos_wrapped/`). La sombra lleva dos mandos pedidos por Claudio: *Oscuridad* (50 %) y *Pasos que recuerdas* (4). En la partida solo se ven los sentidos propios. Dos cosas por resolver al programarlo: los animales al ritmo de los pasos y no a ×10, y el viento tierra adentro (la brisa es solo de costa).
 
 ### Lo que hay (0.14.17)
 - **Telemetría** (`NoiseLab.Trace.cs`): un `.jsonl` por partida, línea a línea; *Log* encendido de fábrica, *Mark* señala un momento.

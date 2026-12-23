@@ -71,3 +71,21 @@ Vicuña, Tierra del Fuego chilena, sin ganado, 37 muestras de heces (Muñoz y Si
 | [*Legends of Redwall*, 2019](https://legendsofredwall.com/?p=1333) | olor en el viento | entera, por un subagente; efectos aún fuera del juego publicado |
 | [Critpoints](https://critpoints.net/2016/02/13/slow-stealth-games/), [School of Stealth](https://amara.org/subtitles/4SwBdOk0E4LH/en/1/download/How%20Stealth%20Game%20Guards%20See%20and%20Hear%20%20School%20of%20Stealth%20Part%201.en.txt) | sigilo en otros juegos | solo fragmentos del buscador |
 | `AdamMilVisibility.cs`, `MapManager.cs` | el campo de visión propio | código, en parte |
+
+## 9. Respuestas de Claudio (2026-12-23) y lo que cambió
+
+- **Las tres decisiones: ACEPTAR.** En la partida, solo los sentidos propios (los ajenos, herramienta de prueba); agacharse no tienta al puma; orden: destino y frío → sentidos, guanaco y piedra → supervivencia → puma.
+- **Vista y colores: ME GUSTA**, pero la sombra era demasiado oscura y daba claustrofobia. Dieta y dos relojes: de acuerdo. La piedra, sin responder.
+- **Hecho en la miniatura:** mando *Oscuridad* (50 %; antes, 86 % lo desconocido y 56 % lo ya visto; ahora 50 y 30) y mando *Pasos que recuerdas* (0 a 12, 4 de fábrica): lo visto en los últimos pasos sigue claro y se apaga poco a poco. Se recuerda el terreno, no los animales. **Los dos mandos pasan a NoiseLab tal cual**; se guardan las últimas vistas (un byte por celda, 4 KB por paso), sin recalcular nada.
+- **Al ser descubierto, cambiar de conducta** (pedido para las simulaciones). `reaccion.js`, 150 cruces, con agacharse sin tentar y la vista simétrica:
+
+| Conducta | Ataca | Te alcanza | Cruzas | Dura |
+| --- | --- | --- | --- | --- |
+| Anda siempre | 46 | 8 | 142 | 49 s |
+| Sigilo siempre | 25 | 4 | 146 | 100 s |
+| Sigilo; al notarlo, anda | 20 | 3 | 147 | 86 s |
+| Sigilo; al notarlo, corre | 62 | 30 | 120 | 66 s |
+| Sigilo; al notarlo, de pie y lo mira | 29 | 2 | 123 | 133 s |
+| Sigilo; lo mira si está cerca, y si no anda | 26 | 2 | 134 | 109 s |
+
+Con la regla corregida el sigilo ya sale mejor que andar. Reaccionar corriendo es lo peor. Las diferencias de 2 a 4 son demasiado pequeñas para ordenar las demás. «Descubierto» es aquí «la persona nota al puma», que es lo único que ella puede saber. Pelear no está hecho.
