@@ -32,7 +32,33 @@ Fecha: 2026-12-23. Sigue a [`2026-12-22-senses-and-behaviour.md`](2026-12-22-sen
 Batería `sentidos` (10 pruebas, `2026-12-23_el-guanaco-y-la-piedra_wrapped/battery.json`): el cazador automático tocó un guanaco en 4 de 7 cacerías (39 a 66 pasos); no lo logró en cumbre, costa ni bosque, en 90 turnos. Las nueve piedras lanzadas dieron.
 
 ## 4. Límites
-- **Sin medir en el S22** el coste de la vista ni el de los animales.
+- El coste en el S22 se midió después: §5.
 - La piedra parece demasiado segura; el cazador solo lanza a lo que ve, casi siempre desprevenido.
-- Entre una dificultad y otra, los animales no cambian: pregunta abierta para Claudio.
+- Entre una dificultad y otra, los animales no cambian. Claudio aceptó que cambien (§6), sin hacer.
 - De noche y sin luna, fuera del círculo propio casi todo es negro.
+
+## 5. En el S22, jugada por Claudio (23-dic, 18:21 a 18:25)
+Ficha de «Pendientes por probar»: **bien**, sus siete pasos. Datos en `<anfitrión>/NoiseLab-outputs/2026-12-23/s22-0.14.27/` (tres partidas, informe, imagen y logcat).
+
+**Coste** (*Run all tests*, 23,2 s): vista, 0,17 ms (mediana de 9); animales, 0,01 ms por segundo suyo (mediana) y 0,03 el peor; paso al caminar, 3,3 ms de mediana y 100,9 el más lento, con dos baldosas nuevas. Sentidos: 0 de 4.096 celdas distintas, 2.000 líneas iguales de ida y vuelta, dos vidas iguales.
+
+**La caza** (aventura 16, valle, normal, 112 pasos, todo en Sigilo desde el quinto toque):
+- Se acercó hasta 6,4 y 7,6 m y **acertó las dos piedras** que lanzó. Con las nueve de la batería, 11 de 11.
+- **No llegó a tocar a ninguno.** Aturden 5 s, y un paso en Sigilo por ese matorral cuesta de 4,8 a 6 s: el guanaco despertó tras el primer paso y huyó en el primero o en el segundo. Tras un acierto a más de un par de celdas, en Sigilo no se llega.
+- El cazador automático no lo mostró porque **pasa a Correr en cuanto el animal queda aturdido** (`NoiseLab.Hunt.cs:123`). El juego no se lo dice a quien juega.
+- Lo descubrieron 15 veces, siempre por la vista y siempre en Sigilo, entre 3,8 y 12,5 m. La manada vuelve a pastar en pocos segundos suyos.
+
+**Las otras dos** (17 y 18, bosque de noche, con antorcha): 68 y 15 pasos, sin ningún suceso con animales en el registro. Ninguna de las tres registra un cambio a Correr; la nota sobre correr del wrapped no se puede cruzar con una partida. Las tres acabaron en «Salir».
+
+## 6. Respuestas de Claudio al wrapped (23-dic)
+**Decisiones, las tres aceptadas:** la distancia viene encendida; la dificultad cambia a los animales; supervivencia es lo siguiente.
+
+**Le gusta:** lo que no se ve, los anillos, sigilo/andar/correr, la antorcha y las frases («Todo ok»). **«No se nota»:** la piedra.
+
+**Lo que pide, con sus palabras:**
+1. **Piedra:** «Al seleccionar el modo piedra, habría que mostrar el rango, si no, es muy difícil saber exactamente desde dónde lanzarla».
+2. **Más cerca:** «las celdas son tan pequeñas que no le doy a la que quiero. Sería posible un modo más cerca? Mismo mapa y "nivel" de representación, simplemente que se vea más grande el personaje y las celdas».
+3. **Cruceta:** «una cruceta con diagonales en el móvil para poder decidir uno a uno los pasos de manera exacta».
+4. **Paso:** «yo juntaría las 3 opciones en un solo botón que vaya cambiando cada vez que se aprieta y pase de Sigilo a Andar a Correr y de vuelta».
+5. **Ruido:** «Al correr, podría también mostrarse hasta dónde llega el ruido, así podemos comparar con la versión anterior caminando o con sigilo».
+6. **Anillos:** «Podría ser toggleable cada capa de sentidos».

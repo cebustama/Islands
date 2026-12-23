@@ -18,9 +18,11 @@ Date: 2026-12-23 (0.14.27). No runtime code changed. PL-14. Order accepted by Cl
 - **Tools:** section *Senses and animals*; an Idle stop, *Noticed*. Battery: `animals`, `gait`, `dark`, `remembers`, `hunt`, `torch`, `traces`, and the legs `hunt N`, `gait x`, `torch`, `stone e,n`. *Run all tests* ends with `senses:`.
 - `screens.trigger` plays a hunt to its end from Home and checks 47 notes in Spanish.
 - With the final code, in the editor: suite 415/415 (17:21); *Run all tests* (17:22): senses, 0 of 4096 cells differ and two equal lives are the same; screens, everything True; battery `sentidos` 10 of 10, 4 of 7 hunts done by the program.
-- Build 0.14.27 (code 26, 549 s) installed on the S22 by adb at 17:33 (`versionName` read). **Not opened there yet.**
-- **Known limits:** the cost on the S22, not measured; the nine stones thrown in the battery hit; the difficulty does not change the animals.
-- Note: `research/2026-12-23-senses-in-noiselab.md`. Wrapped, to be answered: https://claude.ai/artifact/ViXhFU3QTjAcJSYotzsEur (`research/2026-12-23_el-guanaco-y-la-piedra_wrapped/`).
+- Build 0.14.27 (code 26, 549 s) installed on the S22 by adb at 17:33 (`versionName` read). **PASS by Claudio on the S22** (2026-12-23, 18:25, its seven steps).
+- **Measured on the S22** (*Run all tests*, 23.2 s): sight 0.17 ms, animals 0.01 ms for each of their seconds (0.03 the slowest), a walking step 3.3 ms median; senses, 0 of 4096 cells differ.
+- **Found in his logs:** both stones hit (6.4 and 7.6 m) and neither guanaco was touched. The stun lasts 5 s and a sneaking step on that scrub takes 4.8 to 6 s; the program that hunts runs once it hits, and the game does not say so. Not fixed yet.
+- **Known limits:** every stone thrown so far has hit (11 of 11); the difficulty does not change the animals.
+- Note: `research/2026-12-23-senses-in-noiselab.md`. Wrapped: https://claude.ai/artifact/ViXhFU3QTjAcJSYotzsEur (`research/2026-12-23_el-guanaco-y-la-piedra_wrapped/`). Answered the same day: the three decisions accepted (distance on, difficulty changes the animals, survival next) and six requests for the controls (note, §6); none done yet.
 
 ## NoiseLab: the game, second round: in Spanish, with a map of the way walked (sample only)
 Date: 2026-12-23 (0.14.26). No runtime code changed. PL-14. Asked for by Claudio in the wrapped of 0.14.25.
