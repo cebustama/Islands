@@ -40,7 +40,7 @@ Mando *Eddy*, de 0 a 0,5. `EddyBack` deja de ser constante y viaja en `NarrowRul
 Con el ancla a mitad de vida el recorrido hasta ella es la mitad, y el margen que hace falta alrededor de la ventana, también. La C es del agente: no se encontró publicada con esta forma.
 
 - **Reloj del agua:** los segundos del caminante, los mismos que arrastran al nadador, así que una mota a su lado baja con él. Vuelve a 0 cada 600 s; vidas de 15 s (motas) y 60 s (troncos), que dividen 600: el salto no se nota.
-- **Quieto en la orilla el juego no gasta tiempo.** Propuesta: que el agua siga corriendo en la vista mientras se mira.
+- **Quieto en la orilla el juego no gasta tiempo.** Decidido por Claudio (23-dic): un interruptor entre por turnos (agua quieta) e idle (el tiempo corre hasta un aviso). El mínimo entra con R2b; el resto, en [`ARRANQUE_tiempo_y_panel.md`](../planning/active/ARRANQUE_tiempo_y_panel.md).
 - **Troncos:** dos extremos que leen la corriente; la diferencia los hace girar. Solo + − × ÷ y √, así que Burst y C# dan lo mismo.
 - Mando *Drift time* para mover el reloj a mano y grabarlo con la batería.
 
