@@ -17,7 +17,7 @@ Date: 2026-12-23 (0.14.25). No runtime code changed. PL-14. Asked for by Claudio
 - **Tools:** *Play* and a section *Adventure* (*Adventure*, *Start*, *Log*, *Mark*, *Goal*, wide buttons) on Map > View, and the same section beside the picture. *Wake up* goes with *Body*.
 - **Log:** the first line says `mode` (game or tools) and, in a game, `difficulty`. A battery and *Run all tests* close the game first.
 - Checked in the editor: suite 415/415; adventure 12 begun from the game, with *Again* and from the tools: the same place, goal and date; with the map open and Idle on, 0 s go by; the tools get back what they had; a battery of 18 tests writes the same logs as 0.14.24, 0 lines differ; *Run all tests* (13:47), the same differences as before. On the PC the planet takes 96 to 133 ms, and beginning, 3.7 to 4.1 s the first time and 0.2 to 0.6 s again.
-- **Not verified:** pressing the buttons by hand (a program called them), Android's Back button, and everything on the S22.
+- **On the S22** (Claudio, 23 Dec): PASS, all seven steps. In his logs, five goals one after another with the same body in 225 s; starts of 0.85 and 1.12 s; no game on *hard*, no danger met. *Run all tests* not run there.
 
 ## NoiseLab: a start by a rapid, sparks of the moon, and a button that says Idle (sample only)
 Date: 2026-12-23 (0.14.24). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.23 on the S22.

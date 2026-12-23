@@ -10,8 +10,8 @@ Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.26
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. Respuestas del wrapped «Un juego aparte» (https://claude.ai/artifact/DiRd85Fh9TYhoRgHPdfXdy, slug `66f65534-0133-45ea-9f5b-b1b94afe2008`, colección `respuestas`). Lleva dos propuestas: *Un mapa de lo andado* y *El juego en castellano*. Si acepta alguna, preguntar si va antes que los animales.
-3. Fichas de Islands en «Pendientes por probar»: `islands-juego-aparte` e `islands-jugar-el-puma`.
+2. **Contestado el 23-dic:** «Un juego aparte», todo gusta y las dos propuestas aceptadas; 0.14.25, PASS en el S22. Lo pedido está en `ARRANQUE_juego_segunda_vuelta.md`. **Orden frente a los animales: preguntado a Claudio el 23-dic, sin respuesta todavía.**
+3. Fichas de Islands en «Pendientes por probar»: `islands-jugar-el-puma`.
 4. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 5. La 0.14.25 (código 24) está instalada en el S22 desde el 23-dic a las 13:54 (`versionName` leído con adb), sin abrir. Si Claudio jugó, sacar por adb `…/files/NoiseLab-outputs/partidas/`: las del juego llevan `mode: game` y `difficulty`.
 
@@ -26,7 +26,7 @@ Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.26
 `ClaudeTests/screens.trigger` (línea `adventure=12` opcional) recorre las pantallas en el editor, las captura en `NoiseLab-outputs/screens/` y escribe en `screens.txt` si el mapa para el tiempo, si las herramientas recuperan lo suyo y si la partida es la misma por los tres caminos. Tarda menos de un minuto. Está en el anfitrión, sin git: `Assets/Editor/ClaudeScreensBridge.cs`.
 
 ## Estado comprobado (23-dic, 0.14.25, editor)
-Suite 415/415; batería de 18 pruebas con los mismos registros que la 0.14.24; *Run all tests* (13:47) sin diferencias nuevas. **Sin verificar:** pulsar los botones a mano, el botón Atrás de Android y todo en el S22.
+Suite 415/415; batería de 18 pruebas con los mismos registros que la 0.14.24; *Run all tests* (13:47) sin diferencias nuevas. **S22:** PASS de Claudio (botones a mano y Atrás incluidos en los pasos). **Sin verificar:** *hard* jugada entera; *Run all tests* en el S22.
 
 ## Material
 - `ARRANQUE_animales.md` (qué hacer, herramientas, reglas y cola de hilos), `CURRENT_STATE.md`, `changelog-ssot.md`.
