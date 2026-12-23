@@ -315,8 +315,9 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
         StopPlayOutOfSight(); // NoiseLab.Play
 
+        GameStep(); // NoiseLab.Game: from its start screen to an adventure
         AdventureStep(); // NoiseLab.Adventure
-        if (!IdleStep() && !BodyStep()) WalkStep(); // NoiseLab.Drift: time on its own; NoiseLab.Body; NoiseLab.Walk: a step towards where a tap asked
+        if (!gameMapOpen && !IdleStep() && !BodyStep()) WalkStep(); // NoiseLab.Drift: time on its own; NoiseLab.Body; NoiseLab.Walk: a step towards where a tap asked
 
         // 2b: a slider inside the ×4 / ×16 picture moved: redraw it (once per frame at most).
         if (bigPicture != null && bigDirty)
@@ -3169,6 +3170,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     // Map > View: the pictures from higher up. They were in Climate > Ocean, where they began.
     void ViewTab()
     {
+        PlaySection(); // NoiseLab.Adventure
         GUILayout.Label("The world from higher up, full screen. The colour also changes the selected panel:");
         float chosen = 1f;
         GUILayout.BeginHorizontal(GUILayout.Height(30f));
@@ -3719,7 +3721,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUILayout.EndHorizontal();
         if (legendColumns == 0) GlyphLegendInPanel(inner.width - 20f); // no room beside the picture: here, and it scrolls with the rest
         // The sections (NoiseLab.Sections): what one uses on foot first, what makes the planet last.
-        if (walking && WalkAvailable && CellsShown && Section("foot", "On foot", "Adventure, the body, what is felt on each cell and how the height is shown."))
+        if (walking && WalkAvailable && CellsShown && Section("adventure", "Adventure", "One appears somewhere and has a place to get to: where it begins, how far the goal is, and the log.")) AdventureButtons(); // NoiseLab.Adventure
+        if (walking && WalkAvailable && CellsShown && Section("foot", "On foot", "The body, what is felt on each cell and how the height is shown."))
         {
             HeightButtons(); // NoiseLab.Height
             HeatButtons(); // NoiseLab.Heat
@@ -3769,7 +3772,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUILayout.EndHorizontal();
         }
         if (GUI.changed && !close) { dirty = true; bigDirty = true; }
-        if (Section("readings", "Readings", "Numbers of this picture and the time each part takes.")) GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MouthsOn ? MouthSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (CloseOn ? GroundSummary() + "\n" : "") + (CellsShown ? CellSummary() + "\n" : "") + (WalkOn ? WalkSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
+        if (Section("readings", "Readings", "Numbers of this picture and the time each part takes.")) GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MouthsOn ? MouthSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (CloseOn ? GroundSummary() + "\n" : "") + (CellsShown ? CellSummary() + "\n" : "") + (WalkOn ? WalkSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()) + "\n" + GameSummary());
         SectionEnds();
         GUI.changed = before;
         GUILayout.EndScrollView();
@@ -5313,6 +5316,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         WatchTyping(); // NoiseLab.Play
         float width = Screen.width / scale, height = VirtualHeight;
         const float margin = 16f;
+        if (DrawGameScreens(width, height)) return; // NoiseLab.Game
         DrawRecordStatus(width, height); // NoiseLab.Record
         if (bigPicture != null)
         {
@@ -6363,6 +6367,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
 
     void RunAllTests()
     {
+        GoToTools(); // NoiseLab.Game
         if (colouring != Colouring.Biomes) { testStatus = "Run all tests: choose Biomes colouring first."; return; }
         string stamp = System.DateTime.Now.ToString("yyyyMMdd-HHmmss", Inv);
         var watch = System.Diagnostics.Stopwatch.StartNew();

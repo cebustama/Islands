@@ -13,7 +13,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     const string SectionsKey = "NoiseLab.sections", StopsKey = "NoiseLab.stops";
-    const string SectionsOpen = "foot;time", StopsOpen = "cold=36.5;heat=37.5;current=2"; // as the app opens
+    const string SectionsOpen = "adventure;foot;time", StopsOpen = "cold=36.5;heat=37.5;current=2"; // as the app opens
 
     HashSet<string> sectionsOpen;
     readonly HashSet<string> sectionsDrawn = new HashSet<string>();

@@ -171,7 +171,6 @@ public partial class NoiseLab
             bigDirty = true;
         }
         GUILayout.EndHorizontal();
-        AdventureButtons(); // NoiseLab.Adventure, with those of NoiseLab.Trace
         BodyControls(); // NoiseLab.Body
         ColdSliders();
         fireWarms = Slider("Fire heat", fireWarms, 0f, 60f, "0", "°C that a fire adds at one metre; it falls with the square of the distance. 25 = a campfire of some 30 kW (at a metre, about the heat of a sun overhead on who faces it). 0 = it only gives light. 60 = as it was before.", 1f);

@@ -9,6 +9,16 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: the adventure as a game, apart from the tools (sample only)
+Date: 2026-12-23 (0.14.25). No runtime code changed. PL-14. Asked for by Claudio; he decided that the app opens on a start screen, that the difficulty is the cold and the current, and that a button opens the map.
+- **Three screens** (`NoiseLab.Game.cs`): *Home* (start, goal, difficulty, *Play*, *Again* and *Tools*), the game (the window, the icons of the body, the gold point, one line only when something happens, and *Idle*, *Rest*, *Map* and *Leave*, which asks twice) and the tools as they were.
+- **Fixed rules:** *gentle* Cold 1; *normal* Cold 2; *hard* Cold 3 and Current x2. Nothing on the game's screen moves them. What the tools had (place, hour, sliders) is kept and given back on leaving.
+- **Map:** the ×32 picture with a plain sea by its depth, made once for each map; while it is open no time goes by, not even with Idle.
+- **Tools:** *Play* and a section *Adventure* (*Adventure*, *Start*, *Log*, *Mark*, *Goal*, wide buttons) on Map > View, and the same section beside the picture. *Wake up* goes with *Body*.
+- **Log:** the first line says `mode` (game or tools) and, in a game, `difficulty`. A battery and *Run all tests* close the game first.
+- Checked in the editor: suite 415/415; adventure 12 begun from the game, with *Again* and from the tools: the same place, goal and date; with the map open and Idle on, 0 s go by; the tools get back what they had; a battery of 18 tests writes the same logs as 0.14.24, 0 lines differ; *Run all tests* (13:47), the same differences as before. On the PC the planet takes 96 to 133 ms, and beginning, 3.7 to 4.1 s the first time and 0.2 to 0.6 s again.
+- **Not verified:** pressing the buttons by hand (a program called them), Android's Back button, and everything on the S22.
+
 ## NoiseLab: a start by a rapid, sparks of the moon, and a button that says Idle (sample only)
 Date: 2026-12-23 (0.14.24). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.23 on the S22.
 - **Start: rapid** (`NoiseLab.Start.cs`): on the bank, 4 m from the white water of a gorge (`GorgesNear` around a cell with a river); the window must have water at 2 m/s or more. Needs *Narrows* and *Rapids* over 0. Not one of the surprises: adventures of before begin where they did.

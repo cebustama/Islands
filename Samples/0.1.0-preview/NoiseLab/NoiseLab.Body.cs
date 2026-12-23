@@ -136,6 +136,7 @@ public partial class NoiseLab
         bool sleep = HeightButton(restMode == 2, "Sleep", "Sleep here, a quarter of an hour at a time. An hour asleep pays for two awake; after 16 awake the bar can no longer be filled. The cold and the heat wake you.");
         if (sleep != (restMode == 2)) Rest(sleep ? 2 : 0, "by hand");
         GUI.enabled = enabled;
+        if (bodyOn && !adventure && BodyRule.Out(body) && GUILayout.Button(new GUIContent("Wake up", "A fresh body, here."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f))) WakeUp(); // NoiseLab.Adventure
         GUILayout.EndHorizontal();
     }
 

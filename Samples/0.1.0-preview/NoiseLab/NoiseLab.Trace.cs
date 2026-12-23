@@ -178,6 +178,8 @@ public partial class NoiseLab
         TraceAdd("when", System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", Inv));
         TraceAdd("metresPerCell", WalkMetres);
         if (battery != null) TraceAdd("battery", $"{battery.name}: {traceTest}");
+        TraceAdd("mode", GameOn ? "game" : "tools"); // NoiseLab.Game
+        if (GameOn) TraceAdd("difficulty", HardNames[gamePlays]);
         if (adventure) TraceAdd("adventure", adventureNo);
         if (adventure)
         {
@@ -326,10 +328,10 @@ public partial class NoiseLab
 
     void TraceButtons()
     {
-        traceOn = HeightButton(traceOn, "Log", "Writes down everything that happens on foot, one line per event: steps, taps, the body, where the heat comes from, the sliders. One file per game in NoiseLab-outputs/partidas. It stays on this device and changes nothing of the game.");
+        traceOn = WideButton(traceOn, "Log", "Writes down everything that happens on foot, one line per event: steps, taps, the body, where the heat comes from, the sliders. One file per game in NoiseLab-outputs/partidas. It stays on this device and changes nothing of the game.");
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && trace != null;
-        if (GUILayout.Button(new GUIContent(trace != null && trace.marks > 0 ? $"Mark {trace.marks}" : "Mark", "Something odd just happened: the moment is marked in the log, to look for it afterwards."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f)) && trace != null)
+        if (GUILayout.Button(new GUIContent(trace != null && trace.marks > 0 ? $"Mark {trace.marks}" : "Mark", "Something odd just happened: the moment is marked in the log, to look for it afterwards."), GUILayout.MinWidth(90f), GUILayout.MaxWidth(170f), GUILayout.Height(30f)) && trace != null)
         {
             trace.marks++;
             TraceBegin("mark", WalkerCell);

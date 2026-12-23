@@ -1,0 +1,414 @@
+using System.Globalization;
+using UnityEngine;
+
+// PL-14: the adventure as a game, apart from the tools. Asked for by Claudio on 2026-12-23, and decided that day: the app opens on a
+// start screen; three difficulties, by the cold and the current; a button for the map, which stops the time while it is open.
+//
+// - Three screens: Home (Play, Again, and the tools one tap away), the game, and the tools as they were. Home and the game are drawn by
+//   hand, without the sliders: OnGUI goes no further.
+// - The rules of a game are set as it begins and nothing on its screen moves them. The place, the date and the hour are those of
+//   StartAdventure: a game and an adventure of the tools with the same number, start, goal and difficulty are the same one.
+// - What the tools had (the place, the hour, every slider that a game sets) is kept as the game begins and given back as it ends.
+// - The planet of Home and of the map is one picture, made once for each map and kept.
+// - A battery and Run all tests are of the tools: they close the game first.
+public partial class NoiseLab
+{
+    enum Screens { Home, Game, Tools }
+    Screens screenNow = Screens.Home;
+    bool GameOn => screenNow == Screens.Game;
+
+    const string GameKey = "NoiseLab.game", GameLastKey = "NoiseLab.gameLast";
+    static readonly int[] GameStarts = { StartSurprise, StartCoast, StartSummit, StartShelter, StartValley, StartRapid, StartAnywhere };
+    static readonly int[] GameGoals = { 150, 300, 500, 0 };
+    static readonly string[] GameGoalNames = { "150 m", "300 m", "500 m", "none" };
+    static readonly string[] HardNames = { "gentle", "normal", "hard" };
+    static readonly string[] HardSays = { "The cold as it is on Earth.", "The cold bites twice as fast.", "The cold, three times as fast; the rivers, twice." };
+    static readonly float[] HardCold = { 1f, 2f, 3f };
+    static readonly int[] HardCurrent = { 1, 1, 2 };
+
+    int gameStart = StartSurprise, gameGoal = 500, gameHard = 1; // chosen on Home
+    bool gameRead, gameAgain;      // the choices of this device are read; the one asked for is the last one again
+    bool gameMapOpen;
+    float gameLeaveAt = -10f;      // when Leave was pressed once: a second time, within some seconds, leaves
+    const float LeaveAsks = 3f;
+    string gameSays = "";          // on Home: why it could not begin
+
+    // The last game: its map's seed, number, start as chosen and as found, goal and difficulty.
+    int[] gameLast;
+
+    Texture2D planetMap;
+    string planetMapKey;
+    float planetMapLeft, planetMapMs; // views: the west edge of the picture
+    bool homeSeen;                    // drawn once: now the planet may take its time
+
+    static readonly Color32 MapShallow = new Color32(0x3E, 0x7C, 0x9C, 255), MapDeep = new Color32(0x10, 0x22, 0x3A, 255);
+    static readonly Color GameGold = new Color(1f, 0.82f, 0.19f), GameInk = new Color(0.05f, 0.06f, 0.09f), GameLine = new Color(1f, 1f, 1f, 0.28f);
+    GUIStyle gameText, gameTitle, gameSmall;
+
+    // ---- What the tools had
+
+    sealed class ToolsKept
+    {
+        public Vector2 offset;
+        public int nudgeX, nudgeY;
+        public float cold, warm, fire, goal, time, hour, day, moon, seasons, tides, swing, breeze, water, idle, wanted, scale;
+        public int current, start, glyphs;
+        public bool body, walking, heat, lines, tint, levels, shade, read;
+        public BigColour colour;
+        public (long, long, bool)[] sources;
+    }
+
+    ToolsKept toolsKept;
+
+    void KeepTools() => toolsKept = new ToolsKept
+    {
+        offset = offset, nudgeX = nudgeX, nudgeY = nudgeY, cold = coldBites, warm = warmth, fire = fireWarms, goal = goalMetres, time = walkTime, hour = walkHour, day = yearDay, moon = moonDay,
+        seasons = seasons, tides = tides, swing = airSwing, breeze = breeze, water = water, idle = idleSpeed, wanted = bigWanted, scale = bigScale,
+        current = walkCurrent, start = startKind, glyphs = cellGlyphs, body = bodyOn, walking = walking, heat = heatShown, lines = heightLines, tint = heightTint,
+        levels = heightLevels, shade = heightShade, read = cellRead, colour = bigColour, sources = heatSources.ToArray()
+    };
+
+    void GiveToolsBack()
+    {
+        ToolsKept t = toolsKept;
+        toolsKept = null;
+        if (t == null) return;
+        offset = t.offset; nudgeX = t.nudgeX; nudgeY = t.nudgeY;
+        coldBites = t.cold; warmth = t.warm; fireWarms = t.fire; goalMetres = t.goal; walkTime = t.time; walkHour = t.hour; clockHour = t.hour; yearDay = t.day; moonDay = t.moon;
+        seasons = t.seasons; tides = t.tides; airSwing = t.swing; breeze = t.breeze; water = t.water; idleSpeed = t.idle; bigWanted = t.wanted; bigScale = t.scale;
+        walkCurrent = t.current; startKind = t.start; cellGlyphs = t.glyphs; bodyOn = t.body; walking = t.walking; heatShown = t.heat; heightLines = t.lines; heightTint = t.tint;
+        heightLevels = t.levels; heightShade = t.shade; cellRead = t.read; bigColour = t.colour;
+        heatSources.Clear();
+        heatSources.AddRange(t.sources);
+        stopsRead = false; // those of this device again
+    }
+
+    // ---- From one screen to another
+
+    void ReadGame()
+    {
+        gameRead = true;
+        int[] Numbers(string key, int count)
+        {
+            string[] by = PlayerPrefs.GetString(key, "").Split(';');
+            var n = new int[count];
+            if (by.Length != count) return null;
+            for (int i = 0; i < count; i++) if (!int.TryParse(by[i], NumberStyles.Integer, Inv, out n[i])) return null;
+            return n;
+        }
+        bool Fits(int start, int hard) => start >= 0 && start < StartNames.Length && hard >= 0 && hard < HardNames.Length;
+        if (Numbers(GameKey, 3) is int[] c && Fits(c[0], c[2]) && System.Array.IndexOf(GameGoals, c[1]) >= 0) { gameStart = c[0]; gameGoal = c[1]; gameHard = c[2]; }
+        gameLast = Numbers(GameLastKey, 6);
+        if (gameLast != null && (!Fits(gameLast[2], gameLast[5]) || !Fits(gameLast[3], 0) || gameLast[1] <= 0)) gameLast = null;
+    }
+
+    static void WriteGame(string key, params int[] numbers)
+    {
+        PlayerPrefs.SetString(key, string.Join(";", System.Array.ConvertAll(numbers, n => n.ToString(Inv))));
+        PlayerPrefs.Save();
+    }
+
+    bool GameLastHere => gameLast != null && gameLast[0] == seed; // of this planet
+
+    void GoHome()
+    {
+        if (GameOn) LeaveGame();
+        if (bigPicture != null) // the tools had one open: closed as Back does
+        {
+            Destroy(bigPicture);
+            bigPicture = null;
+            bigDirty = false;
+            if (viewStale) { viewStale = false; dirty = true; }
+        }
+        screenNow = Screens.Home;
+        gameSays = "";
+    }
+
+    void GoToTools()
+    {
+        if (GameOn) LeaveGame();
+        if (screenNow != Screens.Tools) adventureAsked = 0;
+        screenNow = Screens.Tools;
+    }
+
+    // Home: it says that it looks for a place, and once that has been drawn Update opens the game.
+    void AskGame(bool again)
+    {
+        if (!RiversAvailable || adventureAsked != 0 || again && !GameLastHere) return;
+        gameSays = "";
+        gameAgain = again;
+        if (!again) { WriteGame(GameKey, gameStart, gameGoal, gameHard); AskAdventure(PlayerPrefs.GetInt(AdventureKey, 0) + 1); }
+        else { adventureAsked = gameLast[1]; adventureSaid = false; } // the counter goes on from where it was
+    }
+
+    // Update, before AdventureStep, which then begins the adventure asked for.
+    void GameStep()
+    {
+        if (screenNow != Screens.Home || dirty) return;
+        if (!homeSeen) return;
+        MakePlanetMap();
+        if (adventureAsked == 0 || !adventureSaid) return;
+        KeepTools();
+        screenNow = Screens.Game;
+        gameMapOpen = false;
+        gameLeaveAt = -10f;
+        if (gameAgain) { startSame = true; adventureKind = gameLast[3]; }
+        startKind = gameAgain ? gameLast[2] : gameStart;
+        goalMetres = gameAgain ? gameLast[4] : gameGoal;
+        gamePlays = gameAgain ? gameLast[5] : gameHard;
+        coldBites = HardCold[gamePlays];
+        warmth = 0f;
+        fireWarms = (float)HeatRule.FireWarms;
+        idleSpeed = 1f;
+        idleOn = false;
+        idleWhy = "";
+        ReadStops(StopsOpen);
+        cellRead = readPinned = false;
+        heatShown = heightLines = heightTint = heightShade = false;
+        heightLevels = true;
+        bigColour = BigColour.Ground;
+        cellGlyphs = 1;
+        walking = true;
+        bigScale = bigWanted = WalkScale;
+    }
+
+    int gamePlays = 1; // the difficulty of the game being played
+
+    // After StartAdventure, also from the panel at the end (another place, the same one).
+    void GameBegan()
+    {
+        if (!GameOn) return;
+        gameLast = new[] { seed, adventureNo, startKind, adventureKind, (int)goalMetres, gamePlays };
+        WriteGame(GameLastKey, gameLast);
+    }
+
+    void LeaveGame()
+    {
+        if (!GameOn) return;
+        idleOn = false;
+        if (adventure) LeaveAdventure();
+        TraceClose("left the game");
+        WalkReset();
+        body = Body.Fresh;
+        walkEffort = BodyRule.Still;
+        adventureAsked = 0;
+        gameMapOpen = false;
+        if (bigPicture != null) { Destroy(bigPicture); bigPicture = null; }
+        GiveToolsBack();
+        bigDirty = viewStale = false; // the view is again the one the panels were made for
+        screenNow = Screens.Home;
+    }
+
+    // Off the map, the time goes on from now.
+    void OpenGameMap(bool open)
+    {
+        gameMapOpen = open;
+        idleAt = Time.unscaledTime;
+    }
+
+    // ---- The planet
+
+    // The picture ×32 of the rivers and biomes, taken from the pictures of the tools, with a plain sea. Only while none of them is open.
+    void MakePlanetMap()
+    {
+        if (!RiversAvailable || bigPicture != null) return;
+        string key = CellTileKey();
+        if (planetMap != null && planetMapKey == key) return;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        BigColour colour = bigColour;
+        float wanted = bigWanted, scale = bigScale;
+        bigColour = BigColour.Rivers;
+        MakeBigPicture(PlanetScale);
+        if (planetMap != null) Destroy(planetMap);
+        planetMap = bigPicture;
+        Color32[] pixels = planetMap.GetPixels32();
+        for (int i = 0; i < pixels.Length; i++) // the sea of a map: by its depth, without the temperatures and the currents of the tools
+            if (bigHeights[i] < threshold) pixels[i] = Color32.Lerp(MapShallow, MapDeep, Mathf.Clamp01((threshold - bigHeights[i]) * 1.6f));
+        planetMap.SetPixels32(pixels);
+        planetMap.Apply();
+        planetMapLeft = bigOrigin.x;
+        planetMapKey = key;
+        bigPicture = null;
+        bigColour = colour;
+        bigWanted = wanted;
+        bigScale = scale;
+        bigDirty = false;
+        planetMapMs = (float)watch.Elapsed.TotalMilliseconds;
+    }
+
+    // ---- Drawing
+
+    void GameStyles()
+    {
+        if (gameText != null) return;
+        gameText = new GUIStyle(GUI.skin.label) { fontSize = 14, alignment = TextAnchor.MiddleCenter, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) };
+        gameSmall = new GUIStyle(gameText) { fontSize = 12, wordWrap = true };
+        gameTitle = new GUIStyle(gameText) { fontSize = 26 };
+    }
+
+    static void Tell(Rect r, string text, GUIStyle style, Color colour)
+    {
+        Color before = GUI.contentColor;
+        GUI.contentColor = colour;
+        GUI.Label(r, text, style);
+        GUI.contentColor = before;
+    }
+
+    // Dark, with a thin edge; gold while it is on.
+    bool GameButton(Rect r, string text, bool lit, bool can = true, bool full = false)
+    {
+        bool enabled = GUI.enabled;
+        GUI.enabled = enabled && can;
+        bool pressed = GUI.Button(r, GUIContent.none, GUIStyle.none);
+        GUI.enabled = enabled;
+        float a = can ? 1f : 0.35f;
+        DrawRect(r, full ? new Color(GameGold.r, GameGold.g, GameGold.b, a) : new Color(1f, 1f, 1f, lit ? 0.12f : 0.05f));
+        if (!full) Outline(r, lit ? GameGold : new Color(GameLine.r, GameLine.g, GameLine.b, GameLine.a * a));
+        Color ink = full ? GameInk : lit ? GameGold : Color.white;
+        Tell(r, text, gameText, new Color(ink.r, ink.g, ink.b, a));
+        return pressed;
+    }
+
+    // A row of choices, so many across; gives the one pressed or the one there was.
+    int GameChoice(ref float y, float x, float wide, string name, string[] names, int chosen, int across)
+    {
+        const float high = 32f, gap = 6f;
+        Tell(new Rect(x, y, wide, 18f), name, gameSmall, new Color(1f, 1f, 1f, 0.6f));
+        y += 21f;
+        float each = (wide - gap * (across - 1)) / across;
+        for (int i = 0; i < names.Length; i++)
+        {
+            int row = i / across, last = names.Length % across;
+            float left = row == names.Length / across && last > 0 ? 0.5f * (across - last) * (each + gap) : 0f; // a row that is not full, in the middle
+            if (GameButton(new Rect(x + left + i % across * (each + gap), y + row * (high + gap), each, high), names[i], i == chosen)) chosen = i;
+        }
+        y += (names.Length + across - 1) / across * (high + gap) + 8f;
+        return chosen;
+    }
+
+    // OnGUI: true = this screen is drawn and there is nothing else to draw.
+    bool DrawGameScreens(float width, float height)
+    {
+        if (screenNow == Screens.Tools) return false;
+        GameStyles();
+        DrawRect(new Rect(0f, 0f, width, height), GameInk);
+        if (GameOn) DrawGame(width, height); else DrawHome(width, height);
+        return true;
+    }
+
+    void DrawHome(float width, float height)
+    {
+        if (!gameRead) ReadGame();
+        if (Event.current.type == EventType.Repaint) homeSeen = true;
+        const float margin = 16f;
+        bool tall = width < height * 0.9f;
+        float column = Mathf.Min(380f, width - 2f * margin), x = tall ? 0.5f * (width - column) : width - column - 3f * margin, y = tall ? 44f : 90f;
+        Tell(new Rect(x, y, column, 34f), Application.productName, gameTitle, Color.white);
+        y += 46f;
+        float mapWide = tall ? column : Mathf.Min(x - 5f * margin, 2f * (height - 4f * margin));
+        var map = tall ? new Rect(x, y, mapWide, 0.5f * mapWide) : new Rect(0.5f * (x - mapWide), 0.5f * height - 0.25f * mapWide, mapWide, 0.5f * mapWide);
+        if (planetMap != null) GUI.DrawTexture(map, planetMap);
+        else if (RiversAvailable) Tell(map, "…", gameTitle, new Color(1f, 1f, 1f, 0.4f));
+        Outline(map, GameLine);
+        if (tall) y += map.height + 16f;
+
+        bool looking = adventureAsked != 0, enabled = GUI.enabled;
+        GUI.enabled = enabled && !looking;
+        int start = GameChoice(ref y, x, column, "Start", System.Array.ConvertAll(GameStarts, s => StartNames[s]), System.Array.IndexOf(GameStarts, gameStart), 4);
+        gameStart = GameStarts[start];
+        gameGoal = GameGoals[GameChoice(ref y, x, column, "Goal, in a straight line", GameGoalNames, System.Array.IndexOf(GameGoals, gameGoal), 4)];
+        gameHard = GameChoice(ref y, x, column, "Difficulty", HardNames, gameHard, 3);
+        Tell(new Rect(x, y - 6f, column, 18f), HardSays[gameHard], gameSmall, new Color(1f, 1f, 1f, 0.6f));
+        y += 24f;
+        if (GameButton(new Rect(x, y, column, 52f), looking ? "Looking for a place…" : "Play", false, RiversAvailable && !looking, true)) AskGame(false);
+        y += 60f;
+        if (GameLastHere)
+        {
+            string goal = gameLast[4] > 0 ? $"{gameLast[4]} m" : "no goal";
+            if (GameButton(new Rect(x, y, column, 36f), $"Again: {StartNames[gameLast[3]]} · {goal} · {HardNames[gameLast[5]]}", false, RiversAvailable && !looking)) AskGame(true);
+            y += 44f;
+        }
+        string says = !RiversAvailable ? "This map has no planet to walk on. In Tools: Code, Test map." : gameSays;
+        if (says != "") Tell(new Rect(x, y, column, 34f), says, gameSmall, GameGold);
+        if (GameButton(new Rect(width - margin - 76f, height - margin - 32f, 76f, 32f), "Tools", false)) GoToTools();
+        GUI.enabled = enabled;
+        if (looking && Event.current.type == EventType.Repaint) adventureSaid = true;
+    }
+
+    void DrawGame(float width, float height)
+    {
+        if (bigPicture == null) return;
+        const float margin = 12f, high = 44f, gap = 8f;
+        bool tall = width < height * 0.9f;
+        float side = tall ? Mathf.Min(width - 2f * margin, height - high - 5f * margin) : height - 2f * margin;
+        var r = tall ? new Rect(0.5f * (width - side), Mathf.Max(margin, 0.42f * (height - side - high)), side, side) : new Rect(0.5f * (width - side), margin, side, side);
+        GUI.DrawTexture(r, bigPicture);
+        if (!gameMapOpen)
+        {
+            DrawWalker(r); // NoiseLab.Walk
+            AdventurePanel(r); // NoiseLab.Adventure
+        }
+
+        // Four, in a row under the picture, or in a column to its right.
+        Rect Place(int i)
+        {
+            if (!tall) return new Rect(r.xMax + margin, r.yMax - (4 - i) * (high + gap) + gap, Mathf.Min(96f, width - r.xMax - 2f * margin), high);
+            float each = (r.width - 3f * gap) / 4f;
+            return new Rect(r.x + i * (each + gap), r.yMax + margin, each, high);
+        }
+        bool busy = adventureAsked != 0, alive = !AdventureOver && !busy;
+        if (GameButton(Place(0), "Idle", idleOn, alive && !gameMapOpen))
+        {
+            SetIdle(!idleOn, "by hand"); // NoiseLab.Drift
+            if (idleWhy != "") walkNote = idleWhy;
+        }
+        if (GameButton(Place(1), "Rest", restMode != 0, alive && !gameMapOpen && !BodyRule.Out(body))) Rest(restMode != 0 ? 0 : 1, "by hand"); // NoiseLab.Body
+        if (GameButton(Place(2), "Map", gameMapOpen, planetMap != null && !busy)) OpenGameMap(!gameMapOpen);
+        bool asks = Time.unscaledTime - gameLeaveAt < LeaveAsks, leaves = GameButton(Place(3), asks ? "Sure?" : "Leave", asks, !busy);
+
+        Event e = Event.current;
+        if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) // on the phone, also its Back
+        {
+            e.Use();
+            if (gameMapOpen) OpenGameMap(false); else leaves = !busy;
+        }
+        if (leaves)
+        {
+            if (asks || AdventureOver) { LeaveGame(); return; }
+            gameLeaveAt = Time.unscaledTime;
+        }
+        if (gameMapOpen)
+        {
+            DrawPlanetMap(r);
+            if (e.type == EventType.MouseUp && r.Contains(e.mousePosition)) { OpenGameMap(false); e.Use(); }
+            return;
+        }
+        if (busy) return;
+        if (e.type == EventType.MouseUp && r.Contains(e.mousePosition))
+        {
+            WalkTap((e.mousePosition.x - r.x) / r.width, (r.yMax - e.mousePosition.y) / r.width);
+            e.Use();
+        }
+        else if (IdleKey(e)) { }
+        else if (MoveByKey(e, bigScale)) viewStale = bigDirty = true;
+    }
+
+    // Over the window, which waits: the whole planet and where one is.
+    void DrawPlanetMap(Rect r)
+    {
+        DrawRect(r, new Color(GameInk.r, GameInk.g, GameInk.b, 0.88f));
+        var map = new Rect(r.x + 6f, r.center.y - 0.25f * (r.width - 12f), r.width - 12f, 0.5f * (r.width - 12f));
+        GUI.DrawTexture(map, planetMap);
+        Outline(map, GameLine);
+        double viewsX = (WalkX + 0.5) * WalkCell / UnitsPerView, viewsY = (WalkY + 0.5) * WalkCell / (double)UnitsPerView;
+        double across = (viewsX - planetMapLeft) / PlanetScale, up = viewsY / (2.0 * LatitudeSpan);
+        across -= System.Math.Floor(across);
+        float cx = map.x + (float)across * map.width, cy = map.yMax - (float)up * map.height;
+        Outline(new Rect(cx - 7f, cy - 7f, 14f, 14f), new Color(0f, 0f, 0f, 0.8f));
+        Outline(new Rect(cx - 6f, cy - 6f, 12f, 12f), GameGold);
+        DrawRect(new Rect(cx - 1f, cy - 1f, 2f, 2f), GameGold);
+        Tell(new Rect(map.x, map.yMax + 8f, map.width, 20f), $"You are here: latitude {LatitudeName((float)(viewsY - LatitudeSpan))}", gameText, Color.white);
+    }
+
+    string GameSummary() => $"screen: {screenNow}" + (GameOn ? $", {HardNames[gamePlays]}" : "") + $"; the planet of the map: {(planetMap == null ? "not made" : $"{planetMapMs:0} ms")}";
+}

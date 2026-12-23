@@ -49,15 +49,34 @@ public partial class NoiseLab
     bool AdventureOver => adventure && adventureCause != null;
     bool Drowning => adventure && adventureCause == null && body.spent && drownTicks > 0;
 
+    static bool WideButton(bool on, string name, string says) =>
+        GUILayout.Toggle(on, new GUIContent(name, says), GUI.skin.button, GUILayout.MinWidth(90f), GUILayout.MaxWidth(170f), GUILayout.Height(30f));
+
+    // On Map > View: the game, and the same adventure with the tools at hand. It changes nothing of the map.
+    void PlaySection()
+    {
+        bool before = GUI.changed;
+        if (GUILayout.Button(new GUIContent("Play", "The adventure as a game: its start screen, with nothing of the tools on it."), GUILayout.Height(40f))) GoHome(); // NoiseLab.Game
+        if (RiversAvailable && Section("adventure", "Adventure", "The same adventure with the tools at hand: where it begins, how far the goal is, and the log.")) AdventureButtons();
+        SectionEnds();
+        GUI.changed = before;
+    }
+
+    // Two rows of two, and the goal. From the page of the tools it opens the picture of 305 m first.
     void AdventureButtons()
     {
         GUILayout.BeginHorizontal();
-        bool on = HeightButton(adventure, "Adventure", "You appear on some habitable land of this planet, at eight in the morning of some day, with a fresh body and the world ten times as fast. A gold arrow leads to a place that can be reached on foot: when you get there you can go on to another; it ends when you die of cold, of heat or drowned. Off = leave it and stay here.");
-        if (on && !adventure) AskAdventure(PlayerPrefs.GetInt(AdventureKey, 0) + 1);
+        bool on = WideButton(adventure, "Adventure", "You appear on some habitable land of this planet, at eight in the morning of some day, with a fresh body and the world ten times as fast. A gold arrow leads to a place that can be reached on foot: when you get there you can go on to another; it ends when you die of cold, of heat or drowned. Off = leave it and stay here.");
+        if (on && !adventure)
+        {
+            if (bigPicture == null) { WalkFromHere(); MakeBigPicture(WalkScale); }
+            AskAdventure(PlayerPrefs.GetInt(AdventureKey, 0) + 1);
+        }
         else if (!on && adventure) LeaveAdventure();
         StartButton(); // NoiseLab.Start
+        GUILayout.EndHorizontal();
+        GUILayout.BeginHorizontal();
         TraceButtons(); // NoiseLab.Trace
-        if (bodyOn && !adventure && BodyRule.Out(body) && GUILayout.Button(new GUIContent("Wake up", "A fresh body, here."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f))) WakeUp();
         GUILayout.EndHorizontal();
         goalMetres = Mathf.Round(Slider("Goal", goalMetres, 0f, 600f, "0", "How far off the goal of the next adventure is, in metres in a straight line. It can be reached walking and wading. 0 = none: one only lives as long as one can.", 50f));
     }
@@ -99,6 +118,7 @@ public partial class NoiseLab
             int number = adventureAsked;
             adventureAsked = 0;
             StartAdventure(number);
+            GameBegan(); // NoiseLab.Game
             return;
         }
         if (adventure && !WalkOn && !dirty) { adventure = false; adventureCause = null; drownTicks = 0; DropTheGoal(); } // gone to another picture
@@ -106,7 +126,7 @@ public partial class NoiseLab
 
     void StartAdventure(int number)
     {
-        if (!RiversAvailable || bigPicture == null || !walking) return;
+        if (!RiversAvailable || bigPicture == null && !GameOn || !walking) return; // a game opens with no picture: the search makes it
         var watch = System.Diagnostics.Stopwatch.StartNew();
         TraceClose("a new adventure");
         DropTheGoal();
@@ -126,7 +146,7 @@ public partial class NoiseLab
         }
         heatSources.Clear();
         seasons = tides = airSwing = breeze = water = 1f;
-        walkCurrent = 1;
+        walkCurrent = GameOn ? HardCurrent[gamePlays] : 1;
         walkTime = (float)AdventureRule.Fast;
         walkHour = (float)AdventureRule.Hour;
         clockHour = AdventureRule.Hour;
@@ -141,6 +161,7 @@ public partial class NoiseLab
         adventureKind = found ? kind : StartAnywhere;
         if (!found) FindStart(number);
         walkNote = found ? StartSays[kind] : kind != StartAnywhere ? $"no {StartNames[kind]} found: anywhere" : "";
+        if (bigPicture == null) MakeBigPicture(WalkScale);
         FindGoal(number); // NoiseLab.Goal
         viewStale = true;
         bigDirty = true;
@@ -337,7 +358,7 @@ public partial class NoiseLab
         float third = (inside - 12f) / 3f;
         if (GUI.Button(new Rect(box.x + 10f, y, third, 30f), "Another place")) AskAdventure(adventureNo + 1);
         if (GUI.Button(new Rect(box.x + 16f + third, y, third, 30f), "Same place")) { AskAdventure(adventureNo); startSame = true; }
-        if (GUI.Button(new Rect(box.x + 22f + 2f * third, y, third, 30f), "Leave")) LeaveAdventure();
+        if (GUI.Button(new Rect(box.x + 22f + 2f * third, y, third, 30f), "Leave")) { if (GameOn) LeaveGame(); else LeaveAdventure(); }
     }
 
     string AdventureSummary() => !adventure ? "adventure: no" : $"adventure {adventureNo}: {(adventureCause ?? "alive")}; start: {StartNames[adventureKind]}, goals reached before this one: {goalsReached}; {walkMetresGone:0} m walked; the start found in {adventureTried} windows, {startTiles} tiles of the ground and {startCold} too cold or too hot, {adventureMs:0} ms with its goal; {GoalSummary()}";

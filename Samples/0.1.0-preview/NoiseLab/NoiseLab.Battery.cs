@@ -93,6 +93,7 @@ public partial class NoiseLab
             System.IO.File.WriteAllText(System.IO.Path.Combine(batteryDir, "battery.json"), text);
         }
         catch (System.Exception e) { return $"Run battery: {e.Message}"; }
+        GoToTools(); // NoiseLab.Game
         battery = read;
         batteryKeepLog = traceOn;
         TraceClose("a battery");
