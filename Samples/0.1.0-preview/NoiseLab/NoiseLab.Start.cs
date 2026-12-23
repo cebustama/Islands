@@ -5,15 +5,17 @@ using UnityEngine;
 // PL-14: where an adventure begins. Design: Documentation~/research/2026-12-23-goal-and-cold.md, «Segunda vuelta». Asked for by Claudio
 // (2026-12-23): start at interesting places, and be able to choose.
 //
+// - Rapid (asked for by Claudio, 2026-12-23): on the bank, beside the white water of a gorge (NoiseLab.Narrows). Not one of the surprises, so
+//   that the adventures there were begin where they did.
 // - Coast, summit, shelter or valley; Surprise draws one of the four from the seed and the number; Anywhere is the start of before.
 // - In two scales: the planet's grid (39 km) says where to look: mild that day, and by the sea or with relief; one tile of the ground
 //   (9.8 km, cells of 38 m) says the spot. Only a shelter needs the cells of 1.19 m as well, at the steepest spots of that tile.
 // - The last word is still the window's (NoiseLab.Adventure): dry, and where the body holds its own heat.
 public partial class NoiseLab
 {
-    const int StartSurprise = 0, StartAnywhere = 1, StartCoast = 2, StartSummit = 3, StartShelter = 4, StartValley = 5;
-    static readonly string[] StartNames = { "surprise", "anywhere", "coast", "summit", "shelter", "valley" };
-    static readonly string[] StartSays = { "", "", "you wake on a coast", "you wake on a summit", "you wake under a rock shelter", "you wake in a valley" };
+    const int StartSurprise = 0, StartAnywhere = 1, StartCoast = 2, StartSummit = 3, StartShelter = 4, StartValley = 5, StartRapid = 6;
+    static readonly string[] StartNames = { "surprise", "anywhere", "coast", "summit", "shelter", "valley", "rapid" };
+    static readonly string[] StartSays = { "", "", "you wake on a coast", "you wake on a summit", "you wake under a rock shelter", "you wake in a valley", "you wake by a rapid" };
     const int StartKindUse = 4999, StartSpotUse = 4900;   // draws (AdventureRule.Draw) that neither the places nor the goals use
     const double StartRelief = 250.0;                     // metres between cells of the planet's grid, to look there for a summit, a shelter or a valley (ours)
     const double SummitRises = 30.0, ValleySinks = 12.0;  // metres: over the mean of its tile; under both its sides 380 m away (ours: the land is gentle)
@@ -21,6 +23,9 @@ public partial class NoiseLab
     const int StartTiles = 8, StartGroup = 12;           // and of so many places that promise, those with most relief first
     // StartTiles: tiles of the ground looked at, at most, 0.25 s each on the PC; twice as many when a shelter is asked for, which are rare.
     const double StartWarm = 13.0;                        // °C of the day's mean, to look there for a summit or a shelter: it is colder up there (ours)
+
+    const float RapidAround = 0.03f;                      // views, 39 km: how far from a cell with a river its gorges are looked for
+    const double RapidRuns = 2.0;                         // m/s in the window, at least: the water one hears
 
     int startKind;          // the button
     int adventureKind = StartAnywhere; // of the adventure being played
@@ -30,7 +35,7 @@ public partial class NoiseLab
 
     void StartButton()
     {
-        if (GUILayout.Button(new GUIContent("Start: " + StartNames[startKind], "Where the next adventure begins: a coast, the top of a mountain, under a rock shelter, the bottom of a valley, or anywhere mild. Surprise = one of the first four, by the number of the adventure. It looks for some seconds; where it finds none, a surprise is a valley and the others are anywhere."), GUILayout.MinWidth(90f), GUILayout.MaxWidth(170f), GUILayout.Height(30f)))
+        if (GUILayout.Button(new GUIContent("Start: " + StartNames[startKind], "Where the next adventure begins: a coast, the top of a mountain, under a rock shelter, the bottom of a valley, anywhere mild, or the bank of a rapid (that needs Narrows and Rapids over 0). Surprise = one of the first four, by the number of the adventure. It looks for some seconds; where it finds none, a surprise is a valley and the others are anywhere."), GUILayout.MinWidth(90f), GUILayout.MaxWidth(170f), GUILayout.Height(30f)))
             startKind = (startKind + 1) % StartNames.Length;
     }
 
@@ -41,6 +46,7 @@ public partial class NoiseLab
     {
         relief = 0.0;
         int West = (gx + RiverW - 1) % RiverW, East = (gx + 1) % RiverW, row = gy * RiverW;
+        if (kind == StartRapid) return rivers.flow[row + gx] * CellFlow >= riverFrom;
         if (kind == StartCoast) return seaFar[row + West] < 0.5f || seaFar[row + East] < 0.5f || seaFar[row - RiverW + gx] < 0.5f || seaFar[row + RiverW + gx] < 0.5f;
         float low = riverHeight[row + gx], high = low;
         foreach (int n in new[] { row + West, row + East, row - RiverW + gx, row + RiverW + gx }) { low = Mathf.Min(low, riverHeight[n]); high = Mathf.Max(high, riverHeight[n]); }
@@ -48,11 +54,11 @@ public partial class NoiseLab
         return relief >= StartRelief;
     }
 
-    // The place to look at next, of a list that is filled in the order drawn: by groups, the one with most relief first. A coast has no
+    // The place to look at next, of a list that is filled in the order drawn: by groups, the one with most relief first. A coast and a rapid have no
     // relief to go by: the order drawn. -1 = none left.
     int StartNext(int number, int kind, ref int look)
     {
-        while (startGroup.Count < (kind == StartCoast ? 1 : StartGroup) && look < AdventureLooks)
+        while (startGroup.Count < (kind == StartCoast || kind == StartRapid ? 1 : StartGroup) && look < AdventureLooks)
         {
             int at = (int)(AdventureRule.Draw(seed, number, 2 + look++) % (uint)(RiverW * RiverH)), gx = at % RiverW, gy = at / RiverW;
             if (seaFar[at] < 0.5f || gy < 2 || gy >= RiverH - 2) continue;
@@ -72,6 +78,7 @@ public partial class NoiseLab
     // Takes the view to a start of that kind. False: none in the tiles it may look at.
     bool FindPlace(int number, int kind)
     {
+        if (kind == StartRapid && (narrows <= 0f || rapids <= 0f)) return false;
         EnsureSeaDistance();
         adventureTried = startTiles = startCold = 0;
         startGroup.Clear();
@@ -85,10 +92,33 @@ public partial class NoiseLab
             adventureTried++;
             StandOn(spotX, spotY);
             MakeBigPicture(WalkScale);
-            if (!WalkWindowReady || heatAdds == null || !StartCell(true, out int k)) { startCold++; continue; }
+            if (!WalkWindowReady || heatAdds == null || !StartCell(true, out int k) || kind == StartRapid && !RapidInWindow()) { startCold++; continue; }
             StandOn(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross);
             return true;
         }
+        return false;
+    }
+
+    // On the bank beside the white water of one of the gorges near there, on one side or the other.
+    bool RapidSpot(int number, int gx, int gy, out long cellX, out long cellY)
+    {
+        cellX = cellY = 0;
+        var near = GorgesNear((gx + 0.5f) / RiverPerView, (gy + 0.5f) / RiverPerView - LatitudeSpan, RapidAround, out _);
+        if (near.Count == 0) return false;
+        uint draw = AdventureRule.Draw(seed, number, StartSpotUse);
+        Gorge g = near[(int)(draw % (uint)near.Count)];
+        double length = System.Math.Sqrt(g.downX * g.downX + g.downY * g.downY);
+        if (length <= 0.0) return false;
+        double off = (0.5 * g.width * (1.0 + narrows * (g.factor - 1.0)) + 4.0) / (WalkMetres / WalkCell) * ((draw >> 16 & 1u) == 0u ? 1.0 : -1.0); // units; 4 m from the water
+        cellX = FloorDiv((long)System.Math.Floor(g.whiteX - g.downY / length * off), WalkCell);
+        cellY = FloorDiv((long)System.Math.Floor(g.whiteY + g.downX / length * off), WalkCell);
+        return true;
+    }
+
+    bool RapidInWindow()
+    {
+        if (walkFlowX == null) return false;
+        for (int k = 0; k < walkFlowX.Length; k++) if (WalkSpeedAt(k) >= RapidRuns) return true;
         return false;
     }
 
@@ -111,6 +141,7 @@ public partial class NoiseLab
         float[] h;
         long left, low;
         PrepareNear();
+        if (kind == StartRapid) return RapidSpot(number, gx, gy, out cellX, out cellY);
         if (kind == StartCoast)
         {
             int row = gy * RiverW, sx = seaFar[row + (gx + 1) % RiverW] < 0.5f ? 1 : seaFar[row + (gx + RiverW - 1) % RiverW] < 0.5f ? -1 : 0, sy = sx != 0 ? 0 : seaFar[row + RiverW + gx] < 0.5f ? 1 : -1;

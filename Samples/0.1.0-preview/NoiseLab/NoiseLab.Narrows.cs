@@ -106,15 +106,19 @@ public partial class NoiseLab
     // Where they are, and the check
     // ---------------------------------------------------------------------------------
 
-    struct Gorge { public double x, y, toX, toY, width, water, factor; } // units: the middle, and the way it runs; m; m³/s; of the width
+    struct Gorge { public double x, y, toX, toY, width, water, factor, whiteX, whiteY, downX, downY; } // units: its end, and the way it runs; m; m³/s; of the width; units: the middle of its white water, and the way it runs there
 
     // The gorges of the stretches near the view, `across` views to each side, and the kilometres of river there.
-    List<Gorge> GorgesNear(float across, out double km)
+    List<Gorge> GorgesNear(float across, out double km) =>
+        GorgesNear((float)(ViewX / (double)UnitsPerView) + 0.5f, (float)(ViewY / (double)UnitsPerView - LatitudeSpan) + 0.5f, across, out km);
+
+    // The same around any point, in views.
+    List<Gorge> GorgesNear(float midX, float midY, float across, out double km)
     {
         var found = new List<Gorge>();
         const double cell = UnitsPerView / RiverPerView;
         km = 0.0;
-        float x = (float)(ViewX / (double)UnitsPerView) + 0.5f - across, y = (float)(ViewY / (double)UnitsPerView - LatitudeSpan) + 0.5f - across;
+        float x = midX - across, y = midY - across;
         foreach (var (r, shift) in BedReaches(x, y, 2f * across, 2f * across))
         {
             if (r.lineX != null) continue;
@@ -136,10 +140,12 @@ public partial class NoiseLab
                     px = (ox + r.bedX[i - 1] + t * ((double)r.bedX[i] - r.bedX[i - 1])) * cell;
                     py = (oy + r.bedY[i - 1] + t * ((double)r.bedY[i] - r.bedY[i - 1])) * cell;
                 }
+                Place(r.bedGorges[RiverBedJob.Gorge * m] + 1.5, out double wx, out double wy); // NarrowRule: white from 1.25 to 1.9
+                Place(r.bedGorges[RiverBedJob.Gorge * m] + 1.6, out double vx, out double vy);
                 Place(r.bedGorges[RiverBedJob.Gorge * m] + 2.0, out double ax, out double ay); // its end, where the pool begins
                 double q = r.bedQ[i], c = r.bedNarrow[i];
                 Place(r.bedGorges[RiverBedJob.Gorge * m] + 2.4, out double bx, out double by);
-                found.Add(new Gorge { x = ax, y = ay, toX = bx - ax, toY = by - ay, water = q, width = RiverBedJob.WidthBy * System.Math.Sqrt(q), factor = System.Math.Max(NarrowRule.Least, c * r.bedGorges[RiverBedJob.Gorge * m + 1]) });
+                found.Add(new Gorge { x = ax, y = ay, toX = bx - ax, toY = by - ay, water = q, width = RiverBedJob.WidthBy * System.Math.Sqrt(q), factor = System.Math.Max(NarrowRule.Least, c * r.bedGorges[RiverBedJob.Gorge * m + 1]), whiteX = wx, whiteY = wy, downX = vx - wx, downY = vy - wy });
             }
         }
         return found;

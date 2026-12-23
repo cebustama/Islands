@@ -9,6 +9,13 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: a start by a rapid, sparks of the moon, and a button that says Idle (sample only)
+Date: 2026-12-23 (0.14.24). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.23 on the S22.
+- **Start: rapid** (`NoiseLab.Start.cs`): on the bank, 4 m from the white water of a gorge (`GorgesNear` around a cell with a river); the window must have water at 2 m/s or more. Needs *Narrows* and *Rapids* over 0. Not one of the surprises: adventures of before begin where they did.
+- **Glints** (`DrawGlints`, slider, 0.5 at first; battery `glints`): at night, sparks of the moon on the river, many on white water and a few where it is calm. No state: clock and place. Still while time is by turns.
+- **Idle button:** it said only *By turns* when off, so nobody could find Idle. Now *Idle: off* / *Idle: on*, and it says why when it cannot start.
+- Checked in the editor: suite 415/415 (10:05); 12 of 12 adventures begin by a rapid, 0.8 to 2.6 s each on the PC; with *Glints* 0, 11 of 11 maps equal to 0.14.22; none by day nor with a new moon; *Run all tests* (10:07), plain C# against Burst as before. Cost of the glints not measured. The button not pressed by hand.
+
 ## NoiseLab: a flake or a sun in place of the bar of temperature (sample only)
 Date: 2026-12-23 (0.14.23). No runtime code changed. PL-14. Asked for by Claudio: the bar under the walker was too intrusive.
 - **Icon:** 7 × 7 points under the walker, only once the body is harmed: a flake under 36.5 °C, a sun over 37.5 °C. The bar of temperature is gone; the line of strength and the colour at the edges stay.

@@ -74,6 +74,7 @@ Con el ancla a mitad de vida el recorrido hasta ella es la mitad, y el margen qu
 - El rango de *Flecks* se dobló a pie: con el previsto se veían pocas.
 - **Sin medir:** el punto 4 de §6 (nadador y mota juntos), el S22, y el botón y la barra espaciadora pulsados a mano.
 - **Espuma con luna (0.14.22):** *Moon foam*, 0,7 de fábrica. De noche, la espuma y el agua blanca se aclaran en proporción a la luz de la luna; sin luna, nada cambia. Solo a pie.
+- **Destellos (0.14.24):** *Glints*, 0,5 de fábrica; pedidos por Claudio («más místico, como con destellos»). Cada celda del río tiene su ritmo, de 2 a 4 s, y un dado por vuelta; la mayoría pequeños y unos pocos grandes con halo. Todos los números son nuestros. Quietos en modo por turnos.
 - **Límite conocido:** las motas pasan por debajo de las rocas, porque la corriente no se desvía.
 
 ## 6. Cómo se mide

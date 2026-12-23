@@ -19,9 +19,9 @@ using UnityEngine;
 //       "hand": true,                     on foot: as by hand: once spent the way is given up, and resting ends when it gets too hot or cold; false = it goes on, as told
 //       "adventure": "3",                 at 305 m: that adventure of the map (and as by hand); its place, date and hour instead of the test's; "0" = its rules, where and when the test says
 //       "goal": "300", "cold": "1", "warmth": "30",   the sliders of that name, empty = 300 (none in adventure 0), 1 and 0; a part of a walk can be goal: to the goal of the adventure, by the way found, and after it next: on to another
-//       "start": "coast",                 surprise, anywhere, coast, summit, shelter or valley: where the adventure begins; empty = anywhere
+//       "start": "coast",                 surprise, anywhere, coast, summit, shelter, valley or rapid: where the adventure begins; empty = anywhere
 //       "stops": "cold=35;sun",  what stops Idle: those named, and no other (NoiseLab.Sections); empty = as the app opens
-//       "moonfoam": "0", "flecks": "0", "driftwood": "0",  the sliders of that name; empty = as the app opens
+//       "moonfoam": "0", "glints": "0", "flecks": "0", "driftwood": "0",  the sliders of that name; empty = as the app opens
 //       "fireheat": "60", "log": "off",   on foot: Fire heat, empty = as the app opens; no log of the test (empty = one, beside its pictures)
 //       "current": "x2",                  on foot: how much the current of a river counts: off, x1, x2; empty = x1
 //       "foot": true,                     at 305 m: Walk on, standing, and its plays run there
@@ -40,7 +40,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
-    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth, start, flecks, driftwood, moonfoam, stops; public bool foot, heat, body, hand; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth, start, flecks, driftwood, moonfoam, glints, stops; public bool foot, heat, body, hand; public BatteryPlay[] play; }
     [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
 
     BatteryFile battery;              // the one running, null = none
@@ -173,6 +173,7 @@ public partial class NoiseLab
         flecks = Mathf.Clamp01(Of(test.flecks, 0.5f, "flecks"));
         driftwood = Mathf.Clamp01(Of(test.driftwood, 0.5f, "driftwood"));
         moonFoam = Mathf.Clamp01(Of(test.moonfoam, 0.7f, "moonfoam"));
+        glints = Mathf.Clamp01(Of(test.glints, 0.5f, "glints"));
         ReadStops(string.IsNullOrWhiteSpace(test.stops) ? StopsOpen : test.stops);
         driftClock = 0.0;
         idleOn = false;

@@ -12,7 +12,7 @@ using UnityEngine;
 //   neighbours made, some 250 ms each.
 public partial class NoiseLab
 {
-    float flecks = 0.5f, driftwood = 0.5f, idleSpeed = 1f, moonFoam = 0.7f; // not of the map: as the hour
+    float flecks = 0.5f, driftwood = 0.5f, idleSpeed = 1f, moonFoam = 0.7f, glints = 0.5f; // not of the map: as the hour
     double driftClock;               // s, 0 to DriftJob.Round
     bool idleOn;
     int idleTicks;                   // those a battery still asks for
@@ -48,6 +48,7 @@ public partial class NoiseLab
         flecks = R2(Slider("Flecks", flecks, 0f, 1f, "0.00", "Foam and leaves that go down with the water of a river, to see where it runs and how fast; more of them in a rapid. Only drawn. 0 = none."));
         driftwood = R2(Slider("Driftwood", driftwood, 0f, 1f, "0.00", "Logs, 3 to 12 m long, that go down with the river, along the current, and turn where it does. They do not block nor carry anyone yet. 0 = none."));
         if (WalkOn) moonFoam = R2(Slider("Moon foam", moonFoam, 0f, 1f, "0.00", "At night, how much the foam and the white water shine with the moon, over what the moon lights the rest: a rapid can be told by its foam. By the light of the moon: none with a new one. 0 = as dark as all the rest."));
+        if (WalkOn) glints = R2(Slider("Glints", glints, 0f, 1f, "0.00", "At night, sparks of the moon on the river: many on the white water, a few where it is calm. They come and go while time goes by, with Idle or walking. By the light of the moon: none with a new one. 0 = none."));
     }
 
     void DriftTime()
@@ -61,7 +62,7 @@ public partial class NoiseLab
         if (!IdleAvailable) return;
         bool before = GUI.changed;
         GUILayout.BeginHorizontal();
-        if (GUILayout.Button(new GUIContent(idleOn ? "Idle" : "By turns", "By turns: time goes by only with what you do. Idle: it goes by on its own until something that matters happens; then it is by turns again. What matters is chosen in Time and stops. Also the space bar."),
+        if (GUILayout.Button(new GUIContent(idleOn ? "Idle: on" : "Idle: off", "Off, by turns: time goes by only with what you do. On: it goes by on its own until something that matters happens; then it is by turns again. What matters is chosen in Time and stops. Also the space bar."),
                 GUILayout.MinWidth(60f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) SetIdle(!idleOn, "by hand");
         GUILayout.Label(idleWhy, GUILayout.Height(30f));
         GUILayout.EndHorizontal();
@@ -71,7 +72,8 @@ public partial class NoiseLab
     void SetIdle(bool on, string why)
     {
         if (on == idleOn) return;
-        if (on && (battery != null || WalkOn && BodyStops)) return;
+        if (on && WalkOn && BodyStops) { idleWhy = AdventureOver ? "the adventure is over" : "no strength: wait for it to come back"; return; }
+        if (on && battery != null) return;
         idleOn = on;
         idleAt = Time.unscaledTime;
         idleWhy = "";
@@ -287,14 +289,72 @@ public partial class NoiseLab
         driftSky = dim ? HourRule.Light(SunHere.z, MoonLight) : new double3(1.0);
         driftBase = null;
         driftMoon = dim ? moonFoam * MoonLight : 0.0;
-        if (driftMoon > 0.0 && walkFlowX != null) MoonOnWhite(pixels);
+        glintMoon = dim && glints > 0f ? MoonLight * CoverRule.Ramp(-SunHere.z, 0.0, 0.1) : 0.0; // none before the sun is down
+        glintWhite = null;
+        if ((driftMoon > 0.0 || glintMoon > 0.0) && walkFlowX != null) MoonOnWhite(pixels);
         if (DriftWanted && walkFlowX != null)
         {
             MakeDriftField(closeX, closeY, walkAcross * WalkCell, useBurst);
             driftBase = (Color32[])pixels.Clone();
             DrawDrift(pixels, WalkPixels, walkAcross, driftClock);
         }
+        DrawGlints(pixels, driftClock);
         WalkSigns(pixels);
+    }
+
+    // Sparks of the moon on the river (Claudio, 2026-12-23: «más místico, como con destellos»). No state: each cell has a rhythm of its own, 2 to 4 s,
+    // a whole number of times in the round of the clock, and a die in each of its turns says whether there is one, where in the cell and how large.
+    double glintMoon;                // 0 to 1: the light of the moon there is for them
+    float[] glintWhite;              // of each cell of the window: −1 = no river to see, 0 = calm, 1 = all white
+    int glintsSeen;
+    static readonly Color32 GlintColour = new Color32(0xF2, 0xF8, 0xFF, 255);
+    const int GlintUse = 7001;       // draws (AdventureRule.Draw)
+
+    void DrawGlints(Color32[] pixels, double clock)
+    {
+        glintsSeen = 0;
+        int across = walkAcross, block = WalkPixels / across;
+        if (glintMoon <= 0.0 || glintWhite == null || glintWhite.Length != across * across) return;
+        long left = FloorDiv(closeX, WalkCell), low = FloorDiv(closeY, WalkCell);
+        for (int k = 0; k < glintWhite.Length; k++)
+        {
+            if (glintWhite[k] < 0f) continue;
+            int x = (int)(left + k % across), y = (int)(low + k / across);
+            uint own = AdventureRule.Draw(x, y, GlintUse);
+            int turns = 150 + (int)(own % 150u);
+            double t = clock / DriftJob.Round * turns + (own >> 16) / 65536.0;
+            int turn = (int)System.Math.Floor(t);
+            double into = (t - turn) / 0.35; // it shines in the first third of its turn: up, and down
+            if (into >= 1.0) continue;
+            uint die = AdventureRule.Draw(x, y, GlintUse + 1 + turn % turns);
+            if ((die & 0xFFFFu) / 65536.0 >= glints * glintMoon * (0.04 + 0.4 * glintWhite[k])) continue;
+            double shine = 1.0 - System.Math.Abs(2.0 * into - 1.0);
+            shine = shine * shine * (3.0 - 2.0 * shine);
+            int cx = k % across * block + (int)((die >> 16 & 0xFFu) * (uint)block >> 8), cy = k / across * block + (int)((die >> 24) * (uint)block >> 8);
+            double large = (AdventureRule.Draw(x, y, GlintUse + 301 + turn % turns) & 0xFFu) / 255.0, arm = (0.4 + 1.6 * large * large * large) * block * shine, halo = 0.5 * arm; // most of them small, a few that call the eye
+            glintsSeen++;
+            Spark(cx, cy, shine);
+            for (int b = -(int)halo; b <= (int)halo; b++)
+                for (int a = -(int)halo; a <= (int)halo; a++)
+                {
+                    double far = System.Math.Sqrt(a * a + b * b) / (halo + 1.0);
+                    if (far < 1.0) Spark(cx + a, cy + b, 0.6 * shine * (1.0 - far));
+                }
+            for (int a = 1; a <= arm; a++) // a star of four points
+            {
+                double fades = shine * (1.0 - a / (arm + 1.0));
+                Spark(cx + a, cy, fades);
+                Spark(cx - a, cy, fades);
+                Spark(cx, cy + a, fades);
+                Spark(cx, cy - a, fades);
+            }
+        }
+
+        void Spark(int px, int py, double a)
+        {
+            if (px < 0 || py < 0 || px >= WalkPixels || py >= WalkPixels || glintWhite[py / block * across + px / block] < 0f) return;
+            pixels[py * WalkPixels + px] = Color32.Lerp(pixels[py * WalkPixels + px], GlintColour, (float)a);
+        }
     }
 
     static readonly double3 MoonOnFoam = new double3(0.86, 0.93, 1.0);
@@ -304,19 +364,24 @@ public partial class NoiseLab
     {
         int across = walkAcross, block = WalkPixels / across, walker = WalkerCell;
         double3 most = math.max(driftSky, MoonOnFoam);
+        glintWhite = new float[across * across];
         for (int k = 0; k < across * across; k++)
         {
-            if (!DriftCell(k, walker)) continue;
+            if (!DriftCell(k, walker)) { glintWhite[k] = -1f; continue; }
+            double foam = 0.0;
             double3 by = HourRule.With(driftSky, fireLit != null && k < fireLit.Length ? fireLit[k] : 0.0);
             for (int y = 0; y < block; y++)
                 for (int x = 0, p = (k / across * block + y) * WalkPixels + k % across * block; x < block; x++, p++)
                 {
                     double3 day = math.min(new double3(pixels[p].r, pixels[p].g, pixels[p].b) / by, 255.0);
-                    double white = driftMoon * CoverRule.Ramp(day.x, 110.0, 190.0); // water is blue: only foam has this much red
+                    double white = CoverRule.Ramp(day.x, 110.0, 190.0); // water is blue: only foam has this much red
+                    foam += white;
+                    white *= driftMoon;
                     if (white <= 0.0) continue;
                     double3 lit = math.lerp(day * by, day * math.max(by, most), white);
                     pixels[p] = new Color32((byte)(lit.x + 0.5), (byte)(lit.y + 0.5), (byte)(lit.z + 0.5), 255);
                 }
+            glintWhite[k] = (float)(foam / (block * block));
         }
     }
 
@@ -350,13 +415,13 @@ public partial class NoiseLab
         if (driftPixels == null || driftPixels.Length != driftBase.Length) driftPixels = new Color32[driftBase.Length];
         System.Array.Copy(driftBase, driftPixels, driftBase.Length);
         DrawDrift(driftPixels, bigPicture.width, WalkOn ? walkAcross : bigW, driftClock + ahead);
-        if (WalkOn) WalkSigns(driftPixels);
+        if (WalkOn) { DrawGlints(driftPixels, driftClock + ahead); WalkSigns(driftPixels); }
         bigPicture.SetPixels32(driftPixels);
         bigPicture.Apply();
     }
 
     string DriftSummary() => !DriftWanted || drift == null || drift.flowX == null ? "" :
-        $"; afloat {driftSeen} flecks and {driftLogs} logs, the field {driftFieldMs:0.0} ms, followed in {driftJobMs:0.0}, drawn in {driftDrawMs:0.0}; {(idleOn ? "idle" : "by turns")}";
+        $"; afloat {driftSeen} flecks and {driftLogs} logs, the field {driftFieldMs:0.0} ms, followed in {driftJobMs:0.0}, drawn in {driftDrawMs:0.0}, {glintsSeen} glints; {(idleOn ? "idle" : "by turns")}";
 
     // Part of the narrows' check, over a square of the world: plain C# against Burst, the field and the window moved, and the clock gone round.
     string DriftCheck(long x, long y, int span)
