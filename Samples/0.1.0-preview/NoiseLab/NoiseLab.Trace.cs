@@ -19,7 +19,7 @@ public partial class NoiseLab
     GameLog trace; // the game being written, null = none
     string traceTest; // a battery's: what its file is called
 
-    static readonly string[] TraceControlNames = { "Time", "Hour", "Date", "Moon", "Seasons", "Tides", "Swing", "Breeze", "Water", "Current", "Fire heat", "Body", "Goal", "Cold", "Warmth", "Start" };
+    static readonly string[] TraceControlNames = { "Time", "Hour", "Date", "Moon", "Seasons", "Tides", "Swing", "Breeze", "Water", "Current", "Fire heat", "Body", "Goal", "Cold", "Warmth", "Start", "Idle" };
     const int TraceClock = 1, TraceClocks = 3; // Hour, Date and Moon also move by themselves
 
     sealed class GameLog
@@ -36,7 +36,7 @@ public partial class NoiseLab
         public readonly System.Diagnostics.Stopwatch cost = new System.Diagnostics.Stopwatch();
     }
 
-    double[] TraceControls() => new double[] { walkTime, walkHour, yearDay, moonDay, seasons, tides, airSwing, breeze, water, walkCurrent, fireWarms, bodyOn ? 1.0 : 0.0, goalMetres, coldBites, warmth, startKind };
+    double[] TraceControls() => new double[] { walkTime, walkHour, yearDay, moonDay, seasons, tides, airSwing, breeze, water, walkCurrent, fireWarms, bodyOn ? 1.0 : 0.0, goalMetres, coldBites, warmth, startKind, idleOn ? idleSpeed : 0.0 };
 
     // ---- One line: TraceBegin, its own fields with TraceAdd, TraceEnd.
 

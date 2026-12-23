@@ -9,6 +9,15 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: water one can read, and time that goes by on its own (sample only)
+Date: 2026-12-23 (0.14.21). No runtime code changed. PL-14, R2b. Note: `research/2026-12-23-river-legible.md` §5b.
+- **Eddy** (`ed=`, 0 to 0.5, opens at 0.34, twice as measured): a code with `rp=` and no `ed=` reads 0.17, the same bits as before. **Rocks** (`rk=`, absent = 0): one row in each 20 m of a rapid, a `Boulder` that blocks, with a wake of foam; the current is not turned aside.
+- **Flecks** and **Driftwood** (`NoiseLab.Drift.cs`, `DriftJob`): foam, leaves and logs that follow the current, without state: where each is depends on the clock and the place. Only drawn, not in the code of the map. Slider *Drift time*.
+- **By turns / Idle** (button, space bar, slider *Idle speed*): time goes by until the body passes a mark of cold or heat, or is spent. The marks are fixed for now.
+- **Fixed, from before:** a stroke that the current undid to the cell was taken for a pole and dropped the walk.
+- **Battery:** fields `flecks`, `driftwood`; part `idle N` of a walk.
+- Checked in the editor: suite 415/415 (05:05); new controls at 0, 923 of 923 pictures equal to 0.14.20; *Run all tests* (05:07), plain C# against Burst, window moved and clock gone round, 0 differ. Water through the pool with 0.34 is 1 to 3 % over that with 0.17. The button and the space bar were not pressed by hand. Not run on the S22.
+
 ## NoiseLab: starts to choose, goals one after another, and an interface that hides (sample only)
 Date: 2026-12-23 (0.14.20). No runtime code changed. PL-14. Tiles, map code and the door are the same. Note: `research/2026-12-23-goal-and-cold.md`, «Segunda vuelta».
 - **Starts:** `NoiseLab.Start.cs`, button *Start*: surprise (default), anywhere, coast, summit, shelter, valley; found in one tile of the ground (9.8 km) after the planet's grid.

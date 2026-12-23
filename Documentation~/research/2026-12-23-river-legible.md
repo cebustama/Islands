@@ -1,6 +1,6 @@
 # Que el agua se lea: motas, madera a la deriva, rocas y contracorriente (PL-14, R2b)
 
-Fecha: 2026-12-23. **Investigación y diseño; sin código todavía.** Sigue a [`2026-12-23-river-reach.md`](2026-12-23-river-reach.md) (§9). Aceptado por Claudio: contracorriente que se note, ver la corriente, madera a la deriva y «un par de rocas» en el rápido. Arranque: [`ARRANQUE_rios.md`](../planning/active/ARRANQUE_rios.md).
+Fecha: 2026-12-23. **Investigación y diseño; programado el mismo día en la 0.14.21 (§5b).** Sigue a [`2026-12-23-river-reach.md`](2026-12-23-river-reach.md) (§9). Aceptado por Claudio: contracorriente que se note, ver la corriente, madera a la deriva y «un par de rocas» en el rápido. Arranque: [`ARRANQUE_rios.md`](../planning/active/ARRANQUE_rios.md).
 
 ## 1. Contracorriente: −0,34 conserva el agua (medido)
 
@@ -56,6 +56,23 @@ Con el ancla a mitad de vida el recorrido hasta ella es la mitad, y el margen qu
 - **Campo de corriente propio**, 256 × 256 celdas de 1,19 m, fijo al mundo y con margen: una llamada más a `RiverBed` cada 64 pasos, 2–4 ms en el PC. Las baldosas de caminar no sirven: el margen obligaría a fabricar vecinas, de unos 250 ms cada una.
 - Motas y troncos: unos 1.000 candidatos, menos de 1 ms con Burst.
 - Quieto: se guarda la imagen sin motas y solo se copia y se pinta encima, unas 8 veces por segundo; 1–2 ms por imagen en el PC. El S22, por medir.
+
+## 5b. Medido al programarlo (0.14.21, solo en el PC, en el editor)
+
+| Qué | Resultado |
+| --- | --- |
+| Mandos nuevos a 0 y remolino 0,17 | 923 de 923 imágenes iguales a la 0.14.20 |
+| C# contra Burst, ventana movida, vuelta del reloj | 0 distintas, en el río, las motas y los troncos |
+| Agua por la poza, 0,34 frente a 0,17 | entre un 1 y un 3 % más. **No se conserva del todo**: la cuenta reparte el ancho como si la hondura fuera igual de lado a lado (explicación probable, sin comprobar) |
+| Contracorriente | hasta 0,72 m/s; a la deriva, 75 m río arriba en dos minutos (con 0,17, 35) |
+| Roca | quien flota se detiene contra ella |
+| Idle con frío (*Cold* 10, de noche) | se para a los 168 s, al bajar de 36,5 °C |
+| Coste a pie | el campo, 4–5 ms cada vez que se rehace; motas y troncos, 0,6–1 ms por imagen |
+
+- Con el remolino doble apareció un fallo anterior: una brazada que la corriente deshacía entera se tomaba por un polo y soltaba el camino. Corregido.
+- El rango de *Flecks* se dobló a pie: con el previsto se veían pocas.
+- **Sin medir:** el punto 4 de §6 (nadador y mota juntos), el S22, y el botón y la barra espaciadora pulsados a mano.
+- **Límite conocido:** las motas pasan por debajo de las rocas, porque la corriente no se desvía.
 
 ## 6. Cómo se mide
 

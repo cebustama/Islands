@@ -100,6 +100,13 @@ struct RiverBedJob : IJobFor
     [ReadOnly] public NativeArray<int> chainGorge;
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> white;
     public double narrows, rapids;
+    public double back, rocks;                                              // R2b: NarrowRule.At.back; how many of the rows of a rapid have a rock, 0 to 1
+
+    public const float Stone = 2f;           // of white: a rock that stands out of the water, not foam
+    public const int Gorge = 3;              // numbers per place for a gorge: where it begins, how narrow it is, and its rows of rocks per riffle
+    public const double RockEvery = 20.0;    // m between two rows of rocks (ours, as all of them: no spacing was found)
+    const double RockLeast = 1.5, RockMore = 2.5, RockWidest = 0.1; // m of radius, and of the width at most
+    const double RockAside = 0.75, RockWake = 6.0, RockFrom = 1.15, RockTo = 1.9; // of the half width; radii; riffles from the entrance of the gorge
 
     public const byte None = 0, Water = 1, Bar = 2, Pond = 3, Soaked = 4;   // what
     public const byte River = 0, Stream = 1, Oxbow = 2, Wet = 3;            // kinds of line, in this order
@@ -189,8 +196,8 @@ struct RiverBedJob : IJobFor
                 {
                     int place = (int)(p / NarrowRule.Every), from = chainGorge[2 * c];
                     bool has = place >= 0 && place < chainGorge[2 * c + 1];
-                    at = NarrowRule.Of(has ? p - gorges[2 * (from + place)] : 0.0, narrow[best] + along * (narrow[best + 1] - narrow[best]), has ? gorges[2 * (from + place) + 1] : 0.0,
-                                       narrows, rapids, q / (w * h), h);
+                    at = NarrowRule.Of(has ? p - gorges[Gorge * (from + place)] : 0.0, narrow[best] + along * (narrow[best + 1] - narrow[best]), has ? gorges[Gorge * (from + place) + 1] : 0.0,
+                                       narrows, rapids, q / (w * h), h, back);
                     w *= at.c;
                     h /= at.c * at.k; // Q = width × depth × speed, whatever c and k
                     calm = at.calm;
@@ -212,6 +219,11 @@ struct RiverBedJob : IJobFor
                             runX = runX * down - runY * left;
                             runY = runY * down + keep * left;
                             foam = at.white * (1.0 - 0.6 * u2);
+                            if (rocks > 0.0 && at.white > 0.0)
+                            {
+                                int place = (int)(p / NarrowRule.Every), g = Gorge * (chainGorge[2 * c] + place); // at.white is over 0 only in a gorge
+                                foam = Rocks(foam, p - gorges[g], u, gorges[g + 2], place, chainSalt[c], nominal, width);
+                            }
                         }
                     }
                     inside = true;
@@ -238,6 +250,28 @@ struct RiverBedJob : IJobFor
         double speed = length > 0.0 && d > 0.0 && w > 0.0 && h > 0.0 ? q / (w * h) * math.sqrt(d / h) / length : 0.0;
         x = ex * speed;
         y = ey * speed;
+    }
+
+    // The rocks of a rapid: one row in each RockEvery metres, with one rock or none by a die with the salt of the stretch. What the
+    // white is at this place of the river (s: riffles from the entrance of the gorge; u: share of the half width): Stone on a rock; more
+    // foam against it and in the wake behind it, which says which way the water runs. The current is not turned aside.
+    double Rocks(double foam, double s, double u, double rows, int place, uint salt, double nominal, double width)
+    {
+        int row = (int)math.floor((s - 1.0) * rows);
+        for (int r = row - 2; r <= row + 1; r++)
+        {
+            int die = (place * 4096 + r) * 4;
+            uint own = salt ^ 0x3C6EF372u;
+            if (r < 0 || 0.5 + 0.5 * Value(die, own) >= rocks) continue;
+            double at = 1.0 + (r + 0.5 + 0.3 * Value(die + 1, own)) / rows;
+            if (at < RockFrom || at > RockTo) continue;
+            double radius = math.min(RockLeast + RockMore * (0.5 + 0.5 * Value(die + 3, own)), RockWidest * width);
+            double ds = (s - at) * NarrowRule.Riffle * nominal, dn = 0.5 * width * (u - RockAside * Value(die + 2, own)), far = ds * ds + dn * dn;
+            if (far < radius * radius) return Stone;
+            if (ds > 0.0 && ds < RockWake * radius && math.abs(dn) < radius * (1.1 - 0.6 * ds / (RockWake * radius))) foam += 0.8 * rapids * (1.0 - ds / (RockWake * radius));
+            else if (ds <= 0.0 && far < 2.6 * radius * radius) foam += 0.6 * rapids;
+        }
+        return math.min(1.4, foam);
     }
 
     public static double Deep(double q)

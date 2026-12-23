@@ -1,6 +1,6 @@
 # Arranque: modo por turnos y modo idle, y panel con secciones plegables
 
-Pedido por Claudio el 2026-12-23, a raíz del agua congelada de los ríos. **Diseño corto, sin código.** Se abre con «sigamos con el tiempo y el panel».
+Pedido por Claudio el 2026-12-23, a raíz del agua congelada de los ríos. **El interruptor mínimo está hecho (0.14.21, `NoiseLab.Drift.cs`); falta la tanda de avisos y secciones.** Se abre con «sigamos con el tiempo y el panel».
 
 ## Qué pidió
 
@@ -13,7 +13,7 @@ Pedido por Claudio el 2026-12-23, a raíz del agua congelada de los ríos. **Dis
 - Quieto, el tiempo solo pasa si falta fuerza, con *Rest* (2 minutos por tic) o con *Sleep* (15).
 - `BodyRule.Leaves` ya corta el descanso al alejarse medio grado de 37 °C: es la semilla de los avisos.
 - *Time* dice cuánto más deprisa va el mundo que el caminante.
-- No hay secciones plegables ni tecla para la barra espaciadora.
+- Desde la 0.14.21: botón *By turns / Idle*, barra espaciadora e *Idle speed*. Los avisos son fijos (`ColdMarks`, `HotMarks`, sin fuerza). No hay secciones plegables.
 
 ## Propuesta del agente
 
@@ -39,5 +39,5 @@ Pedido por Claudio el 2026-12-23, a raíz del agua congelada de los ríos. **Dis
 
 ## Orden propuesto
 
-1. Con los ríos (R2b): el interruptor mínimo, botón y barra, con los avisos que ya existen. Sin él, el agua que se mueve no se ve.
+1. **Hecho** (0.14.21). Con los ríos (R2b): el interruptor mínimo, botón y barra, con los avisos que ya existen. Sin él, el agua que se mueve no se ve.
 2. Tanda propia y pequeña: la sección de avisos y las secciones plegables. Antes de los animales, que añaden el aviso de «detectado» y más mandos.

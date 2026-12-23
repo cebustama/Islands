@@ -498,7 +498,7 @@ llanura y entre paredes de roca. Origen: captura del río Congo ([`../../researc
 | R5. Cañón submarino | Un río grande de cada varios, sin delta y con el fondo del mar tallado | — | Al final, sin orden: hoy nadie camina por el fondo |
 
 **Investigación hecha el 2026-12-23** ([`../../research/2026-12-23-river-reach.md`](../../research/2026-12-23-river-reach.md); página: https://claude.ai/artifact/DtrGenEQCscbduxYvfdYAv). **Aceptada por Claudio el mismo día** (arranque: [`ARRANQUE_rios.md`](ARRANQUE_rios.md)): ancho suave según pendiente y roca, más
-gargantas de 12 anchos sorteadas dentro de cada tramo; hondura entre el estrechamiento (1/c); R1 y R2 en una sola tanda, porque la garganta sola no acelera el agua. Paredes de garganta: más adelante, sin fecha (cambian alturas, D-HZ-18). **R1 y R2 hechas el 2026-12-23** (NoiseLab 0.14.19; nota §9) y gustaron a Claudio. Sigue R2b, que el agua se lea (motas, madera a la deriva, rocas en el rápido y mando de la contracorriente; aceptado el 23-dic, en `ARRANQUE_rios.md`); después, R3.
+gargantas de 12 anchos sorteadas dentro de cada tramo; hondura entre el estrechamiento (1/c); R1 y R2 en una sola tanda, porque la garganta sola no acelera el agua. Paredes de garganta: más adelante, sin fecha (cambian alturas, D-HZ-18). **R1 y R2 hechas el 2026-12-23** (NoiseLab 0.14.19; nota §9) y gustaron a Claudio. **R2b, que el agua se lea, hecha el 2026-12-23** (0.14.21: motas, madera a la deriva, rocas en el rápido y mando de la contracorriente; `research/2026-12-23-river-legible.md` §5b). Sigue R3, el vado.
 
 La aldea donde se corta el río es de `mundo-islas` (guía de asentamientos, «Fin de lo navegable»).
 

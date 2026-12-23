@@ -274,8 +274,8 @@ public partial class NoiseLab
                     {
                         NarrowsOf(r);
                         narrow = r.bedNarrow;
-                        gorgesFrom = gorges.Count / 2;
-                        gorgesMany = r.bedGorges.Length / 2;
+                        gorgesFrom = gorges.Count / RiverBedJob.Gorge;
+                        gorgesMany = r.bedGorges.Length / RiverBedJob.Gorge;
                         gorges.AddRange(r.bedGorges);
                         reach *= 1.0 + (NarrowRule.Most - 1.0) * narrows;
                     }
@@ -356,7 +356,7 @@ public partial class NoiseLab
             using NativeArray<float> nWhite = Out<float>(narrowed && rapids > 0f ? n * rows : 1);
             Rows(new RiverBedJob
             {
-                narrow = nNarrow, gorges = nGorges, chainGorge = nChainGorge, white = nWhite, narrows = narrows, rapids = rapids,
+                narrow = nNarrow, gorges = nGorges, chainGorge = nChainGorge, white = nWhite, narrows = narrows, rapids = rapids, back = EddyBack(eddy), rocks = rocks,
                 flowX = nFlowX, flowY = nFlowY,
                 vx = nx, vy = ny, vq = nq, vc = nc, vp = np, chainKind = nKind, chainSize = nSize, chainSalt = nSalt, first = binFirst, piece = piece, of = of,
                 what = nWhat, depth = nDepth, levee = nLevee, probe = probe, ground = nGround, sea = threshold, wide = n, pixel = pixel, bin = BedBin, across = across,

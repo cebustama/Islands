@@ -398,11 +398,7 @@ public partial class NoiseLab
         if (bigPicture != null && (bigPicture.width != WalkPixels || bigPicture.height != WalkPixels)) { Destroy(bigPicture); bigPicture = null; }
         if (bigPicture == null)
             bigPicture = new Texture2D(WalkPixels, WalkPixels, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-        DrawBreeze(pixels, WalkPixels);
-        DrawGoal(pixels, WalkPixels); // NoiseLab.Goal
-        DrawAdventure(pixels, WalkPixels); // NoiseLab.Adventure
-        DrawBody(pixels, WalkPixels); // NoiseLab.Body
-        if (heat) DrawHeatScale(pixels, WalkPixels);
+        FinishWalk(pixels, heat, dim && fireLit != null); // NoiseLab.Drift: what floats, and the signs over it
         bigPicture.filterMode = FilterMode.Point;
         bigPicture.SetPixels32(pixels);
         bigPicture.Apply();
@@ -471,7 +467,7 @@ public partial class NoiseLab
         else walkDriftX = walkDriftY = 0.0;
         long beforeX = ViewX, beforeY = ViewY;
         SetView(ViewX + (long)(i - ci) * WalkCell, ViewY + (long)(j - cj) * WalkCell);
-        if (ViewX == beforeX && ViewY == beforeY) return false; // a pole
+        if (ViewX == beforeX && ViewY == beforeY && carried == 0) return false; // a pole; carried back to where it was, a stroke counts all the same
         double run = WalkMetres * (sx != 0 && sy != 0 ? 1.4142135623730951 : 1.0), rise = bigHeights != null ? ((double)bigHeights[to] - bigHeights[cj * across + ci]) * MetresPerHeight : 0.0;
         SpendTime(to, ms / 1000.0, BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), rise / run, run, ms / 1000.0)); // NoiseLab.Body
         drownTicks = 0;

@@ -316,7 +316,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         StopPlayOutOfSight(); // NoiseLab.Play
 
         AdventureStep(); // NoiseLab.Adventure
-        if (!BodyStep()) WalkStep(); // NoiseLab.Body; NoiseLab.Walk: a step towards where a tap asked
+        if (!IdleStep() && !BodyStep()) WalkStep(); // NoiseLab.Drift: time on its own; NoiseLab.Body; NoiseLab.Walk: a step towards where a tap asked
 
         // 2b: a slider inside the ×4 / ×16 picture moved: redraw it (once per frame at most).
         if (bigPicture != null && bigDirty)
@@ -3290,6 +3290,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             if (bigPicture == null)
                 bigPicture = new Texture2D(n, bh, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             bigPicture.filterMode = nearLand && (bigScale == WalkScale || (SignsAvailable && cellGlyphs > 0)) ? FilterMode.Point : FilterMode.Bilinear; // PL-14 cells: the signs, sharp; and the cells of the zone of 305 m, each a square
+            if (nearLand) FinishClose(plates, n, bh); // NoiseLab.Drift: what floats
             bigPicture.SetPixels32(plates);
             bigPicture.Apply();
             bigMs = (float)watch.Elapsed.TotalMilliseconds;
@@ -3705,6 +3706,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         FogSlider();
         ShelterSlider(); // PL-14, rock shelters (NoiseLab.Roof)
         NarrowsSliders(); // PL-14, R1 and R2 (NoiseLab.Narrows)
+        DriftSliders(); // R2b (NoiseLab.Drift)
         GUILayout.BeginHorizontal();
         float chosen = ScaleSelector(bigWanted);
         if (chosen == 1f) close = true;
@@ -3772,6 +3774,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             else close = true;
             e.Use();
         }
+        else if (IdleKey(e)) { } // NoiseLab.Drift: the space bar
         else if (MoveByKey(e, bigScale))
         {
             viewStale = true;
@@ -4643,6 +4646,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (shelters > 0f) code += $";ro={F(shelters)}"; // PL-14, rock shelters
         if (narrows > 0f) code += $";nw={F(narrows)}"; // PL-14, R1
         if (rapids > 0f) code += $";rp={F(rapids)}"; // PL-14, R2
+        if (rapids > 0f && eddy != EddyBefore) code += $";ed={F(eddy)}"; // R2b: without it, the eddy of before
+        if (rocks > 0f) code += $";rk={F(rocks)}";
         if (nudgeX != 0 || nudgeY != 0) code += $";xf={nudgeX},{nudgeY}"; // HZc: the place beyond x= and y=, in units of 0.6 m
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
@@ -4730,7 +4735,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         soak = 0f;
         fog = 0f;
         shelters = 0f;
-        narrows = rapids = 0f;
+        narrows = rapids = rocks = 0f;
+        eddy = EddyNow;
         nudgeX = nudgeY = 0;
         plateCount = 12;
         plateShape = PlateShape.Growth;
@@ -4800,7 +4806,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         var unread = new System.Collections.Generic.List<string>();
 
         ResetV3();
-        bool sawContours = false, sawOverlays = false;
+        bool sawContours = false, sawOverlays = false, sawEddy = false;
         foreach (string part in code.Split(';'))
         {
             int eq = part.IndexOf('=');
@@ -4931,6 +4937,13 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     break;
                 case "rp": // PL-14, R2: rp=<rapids>
                     if (TryF(val, out float rap)) rapids = Mathf.Clamp01(rap); else unread.Add(key);
+                    if (!sawEddy) eddy = EddyBefore;
+                    break;
+                case "ed": // R2b: ed=<eddy>
+                    if (TryF(val, out float edd)) { eddy = Mathf.Clamp(edd, 0f, 0.5f); sawEddy = true; } else unread.Add(key);
+                    break;
+                case "rk": // R2b: rk=<rocks>
+                    if (TryF(val, out float rok)) rocks = Mathf.Clamp01(rok); else unread.Add(key);
                     break;
                 case "ro": // PL-14, rock shelters: ro=<shelters>
                     if (TryF(val, out float rof)) shelters = Mathf.Clamp01(rof); else unread.Add(key);

@@ -204,6 +204,14 @@ struct CellJob : IJobFor
                 double dark = math.sqrt(math.clamp(deep / DarkFrom, 0.0, 1.0));
                 var water = new Color32(Mix(0x6C, 0x1E, dark, 1.0, 0, 0.0), Mix(0xAE, 0x46, dark, 1.0, 0, 0.0), Mix(0xD2, 0x7C, dark, 1.0, 0, 0.0), 255);
                 double foam = bedWhite.Length > 1 && made == RiverBedJob.Water ? bedWhite[e] : 0.0;
+                if (foam >= RiverBedJob.Stone) // R2b: a rock that stands out of a rapid
+                {
+                    double lit = 1.0 + 0.25 * GroundDetailJob.Wave(px, py, 3, seed + 9u);
+                    Color32 stone = kindColour[CoverRule.Boulder];
+                    pixels[i] = new Color32(Mix(0, stone.r, 1.0, lit), Mix(0, stone.g, 1.0, lit), Mix(0, stone.b, 1.0, lit), 255);
+                    things[i] = CoverRule.Boulder; // of the largest level: it blocks the way
+                    continue;
+                }
                 if (foam > 0.0) // in patches some 5 and 10 m long, fixed to the world
                 {
                     double patch = 0.5 + 0.5 * (0.6 * GroundDetailJob.Wave(px, py, 4, seed + 8u) + 0.4 * GroundDetailJob.Wave(px, py, 3, seed + 9u));

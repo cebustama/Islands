@@ -169,6 +169,7 @@ public partial class NoiseLab
         body.warmth = warmth;
         walkEffort = effort;
         walkWorld += world;
+        DriftGoesBy(seconds); // NoiseLab.Drift: what floats goes on with who swims
         if (bodyOn && heatAdds != null && bigTemp != null && k >= 0 && k < heatAdds.Length)
             BodyRule.Pass(ref body, seconds, world, effort, FeltAt(k), UnderAt(k), System.Math.Abs(walkBreeze), asleep, coldBites);
         if (walkTime > 0f) MoveClock(seconds * walkTime);

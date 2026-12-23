@@ -17,6 +17,14 @@ public partial class NoiseLab
 {
     [SerializeField, Range(0f, 1f)] float narrows = 0f, rapids = 0f; // 0 = off: the same bits as before
 
+    // R2b (research/2026-12-23-river-legible.md): how fast the water runs back along the banks of the pool, of the jet; and the rocks of the
+    // rapids, 0 = none, the bits of before. A code with Rapids and no Eddy is from before it, when it was 0.17.
+    const float EddyNow = 0.34f, EddyBefore = 0.17f;
+    [SerializeField, Range(0f, 0.5f)] float eddy = EddyNow;
+    [SerializeField, Range(0f, 1f)] float rocks = 0f;
+
+    static double EddyBack(float eddy) => System.Math.Round(100.0 + 100.0 * eddy) / 100.0; // 0.17 is 1.17 to the bit
+
     float[] narrowNoise;     // per cell of the planet grid: the noise by which Rock makes it hard (NoiseLab.Erosion)
     int narrowSeed;
 
@@ -29,6 +37,11 @@ public partial class NoiseLab
             "How much a river narrows. Where it is steep and the rock is hard it runs in a narrower and deeper bed, and here and there through a gorge, 12 widths long and 0.3 to 0.6 of its width, as deep as it is narrow. 0 = every river as wide as its water says. 1 = as found in rivers measured. The land does not change: no walls. Only in Colour: Ground, closer than 20 km."));
         rapids = R2(Slider("Rapids", rapids, 0f, 1f, "0.00",
             "What the water does at a gorge: in its last half it runs up to 2.2 times as fast, white; after it comes a pool, 1.65 times as deep, and along its banks the water turns back upstream (that needs Narrows too). 0 = none. 1 = as found in rivers measured. Only in Colour: Ground, closer than 20 km."));
+        if (rapids <= 0f) return;
+        eddy = R2(Slider("Eddy", eddy, 0f, 0.5f, "0.00",
+            "How fast the water turns back along the banks of the pool, against the jet in its middle. 0 = it only stands still there. 0.17 = as measured. 0.34 = twice that, to be felt when swimming: the river carries the same water, faster down the middle."));
+        rocks = R2(Slider("Rocks", rocks, 0f, 1f, "0.00",
+            "Large rocks that stand out of the white water, with a wake of foam that says which way it runs. They block who swims; the current is not turned aside. 0 = none. 0.5 = one in each 40 m of rapid. 1 = one in each 20."));
     }
 
     // What NarrowRule needs of a stretch: at each point of its course, and at each place for a gorge.
@@ -37,7 +50,7 @@ public partial class NoiseLab
         if (r.bedNarrow != null) return;
         int n = r.bedQ.Length, places = (int)(r.bedP[n - 1] / NarrowRule.Every) + 1;
         r.bedNarrow = new double[n];
-        r.bedGorges = new double[2 * places];
+        r.bedGorges = new double[RiverBedJob.Gorge * places];
         for (int i = 0; i < n; i++) r.bedNarrow[i] = 1.0;
         int nodes = r.level.Length;
         if (r.lineX != null || nodes < 2) return; // an arm of a delta runs over what the river left: nothing narrows it
@@ -80,13 +93,14 @@ public partial class NoiseLab
             while (r.bedP[i] < begins + 0.5 * NarrowRule.Long) i++;
             if ((r.open || r.arms) && end - r.u[i] < 0.25) break;
             if (Share(3 * m + 1) >= NarrowRule.Chance(steep[i], Between(hard, r.u[i]))) continue;
-            r.bedGorges[2 * m] = begins;
-            r.bedGorges[2 * m + 1] = NarrowRule.GorgeLeast + NarrowRule.GorgeMore * Share(3 * m + 2);
+            r.bedGorges[RiverBedJob.Gorge * m] = begins;
+            r.bedGorges[RiverBedJob.Gorge * m + 1] = NarrowRule.GorgeLeast + NarrowRule.GorgeMore * Share(3 * m + 2);
+            r.bedGorges[RiverBedJob.Gorge * m + 2] = System.Math.Max(1.0, System.Math.Floor(NarrowRule.Riffle * RiverBedJob.WidthBy * System.Math.Sqrt(r.bedQ[i]) / RiverBedJob.RockEvery));
         }
         double Share(int i) => 0.5 + 0.5 * RiverBedJob.Value(i, r.salt ^ 0x6A09E667u ^ (uint)seed * 0x9E3779B1u); // 0 to 1
     }
 
-    string NarrowsSummary() => NarrowsOn ? $"; narrows {F(narrows)}, rapids {F(rapids)}" : "";
+    string NarrowsSummary() => NarrowsOn ? $"; narrows {F(narrows)}, rapids {F(rapids)}, eddy {F(eddy)}, rocks {F(rocks)}" : "";
 
     // ---------------------------------------------------------------------------------
     // Where they are, and the check
@@ -112,9 +126,9 @@ public partial class NoiseLab
                 double dx = (double)r.bedX[i] - r.bedX[i - 1], dy = (double)r.bedY[i] - r.bedY[i - 1];
                 km += System.Math.Sqrt(dx * dx + dy * dy) * RiverCellKm;
             }
-            for (int m = 0, i = 1; 2 * m < r.bedGorges.Length; m++)
+            for (int m = 0, i = 1; RiverBedJob.Gorge * m < r.bedGorges.Length; m++)
             {
-                if (r.bedGorges[2 * m + 1] <= 0.0) continue;
+                if (r.bedGorges[RiverBedJob.Gorge * m + 1] <= 0.0) continue;
                 void Place(double p, out double px, out double py)
                 {
                     while (i + 1 < r.bedP.Length && r.bedP[i] < p) i++;
@@ -122,13 +136,33 @@ public partial class NoiseLab
                     px = (ox + r.bedX[i - 1] + t * ((double)r.bedX[i] - r.bedX[i - 1])) * cell;
                     py = (oy + r.bedY[i - 1] + t * ((double)r.bedY[i] - r.bedY[i - 1])) * cell;
                 }
-                Place(r.bedGorges[2 * m] + 2.0, out double ax, out double ay); // its end, where the pool begins
+                Place(r.bedGorges[RiverBedJob.Gorge * m] + 2.0, out double ax, out double ay); // its end, where the pool begins
                 double q = r.bedQ[i], c = r.bedNarrow[i];
-                Place(r.bedGorges[2 * m] + 2.4, out double bx, out double by);
-                found.Add(new Gorge { x = ax, y = ay, toX = bx - ax, toY = by - ay, water = q, width = RiverBedJob.WidthBy * System.Math.Sqrt(q), factor = System.Math.Max(NarrowRule.Least, c * r.bedGorges[2 * m + 1]) });
+                Place(r.bedGorges[RiverBedJob.Gorge * m] + 2.4, out double bx, out double by);
+                found.Add(new Gorge { x = ax, y = ay, toX = bx - ax, toY = by - ay, water = q, width = RiverBedJob.WidthBy * System.Math.Sqrt(q), factor = System.Math.Max(NarrowRule.Least, c * r.bedGorges[RiverBedJob.Gorge * m + 1]) });
             }
         }
         return found;
+    }
+
+    // The water that goes through sections across the pool, in m³/s, with the eddy as it is and with that of before.
+    static string SectionCheck(byte[] what, float[] depth, float[] fx, float[] fy, byte[] offWhat, float[] offDepth, float[] offX, float[] offY, int n, double side, Gorge g, double ux, double uy)
+    {
+        double Through(byte[] w, float[] d, float[] vx, float[] vy, double along)
+        {
+            double sum = 0.0, step = 0.5 * side;
+            for (double off = -0.75 * g.width; off <= 0.75 * g.width; off += step)
+            {
+                int i = (int)System.Math.Floor(n / 2 + (along * ux - off * uy) / side), j = (int)System.Math.Floor(n / 2 + (along * uy + off * ux) / side);
+                if (i < 0 || j < 0 || i >= n || j >= n || w[j * n + i] != RiverBedJob.Water) continue;
+                sum += step * d[j * n + i] * (vx[j * n + i] * ux + vy[j * n + i] * uy);
+            }
+            return sum;
+        }
+        var says = new List<string>();
+        foreach (double at in new[] { 0.5, 1.0, 1.5, 2.0 })
+            says.Add($"{Through(what, depth, fx, fy, at * g.width):0} (at 0.17, {Through(offWhat, offDepth, offX, offY, at * g.width):0})");
+        return $"; through the pool at 0.5, 1, 1.5 and 2 widths, m³/s: {string.Join(", ", says)}";
     }
 
     // Burst check, narrows: the gorges within 313 km of the view; at the nearest one that fits, the inside of the river with both
@@ -136,7 +170,7 @@ public partial class NoiseLab
     string NarrowsCheck()
     {
         if (!RiversAvailable) return "";
-        float keepNarrows = narrows, keepRapids = rapids;
+        float keepNarrows = narrows, keepRapids = rapids, keepRocks = rocks, keepEddy = eddy;
         bool keepFlow = bedFlowWanted;
         try
         {
@@ -166,6 +200,7 @@ public partial class NoiseLab
                 byte[] what = RiverBed(left, y, pixel, n, n, burst, land, out float[] depth, out float[] levee);
                 return (what, depth, levee, bedFlowX, bedFlowY, bedWhite, (float)watch.Elapsed.TotalMilliseconds);
             }
+            rocks = 1f; // R2b: a rock in each row
             Make(x, true, 1f, 1f); // the stretches, made
             var off = Make(x, true, 0f, 0f);
             var a1 = Make(x, false, 1f, 1f);
@@ -173,7 +208,7 @@ public partial class NoiseLab
             var c = Make(x + shift * pixel, true, 1f, 1f);
             var offMoved = Make(x + shift * pixel, true, 0f, 0f);
             if (b.what == null || c.what == null || offMoved.what == null) return "\nnarrows: no river at the gorge";
-            int differ = 0, moved = 0, movedOff = 0, back = 0, wet = 0, foams = 0, from = -1;
+            int stones = 0, differ = 0, moved = 0, movedOff = 0, back = 0, wet = 0, foams = 0;
             double length = System.Math.Sqrt(g.toX * g.toX + g.toY * g.toY), ux = g.toX / length, uy = g.toY / length, fastest = 0.0, before = 0.0, deepest = 0.0, wasDeep = 0.0, worst = 0.0;
             for (int i = 0; i < n * n; i++)
             {
@@ -184,34 +219,55 @@ public partial class NoiseLab
                 before = System.Math.Max(before, System.Math.Sqrt((double)off.fx[i] * off.fx[i] + (double)off.fy[i] * off.fy[i]));
                 deepest = System.Math.Max(deepest, b.depth[i]);
                 wasDeep = System.Math.Max(wasDeep, off.depth[i]);
-                if (b.white[i] > 0.1f) foams++;
+                if (b.white[i] >= RiverBedJob.Stone) stones++;
+                else if (b.white[i] > 0.1f) foams++;
                 if (b.what[i] != RiverBedJob.Water) continue;
                 wet++;
                 double px = (i % n - n / 2) * pixel * metre, py = (i / n - n / 2) * pixel * metre, down = b.fx[i] * ux + b.fy[i] * uy;
                 if (px * px + py * py > 4.0 * g.width * g.width || down >= 0.0) continue;
                 back++;
-                if (down < worst) { worst = down; from = i; }
+                worst = System.Math.Min(worst, down);
             }
-            // Left to the water for a minute from where it turns back the most.
-            double sx = 0.0, sy = 0.0;
-            for (int t = 0; from >= 0 && t < 600; t++)
+            // Left to the water for two minutes, from each place in turn where it turns back: the farthest upstream any of them gets.
+            double Upstream(float[] fx, float[] fy)
             {
-                int i = from % n + (int)System.Math.Round(sx / (pixel * metre)), j = from / n + (int)System.Math.Round(sy / (pixel * metre));
-                if (i < 0 || j < 0 || i >= n || j >= n) break;
-                sx += 0.1 * b.fx[j * n + i];
-                sy += 0.1 * b.fy[j * n + i];
+                double best = 0.0;
+                for (int i = 0; i < n * n; i++)
+                {
+                    double px = (i % n - n / 2) * pixel * metre, py = (i / n - n / 2) * pixel * metre;
+                    if (px * px + py * py > 4.0 * g.width * g.width || fx[i] * ux + fy[i] * uy >= 0.0) continue;
+                    double sx = 0.0, sy = 0.0;
+                    for (int t = 0; t < 240; t++)
+                    {
+                        int a = i % n + (int)System.Math.Round(sx / (pixel * metre)), d = i / n + (int)System.Math.Round(sy / (pixel * metre));
+                        if (a < 0 || d < 0 || a >= n || d >= n) break;
+                        sx += 0.5 * fx[d * n + a];
+                        sy += 0.5 * fy[d * n + a];
+                        best = System.Math.Min(best, sx * ux + sy * uy);
+                    }
+                }
+                return best;
             }
+            double nowUp = Upstream(b.fx, b.fy);
+            eddy = EddyBefore;
+            var old = Make(x, true, 1f, 1f);
+            eddy = keepEddy;
+            double oldUp = Upstream(old.fx, old.fy);
             var inv = System.Globalization.CultureInfo.InvariantCulture;
+            string flux = SectionCheck(b.what, b.depth, b.fx, b.fy, old.what, old.depth, old.fx, old.fy, n, pixel * metre, g, ux, uy);
+            string afloat = DriftCheck((long)g.x - 512, (long)g.y - 512, 1024);
             long cornerX = (long)g.x - UnitsPerView / 2, cornerY = (long)g.y - UnitsPerView / 2;
             return $"\nnarrows: {all.Count} gorges in {km:0} km of river near the view, {1000.0 * all.Count / km:0.0} per 1000 km; the nearest, {System.Math.Sqrt(least) * metre / 1000.0:0.0} km away, of a river of {g.water:0} m³/s and {g.width:0} m, {g.factor:0.00} of its width " +
                    $"(x={(cornerX / (double)UnitsPerView).ToString("0.00000", inv)};y={(cornerY / (double)UnitsPerView - LatitudeSpan).ToString("0.00000", inv)}); {pixel * metre:0.0} m a pixel: " +
                    $"plain C# {a1.ms:0.0} ms, Burst {b.ms:0.0} ms, off {off.ms:0.0} ms; {differ} of {n * n} pixels differ; moved a quarter: {moved} change (off: {movedOff}); " +
-                   $"fastest {fastest:0.00} m/s (off {before:0.00}), deepest {deepest:0.0} m (off {wasDeep:0.0}), white {foams}, going back upstream {back} of {wet}; left there for a minute: {sx * ux + sy * uy:+0.0;-0.0} m along the river";
+                   $"fastest {fastest:0.00} m/s (off {before:0.00}), deepest {deepest:0.0} m (off {wasDeep:0.0}), white {foams}, rocks {stones} pixels, going back upstream {back} of {wet}, at {-worst:0.00} m/s at most; left to the water for two minutes one gets {-nowUp:0} m upstream at most (Eddy {F(eddy)}; at 0.17, {-oldUp:0}){flux}{afloat}";
         }
         finally
         {
             narrows = keepNarrows;
             rapids = keepRapids;
+            rocks = keepRocks;
+            eddy = keepEddy;
             bedFlowWanted = keepFlow;
             bedFlowX = bedFlowY = bedWhite = null;
         }
