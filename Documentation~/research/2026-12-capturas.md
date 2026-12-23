@@ -30,8 +30,8 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
 | Pioka | 36,700 | 1,460 | 75 / 118 | 0.33 | 1.52 | 7.1 |
 
   Rule tried: depth = 0.27·Q^(3/8) · c^(−2/3) · P. The exponent is Chézy's at the same slope (ours); P is what is left, not a law. **Pioka does not follow from narrowing:** wide and very deep. Extreme depth is a local pool, not the depth of a stretch.
-- 💡 agent · **Proposals, in order (none accepted yet):**
-  1. **Narrows** (code; start here): width and depth per point from the drop of the stretch (`Reach.level`, kept and not read) and the rock noise. Enters in `BedOf` (`RiverBed.cs:78`), leaves to `RiverBedJob.cs:152`. `Zoom`, `Rivers`, `Meanders` and `Streams` work out the width on their own: unify, or the river changes width with the zoom. `Reach.level` serves for differences, not as an absolute height. 0 = same bits. *Measure:* Q = wHu at every point; the four sections inside the range of the slider.
+- 💡 agent · **Proposals, in order (the six accepted by Claudio, 2026-12-23, on the page):**
+  1. **Narrows** (code; start here): width and depth per point from the drop of the stretch (`Reach.level`, kept; today only the gullies read it, `Meanders.cs:526`) and the rock noise. Enters in `BedOf` (`RiverBed.cs:78`), leaves to `RiverBedJob.cs:152`. `Zoom`, `Rivers`, `Meanders` and `Streams` work out the width on their own: unify, or the river changes width with the zoom. `Reach.level` serves for differences, not as an absolute height. 0 = same bits. *Measure:* Q = wHu at every point; the four sections inside the range of the slider.
   2. **Rapid, pool, back current** (code, after 1). No visible falls (that changes heights: D-HZ-18). *Measure:* the steps add up to the drop; a swimmer at the bank of a pool ends upstream. Read Kusack 2024 first.
   3. **The village where the river is cut** (`mundo-islas`, design): settlement rule «end of the navigable stretch». *Measure:* share of large rapids with a village within a day's walk.
   4. **The ford has a season** (code, independent): signed seasonal rain added downstream like the flow; a basin on both sides of the equator cancels by itself. One wave does not give the Congo's two peaks; the sign should come from the climate (Chile central: winter rain). *Measure:* a basin on both sides varies less than one of the same size on one side.
@@ -71,8 +71,9 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
   *New:* the bed of the Fraser canyons moved up to 15 m between surveys of 2021–2023 ([Ross 2026](https://esurf.copernicus.org/articles/14/553/2026/), P). Not read: Kusack 2024 (citation only), Flügel 2014 (X).
 - **Chile first:** Baker, mean 642 and 948 m³/s at the two dam sites that were studied ([U. of Michigan report](https://graham.umich.edu/media/files/gsp-report09.pdf), P); Futaleufú 458.9 m³/s. No depth of a Chilean gorge was found, so the depth numbers are the Congo's.
 - **Watch out:** the Congo is the exception; on foot, 14 m and 160 m are the same (one swims from 1.2 m), so what is played is width, current and noise.
-- **Connects with:** `mundo-islas/ideas/2026-10-25-guia-generacion-asentamientos.md` (no rule for rivers); `videojuego-colonizacion/historia/2026-10-22-premisa.md` (wind and water to navigate); `cuaderno-civilizaciones/conocimiento/encuentros/encuentros.csv` (`congo-leopoldo`; Stanley 1876–77 is missing).
-- **State:** seed; waiting for Claudio's answers on the page.
+- **Connects with:** `mundo-islas/ideas/2026-10-25-guia-generacion-asentamientos.md` (no rule for rivers); `videojuego-colonizacion/historia/2026-10-22-premisa.md` (wind and water to navigate); `cuaderno-civilizaciones/conocimiento/encuentros/encuentros.csv` (`congo-leopoldo`, and `stanley-congo-1877`, added on 2026-12-23 from Stanley's own book).
+- **Frames:** seven in the general collection, i 3574–3580 (`referencias-visuales/lotes/2026-12-23.md`); twelve left in `_bandeja`.
+- **State:** accepted whole on 2026-12-23. 1, 2, 4, 5 and 6: `planning/active/Hydrology_Module_Design.md` §7d; 3: `mundo-islas/ideas/2026-10-25-guia-generacion-asentamientos.md`, «Fin de lo navegable». Research session opened the same day.
 
 ## 2026-12-22 · Two kinds of random: before or after the decision (video, link)
 - **Main entry:** `ALWTTT25/Docs/reference/ideas/2026-12-capturas.md` (Game Maker's Toolkit, https://youtu.be/dwI5b-wRLic); wrapped (in Spanish) https://claude.ai/artifact/Ajcv9mrGTuVLBLUgSJ1UQj.

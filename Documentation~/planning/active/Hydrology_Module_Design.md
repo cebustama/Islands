@@ -484,6 +484,21 @@ alternativas: `research/2026-12-16-river-mouths.md`.
 **Por qué así y no de otra forma:** la fórmula publicada más barata atraviesa la tierra y las barras, y simular el agua paso a paso cuesta cientos de vueltas para llegar al mismo dibujo. Si la rejilla no
 estuviera atada a la boca, el barro cambiaría al mover el mapa.
 
+## 7d. Mejora de los ríos (aceptada por Claudio, 2026-12-23; en investigación, sin código)
+
+**Objetivo:** que el cauce reaccione al terreno. Hoy ancho y hondura salen solo del caudal, así que el mismo río es igual en una
+llanura y entre paredes de roca. Origen: captura del río Congo ([`../../research/2026-12-capturas.md`](../../research/2026-12-capturas.md), 2026-12-23).
+
+| Paso | Qué | Regla que no se rompe | Cómo se mide |
+| --- | --- | --- | --- |
+| R1. *Narrows* | Ancho y hondura por punto, según la caída del tramo y la dureza de la roca | Q = ancho × hondura × velocidad en cada punto; mando a 0 = mismos bits | Las cuatro secciones de Oberg 2009 dentro del rango del mando |
+| R2. Rápido, poza y contracorriente | La caída del tramo, repartida en escalones; tras un estrechamiento, una poza; en sus orillas, agua que sube | La altura del terreno no cambia (D-HZ-18): sin cascadas visibles | Los escalones suman la caída; un nadador en la orilla de la poza acaba río arriba |
+| R3. El vado tiene temporada | Lluvia de estación con signo, sumada río abajo como el caudal | El caudal medio del año no cambia | Una cuenca a los dos lados del ecuador varía menos que otra igual a un solo lado |
+| R4. Islas de río | Dos o tres hilos donde el cauce se abre | Los hilos suman el caudal | Ídem |
+| R5. Cañón submarino | Un río grande de cada varios, sin delta y con el fondo del mar tallado | — | Al final, sin orden: hoy nadie camina por el fondo |
+
+La aldea donde se corta el río es de `mundo-islas` (guía de asentamientos, «Fin de lo navegable»).
+
 ## 8. Cómo se conecta con lo demás
 
 - **Módulo de fluidos (`Fluids_Module_Design.md`):** H1 lee la humedad y la temperatura que deja la 2c (evaporación según la temperatura). Por eso va después de la v6.

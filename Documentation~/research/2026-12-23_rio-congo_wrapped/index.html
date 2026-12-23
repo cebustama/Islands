@@ -278,8 +278,8 @@ code{font-size:.92em;overflow-wrap:anywhere}.t{font:600 16px var(--body);fill:va
 
 <section class="card">
   <div class="eyebrow">Galería · 19 fotogramas</div>
-  <h2>Míralos antes de aceptar</h2>
-  <p>Destino propuesto para cada uno. Los esquemas del vídeo se quedan fuera: sirven aquí, no como referencia. Miden 1.183 px de ancho, algo menos de lo habitual, porque la ventana de Chrome salió estrecha.</p>
+  <h2>Dónde quedó cada uno</h2>
+  <p>Los que tienen «i» están en la colección general de referencias (aceptado el 23-dic). Los esquemas del vídeo se quedan fuera: sirven aquí, no como referencia. Miden 1.183 px de ancho, algo menos de lo habitual, porque la ventana de Chrome salió estrecha.</p>
   <div class="gal" id="gal"></div>
 </section>
 
@@ -327,7 +327,7 @@ code{font-size:.92em;overflow-wrap:anywhere}.t{font:600 16px var(--body);fill:va
   new ResizeObserver(draw).observe(cv.parentElement);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   window.__rio={W,H,M};draw();
-  const G=[['0053','Los dos cruces del ecuador','fuera'],['0155','Congo y Amazonas comparados','fuera'],['0750','Rápidos de Boyoma y pescadores','general'],['0814','Grabado: trípodes wagenia','general'],['0825','Trípodes wagenia hoy','general'],['0832','Nasa de mimbre en la corriente','general'],['0852','Río en la selva (sin rótulo de lugar)','fuera'],['1045','El tramo navegable','fuera'],['1625','Canoas en la ribera (sin rótulo de lugar)','fuera'],['1715','Malebo Pool desde el espacio','general'],['1748','Embudo de 14 km a 250 m','fuera'],['1839','«La presión taladra»','fuera'],['1850','La sonda del USGS, 2008','fuera'],['1936','Perfil del lecho','fuera'],['2021','«Direcciones opuestas»','fuera'],['2041','El cíclido ciego','general'],['2426','Cañón submarino','fuera'],['2514','Avalancha de 2020','fuera'],['2545','Rápidos de Inga','general']];
+  const G=[['0053','Los dos cruces del ecuador','fuera'],['0155','Congo y Amazonas comparados','fuera'],['0750','Rápidos de Boyoma y pescadores','i 3574 · Places'],['0814','Grabado: trípodes wagenia','i 3575 · Places'],['0825','Trípodes wagenia hoy','i 3576 · Places'],['0832','Nasa de mimbre en la corriente','i 3577 · Tools'],['0852','Río en la selva (sin rótulo de lugar)','fuera'],['1045','El tramo navegable','fuera'],['1625','Canoas en la ribera (sin rótulo de lugar)','fuera'],['1715','Malebo Pool desde el espacio','i 3578 · Terrain'],['1748','Embudo de 14 km a 250 m','fuera'],['1839','«La presión taladra»','fuera'],['1850','La sonda del USGS, 2008','fuera'],['1936','Perfil del lecho','fuera'],['2021','«Direcciones opuestas»','fuera'],['2041','El cíclido ciego','i 3579 · Creatures'],['2426','Cañón submarino','fuera'],['2514','Avalancha de 2020','fuera'],['2545','Rápidos de Inga','i 3580 · Places']];
   $('gal').replaceChildren(...G.map(([t,d,z])=>{const f=document.createElement('figure'),i=document.createElement('img'),c=document.createElement('figcaption'),b=document.createElement('b');i.src='g/'+t+'.jpg';i.alt=d;i.loading='lazy';b.textContent=t.slice(0,2)+':'+t.slice(2)+' · '+z;c.append(b,document.createElement('br'),d);f.append(i,c);return f}));
 })();
 </script><script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
