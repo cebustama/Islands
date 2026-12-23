@@ -72,6 +72,7 @@ Con el ancla a mitad de vida el recorrido hasta ella es la mitad, y el margen qu
 - Con el remolino doble apareció un fallo anterior: una brazada que la corriente deshacía entera se tomaba por un polo y soltaba el camino. Corregido.
 - El rango de *Flecks* se dobló a pie: con el previsto se veían pocas.
 - **Sin medir:** el punto 4 de §6 (nadador y mota juntos), el S22, y el botón y la barra espaciadora pulsados a mano.
+- **Espuma con luna (0.14.22):** *Moon foam*, 0,7 de fábrica. De noche, la espuma y el agua blanca se aclaran en proporción a la luz de la luna; sin luna, nada cambia. Solo a pie.
 - **Límite conocido:** las motas pasan por debajo de las rocas, porque la corriente no se desvía.
 
 ## 6. Cómo se mide
@@ -81,6 +82,16 @@ Con el ancla a mitad de vida el recorrido hasta ella es la mitad, y el margen qu
 3. Agua por sección conservada con −0,34 dentro de NoiseLab.
 4. Un nadador y una mota que salen juntos siguen juntos, salvo el redondeo a celdas.
 5. Batería: la poza desde arriba y a nado, el rápido con rocas; y wrapped.
+
+## 6b. Referencias chilenas de Claudio (23-dic)
+
+Las rocas del rápido le recordaron a tres sitios («apúntalos como referencias»). Lo de abajo sale de **resúmenes de búsqueda**, sin leer las páginas.
+
+| Sitio | Qué tiene | Qué podría dar a NoiseLab (propuesta) |
+| --- | --- | --- |
+| **Saltos del Petrohué** (Los Lagos) | El río pasa entre lava del volcán Osorno; agua clara, verdosa, que sale del lago Todos los Santos; con lahares baja cargada de arena. Media de 270 m³/s, cifra sin fuente en [Wikipedia](https://en.wikipedia.org/wiki/Petrohu%C3%A9_Waterfalls) | Rápido por la roca: donde el río corta lava, muchas rocas negras y canales estrechos |
+| **Futaleufú** (Los Lagos) | De unos 200 a 510 m³/s ([Earth River](https://earthriver.com/futaleufu-river-guide/), pasado de pies cúbicos por nosotros); rápidos muy largos, como Terminator. El de Inferno Canyon cambió en 2008, al caer rocas de una obra ([Whitewater Guidebook](https://www.whitewaterguidebook.com/chile/futaleufu-river-inferno/)) | Rocas que caen de la ladera y crean el rápido; con las paredes de garganta |
+| **Confluencia del Baker y el Nef** (Aysén) | Baker turquesa; Nef lechoso, de glaciar, más frío; tardan en mezclarse ([Meteored](https://www.meteored.cl/noticias/ocio/el-choque-de-dos-mundos-asi-es-la-confluencia-de-los-rios-baker-y-nef-en-la-patagonia.html)) | El color del agua según su origen, y dos colores lado a lado tras una confluencia |
 
 ## 7. Cómo se leyó cada fuente
 

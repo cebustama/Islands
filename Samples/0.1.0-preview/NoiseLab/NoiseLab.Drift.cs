@@ -12,7 +12,7 @@ using UnityEngine;
 //   neighbours made, some 250 ms each.
 public partial class NoiseLab
 {
-    float flecks = 0.5f, driftwood = 0.5f, idleSpeed = 1f; // not of the map: as the hour
+    float flecks = 0.5f, driftwood = 0.5f, idleSpeed = 1f, moonFoam = 0.7f; // not of the map: as the hour
     double driftClock;               // s, 0 to DriftJob.Round
     bool idleOn;
     int idleTicks;                   // those a battery still asks for
@@ -35,27 +35,36 @@ public partial class NoiseLab
     int driftSeen, driftLogs;
     Color32[] driftBase, driftPixels;             // the picture with nothing afloat nor over it; and the one shown
     double3 driftSky = new double3(1.0);
+    double driftMoon;                             // 0 to 1: how much the foam shines over what is lit
     bool driftHeat;
 
     bool DriftWanted => (flecks > 0f || driftwood > 0f) && CellsShown && RiversAvailable && !makingTile && bigScale <= 1f / 1024f && (WalkOn || cellGlyphs == 0);
 
+    bool IdleAvailable => CellsShown && bigScale <= 1f / 1024f;
+
     void DriftSliders()
     {
-        if (!CellsShown || bigScale > 1f / 1024f) return;
-        GUILayout.BeginHorizontal();
-        IdleButton();
-        GUILayout.EndHorizontal();
+        if (!IdleAvailable) return;
         flecks = R2(Slider("Flecks", flecks, 0f, 1f, "0.00", "Foam and leaves that go down with the water of a river, to see where it runs and how fast; more of them in a rapid. Only drawn. 0 = none."));
         driftwood = R2(Slider("Driftwood", driftwood, 0f, 1f, "0.00", "Logs, 3 to 12 m long, that go down with the river, along the current, and turn where it does. They do not block nor carry anyone yet. 0 = none."));
-        driftClock = Slider("Drift time", (float)driftClock, 0f, (float)DriftJob.Round, "0.0", "The clock of what floats, in seconds: play it to see the water run with nobody moving. Walking, resting and Idle move it too.", 0.5f);
+        if (WalkOn) moonFoam = R2(Slider("Moon foam", moonFoam, 0f, 1f, "0.00", "At night, how much the foam and the white water shine with the moon, over what the moon lights the rest: a rapid can be told by its foam. By the light of the moon: none with a new one. 0 = as dark as all the rest."));
+    }
+
+    void DriftTime()
+    {
         idleSpeed = R2(Slider("Idle speed", idleSpeed, 0.5f, 20f, "0.0", "How many seconds go by in each of yours with Idle on. 1 = the water at its own speed.", 0.5f));
+        driftClock = Slider("Drift time", (float)driftClock, 0f, (float)DriftJob.Round, "0.0", "The clock of what floats, in seconds: play it to see the water run with nobody moving. Walking, resting and Idle move it too.", 0.5f);
     }
 
     void IdleButton()
     {
+        if (!IdleAvailable) return;
         bool before = GUI.changed;
-        if (GUILayout.Button(new GUIContent(idleOn ? "Idle" : "By turns", "By turns: time goes by only with what you do. Idle: it goes by on its own until your body gets into trouble with the cold, the heat or the lack of strength; then it is by turns again. Also the space bar."),
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button(new GUIContent(idleOn ? "Idle" : "By turns", "By turns: time goes by only with what you do. Idle: it goes by on its own until something that matters happens; then it is by turns again. What matters is chosen in Time and stops. Also the space bar."),
                 GUILayout.MinWidth(60f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) SetIdle(!idleOn, "by hand");
+        GUILayout.Label(idleWhy, GUILayout.Height(30f));
+        GUILayout.EndHorizontal();
         GUI.changed = before;
     }
 
@@ -65,6 +74,8 @@ public partial class NoiseLab
         if (on && (battery != null || WalkOn && BodyStops)) return;
         idleOn = on;
         idleAt = Time.unscaledTime;
+        idleWhy = "";
+        idleHere = false;
         if (WalkOn) TraceSay(on ? "idle" : "by turns", WalkerCell, "why", why);
     }
 
@@ -77,15 +88,8 @@ public partial class NoiseLab
         return true;
     }
 
-    // A warning is given once, when the body goes past one of these, and not for as long as it lasts.
+    // A warning is given once, when the body goes past one of these, and not for as long as it lasts. The first is chosen: NoiseLab.Sections.
     static readonly double[] ColdMarks = { 36.5, 35.0, 32.0, 29.0 }, HotMarks = { 37.5, 38.5, 40.0, 41.5 };
-
-    static string IdleStops(double before, double now)
-    {
-        foreach (double mark in ColdMarks) if (before >= mark && now < mark) return $"by turns: your body is under {mark:0.0} °C";
-        foreach (double mark in HotMarks) if (before <= mark && now > mark) return $"by turns: your body is over {mark:0.0} °C";
-        return null;
-    }
 
     void DriftGoesBy(double seconds)
     {
@@ -124,7 +128,9 @@ public partial class NoiseLab
     void IdleTick(int k, double gone)
     {
         bool swims = walkMode[k] == StepRule.Swim, wasSpent = body.spent;
-        double before = body.celsius;
+        double before = body.celsius, strong = body.strength, slow = swims ? CurrentAt(k) : 0.0, fast = slow;
+        bool day = SunHere.z >= 0.0;
+        if (!stopsRead) ReadStops(null);
         SpendTime(k, gone, swims ? BodyRule.Float : BodyRule.Still);
         walkCarried = 0;
         walkNote = "";
@@ -132,13 +138,18 @@ public partial class NoiseLab
         {
             int i = k % walkAcross, j = k / walkAcross, ci = i, cj = j;
             walkCarried = Carry(ref i, ref j, k, gone);
+            fast = CurrentAt(j * walkAcross + i);
             SetView(ViewX + (long)(i - ci) * WalkCell, ViewY + (long)(j - cj) * WalkCell);
         }
         TraceStood(k, gone, walkCarried);
         AdventureCheck(k);
-        string why = !bodyOn ? null : body.spent && !wasSpent ? "by turns: no strength left" : IdleStops(before, body.celsius);
+        string tide = TideStop(k, walkCarried != 0), why = !bodyOn ? null : body.spent && !wasSpent ? "no strength left" : BodyStop(before, body.celsius);
+        if (why == null && bodyOn && stopRested && strong < BodyRule.Most(body) - 1e-6 && body.strength >= BodyRule.Most(body) - 1e-6) why = "your strength is back";
+        if (why == null && stopCurrent && slow <= stopCurrentAt && fast > stopCurrentAt) why = $"the river takes you at {fast:0.0} m/s";
+        if (why == null) why = tide;
+        if (why == null && stopSun && day != SunHere.z >= 0.0) why = day ? "the sun has set" : "the sun has risen";
         if (AdventureOver) { SetIdle(false, "the end"); idleTicks = 0; }
-        else if (why != null) { SetIdle(false, why); walkNote = why; idleTicks = 0; }
+        else if (why != null) { SetIdle(false, why); idleWhy = why; walkNote = "by turns: " + why; idleTicks = 0; }
         viewStale = true;
         bigDirty = true;
         if (rec != null) { playValue = (float)driftClock; recordWant = true; } // NoiseLab.Record
@@ -222,14 +233,14 @@ public partial class NoiseLab
         var watch = System.Diagnostics.Stopwatch.StartNew();
         Afloat small = flecks > 0f ? AfloatAt(drift, closeX, closeY, span, clock, false, useBurst) : null, logs = driftwood > 0f ? AfloatAt(drift, closeX, closeY, span, clock, true, useBurst) : null;
         driftJobMs = (float)watch.Elapsed.TotalMilliseconds;
-        void Put(int px, int py, Color32 c, float a)
+        void Put(int px, int py, Color32 c, float a, double shines = 0.0)
         {
             if (px < 0 || py < 0 || px >= wide || py >= wide) return;
             int k = py / block * across + px / block;
             if (!DriftCell(k, walker)) return;
             if (driftSky.x < 1.0 || driftSky.y < 1.0 || driftSky.z < 1.0)
             {
-                double3 by = HourRule.With(driftSky, fireLit != null && k < fireLit.Length ? fireLit[k] : 0.0);
+                double3 by = HourRule.With(math.lerp(driftSky, math.max(driftSky, MoonOnFoam), shines), fireLit != null && k < fireLit.Length ? fireLit[k] : 0.0);
                 c = new Color32((byte)(c.r * by.x), (byte)(c.g * by.y), (byte)(c.b * by.z), 255);
             }
             pixels[py * wide + px] = Color32.Lerp(pixels[py * wide + px], c, a);
@@ -244,7 +255,7 @@ public partial class NoiseLab
                 if (px <= -dot || py <= -dot || px >= wide || py >= wide) continue;
                 driftSeen++;
                 for (int j = 0; j < dot; j++)
-                    for (int i = 0; i < dot; i++) Put(px + i, py + j, small.leaf[o] != 0 ? LeafColour : FoamColour, 0.9f * small.shown[o]);
+                    for (int i = 0; i < dot; i++) Put(px + i, py + j, small.leaf[o] != 0 ? LeafColour : FoamColour, 0.9f * small.shown[o], small.leaf[o] != 0 ? 0.0 : driftMoon);
             }
         }
         if (logs != null)
@@ -275,6 +286,8 @@ public partial class NoiseLab
         driftHeat = heat;
         driftSky = dim ? HourRule.Light(SunHere.z, MoonLight) : new double3(1.0);
         driftBase = null;
+        driftMoon = dim ? moonFoam * MoonLight : 0.0;
+        if (driftMoon > 0.0 && walkFlowX != null) MoonOnWhite(pixels);
         if (DriftWanted && walkFlowX != null)
         {
             MakeDriftField(closeX, closeY, walkAcross * WalkCell, useBurst);
@@ -282,6 +295,29 @@ public partial class NoiseLab
             DrawDrift(pixels, WalkPixels, walkAcross, driftClock);
         }
         WalkSigns(pixels);
+    }
+
+    static readonly double3 MoonOnFoam = new double3(0.86, 0.93, 1.0);
+
+    // The white water of a window already dark: what was white before the night is lit again, as far as the moon goes.
+    void MoonOnWhite(Color32[] pixels)
+    {
+        int across = walkAcross, block = WalkPixels / across, walker = WalkerCell;
+        double3 most = math.max(driftSky, MoonOnFoam);
+        for (int k = 0; k < across * across; k++)
+        {
+            if (!DriftCell(k, walker)) continue;
+            double3 by = HourRule.With(driftSky, fireLit != null && k < fireLit.Length ? fireLit[k] : 0.0);
+            for (int y = 0; y < block; y++)
+                for (int x = 0, p = (k / across * block + y) * WalkPixels + k % across * block; x < block; x++, p++)
+                {
+                    double3 day = math.min(new double3(pixels[p].r, pixels[p].g, pixels[p].b) / by, 255.0);
+                    double white = driftMoon * CoverRule.Ramp(day.x, 110.0, 190.0); // water is blue: only foam has this much red
+                    if (white <= 0.0) continue;
+                    double3 lit = math.lerp(day * by, day * math.max(by, most), white);
+                    pixels[p] = new Color32((byte)(lit.x + 0.5), (byte)(lit.y + 0.5), (byte)(lit.z + 0.5), 255);
+                }
+        }
     }
 
     void WalkSigns(Color32[] pixels)
@@ -298,6 +334,7 @@ public partial class NoiseLab
     {
         driftBase = null;
         driftSky = new double3(1.0);
+        driftMoon = 0.0;
         if (!DriftWanted || WalkOn || n != rows) return;
         MakeDriftField(closeX, closeY, n * closePixel, useBurst);
         if (drift.flowX == null) return;

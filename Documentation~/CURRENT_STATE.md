@@ -115,6 +115,7 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   Note: `research/2026-12-23-river-reach.md` §9.
   **Water one can read and Idle DONE 2026-12-23 in the editor (app 0.14.21; not run on the S22):** `NoiseLab.Drift.cs`, `DriftJob`; sliders *Eddy* (`ed=`), *Rocks* (`rk=`), *Flecks*, *Driftwood*, *Idle speed*; button *By turns / Idle*.
   Note: `research/2026-12-23-river-legible.md` §5b.
+  **Folding sections, stops one can choose and foam under the moon DONE 2026-12-23 in the editor (app 0.14.22):** `NoiseLab.Sections.cs`; slider *Moon foam*. Any new slider goes in one of its sections, and any new event that should stop *Idle* goes in `StopsControls`.
   **HZc DONE 2026-12-17**: positions in whole units of 0.6 m beside the `float` offset, ground tiles of 38 m cells fixed to the world,
   pictures of 4.9 and 1.2 km, and *Ground* (`gd=`), fine relief and river banks in the shading; the pictures of before give the same bits
   (editor and S22 PASS). Next on this track: a legend for the signs, a page on the parameters of rivers and streams, then step 4, cover and objects (`planning/active/NEXT_SESSION.md`).

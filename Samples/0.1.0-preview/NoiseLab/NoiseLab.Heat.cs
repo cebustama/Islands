@@ -135,16 +135,19 @@ public partial class NoiseLab
 
     bool HeatWanted => heatShown || heightText;
 
+    // The sky and the sea: also from farther than one walks, for the tides.
+    void SkySliders()
+    {
+        HourSlider(); // NoiseLab.Hour
+        SeasonSliders(); // NoiseLab.Season
+        MoonSliders(); // NoiseLab.Tide
+        if (!walking || !WalkAvailable) return;
+        SwingSlider(); // NoiseLab.Air
+        ExposureSliders(); // NoiseLab.Exposure
+    }
+
     void HeatButtons()
     {
-        if (!CellsShown) return;
-        if (!walking || !WalkAvailable) // the tides are also seen from farther
-        {
-            HourSlider();
-            SeasonSliders();
-            MoonSliders();
-            return;
-        }
         GUILayout.BeginHorizontal();
         bool on = HeightButton(heatShown, "Heat", "What one feels on each cell, in °C: grey = at ease (17 to 24), blue to white = cold, yellow, orange and red = hot. The scale is over the window and never changes, so two places or two hours can be compared. Turns Tint off.");
         if (on && !heatShown) heightTint = false;
@@ -170,12 +173,8 @@ public partial class NoiseLab
         GUILayout.EndHorizontal();
         AdventureButtons(); // NoiseLab.Adventure, with those of NoiseLab.Trace
         BodyControls(); // NoiseLab.Body
+        ColdSliders();
         fireWarms = Slider("Fire heat", fireWarms, 0f, 60f, "0", "°C that a fire adds at one metre; it falls with the square of the distance. 25 = a campfire of some 30 kW (at a metre, about the heat of a sun overhead on who faces it). 0 = it only gives light. 60 = as it was before.", 1f);
-        HourSlider(); // NoiseLab.Hour
-        SeasonSliders(); // NoiseLab.Season
-        SwingSlider(); // NoiseLab.Air
-        MoonSliders(); // NoiseLab.Tide
-        ExposureSliders(); // NoiseLab.Exposure
     }
 
     void LavaPool(long x, long y)

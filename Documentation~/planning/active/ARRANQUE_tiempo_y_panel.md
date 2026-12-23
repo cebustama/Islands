@@ -1,6 +1,6 @@
 # Arranque: modo por turnos y modo idle, y panel con secciones plegables
 
-Pedido por Claudio el 2026-12-23, a raíz del agua congelada de los ríos. **El interruptor mínimo está hecho (0.14.21, `NoiseLab.Drift.cs`); falta la tanda de avisos y secciones.** Se abre con «sigamos con el tiempo y el panel».
+Pedido por Claudio el 2026-12-23, a raíz del agua congelada de los ríos. **HECHO el 2026-12-23: el interruptor en la 0.14.21, los avisos y las secciones en la 0.14.22 (`NoiseLab.Sections.cs`).** Lo que sigue es el diseño de partida; manda el código. Queda para los animales el aviso de «detectado». «Sin fuerza» se cambió por «fuerza recuperada»: en idle la fuerza casi nunca baja, y quedarse sin ella siempre para. Se abre con «sigamos con el tiempo y el panel».
 
 ## Qué pidió
 

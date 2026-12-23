@@ -9,6 +9,14 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: a panel that folds, stops one can choose, and foam under the moon (sample only)
+Date: 2026-12-23 (0.14.22). No runtime code changed. PL-14. Tiles, map code and the door are the same. Design: `planning/active/ARRANQUE_tiempo_y_panel.md`.
+- **Sections:** `NoiseLab.Sections.cs`: On foot, Time and stops, Sky and sea, Ground and rivers, Planet, Place and seed, Readings. The device remembers which are open; the first two are, at first. The scale, Back, the signs, Walk and Idle are always in sight. A battery finds a slider in a folded section.
+- **Stops of Idle:** cold, heat and current with a limit; rested, sun and tide, on or off. Cold 36.5, heat 37.5 and current 2 m/s at first. Being spent, unconscious or at the end of an adventure always stops. *Rest* and *Sleep* keep their own.
+- **Moon foam:** at night, foam and white water shine with the moon (0.7 at first; 0 = as before).
+- **Battery:** fields `stops`, `moonfoam`.
+- Checked in the editor: suite 415/415 (05:27); 923 of 923 pictures equal to 0.14.20 with the new controls at 0; *Run all tests* (05:25), plain C# against Burst, 0 differ. Stops seen to fire in a battery: cold, current, sun, rested. Not seen: heat, tide, and the panel itself on a screen. Cost of the foam not measured.
+
 ## NoiseLab: water one can read, and time that goes by on its own (sample only)
 Date: 2026-12-23 (0.14.21). No runtime code changed. PL-14, R2b. Note: `research/2026-12-23-river-legible.md` §5b.
 - **Eddy** (`ed=`, 0 to 0.5, opens at 0.34, twice as measured): a code with `rp=` and no `ed=` reads 0.17, the same bits as before. **Rocks** (`rk=`, absent = 0): one row in each 20 m of a rapid, a `Boulder` that blocks, with a wake of foam; the current is not turned aside.

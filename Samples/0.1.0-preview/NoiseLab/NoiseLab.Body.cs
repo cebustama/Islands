@@ -137,7 +137,13 @@ public partial class NoiseLab
         if (sleep != (restMode == 2)) Rest(sleep ? 2 : 0, "by hand");
         GUI.enabled = enabled;
         GUILayout.EndHorizontal();
+    }
+
+    void TimeSlider() =>
         walkTime = Slider("Time", walkTime, 0f, 60f, "0", "Walking, resting and sleeping spend time. 0 = the hour stands still, and only the body feels it. 1 = as long as it takes. 60 = a day in 24 minutes of walking: the sun, the tides, the moon and the date move on, and one gets cold and dries that much faster; tired, no.", 1f);
+
+    void ColdSliders()
+    {
         coldBites = R2(Slider("Cold", coldBites, 0f, 4f, "0.00", "How fast the cold takes the heat of the body. 2 = twice as fast as it should, as the app opens. 1 = as published: sitting naked at -10 °C, from 37 to 30 °C in 4 hours; in water, much faster. 0 = the cold does nothing. 4 = out of the water, about as it was until 0.14.17."));
         warmth = Slider("Warmth", warmth, 0f, 60f, "0", "What you wear, in °C it adds when you feel cold; soaked, it keeps a fifth. 0 = next to nothing on. 30 = about two loose layers. 60 = harmless down to some 50 °C below zero while you are dry.", 1f);
     }

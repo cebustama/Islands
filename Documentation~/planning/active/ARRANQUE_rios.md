@@ -3,7 +3,7 @@
 Se abre con «sigamos con los ríos». Escrito el 2026-12-23, tras cerrar R2b (motas, troncos, rocas y contracorriente, NoiseLab 0.14.21).
 
 1. `git status` en Islands: si otra sesión tiene cambios en `Samples/.../NoiseLab`, esperar.
-2. Leer las respuestas de «El agua se lee» (https://claude.ai/artifact/Sc7J1jGz5cRWUXuwZhemoF, slug `cf5b6078-fb98-43d6-853f-1d10870f6672`, colección `respuestas`). «Aceptar» autoriza lo que dice su tarjeta. Lo que pida corregir va antes que R3.
+2. Ya leídas (23-dic): las cinco de ver, ME GUSTA; las dos propuestas, ACEPTAR y hechas en la 0.14.22. Sus referencias chilenas (Petrohué, Futaleufú, Baker con el Nef), en `river-legible.md` §6b. «El agua se lee» (https://claude.ai/artifact/Sc7J1jGz5cRWUXuwZhemoF, slug `cf5b6078-fb98-43d6-853f-1d10870f6672`, colección `respuestas`).
 3. Leer `research/2026-12-23-river-reach.md` §5 (números de Chile para el vado), `research/2026-12-23-river-legible.md` §5b y `Hydrology_Module_Design.md` §7d.
 
 ## Ahora: R3, el vado de temporada

@@ -3697,16 +3697,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GUILayout.BeginHorizontal(); // a row of its own: with Walk and Current, five buttons did not fit the phone (373 units)
         WalkButton(); // step 5c
         GUILayout.EndHorizontal();
-        HeightButtons(); // NoiseLab.Height
-        HeatButtons(); // NoiseLab.Heat
-        if (legendColumns == 0) GlyphLegendInPanel(inner.width - 20f); // no room beside the picture: here, and it scrolls with the rest
-        CoverSlider(); // PL-14 cells, step 4: it only redraws the picture
-        AspectSlider(); // the fields Chile asks for
-        SoakSlider();
-        FogSlider();
-        ShelterSlider(); // PL-14, rock shelters (NoiseLab.Roof)
-        NarrowsSliders(); // PL-14, R1 and R2 (NoiseLab.Narrows)
-        DriftSliders(); // R2b (NoiseLab.Drift)
+        IdleButton(); // NoiseLab.Drift
         GUILayout.BeginHorizontal();
         float chosen = ScaleSelector(bigWanted);
         if (chosen == 1f) close = true;
@@ -3726,27 +3717,60 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             else { bigSeaColour = bigColour; bigColour = BigColour.Plates; }
         }
         GUILayout.EndHorizontal();
+        if (legendColumns == 0) GlyphLegendInPanel(inner.width - 20f); // no room beside the picture: here, and it scrolls with the rest
+        // The sections (NoiseLab.Sections): what one uses on foot first, what makes the planet last.
+        if (walking && WalkAvailable && CellsShown && Section("foot", "On foot", "Adventure, the body, what is felt on each cell and how the height is shown."))
+        {
+            HeightButtons(); // NoiseLab.Height
+            HeatButtons(); // NoiseLab.Heat
+        }
+        if (IdleAvailable && Section("time", "Time and stops", "How time goes by, and what stops it with Idle on."))
+        {
+            DriftTime(); // NoiseLab.Drift
+            if (walking && WalkAvailable) { TimeSlider(); StopsControls(); }
+        }
+        if (CellsShown && Section("sky", "Sky and sea", "The hour, the date, the moon and the tides, the wind.")) SkySliders(); // NoiseLab.Heat
+        if (CellsShown && Section("ground", "Ground and rivers", "What covers the ground, where it is wet, and how the rivers run."))
+        {
+            CoverSlider(); // PL-14 cells, step 4: it only redraws the picture
+            AspectSlider(); // the fields Chile asks for
+            SoakSlider();
+            FogSlider();
+            ShelterSlider(); // PL-14, rock shelters (NoiseLab.Roof)
+            NarrowsSliders(); // PL-14, R1 and R2 (NoiseLab.Narrows)
+            DriftSliders(); // R2b (NoiseLab.Drift)
+        }
+        SectionEnds();
         // The colour and the scale only redraw the picture; a slider also leaves the view behind.
         if (GUI.changed && !close) bigDirty = true;
         GUI.changed = false;
-        if (bigScale < 1f) PlaceSliders(); // where the view is, to write it
+        if (Section("planet", "Planet", "Relief, erosion, coasts, rivers, rain and currents of the whole map."))
+        {
         if (RiversAvailable) { AgeSlider(); SeaRiseSlider(); DeltasSlider(); WavesSlider(); if (bigScale < 1f) { ChannelsSlider(); SandSlider(); MouthsSlider(); MeandersSlider(); GulliesSlider(); if (CloseOn) GroundSlider(); } ErosionSliders(); } // H2a: every picture shows the relief; HZb: the gullies, only the near ones
         if (RiversAvailable && BigLand) FertileSlider(); // H2m: only the biomes read it
         if (BigWater) RiverSliders(); // H1: what the picture shows goes first
         if (BigLand || BigWater) RainSliders(); // PL-16: tune the belts on the whole planet
         OceanSliders();
+        }
+        bool placeOpen = Section("place", "Place and seed", "Where the view is, to write it, and which planet.");
+        if (placeOpen && bigScale < 1f) PlaceSliders(); // where the view is, to write it
+        SectionEnds();
         if (GUI.changed && !close) { bigDirty = true; viewStale = true; }
         // 2b: other continents in one tap. A new seed moves the sea level too (the world's
         // cuts), so the whole view is recomputed first (dirty), then the picture.
         GUI.changed = false;
+        if (placeOpen)
+        {
         GUILayout.BeginHorizontal(GUILayout.Height(30f));
         GUILayout.Label(new GUIContent($"Seed {seed}", "The map's seed: other continents, same settings."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(110f)); // narrower on the phone
         if (GUILayout.Button("−", GUILayout.Width(50f), GUILayout.Height(30f))) seed--;
         if (GUILayout.Button("+", GUILayout.Width(50f), GUILayout.Height(30f))) seed++;
         if (GUILayout.Button("Random", GUILayout.MinWidth(60f), GUILayout.MaxWidth(90f), GUILayout.Height(30f))) seed = UnityEngine.Random.Range(0, 100000); // UI only
         GUILayout.EndHorizontal();
+        }
         if (GUI.changed && !close) { dirty = true; bigDirty = true; }
-        GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MouthsOn ? MouthSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (CloseOn ? GroundSummary() + "\n" : "") + (CellsShown ? CellSummary() + "\n" : "") + (WalkOn ? WalkSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
+        if (Section("readings", "Readings", "Numbers of this picture and the time each part takes.")) GUILayout.Label((bigScale < 1f && ChannelsOn ? ChannelSummary() + "\n" : "") + (bigScale < 1f && SandOn ? SandSummary() + "\n" : "") + (bigScale < 1f && MouthsOn ? MouthSummary() + "\n" : "") + (bigScale < 1f && MeandersOn ? MeanderSummary() + "\n" : "") + (bigScale < 1f && FineOn ? FineSummary() + "\n" : "") + (CloseOn ? GroundSummary() + "\n" : "") + (CellsShown ? CellSummary() + "\n" : "") + (WalkOn ? WalkSummary() + "\n" : "") + (BigWater ? RiverSummary() : OceanSummary()));
+        SectionEnds();
         GUI.changed = before;
         GUILayout.EndScrollView();
         GUILayout.EndArea();
