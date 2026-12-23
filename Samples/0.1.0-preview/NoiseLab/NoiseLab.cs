@@ -1288,7 +1288,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + AtHighTide(() => WalkCheck() + DoorCheckLine() + RoofCheck()) + HeatCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + NarrowsCheck() + AtHighTide(() => WalkCheck() + DoorCheckLine() + RoofCheck()) + HeatCheck() + SoilCheck();
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -3704,6 +3704,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         SoakSlider();
         FogSlider();
         ShelterSlider(); // PL-14, rock shelters (NoiseLab.Roof)
+        NarrowsSliders(); // PL-14, R1 and R2 (NoiseLab.Narrows)
         GUILayout.BeginHorizontal();
         float chosen = ScaleSelector(bigWanted);
         if (chosen == 1f) close = true;
@@ -4640,6 +4641,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         if (soak > 0f) code += $";wl={F(soak)}"; // PL-14, waterlogging
         if (fog > 0f) code += $";fg={F(fog)}"; // PL-14, fog
         if (shelters > 0f) code += $";ro={F(shelters)}"; // PL-14, rock shelters
+        if (narrows > 0f) code += $";nw={F(narrows)}"; // PL-14, R1
+        if (rapids > 0f) code += $";rp={F(rapids)}"; // PL-14, R2
         if (nudgeX != 0 || nudgeY != 0) code += $";xf={nudgeX},{nudgeY}"; // HZc: the place beyond x= and y=, in units of 0.6 m
         if (shade) code += $";sh={F(relief)}";
         if (HasContours()) code += $";ct={F(contourStep)}";
@@ -4727,6 +4730,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         soak = 0f;
         fog = 0f;
         shelters = 0f;
+        narrows = rapids = 0f;
         nudgeX = nudgeY = 0;
         plateCount = 12;
         plateShape = PlateShape.Growth;
@@ -4921,6 +4925,12 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                     break;
                 case "fg": // PL-14, fog: fg=<fog>
                     if (TryF(val, out float fg)) fog = Mathf.Clamp01(fg); else unread.Add(key);
+                    break;
+                case "nw": // PL-14, R1: nw=<narrows>
+                    if (TryF(val, out float nar)) narrows = Mathf.Clamp01(nar); else unread.Add(key);
+                    break;
+                case "rp": // PL-14, R2: rp=<rapids>
+                    if (TryF(val, out float rap)) rapids = Mathf.Clamp01(rap); else unread.Add(key);
                     break;
                 case "ro": // PL-14, rock shelters: ro=<shelters>
                     if (TryF(val, out float rof)) shelters = Mathf.Clamp01(rof); else unread.Add(key);

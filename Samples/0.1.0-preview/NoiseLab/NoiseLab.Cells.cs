@@ -530,7 +530,7 @@ public partial class NoiseLab
         using NativeArray<float> nSmooth = In(smooth), nHeight = In(heights), nTemp = In(temp), nMoist = In(moist),
                                  nSand = In(sand ?? new float[1]), nDrain = In(drain ?? new float[1]), nDensity = In(density), nShare = In(CellShare);
         using NativeArray<byte> nKind = In(kind), nTable = In(table), nCover = In(CellCover), nTypes = Out<byte>(cells), nBed = In(bed ?? new byte[1]);
-        using NativeArray<float> nBedDepth = In(bedDepth ?? new float[1]), nBedLevee = In(bedLevee ?? new float[1]), nDepths = Out<float>(cells);
+        using NativeArray<float> nBedDepth = In(bedDepth ?? new float[1]), nBedLevee = In(bedLevee ?? new float[1]), nBedWhite = In(bedWhite ?? new float[1]), nDepths = Out<float>(cells);
         using NativeArray<Color32> nBiome = In(BiomeColours), nType = In(CellColours), nPixels = Out<Color32>(cells);
         using var probe = new NativeArray<int>(1, Allocator.TempJob);
         using NativeArray<double> nSunTan = In(SunTangents(y, pixel, rows)), nFogTop = In(FogTops(y, pixel, rows));
@@ -539,7 +539,7 @@ public partial class NoiseLab
         {
             smooth = nSmooth, height = nHeight, temp = nTemp, moist = nMoist, near = nNear, shore = nShore, inside = nInside, sand = nSand, drain = nDrain, kind = nKind,
             table = nTable, cover = nCover, density = nDensity, biomeColour = nBiome, typeColour = nType, typeShare = nShare, types = nTypes, pixels = nPixels, probe = probe,
-            bed = nBed, bedDepth = nBedDepth, bedLevee = nBedLevee, depths = nDepths,
+            bed = nBed, bedDepth = nBedDepth, bedLevee = nBedLevee, bedWhite = nBedWhite, depths = nDepths,
             pointX = nPointX, pointY = nPointY, pointNeed = nPointNeed, pointSize = nPointSize, pointStand = nPointStand, pointPick = nPointPick, pointLevel = nPointLevel,
             kindColour = nKindColour, things = nThings, levels = levels, coverBy = 2.0 * this.cover, paintThings = cellGlyphs == 0, sunTan = nSunTan, aspectBy = AspectBy, soakBy = 2.0 * soak, fogX = nFogX, fogY = nFogY, fogTop = nFogTop, fogBy = 2.0 * fog, facts = nFacts,
             n = n, wide = wide, margin = margin, pixel = pixel, drainW = drainW, drainX = drainX, drainY = drainY, originX = x, originY = y,
@@ -621,7 +621,7 @@ public partial class NoiseLab
         }
         return $"cells: {string.Join(", ", parts)}; bars of the rivers {100f * bars / cellTypes.Length:0.0}%, deepest water {deepest:0.0} m; " +
                $"{cellMs:0} ms: ground and water with a margin of {KmPerView * 1000f * CellReach / UnitsPerView:0} m {cellAroundMs:0} ms, the inside of the rivers {cellBedMs:0} ms ({bedPiecesMade} pieces of curve: {bedNew} stretches new {bedNewMs:0.0}, lines {bedLinesMs:0.0}, squares {bedSquaresMs:0.0}; {streamPieces} stretches of stream in {streamPoints} points {streamMs:0.0}), distances {cellFarMs:0} ms, " +
-               $"types {cellJobMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(cellState)})" + (FineOn ? "" : "; Gullies is 0: no height over the water") + (aspect > 0f ? $"; aspect {F(aspect)}: {AspectBy:0.0#} of the sun's" : "") + (soak > 0f ? $"; waterlogging {F(soak)}" : "") + (fog > 0f ? $"; fog {F(fog)}: here the sea could give {fogMost:0.00} of its fog at most ({fogCells} cells of the planet's land with half or more)" : "") + RoofSummary() + CoverSummary() + (tideRange > 0.0 ? "; " + TideSummary() : "");
+               $"types {cellJobMs:0} ms ({GridNoiseJob<Simplex2D<Simplex>>.StateName(cellState)})" + (FineOn ? "" : "; Gullies is 0: no height over the water") + (aspect > 0f ? $"; aspect {F(aspect)}: {AspectBy:0.0#} of the sun's" : "") + (soak > 0f ? $"; waterlogging {F(soak)}" : "") + (fog > 0f ? $"; fog {F(fog)}: here the sea could give {fogMost:0.00} of its fog at most ({fogCells} cells of the planet's land with half or more)" : "") + RoofSummary() + NarrowsSummary() + CoverSummary() + (tideRange > 0.0 ? "; " + TideSummary() : "");
     }
 
     // Burst check, cells: the 4.9 km picture in plain C# and with Burst, and moved a quarter. The climate is not the place's: the

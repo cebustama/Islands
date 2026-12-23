@@ -9,6 +9,12 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: rivers that narrow, run white and turn back (sample only)
+Date: 2026-12-23 (0.14.19). No runtime code changed. PL-14, R1 and R2. Note: `research/2026-12-23-river-reach.md` §9.
+- **Narrows** (`nw=`, `NoiseLab.Narrows.cs`, `NarrowRule`): width by slope and rock, and gorges of 12 widths placed by a die with the salt of the stretch; as deep as narrow. **Rapids** (`rp=`): white water in the last half of a gorge, a pool after it, and an eddy along its banks. Both 0 to 1, 0 by default. In the close pictures, the tiles of *Walk* and the door; no height changes.
+- With *Narrows* on, a pixel asks the nearest point of the whole stretch, not of each line the picture cuts it in: a window moved changed 8,938 pixels before that.
+- Checked in the editor: with both at 0, types, depths, flows and colours equal to the code of before in 8 cases (4 places, with and without meanders); plain C# against Burst and a window moved, 0 pixels differ at four gorges; suite 415/415 (03:01); *Run all tests* (03:01), 0 differ in cells, narrows, walk, door and heat; battery `rio-que-reacciona` 12 of 12. Not built for the S22.
+
 ## NoiseLab: a goal for each adventure, and cold one can set (sample only)
 Date: 2026-12-23 (0.14.18). No runtime code changed. PL-14. Tiles, map code and the door are the same. Note: `research/2026-12-23-goal-and-cold.md`.
 - **Goal:** `NoiseLab.Goal.cs`: a point *Goal* metres off (slider, 0 to 600, 300 by default) from the seed and the number of the adventure, with a way on foot found by A* over the tiles between the two, never swimming; another direction where there is none. A gold arrow, a gold frame and an end of its own (`goal` in the log).

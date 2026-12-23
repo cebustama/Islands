@@ -8,7 +8,7 @@ Escrito: 2026-12-23, de madrugada, al cerrar la tanda del **destino y el frío a
 
 ---
 
-Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.19). Tanda de código, la primera con animales.
+Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.20). Tanda de código, la primera con animales.
 
 **Ya aceptado por Claudio (23-dic); no volver a preguntar qué hilo sigue.** Orden: sentidos, guanaco y piedra → supervivencia → puma.
 
@@ -22,7 +22,7 @@ Notas: `research/2026-12-22-senses-and-behaviour.md` (la regla) y `research/2026
 **Aceptado (23-dic):** el guanaco antes que el puma, con piedra y modo «Caza un guanaco»; el terreno que no se ve, a oscuras; ruido y olor propios con interruptor, y solos cuando te delatan; el aviso del ataque, con interruptor. La sombra lleva dos mandos pedidos por Claudio: *Oscuridad* (50 %) y *Pasos que recuerdas* (4). En la partida solo se ven los sentidos propios.
 **Por resolver al programarlo:** los animales al ritmo de los pasos y no a ×10, y el viento tierra adentro (la brisa es solo de costa).
 
-**Hecho cuando:** suite en verde, *Run all tests* con 0 distintas, batería que se graba sola en el editor, build 0.14.19 y wrapped con preguntas.
+**Hecho cuando:** suite en verde, *Run all tests* con 0 distintas, batería que se graba sola en el editor, build 0.14.20 (código 19: la 0.14.19 de los ríos no se llevó al S22) y wrapped con preguntas.
 **Fuera:** puma, inventario, sed y hambre.
 
 ### Lo que hay (0.14.18)
@@ -73,7 +73,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 - **Casos que `DoorCheck` no cubre:** una ventana sobre varias baldosas por la puerta; pedir una baldosa con una imagen abierta.
 
 **1. Otros hilos en cola (no son para esta sesión):**
-- **Mejora de los ríos** (aceptada el 23-dic; se pide con «sigamos con los ríos»): `Hydrology_Module_Design.md` §7d e investigación en `research/2026-12-23-river-reach.md`. Antes de programar, leer las respuestas de Claudio en https://claude.ai/artifact/DtrGenEQCscbduxYvfdYAv (colección `respuestas`).
+- **Ríos** («sigamos con los ríos»): R1 y R2 hechas el 23-dic (0.14.19, mandos *Narrows* y *Rapids*; sin build en el S22). Sigue R3, el vado: `ARRANQUE_rios.md`.
 - **Cuevas de verdad, con pisos:** los aleros están hechos (`NoiseLab.Roof.cs`); cuevas, edificios y puentes piden dos suelos en una celda, otra estructura de datos sin diseñar. Nota: `research/2026-12-21-caves-overhangs-and-roofs.md`.
 - **Rematar el 5d** (pequeño): corriente en lagos, mar y bocas anchas (hoy agua quieta); que la velocidad lea la pendiente del río; un camino más allá de la ventana de 76 m. Comprobar la velocidad con aforos de la DGA.
 - **Rematar el paso 5** (cosmético): la línea negra de sombra en la orilla sur a 305 m; arroyos de 0,01 m³/s con curva; baldosas vecinas por adelantado para quitar el tirón de 45–130 ms (lo nota también la puerta); ventanas con orilla de lago, boca ancha y cauce viejo dentro de una zona.
@@ -111,7 +111,7 @@ El foco general está en `_comun/foco.md` (Carrera y ALWTTT): recordárselo en *
 **Los pasos** (detalle en el diseño §5c): 1 qué es cada celda ✔ · 2 el río por dentro ✔ · 3 arroyos menores ✔ · 4 cubierta y objetos ✔ · 4b Atacama ✔ · campos de Chile ✔ ·
 herramientas de prueba ✔ · formas de Chile ✔ · leer el mapa ✔ · 5 la zona de 305 m y caminar ✔ (5a–5c) · 5d el suelo cuenta al caminar ✔ · 6 patrones por bioma, a elegir.
 
-**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.18, código de Android 18 (lo sube el puente de build).
+**Versión de la app:** `0.<PL>.<paso>` en `ProjectSettings/ProjectSettings.asset` del anfitrión (sin git). Hoy 0.14.19, código de Android 18 (lo sube el puente de build).
 Los informes del S22 están en `/storage/emulated/0/Android/data/com.ClaudioBustamante.NoiseLab/files/`.
 
 **Pendiente menor (medido, sin arreglar):** un cactus mide menos que un píxel a 1,2 km. Bosque con 240 cosas por hectárea (380 buscadas). Un arroyo que acaba en mar o lago puede

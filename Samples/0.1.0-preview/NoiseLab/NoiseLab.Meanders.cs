@@ -55,6 +55,7 @@ public partial class NoiseLab
         public int used;
         public float[] bedX, bedY;                               // PL-14, the inside of the river (NoiseLab.RiverBed): its course, and at each point
         public double[] bedQ, bedC, bedP, bedTight;              // its water, the curvature it feels, the riffles passed and how tight it turns
+        public double[] bedNarrow, bedGorges;                    // R1 (NoiseLab.Narrows): its width against 5 √Q, and per place where a gorge begins and how narrow it is; null = not asked
         public float[] bedBlocks, oldBlocks, loopBlocks;         // the boxes its points fit in, by blocks
     }
 
@@ -334,6 +335,7 @@ public partial class NoiseLab
         r.oldEnd = job.oldEnd.AsArray().ToArray();
         r.totals = job.totals.ToArray();
         r.bedQ = null;
+        r.bedNarrow = null;
         r.ready = true;
     }
 
@@ -401,7 +403,7 @@ public partial class NoiseLab
         foreach (var r in reaches) if (r.ready) ready++;
         if (ready > ReachesKept) // only those asked for now stay
             foreach (var r in reaches)
-                if (r.ready && r.used < reachClock) { r.ready = false; r.x = r.y = r.u = r.loopX = r.loopY = r.oldX = r.oldY = r.bedX = r.bedY = null; r.bedQ = null; }
+                if (r.ready && r.used < reachClock) { r.ready = false; r.x = r.y = r.u = r.loopX = r.loopY = r.oldX = r.oldY = r.bedX = r.bedY = null; r.bedQ = null; r.bedNarrow = null; }
         reachMade = missing.Count;
         reachMs = (float)watch.Elapsed.TotalMilliseconds;
     }

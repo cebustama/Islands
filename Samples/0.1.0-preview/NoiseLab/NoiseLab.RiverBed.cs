@@ -160,11 +160,12 @@ public partial class NoiseLab
     // Step 5d: with bedFlowWanted, the current of each pixel too (m/s east and north), in bedFlowX and bedFlowY; null = no river near.
     bool bedFlowWanted;
     float[] bedFlowX, bedFlowY;
+    float[] bedWhite; // R2: the broken water of each pixel, 0 to 1; null = Rapids is 0, or no river near
 
     byte[] RiverBed(long x, long y, int pixel, int n, int rows, bool burst, float[] ground, out float[] depth, out float[] levee)
     {
         depth = levee = null;
-        bedFlowX = bedFlowY = null;
+        bedFlowX = bedFlowY = bedWhite = null;
         bedPiecesMade = 0;
         bedLinesMs = bedSquaresMs = bedNewMs = streamMs = 0f;
         streamPieces = streamPoints = 0;
@@ -183,6 +184,12 @@ public partial class NoiseLab
         var chainReach = new List<double>();
         var chainSure = new List<double>();
         var chainSalt = new List<uint>();
+        // R1 (NoiseLab.Narrows): only the rivers have them, and they are the first lines.
+        var va = new List<double>();
+        var gorges = new List<double>();
+        var chainGorge = new List<int>();
+        double[] narrow = null; // of the stretch whose course is being added
+        int gorgesFrom = 0, gorgesMany = 0;
 
         // The points [from, to) of a course as a curve, where it can reach the rectangle. q null: all with `water`.
         void Course(float[] xs, float[] ys, float[] blocks, int from, int to, double ox, double oy, double[] q, double[] c, double[] p, double[] tight, double water, int pieces, byte kind, double size, double reach, uint salt)
@@ -218,6 +225,7 @@ public partial class NoiseLab
                     chainSure.Add(kind == RiverBedJob.Wet ? (1.0 - RiverBedJob.Loose) * size / metres : 0.0);
                     chainSalt.Add(salt);
                     vx.Add(ax); vy.Add(ay); vq.Add(qa); vc.Add(ca); vp.Add(pa);
+                    if (narrow != null) { va.Add(narrow[i]); chainGorge.Add(gorgesFrom); chainGorge.Add(gorgesMany); }
                 }
                 for (int s = 1; s <= pieces; s++)
                 {
@@ -226,6 +234,7 @@ public partial class NoiseLab
                     vx.Add(s == pieces ? bx : 0.5 * (2.0 * ax + (bx - beforeX) * t + (2.0 * beforeX - 5.0 * ax + 4.0 * bx - afterX) * t2 + (3.0 * ax - beforeX - 3.0 * bx + afterX) * t3));
                     vy.Add(s == pieces ? by : 0.5 * (2.0 * ay + (by - beforeY) * t + (2.0 * beforeY - 5.0 * ay + 4.0 * by - afterY) * t2 + (3.0 * ay - beforeY - 3.0 * by + afterY) * t3));
                     vq.Add(qa + t * (qb - qa)); vc.Add(ca + t * (cb - ca)); vp.Add(pa + t * (pb - pa));
+                    if (narrow != null) va.Add(narrow[i] + t * (narrow[i + 1] - narrow[i]));
                 }
                 open = i;
             }
@@ -260,7 +269,18 @@ public partial class NoiseLab
                 int fewer = Mathf.Clamp(Mathf.CeilToInt(0.5f * (float)System.Math.Sqrt(width / (8.0 * metres * pixel))), 1, BedPieces);
                 if (kind == RiverBedJob.River)
                 {
-                    Course(r.bedX, r.bedY, r.bedBlocks, 0, r.bedX.Length, ox, oy, r.bedQ, r.bedC, r.bedP, r.bedTight, 0.0, 1, kind, 0.0, 3.7 * width / metres, r.salt);
+                    double reach = 3.7 * width / metres;
+                    if (NarrowsOn)
+                    {
+                        NarrowsOf(r);
+                        narrow = r.bedNarrow;
+                        gorgesFrom = gorges.Count / 2;
+                        gorgesMany = r.bedGorges.Length / 2;
+                        gorges.AddRange(r.bedGorges);
+                        reach *= 1.0 + (NarrowRule.Most - 1.0) * narrows;
+                    }
+                    Course(r.bedX, r.bedY, r.bedBlocks, 0, r.bedX.Length, ox, oy, r.bedQ, r.bedC, r.bedP, r.bedTight, 0.0, 1, kind, 0.0, reach, r.salt);
+                    narrow = null;
                     continue;
                 }
                 if (!MeandersOn) continue;
@@ -305,6 +325,9 @@ public partial class NoiseLab
         using NativeArray<int> nFirst = In(chainFirst.ToArray()), binFirst = new NativeArray<int>(bins + 1, Allocator.TempJob);
         using NativeArray<byte> nKind = In(chainKind.ToArray());
         using NativeArray<uint> nSalt = In(chainSalt.ToArray());
+        bool narrowed = va.Count > 1;
+        using NativeArray<double> nNarrow = In(narrowed ? va.ToArray() : new double[1]), nGorges = In(gorges.Count > 0 ? gorges.ToArray() : new double[1]);
+        using NativeArray<int> nChainGorge = In(narrowed ? chainGorge.ToArray() : new int[1]);
         NativeArray<int> none = Out<int>(1), none2 = Out<int>(1), piece = default, of = default;
         try
         {
@@ -330,8 +353,10 @@ public partial class NoiseLab
             using NativeArray<float> nDepth = Out<float>(n * rows), nLevee = Out<float>(n * rows), nGround = In(ground);
             using var probe = new NativeArray<int>(1, Allocator.TempJob);
             using NativeArray<float> nFlowX = Out<float>(bedFlowWanted ? n * rows : 1), nFlowY = Out<float>(bedFlowWanted ? n * rows : 1);
+            using NativeArray<float> nWhite = Out<float>(narrowed && rapids > 0f ? n * rows : 1);
             Rows(new RiverBedJob
             {
+                narrow = nNarrow, gorges = nGorges, chainGorge = nChainGorge, white = nWhite, narrows = narrows, rapids = rapids,
                 flowX = nFlowX, flowY = nFlowY,
                 vx = nx, vy = ny, vq = nq, vc = nc, vp = np, chainKind = nKind, chainSize = nSize, chainSalt = nSalt, first = binFirst, piece = piece, of = of,
                 what = nWhat, depth = nDepth, levee = nLevee, probe = probe, ground = nGround, sea = threshold, wide = n, pixel = pixel, bin = BedBin, across = across,
@@ -341,6 +366,7 @@ public partial class NoiseLab
             depth = nDepth.ToArray();
             levee = nLevee.ToArray();
             if (bedFlowWanted) { bedFlowX = nFlowX.ToArray(); bedFlowY = nFlowY.ToArray(); }
+            if (nWhite.Length > 1) bedWhite = nWhite.ToArray();
             return nWhat.ToArray();
         }
         finally

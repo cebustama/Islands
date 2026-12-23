@@ -1,6 +1,6 @@
 # El río que reacciona: gargantas, rápidos, pozas, islas y estaciones (PL-14, R1 a R4)
 
-Fecha: 2026-12-23. **Investigación con prototipo; sin código de juego.** Diseño: [`Hydrology_Module_Design.md`](../planning/active/Hydrology_Module_Design.md) §7d. Origen: la captura del río Congo ([`2026-12-capturas.md`](2026-12-capturas.md)). Página con el río para mover y tres decisiones: «El río que reacciona», https://claude.ai/artifact/DtrGenEQCscbduxYvfdYAv (fuente: [`2026-12-23_rio-que-reacciona/`](2026-12-23_rio-que-reacciona/)). Guiones y sonda: [`2026-12-23-river-reach/`](2026-12-23-river-reach/).
+Fecha: 2026-12-23. **Investigación con prototipo; R1 y R2 programadas el mismo día (§9).** Diseño: [`Hydrology_Module_Design.md`](../planning/active/Hydrology_Module_Design.md) §7d. Origen: la captura del río Congo ([`2026-12-capturas.md`](2026-12-capturas.md)). Página con el río para mover y tres decisiones: «El río que reacciona», https://claude.ai/artifact/DtrGenEQCscbduxYvfdYAv (fuente: [`2026-12-23_rio-que-reacciona/`](2026-12-23_rio-que-reacciona/)). Guiones y sonda: [`2026-12-23-river-reach/`](2026-12-23-river-reach/).
 
 **Estado:** aceptada por Claudio (2026-12-23): regla B, rápidos y pozas en la misma tanda, paredes más adelante. Arranque: [`ARRANQUE_rios.md`](../planning/active/ARRANQUE_rios.md).
 
@@ -65,7 +65,7 @@ La regla de la captura (−2/3, Chézy con pendiente constante) se queda corta. 
 
 **Sitios que hay que tocar o unificar:** el ancho se calcula también en `Zoom.cs:56`, `Rivers.cs:488` y `511`, `Meanders.cs:309`, `Streams.cs:160` y `202`, `Mouths.cs:292`. En `RiverBed.cs:258` el alcance usa el ancho mayor del tramo: con c de hasta 1,2 hay que ensancharlo. Dentro de una garganta no van ni barras ni dique natural.
 
-## 7. Límites
+## 7. Límites de la investigación
 
 - **Sin paredes:** la altura no cambia (D-HZ-18). La garganta se nota en el agua, no en el paisaje.
 - El prototipo es de la página; no se ha dibujado nada en NoiseLab.
@@ -78,3 +78,22 @@ La regla de la captura (−2/3, Chézy con pendiente constante) se queda corta. 
 - **Fragmento o resumen:** Montgomery y Gran 2001; Magirl 2005 y 2009; Grams 2018; Schmidt 1993; Leopold y Wolman 1957; Meshkova y Carling 2013; Horizon Zero Dawn.
 - **Fallido:** Kusack 2024 (JGR) y Yanites 2018. **Pendiente que promete:** RiverBuilder, que ondula ancho y lecho a la vez.
 - **No encontrado:** percentiles publicados de c; velocidad de retorno medida en un remolino; ningún caso publicado de caudal estacional por cuenca en un juego.
+
+## 9. Hecho: R1 y R2 (NoiseLab 0.14.19, 2026-12-23)
+
+`NarrowRule` (la regla, sin estado), `NoiseLab.Narrows.cs` (mandos, tramos, comprobación) y `RiverBedJob` (píxel a píxel, por el lugar a lo largo del curso). Wrapped: «El río se cierra», https://claude.ai/artifact/SXSvnjePw8jj3ZZcReTyaC. Forma de la contracorriente: `2026-12-23-river-reach/eddy.py`.
+
+**Cambios frente a lo previsto**
+- S_ref = 0,0155·Q^(−3/8), igual a la del §1 en 1.000 m³/s: ese exponente sale de √.
+- La contracorriente mide 12 veces el escalón (el tope del rango) y se apaga en el último 35 %.
+- El rápido solo existe en una garganta; no hay escalones de altura, porque el terreno no cambia. La suma de la caída no se comprueba.
+- El ancho no se unificó: los demás sitios usan el nominal, que es el medio, y los brazos de delta no se estrechan. De lejos el río se dibuja con ese ancho; hacia el mar, un lago o un delta, c vuelve a 1.
+- Q = ancho × hondura × velocidad se cumple por construcción en la media de la sección (k y c se cancelan), no píxel a píxel.
+
+**Medido**
+- Mandos a 0: tipos, honduras, corrientes y colores iguales a los del código anterior en 8 casos (4 sitios, con y sin meandros), repetido con el código final.
+- Tres semillas: 23,1–24,5 gargantas por 1.000 km; 11,0–12,4 en ríos de 1.000 m³/s o más (previstas 8–9); 3,2–3,3 % del recorrido (previsto 2,6 %); c 0,30–0,57 en ellas.
+- C# contra Burst y ventana movida: 0 distintas en cuatro gargantas.
+- Prototipo de la contracorriente: ganancia de agua del 0,01 % en recto, 0,7 % en curva de 6 anchos y 1,5 % en curva de 3.
+- Un punto dejado a la deriva en la orilla un minuto: entre 2 y 9 m río arriba. Es flojo para quien nada a 0,4 m/s.
+- Coste en el PC, 512 × 512 con corriente: 6–11 ms con los mandos y 4–10 sin ellos; varía entre pasadas, del orden de 1 a 4 ms más. **S22: sin medir.** La estimación de menos de 1 ms era optimista.

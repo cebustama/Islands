@@ -110,6 +110,8 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   Note: `research/2026-12-22-telemetry-and-adventure.md`.
   **A goal for each adventure and cold one can set DONE 2026-12-23 in the editor (app 0.14.18; on the S22 installed, not run):** `NoiseLab.Goal.cs`, sliders *Goal*, *Cold* and *Warmth*.
   Note: `research/2026-12-23-goal-and-cold.md`.
+  **Rivers that narrow, with rapids, pools and eddies DONE 2026-12-23 in the editor (app 0.14.19; not built for the S22):** `NoiseLab.Narrows.cs`, `NarrowRule`, sliders *Narrows* (`nw=`) and *Rapids* (`rp=`).
+  Note: `research/2026-12-23-river-reach.md` §9.
   **HZc DONE 2026-12-17**: positions in whole units of 0.6 m beside the `float` offset, ground tiles of 38 m cells fixed to the world,
   pictures of 4.9 and 1.2 km, and *Ground* (`gd=`), fine relief and river banks in the shading; the pictures of before give the same bits
   (editor and S22 PASS). Next on this track: a legend for the signs, a page on the parameters of rivers and streams, then step 4, cover and objects (`planning/active/NEXT_SESSION.md`).

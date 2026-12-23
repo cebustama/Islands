@@ -16,6 +16,7 @@ struct CellJob : IJobFor
     [ReadOnly] public NativeArray<float> drain;                 // the level of the water each cell of the gullies drains to; one value = unknown
     [ReadOnly] public NativeArray<byte> kind;                   // Land, Sea, River or Lake
     [ReadOnly] public NativeArray<byte> bed;                    // step 2, of RiverBedJob, `wide` across as smooth: what the rivers make of each pixel; one value = no river
+    [ReadOnly] public NativeArray<float> bedWhite;              // R2: 0 to 1, broken water; one value = none, the colours of before
     [ReadOnly] public NativeArray<float> bedDepth, bedLevee;    // metres of its water (a bar: under 0), and of its levee
     [ReadOnly] public NativeArray<byte> table, cover;           // the biome of each band of temperature and moisture; the type each biome is covered with
     [ReadOnly] public NativeArray<float> density;               // how much of a biome is covered
@@ -201,7 +202,15 @@ struct CellJob : IJobFor
             {
                 // All water, paler the shallower: the root of its depth, so that the first metres show most.
                 double dark = math.sqrt(math.clamp(deep / DarkFrom, 0.0, 1.0));
-                pixels[i] = new Color32(Mix(0x6C, 0x1E, dark, 1.0, 0, 0.0), Mix(0xAE, 0x46, dark, 1.0, 0, 0.0), Mix(0xD2, 0x7C, dark, 1.0, 0, 0.0), 255);
+                var water = new Color32(Mix(0x6C, 0x1E, dark, 1.0, 0, 0.0), Mix(0xAE, 0x46, dark, 1.0, 0, 0.0), Mix(0xD2, 0x7C, dark, 1.0, 0, 0.0), 255);
+                double foam = bedWhite.Length > 1 && made == RiverBedJob.Water ? bedWhite[e] : 0.0;
+                if (foam > 0.0) // in patches some 5 and 10 m long, fixed to the world
+                {
+                    double patch = 0.5 + 0.5 * (0.6 * GroundDetailJob.Wave(px, py, 4, seed + 8u) + 0.4 * GroundDetailJob.Wave(px, py, 3, seed + 9u));
+                    double by = 0.9 * foam * CoverRule.Ramp(patch + 0.35 * foam, 0.5, 0.85);
+                    water = new Color32(Mix(water.r, 0xF4, by, 1.0), Mix(water.g, 0xFA, by, 1.0), Mix(water.b, 0xFC, by, 1.0), 255);
+                }
+                pixels[i] = water;
                 things[i] = CoverRule.None;
                 continue;
             }

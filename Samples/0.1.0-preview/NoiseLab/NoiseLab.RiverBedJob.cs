@@ -93,6 +93,13 @@ struct RiverBedJob : IJobFor
     public int wide, pixel, bin, across;                        // bin: pixels in a square; across: squares in a row
     public double originX, originY, metres;                     // the corner, in units; metres in a unit
     public uint seed;
+    // R1 and R2 (NoiseLab.Narrows, NarrowRule): the width of each point of a river against 5 √Q; per line of a river, its first place
+    // for a gorge and how many; per place, where the gorge begins, in riffles, and how narrow it is (0 = none). One value = off, the
+    // bits of before. white: 0 to 1, broken water; one value = not kept.
+    [ReadOnly] public NativeArray<double> narrow, gorges;
+    [ReadOnly] public NativeArray<int> chainGorge;
+    [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> white;
+    public double narrows, rapids;
 
     public const byte None = 0, Water = 1, Bar = 2, Pond = 3, Soaked = 4;   // what
     public const byte River = 0, Stream = 1, Oxbow = 2, Wet = 3;            // kinds of line, in this order
@@ -118,10 +125,11 @@ struct RiverBedJob : IJobFor
         {
             int i = y * wide + x, b = y / bin * across + x / bin, k = first[b], end = first[b + 1];
             if (flowX.Length > 1) { flowX[i] = 0f; flowY[i] = 0f; }
+            if (white.Length > 1) white[i] = 0f;
             if (k == end || ground[i] < sea) { what[i] = None; depth[i] = 0f; levee[i] = 0f; continue; }
             double px = originX + pixel * (x + 0.5);
             bool inside = false, pond = false, wet = false;
-            double runX = 0.0, runY = 0.0; // step 5d: the current of the water that gave `deep`
+            double foam = 0.0, runX = 0.0, runY = 0.0; // step 5d: the current of the water that gave `deep`
             double deep = 0.0, bank = 0.0, pool = 0.0, loose = 2.0; // loose: how much the edge of wet ground wanders here; 2 = not asked yet
             while (k < end)
             {
@@ -143,7 +151,10 @@ struct RiverBedJob : IJobFor
                 }
                 int best = -1;
                 double least = double.MaxValue, along = 0.0;
-                for (; k < end && of[k] == c; k++)
+                // A picture cuts a river in one line or in two, by where its corner is. With one width all along, asking each line gave the
+                // same; with Narrows it does not, so the nearest is looked for in the whole stretch: its lines follow one another.
+                bool whole = kind == River && narrow.Length > 1;
+                for (; k < end && (of[k] == c || (whole && chainKind[of[k]] == River && chainSalt[of[k]] == chainSalt[c])); k++)
                 {
                     int a = piece[k];
                     double d = Away(vx[a], vy[a], vx[a + 1], vy[a + 1], px, py, out double t);
@@ -171,25 +182,51 @@ struct RiverBedJob : IJobFor
                 double ex = vx[best + 1] - vx[best], ey = vy[best + 1] - vy[best];
                 double n = ex * (py - vy[best]) - ey * (px - vx[best]) < 0.0 ? -far : far; // metres to the left of the flow
                 double bend = vc[best] + along * (vc[best + 1] - vc[best]), p = vp[best] + along * (vp[best + 1] - vp[best]);
-                double turn = math.abs(bend) * w, straight = 1.0 - math.min(1.0, turn / Straight), wave = Cos(p);
+                double nominal = w, calm = 0.0;
+                NarrowRule.At at = default;
+                bool changed = narrow.Length > 1;
+                if (changed)
+                {
+                    int place = (int)(p / NarrowRule.Every), from = chainGorge[2 * c];
+                    bool has = place >= 0 && place < chainGorge[2 * c + 1];
+                    at = NarrowRule.Of(has ? p - gorges[2 * (from + place)] : 0.0, narrow[best] + along * (narrow[best + 1] - narrow[best]), has ? gorges[2 * (from + place) + 1] : 0.0,
+                                       narrows, rapids, q / (w * h), h);
+                    w *= at.c;
+                    h /= at.c * at.k; // Q = width × depth × speed, whatever c and k
+                    calm = at.calm;
+                }
+                double turn = math.abs(bend) * w, straight = (1.0 - math.min(1.0, turn / Straight)) * (1.0 - calm), wave = Cos(p);
                 double width = w * (1.0 + Wobble * Noise(3.0 * p, chainSalt[c]) + Wider * straight * wave), off = math.abs(n) - 0.5 * width;
                 if (off < 0.0)
                 {
                     double felt = bend + Bars / w * Cos(0.5 * p - 0.25) * straight, u = 2.0 * n / width, u2 = u * u;
-                    double d = math.min(2.0 * h, h * 1.25 * (1.0 - u2 * u2) * math.clamp(1.0 - Tilt * felt * n, 0.0, 2.0) * (1.0 - (1.0 - Riffle) * straight * (0.5 + 0.5 * wave))) - Low * h;
-                    if (!inside || d > deep) { deep = d; Run(best, q, w, h, d, out runX, out runY); }
+                    double d = math.min(2.0 * h, h * 1.25 * (1.0 - u2 * u2) * math.clamp(1.0 - Tilt * felt * n, 0.0, 2.0) * (1.0 - (1.0 - Riffle) * straight * (0.5 + 0.5 * wave))) - Low * (1.0 - calm) * h;
+                    if (!inside || d > deep)
+                    {
+                        deep = d;
+                        Run(best, q, w, h, d, out runX, out runY);
+                        if (changed)
+                        {
+                            NarrowRule.Current(at, u, nominal, width, out double down, out double left);
+                            double keep = runX;
+                            runX = runX * down - runY * left;
+                            runY = runY * down + keep * left;
+                            foam = at.white * (1.0 - 0.6 * u2);
+                        }
+                    }
                     inside = true;
                 }
                 else if (off < LeveeFar * w)
                 {
                     double f = 1.0 - off / (LeveeFar * w), more = 2.0 * math.min(0.5, turn);
-                    bank = math.max(bank, Levee * h * (bend * n < 0.0 ? 1.0 + more : math.max(0.3, 1.0 - more)) * f * f); // taller on the outside of a bend
+                    bank = math.max(bank, Levee * (1.0 - calm) * h * (bend * n < 0.0 ? 1.0 + more : math.max(0.3, 1.0 - more)) * f * f); // taller on the outside of a bend
                 }
             }
             what[i] = inside ? (deep > 0.0 ? Water : Bar) : pond ? Pond : wet ? Soaked : None;
             depth[i] = (float)(inside ? deep : pond ? pool : 0.0);
             levee[i] = (float)(inside || pond ? 0.0 : bank);
             if (flowX.Length > 1 && inside && deep > 0.0) { flowX[i] = (float)runX; flowY[i] = (float)runY; }
+            if (white.Length > 1 && inside && deep > 0.0) white[i] = (float)foam;
         }
     }
 
@@ -232,7 +269,7 @@ struct RiverBedJob : IJobFor
         return a + u * (Value((int)whole + 1, salt) - a);
     }
 
-    static double Value(int i, uint salt)
+    public static double Value(int i, uint salt)
     {
         uint k = (uint)i * 0x9E3779B1u ^ salt * 0x85EBCA77u;
         k ^= k >> 15;
