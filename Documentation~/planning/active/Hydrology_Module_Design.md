@@ -497,8 +497,8 @@ llanura y entre paredes de roca. Origen: captura del río Congo ([`../../researc
 | R4. Islas de río | Dos o tres hilos donde el cauce se abre | Los hilos suman el caudal | Ídem |
 | R5. Cañón submarino | Un río grande de cada varios, sin delta y con el fondo del mar tallado | — | Al final, sin orden: hoy nadie camina por el fondo |
 
-**Investigación hecha el 2026-12-23** ([`../../research/2026-12-23-river-reach.md`](../../research/2026-12-23-river-reach.md); página: https://claude.ai/artifact/DtrGenEQCscbduxYvfdYAv). Propuesta, sin contestar: ancho suave según pendiente y roca, más
-gargantas de 12 anchos sorteadas dentro de cada tramo; hondura entre el estrechamiento (1/c); R1 y R2 en una sola tanda, porque la garganta sola no acelera el agua.
+**Investigación hecha el 2026-12-23** ([`../../research/2026-12-23-river-reach.md`](../../research/2026-12-23-river-reach.md); página: https://claude.ai/artifact/DtrGenEQCscbduxYvfdYAv). **Aceptada por Claudio el mismo día** (arranque: [`ARRANQUE_rios.md`](ARRANQUE_rios.md)): ancho suave según pendiente y roca, más
+gargantas de 12 anchos sorteadas dentro de cada tramo; hondura entre el estrechamiento (1/c); R1 y R2 en una sola tanda, porque la garganta sola no acelera el agua. Paredes de garganta: más adelante, sin fecha (cambian alturas, D-HZ-18).
 
 La aldea donde se corta el río es de `mundo-islas` (guía de asentamientos, «Fin de lo navegable»).
 

@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-23. **Investigación con prototipo; sin código de juego.** Diseño: [`Hydrology_Module_Design.md`](../planning/active/Hydrology_Module_Design.md) §7d. Origen: la captura del río Congo ([`2026-12-capturas.md`](2026-12-capturas.md)). Página con el río para mover y tres decisiones: «El río que reacciona», https://claude.ai/artifact/DtrGenEQCscbduxYvfdYAv (fuente: [`2026-12-23_rio-que-reacciona/`](2026-12-23_rio-que-reacciona/)). Guiones y sonda: [`2026-12-23-river-reach/`](2026-12-23-river-reach/).
 
-**Estado:** propuesta. Espera las respuestas de Claudio en la página.
+**Estado:** aceptada por Claudio (2026-12-23): regla B, rápidos y pozas en la misma tanda, paredes más adelante. Arranque: [`ARRANQUE_rios.md`](../planning/active/ARRANQUE_rios.md).
 
 ## 1. Lo que hay en el planeta (medido hoy, semillas 88775, 5 y 2026)
 
@@ -37,6 +37,7 @@ La regla de la captura (−2/3, Chézy con pendiente constante) se queda corta. 
 | **B. Suave y con gargantas (recomendada)** | A × una garganta de 12 anchos por cada 60, si un sorteo con la sal del tramo lo da; más probable con pendiente y dureza | Garganta en el 2,6 % del recorrido; 24 por 1.000 km en total y 8–9 en ríos de 1.000 m³/s o más; c ahí, 0,3–0,57 | Igual, más un sorteo |
 | C. Manning (Veloren) | h = (n·Q/(w√S))^(3/5) | 0,5 a 5,5 veces la hondura de hoy; lo más hondo, donde casi no hay pendiente | Raíz quinta, que no sale de √ |
 
+- **Por qué no la C** (pregunta de Claudio). A igual pendiente ahonda c^(−3/5): en las cuatro gargantas medidas da 1,6–1,8 veces la hondura de hoy, y se midieron 3,0–4,6. Además h ∝ S^(−3/10): ahonda lo casi plano, que en la cuadrícula es a menudo relleno, y no pone gargantas dentro del tramo. A su favor: la velocidad lee la pendiente; en la B eso lo hacen los rápidos. La raíz quinta es un estorbo menor.
 - El exponente −3/16 es de Finnegan 2005; sale de cuatro √ seguidas y un producto. La dureza (el ruido de *Rock*), la probabilidad y los topes son nuestros.
 - *Narrows* mezcla: c_final = 1 + N·(c − 1). Con N = 0 no se llama y los bits son los de hoy.
 - **Coste esperado, sin medir:** menos de 1 ms por imagen. Hoy el interior del río cuesta 3–7 ms en el PC y 5–15 en el S22. Un `NativeArray` más por punto (c) y otro para la poza y el rápido; se guardan con el tramo (`bedQ`…), y la clave gana el mando.
