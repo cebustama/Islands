@@ -18,7 +18,7 @@ Date: 2026-12-23 (0.14.28). No runtime code changed. PL-14. Asked for by Claudio
 - **The difficulty changes the animals** (ours, not measured): they learn x0.7 / 1 / 1.4, flee within 34 / 42 / 52 m, stay stunned 8 / 5 / 3.5 s.
 - Battery: fields `near`, `hard`; legs `creep N`, `aim`. `screens.trigger` checks zoom, taps and cross.
 - With the final code, in the editor: suite 415/415 (20:18); screens, everything True (adventure 1, start 2); *Run all tests* (20:20, 61.6 s): senses, 0 of 4096 cells differ; battery `manos`, 11 of 11.
-- Build 0.14.28 (code 27, 652 s, with Burst; version read from the apk) at 20:32, in `<host>/Builds/NoiseLab-claude.apk`. **Not installed on the S22**, which adb could not reach; not played.
+- Build 0.14.28 (code 27, 652 s, with Burst; version read from the apk) at 20:32, in `<host>/Builds/NoiseLab-claude.apk`. Installed on the S22 at 23:32 over wireless adb (0.14.28, code 27, read from the phone); not played.
 - **Known limits:** nobody has hunted with a finger; one hunt for each difficulty (62 and 66 steps; hard not done in 89); all 14 stones hit; the gentle and hard lines of *Run all tests* do not tell the difficulties apart, since no animal notices anyone in that place. With `adventure=12, start=5` the screens gave one False (same start, another goal from the tools); not looked into, a possible cause, not checked, is that game and tools differ in cold and current.
 
 ## NoiseLab: the senses, the guanaco and the stone (sample only)

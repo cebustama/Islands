@@ -11,7 +11,7 @@ Proyecto Islands.PCG, NoiseLab: **supervivencia, para que cazar sirva** (aceptad
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
 2. Leer lo que Claudio contestó: `db_list` de `respuestas` en el wrapped «Las manos de la caza» (https://claude.ai/artifact/TswC3M8TyyWwPnxqp6fwAN, slug `d9aa308c-fbee-41f6-90e7-3b07249159d7`) y la ficha `islands-manos-de-la-caza` de «Pendientes por probar». Lo que falle al jugar va antes que supervivencia.
-3. Si falta, instalar la 0.14.28. Sacar sus partidas y su informe del S22 por adb, si está al alcance.
+3. Sacar sus partidas y su informe del S22 por adb, si está al alcance.
 4. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 
 ## Decisiones que esperan en el wrapped
@@ -32,7 +32,7 @@ Abrir en zoom ×2 (`walkNear`, `HandsKey`); un borde de «desde aquí te ven»; 
 
 ## Estado comprobado (23-dic, editor, código final)
 Suite 415/415 (20:18); pantallas, todo True con `adventure=1, start=2`; *Run all tests* (20:20), sentidos 0 de 4.096 distintas; batería `manos`, 11 de 11.
-Build 0.14.28 (código 27, con Burst) hecha a las 20:32: `<anfitrión>/Builds/NoiseLab-claude.apk`. **Sin instalar en el S22**, que no aparecía por adb: pedir a Claudio la IP y el puerto e instalar con `adb install -r`. Es lo primero de la sesión, si no se ha hecho.
+Build 0.14.28 (código 27, con Burst) hecha a las 20:32: `<anfitrión>/Builds/NoiseLab-claude.apk`. **Instalada en el S22** el 23-dic a las 23:32 por adb inalámbrico (`versionName` 0.14.28 leído del móvil). Sin jugar todavía.
 **Sin verificar:** nadie ha cazado con el dedo. Las líneas gentle y hard de *Run all tests* no distinguen dificultades: en ese sitio ningún animal nota a nadie. Con `adventure=12, start=5` las pantallas dan un False (mismo comienzo, otro destino desde las herramientas), sin investigar.
 
 ## Fuera de la próxima tanda
