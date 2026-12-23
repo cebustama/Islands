@@ -20,7 +20,7 @@ public partial class NoiseLab
     bool GameOn => screenNow == Screens.Game;
 
     const string GameKey = "NoiseLab.game", GameLastKey = "NoiseLab.gameLast";
-    static readonly int[] GameStarts = { StartSurprise, StartCoast, StartSummit, StartShelter, StartValley, StartRapid, StartAnywhere };
+    static readonly int[] GameStarts = { StartSurprise, StartCoast, StartSummit, StartShelter, StartValley, StartRapid, StartAnywhere, StartHere };
     static readonly int[] GameGoals = { 150, 300, 500, 0, GoalHunt };
     const int GoalHunt = -1;       // no place: a guanaco (NoiseLab.Hunt)
     static readonly string[] HardNames = { "gentle", "normal", "hard" };
@@ -117,6 +117,7 @@ public partial class NoiseLab
         }
         bool When(int hour, int season, int moon) => hour >= 0 && hour < HourNamesEs.Length && season >= 0 && season < SeasonNamesEs.Length && moon >= 0 && moon < MoonNamesEs.Length;
         if (With(GameKey, 3) is int[] c && Fits(c[0], c[2]) && System.Array.IndexOf(GameGoals, c[1]) >= 0) { gameStart = c[0]; gameGoal = c[1]; gameHard = c[2]; gameHour = c[3]; gameSeason = c[4]; gameMoon = c[5]; }
+        hereChosen = ReadHere(HereKey) is var here && here.Item1 == 0 && here.Item2 == 0 ? hereChosen : here;
         gameLast = With(GameLastKey, 6);
         if (gameLast != null && (!Fits(gameLast[2], gameLast[5]) || !Fits(gameLast[3], 0) || gameLast[1] <= 0)) gameLast = null;
     }
@@ -155,6 +156,7 @@ public partial class NoiseLab
     {
         if (!RiversAvailable || adventureAsked != 0 || again && !GameLastHere) return;
         gameSays = "";
+        if (!again && gameStart == StartHere && !HereSet) { gameSays = "Toca el planeta donde quieras empezar, o en Herramientas pulsa Play here."; return; }
         gameAgain = again;
         if (!again) { WriteGame(GameKey, gameStart, gameGoal, gameHard, gameHour, gameSeason, gameMoon); AskAdventure(PlayerPrefs.GetInt(AdventureKey, 0) + 1); }
         else { adventureAsked = gameLast[1]; adventureSaid = false; } // the counter goes on from where it was
@@ -174,12 +176,13 @@ public partial class NoiseLab
         gameLeaveAt = -10f;
         if (gameAgain) { startSame = true; adventureKind = gameLast[3]; }
         startKind = gameAgain ? gameLast[2] : gameStart;
+        herePlays = gameAgain ? ReadHere(HereLastKey) : hereChosen; // NoiseLab.Start
         int goal = gameAgain ? gameLast[4] : gameGoal;
         hunting = goal == GoalHunt;
         goalMetres = Mathf.Max(0, goal);
         animalsOn = true;
         ReadHands(); // NoiseLab.Near: also which senses are drawn
-        torchOn = throwing = crossAsked = false;
+        torchOn = throwing = crossAsked = crossHeld = false;
         darkness = 0.5f;
         remembers = 4f;
         gait = SenseRule.Walk;
@@ -214,6 +217,9 @@ public partial class NoiseLab
         gameLooks = lookSet = false;
         DropGameMaps();
         WriteGame(GameLastKey, gameLast);
+        if (startKind == StartHere) WriteHere(HereLastKey, herePlays);
+        noticeSaid = "";
+        looked = null;
     }
 
     void LeaveGame()
@@ -347,6 +353,20 @@ public partial class NoiseLab
         if (planetMap != null) GUI.DrawTexture(map, planetMap);
         else if (RiversAvailable) Tell(map, "…", gameTitle, new Color(1f, 1f, 1f, 0.4f));
         Outline(map, GameLine);
+        if (planetMap != null && adventureAsked == 0 && Event.current.type == EventType.MouseUp && map.Contains(Event.current.mousePosition)) // a place chosen by a tap
+        {
+            Vector2 at = Event.current.mousePosition;
+            double span = (double)WalkTilesAround * WalkN, vx = planetMapLeft + (at.x - map.x) / map.width * PlanetScale, vy = (map.yMax - at.y) / map.height * 2.0 * LatitudeSpan, cx = vx * UnitsPerView / WalkCell;
+            ChooseHere((long)System.Math.Floor(cx - span * System.Math.Floor(cx / span + 0.5)), (long)System.Math.Floor(vy * UnitsPerView / WalkCell));
+            gameSays = "";
+            Event.current.Use();
+        }
+        if (planetMap != null && gameStart == StartHere && HereSet && Event.current.type == EventType.Repaint)
+        {
+            Vector2 at = OnPlanet(map, hereChosen.x, hereChosen.y);
+            Outline(new Rect(at.x - 6f, at.y - 6f, 12f, 12f), new Color(0f, 0f, 0f, 0.8f));
+            Outline(new Rect(at.x - 5f, at.y - 5f, 10f, 10f), GameGold);
+        }
         if (tall) y += map.height + 16f;
 
         bool looking = adventureAsked != 0, enabled = GUI.enabled;
@@ -415,7 +435,7 @@ public partial class NoiseLab
             if (idleWhy != "") walkNote = idleWhy;
         }
         if (GameButton(Place(1), "Descansar", restMode != 0, alive && !gameMapOpen && !BodyRule.Out(body), false, true)) Rest(restMode != 0 ? 0 : 1, "by hand"); // NoiseLab.Body
-        if (GameButton(Place(2), "Mirar", gameLooks, alive && !gameMapOpen, false, true)) { gameLooks = !gameLooks; lookSet = throwing = false; bigDirty = true; }
+        if (GameButton(Place(2), "Mirar", gameLooks, alive && !gameMapOpen, false, true)) { gameLooks = !gameLooks; lookSet = throwing = false; looked = null; bigDirty = true; }
         if (GameButton(Place(3), "Mapa", gameMapOpen, !busy, false, true)) OpenGameMap(!gameMapOpen);
         bool asks = Time.unscaledTime - gameLeaveAt < LeaveAsks, leaves = GameButton(Place(4), asks ? "¿Seguro?" : "Salir", asks, !busy, false, true);
 
@@ -446,7 +466,7 @@ public partial class NoiseLab
             StunSays(); // whether one has to run: NoiseLab.Near
             if (GameButton(Lower(0), GaitNamesEs[gait], gait != SenseRule.Walk, alive, stunRun, true)) NextGait();
             if (GameButton(Lower(1), "Antorcha", torchOn, alive, false, true)) SetTorch(!torchOn);
-            if (GameButton(Lower(2), $"Piedra {stones}", throwing, alive && stones > 0, false, true)) { throwing = !throwing; gameLooks = lookSet = gaitTold = false; bigDirty = true; }
+            if (GameButton(Lower(2), $"Piedra {stones}", throwing, alive && stones > 0, false, true)) { throwing = !throwing; gameLooks = lookSet = gaitTold = false; looked = null; bigDirty = true; }
             if (GameButton(Lower(3), $"Zoom ×{walkNear}", walkNear > 1, !busy, false, true)) { walkNear = walkNear == 4 ? 1 : 2 * walkNear; WriteHands(); }
             if (GameButton(Lower(4), "Cruceta", crossOn, !busy, false, true)) { crossOn = !crossOn; WriteHands(); }
             if (GameButton(Sense(0), "Vista", sensesOn, !busy, false, true)) { sensesOn = !sensesOn; WriteHands(); }
@@ -468,7 +488,8 @@ public partial class NoiseLab
         }
         else if (!busy && !AdventureOver && Event.current.type == EventType.Repaint)
         {
-            string stun = StunSays(), note = stun != "" ? stun : Said(walkNote), ground = throwing ? ThrowSays() : gaitTold && !gameLooks ? NoiseSays() : gameLooks ? lookSet ? LookSays(LookCell) : "Toca una celda para saber qué es." : TreadSays(); // NoiseLab.Spanish
+            string stun = StunSays(), note = stun != "" ? stun : walkNote != "" ? Said(walkNote) : Time.unscaledTime - noticeAt < NoticeStays ? Said(noticeSaid) : "", ground = throwing ? ThrowSays() : gaitTold && !gameLooks ? NoiseSays() : gameLooks ? lookSet ? looked != null && lookedSays != "" ? lookedSays : LookSays(LookCell) : "Toca una celda para saber qué es, o un guanaco para saber si te ve." : TreadSays(); // NoiseLab.Spanish
+            if (gameLooks && looked != null && stun == "") note = ""; // its three senses need the room
             float tallNote = note == "" ? 0f : gameSays2.CalcHeight(new GUIContent(note), words.width);
             if (note != "") Tell(new Rect(words.x, words.y, words.width, tallNote), note, gameSays2, GameGold);
             Tell(new Rect(words.x, words.y + tallNote, words.width, tall && note != "" ? Mathf.Max(16f, strip - tallNote) : words.height), ground, gameSays2, new Color(1f, 1f, 1f, 0.8f));
@@ -508,13 +529,17 @@ public partial class NoiseLab
         else if (MoveByKey(e, bigScale)) viewStale = bigDirty = true;
     }
 
+    const float NoticeStays = 4f; // s: a notice is not lost with the next step
+
     // ---- Looking: no time goes by, and nobody walks
 
     void LookAt(float fx, float fy)
     {
         CellAt(fx, fy, out lookX, out lookY); // NoiseLab.Near
+        looked = null;
+        bigDirty = true;
         foreach (Animal a in animals) // a finger is no finer
-            if (Shown(a) && System.Math.Abs(EastOf(lookX, a.x)) <= FingerCells && System.Math.Abs(a.y - lookY) <= FingerCells) { lookX = a.x; lookY = a.y; break; }
+            if (Shown(a) && System.Math.Abs(EastOf(lookX, a.x)) <= FingerCells && System.Math.Abs(a.y - lookY) <= FingerCells) { lookX = a.x; lookY = a.y; looked = a; break; } // NoiseLab.Insight
         lookSet = true;
     }
 
@@ -538,6 +563,14 @@ public partial class NoiseLab
         float unit = r.width / shownAcross, w = Mathf.Max(9f, unit) + 2f, cx = r.x + (i + 0.5f) * unit, cy = r.yMax - (j + 0.5f) * unit;
         Outline(new Rect(cx - 0.5f * w - 1f, cy - 0.5f * w - 1f, w + 2f, w + 2f), new Color(0f, 0f, 0f, 0.8f));
         Outline(new Rect(cx - 0.5f * w, cy - 0.5f * w, w, w), GameGold);
+    }
+
+    // From a cell to the picture of the planet.
+    Vector2 OnPlanet(Rect map, long x, long y)
+    {
+        double across = ((x + 0.5) * WalkCell / UnitsPerView - planetMapLeft) / PlanetScale, up = (y + 0.5) * WalkCell / (double)UnitsPerView / (2.0 * LatitudeSpan);
+        across -= System.Math.Floor(across);
+        return new Vector2(map.x + (float)across * map.width, map.yMax - (float)up * map.height);
     }
 
     // Over the window, which waits: the whole planet and where one is.

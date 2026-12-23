@@ -13,9 +13,9 @@ using UnityEngine;
 // - The last word is still the window's (NoiseLab.Adventure): dry, and where the body holds its own heat.
 public partial class NoiseLab
 {
-    const int StartSurprise = 0, StartAnywhere = 1, StartCoast = 2, StartSummit = 3, StartShelter = 4, StartValley = 5, StartRapid = 6;
-    static readonly string[] StartNames = { "surprise", "anywhere", "coast", "summit", "shelter", "valley", "rapid" };
-    static readonly string[] StartSays = { "", "", "you wake on a coast", "you wake on a summit", "you wake under a rock shelter", "you wake in a valley", "you wake by a rapid" };
+    const int StartSurprise = 0, StartAnywhere = 1, StartCoast = 2, StartSummit = 3, StartShelter = 4, StartValley = 5, StartRapid = 6, StartHere = 7;
+    static readonly string[] StartNames = { "surprise", "anywhere", "coast", "summit", "shelter", "valley", "rapid", "here" };
+    static readonly string[] StartSays = { "", "", "you wake on a coast", "you wake on a summit", "you wake under a rock shelter", "you wake in a valley", "you wake by a rapid", "you wake where you chose" };
     const int StartKindUse = 4999, StartSpotUse = 4900;   // draws (AdventureRule.Draw) that neither the places nor the goals use
     const double StartRelief = 250.0;                     // metres between cells of the planet's grid, to look there for a summit, a shelter or a valley (ours)
     const double SummitRises = 30.0, ValleySinks = 12.0;  // metres: over the mean of its tile; under both its sides 380 m away (ours: the land is gentle)
@@ -26,6 +26,44 @@ public partial class NoiseLab
 
     const float RapidAround = 0.03f;                      // views, 39 km: how far from a cell with a river its gorges are looked for
     const double RapidRuns = 2.0;                         // m/s in the window, at least: the water one hears
+
+    // A place chosen by hand (Claudio, 2026-12-23): the middle of the view of the tools (Play here), or a tap on the planet of Home.
+    const string HereKey = "NoiseLab.here", HereLastKey = "NoiseLab.hereLast"; // seed; x; y, in cells: the one chosen, and that of the last game
+    (int seed, long x, long y) hereChosen, herePlays;
+    bool HereSet => hereChosen.seed == seed && hereChosen != default;
+
+    static (int, long, long) ReadHere(string key)
+    {
+        string[] by = PlayerPrefs.GetString(key, "").Split(';');
+        return by.Length == 3 && int.TryParse(by[0], out int s) && long.TryParse(by[1], out long x) && long.TryParse(by[2], out long y) ? (s, x, y) : default;
+    }
+
+    static void WriteHere(string key, (int seed, long x, long y) at)
+    {
+        PlayerPrefs.SetString(key, string.Join(";", at.seed.ToString(Inv), at.x.ToString(Inv), at.y.ToString(Inv)));
+        PlayerPrefs.Save();
+    }
+
+    void ChooseHere(long x, long y)
+    {
+        hereChosen = (seed, x, y);
+        WriteHere(HereKey, hereChosen);
+        gameStart = StartHere;
+    }
+
+    // The cell nearest to it, within its window, where one can stand: the weather there is what it is.
+    bool FindHere(int number)
+    {
+        if (herePlays.seed != seed) return false;
+        adventureTried = 1;
+        long y = System.Math.Min(System.Math.Max(herePlays.y, 64L), (long)(2f * LatitudeSpan) * UnitsPerView / WalkCell - 64L);
+        WhenAt(number, (y * (double)WalkCell / UnitsPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan);
+        StandOn(herePlays.x, y);
+        MakeBigPicture(WalkScale);
+        if (!WalkWindowReady || !StartCell(false, out int k)) return false;
+        StandOn(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross);
+        return true;
+    }
 
     int startKind;          // the button
     int adventureKind = StartAnywhere; // of the adventure being played
@@ -79,6 +117,7 @@ public partial class NoiseLab
     // Takes the view to a start of that kind. False: none in the tiles it may look at.
     bool FindPlace(int number, int kind)
     {
+        if (kind == StartHere) return FindHere(number);
         if (kind == StartRapid && (narrows <= 0f || rapids <= 0f)) return false;
         EnsureSeaDistance();
         adventureTried = startTiles = startCold = 0;

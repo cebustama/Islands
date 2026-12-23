@@ -19,29 +19,32 @@ public partial class NoiseLab
         public double sure;      // 0 to 100: SenseRule.Hint, SenseRule.Sure
         public long x, y;        // where it is thought to be
         public double doubt;     // cells around it
+        public byte with;        // all the senses that have told of it since the first hint: 1 sight, 2 hearing, 4 smell
         public byte by;          // SenseRule.Sees…: what it was last known by
         public bool looks;       // it is being seen now
     }
 
     sealed class Animal
     {
-        public int id, turns;
+        public int id, turns, paces, drinks;
         public long herd, x, y;
         public int faceX, faceY = -1;
         public byte gait, does;
-        public double wait, stunned;
+        public double wait, stunned, drinksAt; // when it is thirsty again, of walkWorld: NoiseLab.Tracks
         public bool warned, touched, saw;
         public readonly Belief ofYou = new Belief(), yours = new Belief(); // what it knows of who walks; what who walks knows of it
     }
 
-    const byte Grazing = 0, Looking = 1, Watching = 2, Warning = 3, Fleeing = 4, Stunned = 5;
-    static readonly string[] DoesNames = { "grazing", "looking", "watching", "warning", "fleeing", "stunned" };
+    const byte Grazing = 0, Looking = 1, Watching = 2, Warning = 3, Fleeing = 4, Stunned = 5, Drinking = 6;
+    static readonly string[] DoesNames = { "grazing", "looking", "watching", "warning", "fleeing", "stunned", "going to drink" };
 
     const int AnimalUse = 8000;            // draws (AdventureRule.Draw)
-    const uint HerdOneIn = 3;              // tiles of 305 m
+    const uint HerdIn = 2, HerdOf = 3;     // tiles of 305 m: two of each three have one (ours; one of three until 0.14.28, and none in a forest)
+    const double HerdEats = 0.25;          // Food, at least, where a herd is born: also the floor of a forest, where it browses
+    const double HerdLost = 110.0, HerdAgain = 240.0; // of a hunt: metres to the nearest one over which another comes by, and seconds of theirs between two
     const int HerdLeast = 3, HerdMore = 3, HerdReach = 5; // animals; cells around the first
     const int HerdFar = 34;                // cells: none appears nearer than this to who walks
-    const double HerdWarmest = 22.0;       // °C of the place: over it there are none (ours)
+    const double HerdWarmest = 22.0;       // °C of the place: over it there are none but in a hunt (ours)
     // By the difficulty (Claudio, 2026-12-23; the numbers, ours). The middle one is that of 0.14.27.
     static readonly double[] KeenLearns = { 0.7, 1.0, 1.4 };   // times as fast sure of one
     static readonly double[] KeenFlees = { 34.0, 42.0, 52.0 }; // metres in which fear fades
@@ -64,6 +67,10 @@ public partial class NoiseLab
     float animalMs;
     string senseNote = "";                 // what one has just noticed, or has been noticed by
     readonly double[] saidAt = new double[4];
+    string noticeSaid = "";               // the last one told, and when: the game keeps it for some seconds
+    float noticeAt = -100f;
+    int herdsAgain;                        // of a hunt: herds that came by after the first
+    double herdAgainAt;
 
     void ClearAnimals()
     {
@@ -77,7 +84,11 @@ public partial class NoiseLab
         for (int s = 0; s < saidAt.Length; s++) saidAt[s] = -1e9;
         stones = StonesEach;
         huntPlaced = huntHit = throwing = gaitTold = false;
-        huntsDone = 0;
+        huntsDone = herdsAgain = 0;
+        herdAgainAt = HerdAgain;
+        noticeSaid = "";
+        looked = null;
+        ForgetSigns(); // NoiseLab.Tracks
         ownNoise = ownSmell = -1.0;
         ForgetViews();
     }
@@ -97,7 +108,7 @@ public partial class NoiseLab
 
     // ---- The ground they stand on
 
-    struct Foot { public byte type, thing; public double depth, height, speed, warm; } // height in metres, from any zero
+    struct Foot { public byte type, thing; public bool sea; public double depth, height, speed, warm; } // height in metres, from any zero
 
     bool OnGround(long x, long y)
     {
@@ -119,6 +130,7 @@ public partial class NoiseLab
             f.height = bigHeights[k] * MetresPerHeight;
             f.speed = WalkSpeedAt(k);
             f.warm = bigTemp[k];
+            f.sea = f.type <= CellJob.Shallow && (tideState != null && k < tideState.Length && tideState[k] != TideJob.NotSea || TideRule.IsSea(f.type, cellDepths[k], bigHeights[k], threshold, MetresPerHeight));
             return true;
         }
         if (!OnGround(x, y)) return false;
@@ -131,6 +143,7 @@ public partial class NoiseLab
         f.height = t.heights[c] * MetresPerHeight;
         f.speed = t.flowX == null || walkCurrent == 0 ? 0.0 : walkCurrent * System.Math.Sqrt((double)t.flowX[c] * t.flowX[c] + (double)t.flowY[c] * t.flowY[c]);
         f.warm = t.temp[c];
+        f.sea = TideRule.IsSea(f.type, t.depths[c], t.heights[c], threshold, MetresPerHeight);
         return true;
     }
 
@@ -217,7 +230,7 @@ public partial class NoiseLab
 
     uint HerdDraw(long herd, int use) => AdventureRule.Draw(seed ^ (int)(herd ^ herd >> 32), adventure ? adventureNo : 0, AnimalUse + 1 + use);
 
-    // With each window made: the tiles it touches for the first time.
+    // With each window made: the herd of a hunt, and those of the tiles it touches for the first time.
     void HerdsHere()
     {
         if (!animalsOn || animalsHeld || !WalkWindowReady || bigHeights == null || bigTemp == null) return;
@@ -225,28 +238,55 @@ public partial class NoiseLab
         if (hunting && !huntPlaced)
         {
             huntPlaced = true;
-            int before = animals.Count;
-            for (int t = 0; t < 96; t++) // some 45 to 75 m off, and first where there is something to eat
-            {
-                uint d = HerdDraw(-1 - huntsDone, 10 + t);
-                double turn = (d & 0xFFFFu) / 65536.0 * 2.0 * math.PI_DBL, far = 38.0 + (d >> 16 & 0xFFu) / 255.0 * 24.0;
-                if (Herd(-1 - huntsDone, WalkX + (long)System.Math.Floor(far * HourRule.Cosine(turn) + 0.5), WalkY + (long)System.Math.Floor(far * HourRule.Sine(turn) + 0.5), t < 64 ? 0.25 : 0.0, false)) break;
-            }
-            Animal first = animals.Count > before ? animals[before] : null;
+            Animal first = HerdNear(-1 - huntsDone, "hunt");
             walkNote = first == null ? "no guanacos found near here" : $"there are guanacos: {ToThe(EastOf(WalkX, first.x), first.y - WalkY)}";
-            if (TraceBegin("hunt", WalkerCell)) { TraceAdd("animals", animals.Count - before); if (first != null) TraceAdd("metres", MetresTo(first.x, first.y)); TraceEnd(); }
+            herdAgainAt = animalClock + HerdAgain;
+        }
+        else if (hunting && !AdventureOver && animalClock >= herdAgainAt) // all of them far: another has come by, unseen; its signs pass near one
+        {
+            Animal near = Nearest(b => !b.touched);
+            herdAgainAt = animalClock + (near == null || MetresTo(near.x, near.y) > HerdLost ? HerdAgain : 20.0);
+            if (near == null || MetresTo(near.x, near.y) > HerdLost) HerdNear(-100000 - ++herdsAgain, "again");
         }
         for (long ty = FloorDiv(y0, WalkN); ty <= FloorDiv(y0 + walkAcross - 1, WalkN); ty++)
             for (long tx = FloorDiv(x0, WalkN); tx <= FloorDiv(x0 + walkAcross - 1, WalkN); tx++)
             {
                 long id = CellTileId(tx, ty);
-                if (!herdsDone.Add(id) || HerdDraw(id, 0) % HerdOneIn != 0u) continue;
-                for (int t = 0; t < 8; t++)
+                if (!herdsDone.Add(id) || HerdDraw(id, 0) % HerdOf >= HerdIn) continue;
+                for (int t = 0; t < 24; t++)
                 {
                     uint d = HerdDraw(id, 1 + t);
-                    if (Herd(id, tx * WalkN + (d & 0xFFu), ty * WalkN + (d >> 8 & 0xFFu), 0.5, true)) break;
+                    long x = tx * WalkN + (d & 0xFFu), y = ty * WalkN + (d >> 8 & 0xFFu);
+                    int before = animals.Count;
+                    if (!Herd(id, x, y, HerdEats, !hunting)) continue;
+                    Water water = MakeWater(x, y); // it came from there, if there is some
+                    if (water != null) waters[id] = water;
+                    double turn = (HerdDraw(id, 201) & 0xFFFFu) / 65536.0 * 2.0 * math.PI_DBL;
+                    int past = MakePast(id, x, y, new List<(long, long)> { (x + (long)(90.0 * HourRule.Cosine(turn)), y + (long)(90.0 * HourRule.Sine(turn))) }, water);
+                    herdsToTell.Add((id, "tile", animals.Count - before, x, y, past));
+                    break;
                 }
             }
+    }
+
+    // Some 45 to 75 m off, and first where there is something to eat. The way it came by passes some 12 m from who walks, and goes on. Its first animal.
+    Animal HerdNear(long id, string why)
+    {
+        int before = animals.Count;
+        for (int t = 0; t < 96; t++)
+        {
+            uint d = HerdDraw(id, 10 + t);
+            double turn = (d & 0xFFFFu) / 65536.0 * 2.0 * math.PI_DBL, far = 38.0 + (d >> 16 & 0xFFu) / 255.0 * 24.0, cos = HourRule.Cosine(turn), sin = HourRule.Sine(turn);
+            long x = WalkX + (long)System.Math.Floor(far * cos + 0.5), y = WalkY + (long)System.Math.Floor(far * sin + 0.5);
+            if (!Herd(id, x, y, t < 64 ? HerdEats : 0.0, false)) continue;
+            double side = (d >> 24 & 1u) == 0u ? 10.0 : -10.0;
+            (long, long) At(double along, double off) => (WalkX + (long)System.Math.Round(along * cos - off * sin), WalkY + (long)System.Math.Round(along * sin + off * cos));
+            int past = MakePast(id, x, y, new List<(long, long)> { At(0.0, side), At(-45.0, 2.0 * side) }, null);
+            herdsToTell.Add((id, why, animals.Count - before, x, y, past));
+            return animals[before];
+        }
+        herdsToTell.Add((id, why + ", no place", 0, WalkX, WalkY, 0));
+        return null;
     }
 
     bool Herd(long id, long x, long y, double food, bool climate)
@@ -254,12 +294,13 @@ public partial class NoiseLab
         if (System.Math.Max(System.Math.Abs(EastOf(WalkX, x)), System.Math.Abs(y - WalkY)) < HerdFar) return false;
         if (!FootAt(x, y, out Foot f) || ModeOf(f) != StepRule.Walk || SenseRule.Food(f.type, f.thing) < food || climate && Celsius(f.warm) > HerdWarmest) return false;
         int many = HerdLeast + (int)(HerdDraw(id, 200) % HerdMore), born = 0;
+        double drinks = walkWorld + (HerdDraw(id, 202) & 0xFFFFu) / 65536.0 * ThirstEach;
         for (int t = 0; t < 40 && born < many; t++)
         {
             uint d = HerdDraw(id, 210 + t);
             long ax = x + (t == 0 ? 0L : (long)(d % (2u * HerdReach + 1u)) - HerdReach), ay = y + (t == 0 ? 0L : (long)((d >> 8) % (2u * HerdReach + 1u)) - HerdReach);
             if (!FootAt(ax, ay, out Foot g) || ModeOf(g) != StepRule.Walk || AnimalAt(ax, ay) != null) continue;
-            animals.Add(new Animal { id = ++animalsBorn, herd = id, x = ax, y = ay, faceX = (int)(d >> 16 & 1u) * 2 - 1, faceY = 0, turns = (int)(d >> 20 & 7u), wait = (d >> 24) / 128.0 });
+            animals.Add(new Animal { id = ++animalsBorn, herd = id, x = ax, y = ay, faceX = (int)(d >> 16 & 1u) * 2 - 1, faceY = 0, turns = (int)(d >> 20 & 7u), wait = (d >> 24) / 128.0, drinksAt = drinks + 30.0 * born });
             born++;
         }
         return born > 0;
@@ -309,11 +350,10 @@ public partial class NoiseLab
         double dx = EastOf(WalkX, a.x) * WalkMetres, dy = (a.y - WalkY) * WalkMetres, far = System.Math.Max(WalkMetres, System.Math.Sqrt(dx * dx + dy * dy));
         double myEye = me.height + (gaitNow == SenseRule.Sneak ? 0.9 : Species.Person.eye), itsEye = it.height + Species.Guanaco.eye;
         double mySteps = SenseRule.Loud(me.type, me.thing) * SenseRule.Sounds(gaitNow) * Species.Person.treads, itsSteps = SenseRule.Loud(it.type, it.thing) * SenseRule.Sounds(a.gait) * Species.Guanaco.treads;
-        double seesMe = SenseRule.Faces(Species.Guanaco.field, a.gait == SenseRule.Still, a.faceX, a.faceY, -dx, -dy) ? SenseRule.Sight(Species.Guanaco, Species.Person, gaitNow, SenseRule.Cover(me.type, me.thing, gaitNow == SenseRule.Sneak), LightAt(WalkX, WalkY, sky)) : 0.0;
+        SensesOf(a, it, me, WalkX, WalkY, dx, dy, gaitNow, sky, calm, out double seesMe, out double hearsMe, out double smellsMe); // NoiseLab.Insight
         double seesIt = !asleep && SenseRule.Faces(Species.Person.field, gaitNow == SenseRule.Still, faceX, faceY, dx, dy) ? SenseRule.Sight(Species.Person, Species.Guanaco, a.gait, SenseRule.Cover(it.type, it.thing, false), LightAt(a.x, a.y, sky)) : 0.0;
         double line = seesMe > far || seesIt > far ? LineBetween(WalkX, WalkY, myEye, a.x, a.y, itsEye) : 0.0; // the dear part, only when it can matter
-        double hearsMe = SenseRule.Hearing(Species.Guanaco, mySteps, calm, RiverAt(a.x, a.y), itsSteps), hearsIt = asleep ? 0.0 : SenseRule.Hearing(Species.Person, itsSteps, calm, RiverAt(WalkX, WalkY), mySteps);
-        double smellsMe = SenseRule.Smell(Species.Guanaco, dx, dy, windX, windY);
+        double hearsIt = asleep ? 0.0 : SenseRule.Hearing(Species.Person, itsSteps, calm, RiverAt(WalkX, WalkY), mySteps);
         if (a.stunned <= 0.0)
         {
             byte was = Learn(a.ofYou, seesMe * line / far, hearsMe / far, smellsMe / far, far, WalkX, WalkY, Species.Guanaco.memory, KeenLearns[animalKeen], out byte by);
@@ -321,10 +361,9 @@ public partial class NoiseLab
             if (by == SenseRule.Smells && a.ofYou.sure >= SenseRule.Hint) ownSmell = animalClock + OwnShows;
             if (was < 2 && a.ofYou.sure >= SenseRule.Sure)
             {
-                if (TraceBegin("noticed", WalkerCell)) { TraceAdd("animal", a.id); TraceAdd("by", SenseNames[by]); TraceAdd("metres", far); TraceAdd("gait", SenseRule.GaitNames[gaitNow]); TraceEnd(); }
-                // Who it is, only if one sees it; an unseen one that sees you gives no sign.
-                if (Shown(a)) Notice(2, by == SenseRule.Sees ? "a guanaco has seen you" : by == SenseRule.Hears ? "a guanaco has heard you" : "a guanaco smells you");
-                else if (by != SenseRule.Sees) Notice(2, by == SenseRule.Hears ? "something has heard you" : "something smells you");
+                if (TraceBegin("noticed", WalkerCell)) { TraceAdd("animal", a.id); TraceAdd("by", SenseNames[by]); TraceAdd("with", a.ofYou.with); TraceAdd("shown", Shown(a) ? 1 : 0); TraceAdd("metres", far); TraceAdd("gait", SenseRule.GaitNames[gaitNow]); TraceEnd(); }
+                // Who it is, only if one sees it. Since 0.14.29 one is also told of an unseen one that sees (Claudio, 2026-12-23: say why it knew).
+                Notice(2, NoticedNote(Shown(a), a.ofYou.with));
             }
         }
         byte knew = Learn(a.yours, seesIt * line / far, hearsIt / far, 0.0, far, a.x, a.y, Species.Person.memory, 1.0, out byte mine);
@@ -340,6 +379,18 @@ public partial class NoiseLab
 
     static readonly string[] SenseNames = { "none", "sight", "hearing", "smell", "the others" };
 
+    static string NoticedNote(bool shown, byte with)
+    {
+        string who = shown ? "a guanaco" : "something";
+        switch (with)
+        {
+            case 1: return who + " has seen you";
+            case 2: return who + " has heard you";
+            case 4: return who + " smells you";
+        }
+        return who + " knows of you: " + ((with & 1) != 0 ? "sight" : "") + ((with & 2) != 0 ? (with & 1) != 0 ? ", hearing" : "hearing" : "") + ((with & 4) != 0 ? ", smell" : "");
+    }
+
     // The rule of the certainty. How sure it was before: 0 = not, 1 = of something, 2 = that it is there. by: the sense that tells it now, or None.
     static byte Learn(Belief k, double see, double hear, double smell, double far, long x, long y, double memory, double quick, out byte by)
     {
@@ -347,6 +398,8 @@ public partial class NoiseLab
         by = SenseRule.None;
         if (most > 1.0)
         {
+            byte now = (byte)((see > 1.0 ? 1 : 0) | (hear > 1.0 ? 2 : 0) | (smell > 1.0 ? 4 : 0));
+            k.with = before < SenseRule.Hint ? now : (byte)(k.with | now);
             by = see > 1.0 ? SenseRule.Sees : hear >= smell ? SenseRule.Hears : SenseRule.Smells;
             double doubt = by == SenseRule.Sees ? 0.0 : by == SenseRule.Smells ? 6.0 : System.Math.Min(5.0, System.Math.Max(1.0, System.Math.Floor(far / WalkMetres * 0.35 / System.Math.Min(hear, 3.0) + 0.5)));
             k.sure = System.Math.Min(100.0, k.sure + 28.0 * quick * System.Math.Min(most - 1.0, 2.0) * SenseRule.Tick);
@@ -387,7 +440,8 @@ public partial class NoiseLab
     void TellNotice()
     {
         if (senseNote == "") return;
-        walkNote = senseNote;
+        walkNote = noticeSaid = senseNote;
+        noticeAt = Time.unscaledTime;
         senseNote = "";
     }
 
@@ -397,7 +451,8 @@ public partial class NoiseLab
     {
         Belief k = a.ofYou;
         double own = 0.28, best = own, sure = System.Math.Min(1.0, k.sure / 100.0), fears = Species.Guanaco.fears;
-        byte does = Grazing;
+        bool thirsty = k.sure < SenseRule.Hint && Thirsty(a); // NoiseLab.Tracks
+        byte does = thirsty ? Drinking : Grazing;
         void Worth(byte what, double value) { if (value > best) { best = value; does = what; } }
         if (k.sure >= SenseRule.Hint)
         {
@@ -445,6 +500,9 @@ public partial class NoiseLab
                 return 1.0;
             case Fleeing:
                 return Flee(a, k);
+            case Drinking:
+                a.warned = false;
+                return GoDrink(a);
             default:
                 a.warned = false;
                 return Graze(a);
@@ -472,8 +530,10 @@ public partial class NoiseLab
 
     double Go(Animal a, int dx, int dy, byte how, double seconds)
     {
+        long x = a.x, y = a.y;
         a.x += dx;
         a.y += dy;
+        LeavePrint(a, x, y); // NoiseLab.Tracks
         a.faceX = dx;
         a.faceY = dy;
         a.gait = how;
@@ -511,6 +571,7 @@ public partial class NoiseLab
         {
             a.gait = SenseRule.Still;
             eaten[CellKey(a.x, a.y)] = walkWorld;
+            if (FootAt(a.x, a.y, out Foot bitten)) LeaveBite(a, bitten);
             return 1.5;
         }
         FootAt(a.x, a.y, out Foot here);
@@ -541,6 +602,6 @@ public partial class NoiseLab
         if (!animalsOn) return "animals: off";
         int here = 0;
         foreach (Animal a in animals) if (OnGround(a.x, a.y)) here++;
-        return $"animals: {animals.Count} born, {here} on this ground; {animalClock:0.0} s of theirs, the last ones in {animalMs:0.00} ms; wind {System.Math.Sqrt(windX * windX + windY * windY):0.0} m/s to the {ToThe(windX, windY)}; {SenseSummary()}";
+        return $"animals: {animals.Count} born, {here} on this ground; {animalClock:0.0} s of theirs, the last ones in {animalMs:0.00} ms; wind {System.Math.Sqrt(windX * windX + windY * windY):0.0} m/s to the {ToThe(windX, windY)}; {SenseSummary()}; {SignSummary()}";
     }
 }

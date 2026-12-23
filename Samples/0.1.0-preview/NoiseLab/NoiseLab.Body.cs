@@ -273,6 +273,7 @@ public partial class NoiseLab
     // The way to where a tap asked is given up.
     void DropGoal(string why)
     {
+        if (why != "the cross") crossHeld = false; // NoiseLab.Near
         if (!walkGoing) return;
         walkGoing = false;
         walkPath.Clear();

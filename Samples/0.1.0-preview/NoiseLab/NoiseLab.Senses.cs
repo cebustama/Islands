@@ -8,7 +8,8 @@ using UnityEngine;
 // - The dark: a cell seen now is as it was; one seen in the last steps goes dark little by little; then two shades, seen some time and never.
 //   Only drawn: the cells, the way a tap finds and the numbers are the same.
 // - An animal is drawn only while it is seen for sure. Heard, or lost, it is a ring with a question mark as wide as the doubt.
-// - Over a seen one: a question mark when it suspects, an exclamation mark when it knows.
+// - Over a seen one: a question mark when it suspects, an exclamation mark when it knows; over that, a dot for each sense that told it: yellow sight,
+//   blue hearing, orange smell.
 // - Views are kept by the place where they were looked from: making the picture again (the map, a slider) adds none.
 public partial class NoiseLab
 {
@@ -138,7 +139,8 @@ public partial class NoiseLab
         int n = shownAcross, block = wide / n; // NoiseLab.Near
         if (!animalsOn || heatShown || AdventureOver && !hunting) return;
         bool looks = GameOn && gameLooks;
-        if (!AdventureOver)
+        DrawSigns(pixels, wide); // NoiseLab.Tracks
+        if (!AdventureOver && !((looks || battery != null) && DrawInsight(pixels, wide))) // NoiseLab.Insight: those of one animal instead
         {
             if (looks || showNoise || gaitTold || animalClock < ownNoise) DrawNoise(pixels, wide);
             if (looks || showSmell || animalClock < ownSmell) DrawSmell(pixels, wide);
@@ -156,6 +158,9 @@ public partial class NoiseLab
                 Glyph(pixels, wide, cx, cy, GuanacoGlyph, a.faceX < 0, dot, GuanacoColour);
                 string[] mark = a.does == Stunned ? StunMark : a.ofYou.sure >= SenseRule.Sure ? KnowMark : a.ofYou.sure >= SenseRule.Hint ? AskMark : null;
                 if (mark != null) Mark(pixels, wide, cx, cy + 9 * dot, mark, dot, a.does == Stunned ? HearBlue : SeeYellow);
+                if (mark == KnowMark || mark == AskMark)
+                    for (int s = 0, at = cx - 4 * dot; s < 3; s++, at += 4 * dot)
+                        if ((a.ofYou.with >> s & 1) != 0) Pip(pixels, wide, at, cy + 16 * dot, dot, s == 0 ? SeeYellow : s == 1 ? HearBlue : SmellOrange);
                 continue;
             }
             long bi = EastOf(x0, a.yours.x), bj = a.yours.y - y0;
@@ -248,6 +253,13 @@ public partial class NoiseLab
                 }
     }
 
+    // A dot of 2 × 2 with a dark rim.
+    static void Pip(Color32[] pixels, int wide, int cx, int cy, int dot, Color32 colour)
+    {
+        int rim = Mathf.Max(1, dot / 2);
+        for (int v = -dot - rim; v < dot + rim; v++) for (int u = -dot - rim; u < dot + rim; u++) Dot(pixels, wide, cx + u, cy + v, u < -dot || v < -dot || u >= dot || v >= dot ? SignDark : colour, 1f);
+    }
+
     static void Ring(Color32[] pixels, int wide, int cx, int cy, double radius, double thick, Color32 colour, float a)
     {
         int reach = (int)(radius + thick) + 1;
@@ -278,7 +290,7 @@ public partial class NoiseLab
         if (GUILayout.Button(new GUIContent("Gait: " + SenseRule.GaitNames[gait], "Sneaking takes twice as long, is a third as loud and hides you among bushes. Running is twice as fast, three times as loud, and nobody runs for long."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) NextGait();
         on = HeightButton(torchOn, "Torch", "Lights 12 m around you. At night it lets you see, and be seen as if by day. It gives no heat and does not burn out yet.");
         if (on != torchOn) SetTorch(on);
-        if (GUILayout.Button(new GUIContent(throwing ? "Throw: tap it" : $"Stone: {stones}", "Throw a stone at an animal, 10 m at most: the next tap on the picture says where. It stuns if the animal does not know of you, or from under 6 m; never one that runs."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) { throwing = !throwing && stones > 0; bigDirty = true; }
+        if (GUILayout.Button(new GUIContent(throwing ? "Throw: tap it" : $"Stone: {stones}", "Throw a stone at an animal: the next tap on the picture says where. It stuns if the animal does not know of you, or from under 6 m; from 10 to 20 m it may miss; never one that runs."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) { throwing = !throwing && stones > 0; bigDirty = true; }
         if (GUILayout.Button(new GUIContent(hunting ? "Hunt: on" : "Hunt: off", "The next adventure has no goal but a herd near you: hit a guanaco with a stone, and touch it."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(100f), GUILayout.Height(30f))) hunting = !hunting;
         if (GUILayout.Button(new GUIContent("They: " + HardNames[animalKeen], "How soon guanacos are sure of you, how far off they run and how long a stone stuns them for: gentle, normal or hard. A game takes it from its difficulty."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) animalKeen = (animalKeen + 1) % HardNames.Length;
         GUILayout.EndHorizontal();

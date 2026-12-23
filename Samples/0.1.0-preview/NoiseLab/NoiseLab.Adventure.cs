@@ -57,6 +57,11 @@ public partial class NoiseLab
     {
         bool before = GUI.changed;
         if (GUILayout.Button(new GUIContent("Play", "The adventure as a game: its start screen, with nothing of the tools on it."), GUILayout.Height(40f))) GoHome(); // NoiseLab.Game
+        if (RiversAvailable && GUILayout.Button(new GUIContent("Play here", "The game, beginning in the middle of this view: move or zoom the map, or write View x and View y, and press. It opens the start screen with that place chosen."), GUILayout.Height(40f)))
+        {
+            ChooseHere(WalkX, WalkY); // NoiseLab.Start
+            GoHome();
+        }
         if (RiversAvailable && Section("adventure", "Adventure", "The same adventure with the tools at hand: where it begins, how far the goal is, and the log.")) AdventureButtons();
         SectionEnds();
         GUI.changed = before;
@@ -129,6 +134,7 @@ public partial class NoiseLab
         if (!RiversAvailable || bigPicture == null && !GameOn || !walking) return; // a game opens with no picture: the search makes it
         var watch = System.Diagnostics.Stopwatch.StartNew();
         TraceClose("a new adventure");
+        if (!GameOn && !startSame) herePlays = (seed, WalkX, WalkY); // Start: here, from the tools
         DropTheGoal();
         WalkReset();
         adventure = true;

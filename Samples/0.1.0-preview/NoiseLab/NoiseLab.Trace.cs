@@ -245,6 +245,7 @@ public partial class NoiseLab
         if (!here || bigDirty || dirty || !WalkWindowReady) return;
         traceNew = false;
         if (trace == null) { TraceOpen(); return; }
+        if (herdsToTell.Count > 0) TraceHerds(); // NoiseLab.Tracks
         if (trace.mapKey != cellTileKey) { trace.mapKey = cellTileKey; TraceSay("map", WalkerCell, "code", BuildCode()); }
         if (trace == null) return;
         if (trace.x != WalkX || trace.y != WalkY) // taken there without walking: the sliders of the place, another code

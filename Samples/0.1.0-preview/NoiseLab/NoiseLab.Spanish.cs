@@ -8,7 +8,7 @@ using UnityEngine;
 // - TreadSays and LookSays: what one stands on and what one looks at, in plain words and without the numbers of the rules.
 public partial class NoiseLab
 {
-    static readonly string[] StartNamesEs = { "sorpresa", "donde sea", "costa", "cumbre", "alero", "valle", "rápido" };
+    static readonly string[] StartNamesEs = { "sorpresa", "donde sea", "costa", "cumbre", "alero", "valle", "rápido", "mi punto" };
     static readonly string[] GameGoalNames = { "150 m", "300 m", "500 m", "ninguno", "guanaco" };
     static readonly string[] GaitNamesEs = { "", "Sigilo", "Andar", "Correr" };
     static readonly string[] HardNamesEs = { "suave", "normal", "difícil" };
@@ -33,13 +33,17 @@ public partial class NoiseLab
         { "no shelter found: anywhere", "No encontré un alero: despiertas donde sea." },
         { "no valley found: anywhere", "No encontré un valle: despiertas donde sea." },
         { "no rapid found: anywhere", "No encontré un rápido: despiertas donde sea." },
+        { "you wake where you chose", "Despiertas en el punto que elegiste." },
+        { "no here found: anywhere", "En ese punto no se puede estar de pie: despiertas donde sea." },
+        { "deep water ahead", "Agua honda: pulsa otra vez para nadar." },
+        { "you missed: from so far it is not sure", "Fallaste: de tan lejos no siempre se acierta." },
         { "no way on from here: live as long as you can", "Desde aquí no hay más camino: aguanta cuanto puedas." },
         { "no way from here to there", "No hay camino hasta ahí." },
         { SpentNote, "Sin fuerzas: recuperas el aliento." },
         { "drowning: no strength left", "Te ahogas: no te quedan fuerzas." },
         { "no guanacos found near here", "No hay guanacos cerca: camina y búscalos." },
         { "no stones left", "No te quedan piedras." },
-        { "too far for a stone: 10 m at most", "Está muy lejos: la piedra llega a 10 m." },
+        { "too far for a stone: 20 m at most", "Está muy lejos: la piedra llega a 20 m." },
         { "the stone falls", "La piedra cae. Quien la oiga mirará hacia ahí." },
         { "you missed: there is something in between", "Fallaste: hay algo en medio." },
         { "you missed: it was running", "Fallaste: iba corriendo." },
@@ -68,21 +72,36 @@ public partial class NoiseLab
             case "a guanaco smells you": return "un guanaco te olió";
             case "something has heard you": return "algo oyó tus pasos";
             case "something smells you": return "algo sintió tu olor";
+            case "something has seen you": return "algo te vio, y tú no lo ves";
+        }
+        const string knows = " knows of you: ";
+        int split = note.IndexOf(knows);
+        if (split > 0)
+        {
+            string by = note.Substring(split);
+            return $"{(note.StartsWith("a guanaco") ? "un guanaco" : "algo")} te descubrió: {WithEs((byte)((by.Contains("sight") ? 1 : 0) | (by.Contains("hearing") ? 2 : 0) | (by.Contains("smell") ? 4 : 0)))}";
         }
         int at = note.LastIndexOf(": ");
         int to = at < 0 ? -1 : System.Array.IndexOf(CompassNames, note.Substring(at + 2));
         if (to < 0) return null;
+        for (int kind = 0; kind < SignKinds.Length; kind++)
+            if (note.StartsWith(SignKinds[kind] + ", ")) return $"{SignKindsEs[kind]}, {AgeEs(note.Substring(SignKinds[kind].Length + 2, at - SignKinds[kind].Length - 2))}: iban al {TowardsEs[to]}";
         switch (note.Substring(0, at))
         {
             case "you see a guanaco": return $"ves un guanaco al {TowardsEs[to]}";
             case "you hear something": return $"oyes algo al {TowardsEs[to]}";
             case "a guanaco calls": return $"un guanaco relincha al {TowardsEs[to]}: avisó a los demás";
-            case "there are guanacos": return $"hay guanacos al {TowardsEs[to]}. Dale a uno con la piedra, y tócalo";
+            case "there are guanacos": return $"hay guanacos al {TowardsEs[to]}. Busca sus huellas, dale a uno con la piedra y tócalo";
         }
         return null;
     }
 
-    static readonly string[] DoesEs = { "que pasta", "que mira hacia donde sospecha algo", "que te vigila", "que da la alarma", "que huye", "aturdido" };
+    static readonly string[] DoesEs = { "que pasta", "que mira hacia donde sospecha algo", "que te vigila", "que da la alarma", "que huye", "aturdido", "que va a beber" };
+    static readonly string[] SignKindsEs = { "huellas de guanaco", "ramas que mordió un guanaco", "bosta de guanaco", "un revolcadero de guanacos" };
+
+    // Of SignAge.
+    static string AgeEs(string age) => age == "just now" ? "de ahora mismo" : "de hace " + age.Replace(" ago", "");
+    string SignEs(Sign s) => $"{SignKindsEs[s.kind]}, {AgeEs(SignAge(walkWorld - s.when))}, hacia el {Towards(s.dx, s.dy)}";
 
     // A note of the rules, as the game says it.
     static string Said(string note)
@@ -140,7 +159,7 @@ public partial class NoiseLab
         SlopeAt(k, out double east, out double north);
         double slope = System.Math.Sqrt(east * east + north * north);
         return Capital(CellNamesEs[cellTypes[k]]) + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindWithEs.Length ? ", " + KindWithEs[kind] : "")
-            + (slope < 0.14 ? "" : $"; {(slope < 0.4 ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + "."; // 8 and 22 degrees
+            + (slope < 0.14 ? "" : $"; {(slope < 0.4 ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + (FoundAt(WalkX, WalkY) is Sign s ? "; " + SignEs(s) : "") + "."; // 8 and 22 degrees
     }
 
     // A cell of the window, seen from where one stands.
@@ -158,6 +177,7 @@ public partial class NoiseLab
         if (walkMode[k] == StepRule.Blocked) what = (kind < BlocksEs.Length && BlocksEs[kind] != "" ? BlocksEs[kind] : "algo") + ", que cierra el paso";
         else if (WetAt(k)) what = WaterEs(k) + (walkMode[k] == StepRule.Swim ? ", hay que nadar" : $", se vadea con el agua hasta {UpTo(cellDepths[k])}") + CurrentEs(k);
         else what = CellNamesEs[cellTypes[k]] + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindIsEs.Length ? ", " + KindIsEs[kind] : "");
+        if (FoundAt(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross) is Sign s) what = SignEs(s) + "; " + what;
         return where + what + (System.Math.Abs(higher) < 2.0 ? "" : $"; {System.Math.Abs(higher):0} m más {(higher > 0.0 ? "arriba" : "abajo")}") + ".";
     }
 

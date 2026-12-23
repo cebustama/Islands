@@ -9,7 +9,8 @@ using UnityEngine;
 // - shownI, shownJ, shownAcross: which cells are drawn. Kept from when the picture was made, so that a tap and what is drawn over it agree
 //   with the picture on the screen. All that goes from the screen to a cell passes through CellAt.
 // - What one knows of and is not drawn has a point on the edge: only what a wider window would have shown too.
-// - The cross: a step for each tap, taken in Update as those of the keys are.
+// - The cross: a step for each tap, taken in Update as those of the keys are; held, it goes on that way (Claudio, 2026-12-23) till the finger is
+//   lifted, something notices one or is noticed, the way is shut, the body complains or deep water begins. Sliding to another arrow turns.
 // - After a stone that hits: how long the animal is stunned for, and how long one takes to it, sneaking, walking and running.
 public partial class NoiseLab
 {
@@ -21,7 +22,10 @@ public partial class NoiseLab
     Color32[] nearPixels;
     int FingerCells => 2 / Near;              // a finger is no finer
 
-    bool crossOn, crossAsked;
+    bool crossOn, crossAsked, crossHeld;
+    float crossDue;                           // when the next step of a held one is
+    double crossDanger;                       // of the body, at the last step of it
+    const float CrossWaits = 0.3f;            // s from the first step to those that follow by themselves
     int crossX, crossY;
     readonly Texture2D[] crossArrows = new Texture2D[9];
 
@@ -127,6 +131,7 @@ public partial class NoiseLab
 
     void DrawStoneReach(Color32[] pixels, int wide)
     {
+        Border(pixels, wide, Color.white, 0.4f, (dx, dy, k) => WalkMetres * System.Math.Sqrt(dx * dx + dy * dy) <= StoneFar);
         Border(pixels, wide, Color.white, 0.85f, (dx, dy, k) => WalkMetres * System.Math.Sqrt(dx * dx + dy * dy) <= StoneReach);
         Border(pixels, wide, GoalGold, 0.9f, (dx, dy, k) => WalkMetres * System.Math.Sqrt(dx * dx + dy * dy) < StoneSure);
     }
@@ -146,7 +151,8 @@ public partial class NoiseLab
     string ThrowSays()
     {
         Animal near = Nearest(Shown);
-        return $"Toca a qué tirarla. Borde blanco: hasta {StoneReach:0} m. Dorado: a menos de {StoneSure:0} m, le das aunque te vea. {Capital(StonesLeftEs)}." + (near == null ? "" : $" El guanaco más cercano, a {MetresTo(near.x, near.y):0} m.");
+        string odds = near == null ? "" : $" Al más cercano, a {MetresTo(near.x, near.y):0} m: {(near.gait == SenseRule.Run ? "0 %, corre" : StoneOdds(near) <= 0.0 && MetresTo(near.x, near.y) <= StoneFar ? "0 %, sabe de ti" : $"{100.0 * StoneOdds(near):0} %")}.";
+        return $"Dorado, {StoneSure:0} m: le das aunque te vea. Blanco, {StoneReach:0} m: si no sabe de ti. Tenue, {StoneFar:0} m: a veces.{odds}";
     }
 
     // ---- The one that is stunned
@@ -209,13 +215,28 @@ public partial class NoiseLab
     // Update, before all that goes by itself. True = a step was taken, or waits for the last one to be drawn.
     bool CrossStep()
     {
-        if (!crossAsked) return false;
-        if (!GameOn || !WalkOn || bigPicture == null || AdventureOver) { crossAsked = false; return false; }
+        if (!crossAsked && !crossHeld) return false;
+        if (!GameOn || !WalkOn || bigPicture == null || AdventureOver || !Application.isFocused && !Application.isEditor) { crossAsked = crossHeld = false; return false; }
         if (bigDirty || dirty || recordWant || !WalkWindowReady) return true;
+        bool goesOn = !crossAsked;
+        if (goesOn && Time.unscaledTime < crossDue) return true;
         crossAsked = false;
         DropGoal("the cross");
-        if (TraceBegin("cross", WalkerCell)) { TraceAdd("to", ToThe(crossX, crossY)); TraceEnd(); }
-        return WalkOneStep(crossX, crossY);
+        if (goesOn && DeepAhead()) { crossHeld = false; walkNote = noticeSaid = "deep water ahead"; noticeAt = Time.unscaledTime; return true; }
+        if (TraceBegin("cross", WalkerCell)) { TraceAdd("to", ToThe(crossX, crossY)); TraceAdd("held", goesOn ? 1 : 0); TraceEnd(); }
+        bool stepped = WalkOneStep(crossX, crossY);
+        crossDue = Time.unscaledTime + (goesOn ? 1f / (gait == SenseRule.Sneak ? 6f : gait == SenseRule.Run ? 12f : 9f) : CrossWaits);
+        BodyFeeling(WalkerCell, out double danger);
+        if (!stepped || walkNote != "" || BodyStops || goesOn && danger >= 0.3 && crossDanger < 0.3) crossHeld = false;
+        crossDanger = danger;
+        return stepped;
+    }
+
+    // From where one stands to where one would have to swim.
+    bool DeepAhead()
+    {
+        int k = WalkerCell, i = k % walkAcross + crossX, j = k / walkAcross + crossY;
+        return k >= 0 && walkMode[k] != StepRule.Swim && i >= 0 && j >= 0 && i < walkAcross && j < walkAcross && walkMode[j * walkAcross + i] == StepRule.Swim;
     }
 
     const float CrossWide = 48f, CrossHigh = 44f, CrossGap = 4f;
@@ -224,12 +245,22 @@ public partial class NoiseLab
     // Eight ways, and nothing in the middle.
     void DrawCross(float x, float y, bool can)
     {
+        Event e = Event.current;
+        if (e.rawType == EventType.MouseUp || !can) crossHeld = false;
         for (int c = 0; c < 9; c++)
         {
             int dx = c % 3 - 1, dy = 1 - c / 3;
             if (dx == 0 && dy == 0) continue;
             var at = new Rect(x + c % 3 * (CrossWide + CrossGap), y + c / 3 * (CrossHigh + CrossGap), CrossWide, CrossHigh);
-            if (GameButton(at, "", false, can)) { crossX = dx; crossY = dy; crossAsked = true; }
+            bool on = crossHeld && crossX == dx && crossY == dy;
+            if (can && at.Contains(e.mousePosition) && (e.type == EventType.MouseDown || e.type == EventType.MouseDrag && crossHeld && !on))
+            {
+                crossX = dx;
+                crossY = dy;
+                crossAsked = crossHeld = true;
+                e.Use();
+            }
+            GameButton(at, "", on, can);
             if (Event.current.type != EventType.Repaint) continue;
             crossArrows[c] ??= CrossArrow(dx, dy);
             GUI.DrawTexture(new Rect(at.center.x - 11f, at.center.y - 11f, 22f, 22f), crossArrows[c], ScaleMode.StretchToFill, true, 0f, new Color(1f, 1f, 1f, can ? 0.9f : 0.3f), 0f, 0f);

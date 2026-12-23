@@ -19,12 +19,13 @@ using UnityEngine;
 //       "hand": true,                     on foot: as by hand: once spent the way is given up, and resting ends when it gets too hot or cold; false = it goes on, as told
 //       "adventure": "3",                 at 305 m: that adventure of the map (and as by hand); its place, date and hour instead of the test's; "0" = its rules, where and when the test says
 //       "goal": "300", "cold": "1", "warmth": "30",   the sliders of that name, empty = 300 (none in adventure 0), 1 and 0; a part of a walk can be goal: to the goal of the adventure, by the way found, and after it next: on to another
-//       "start": "coast",                 surprise, anywhere, coast, summit, shelter, valley or rapid: where the adventure begins; empty = anywhere
+//       "start": "coast",                 surprise, anywhere, coast, summit, shelter, valley, rapid or here: where the adventure begins; empty = anywhere
 //       "stops": "cold=35;sun",  what stops Idle: those named, and no other (NoiseLab.Sections); empty = as the app opens
 //       "moonfoam": "0", "glints": "0", "flecks": "0", "driftwood": "0",  the sliders of that name; empty = as the app opens
 //       "animals": "on", "hunt": true,   on foot: guanacos, and a herd near the start instead of a goal (hunt also puts them on); empty = none, and nothing goes dark
 //       "dark": "0.5", "remembers": "4", "traces": true, "gait": "sneak", "torch": true,   the sliders Darkness and Remembers, My traces, how one goes, the torch; parts of a walk can be
 //       "hard": "gentle", "near": "2",    how the animals are (gentle, normal, hard) and how many times larger the window is drawn (1, 2, 4); empty = normal, 1
+//                                         look: on the nearest guanaco, what it gets of one, on or off; throw: a stone at the nearest one; track N: the program that has to find them by their signs
 //                                         hunt N: the program that hunts, so many steps at most; creep N: the same, that does not run after a hit; gait run; torch: on or off; stone 6,2: thrown so many cells east and north
 //       "fireheat": "60", "log": "off",   on foot: Fire heat, empty = as the app opens; no log of the test (empty = one, beside its pictures)
 //       "current": "x2",                  on foot: how much the current of a river counts: off, x1, x2; empty = x1
@@ -256,8 +257,11 @@ public partial class NoiseLab
             if (goes >= SenseRule.Sneak && does) { gait = (byte)goes; gaitTold = showNoise; bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } }
             return goes >= SenseRule.Sneak;
         }
+        if (leg == "throw") { if (does && Nearest(a => !a.touched) is Animal aimed) Throw(aimed.x, aimed.y); return true; } // at the nearest one, from wherever
+        if (leg == "look") { if (does) { looked = looked == null ? Nearest(a => true) : null; bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } } return true; } // NoiseLab.Insight
+        if (leg.StartsWith("track ") && int.TryParse(leg.Substring(6).Trim(), out int turns)) { if (does) { hunterSteps = turns; hunterTracks = true; hunterCreeps = false; trackTurn = 0; } return turns > 0; } // NoiseLab.Tracks
         bool creeps = leg.StartsWith("creep ");
-        if ((creeps || leg.StartsWith("hunt ")) && int.TryParse(leg.Substring(5).Trim(), out int steps)) { if (does) { hunterSteps = steps; hunterCreeps = creeps; } return steps > 0; }
+        if ((creeps || leg.StartsWith("hunt ")) && int.TryParse(leg.Substring(5).Trim(), out int steps)) { if (does) { hunterSteps = steps; hunterCreeps = creeps; hunterTracks = false; } return steps > 0; }
         if (!leg.StartsWith("stone ") || !WalkLeg(leg.Substring(6), out int east, out int north, out double rests) || rests > 0.0) return false;
         if (does) Throw(WalkX + east, WalkY + north);
         return true;
@@ -423,7 +427,7 @@ public partial class NoiseLab
                     if (here >= 0) { idleTicks--; IdleTick(here, IdleEvery * idleSpeed); return; }
                     idleTicks = 0;
                 }
-                if (hunterSteps > 0) { HunterStep(); return; }
+                if (hunterSteps > 0) { if (hunterTracks) TrackerStep(); else HunterStep(); return; }
                 if (batteryLegs.Count > 0 && bigPicture != null)
                 {
                     if (SenseLeg(batteryLegs.Peek(), true)) { batteryLegs.Dequeue(); return; }

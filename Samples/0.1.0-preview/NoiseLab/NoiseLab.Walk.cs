@@ -310,6 +310,7 @@ public partial class NoiseLab
         if (animalsOn) MakeRiverLoud();
         HerdsHere();
         MakeView(useBurst); // NoiseLab.Senses
+        FindSigns(); // NoiseLab.Tracks
         heatMs = (float)heatWatch.Elapsed.TotalMilliseconds;
         int walker = (int)(wy - y0) * across + (int)(wx - x0);
         bool heat = heatShown && heatAdds != null;
