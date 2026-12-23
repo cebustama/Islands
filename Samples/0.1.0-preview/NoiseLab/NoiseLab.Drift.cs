@@ -149,7 +149,9 @@ public partial class NoiseLab
         if (why == null && bodyOn && stopRested && strong < BodyRule.Most(body) - 1e-6 && body.strength >= BodyRule.Most(body) - 1e-6) why = "your strength is back";
         if (why == null && stopCurrent && slow <= stopCurrentAt && fast > stopCurrentAt) why = $"the river takes you at {fast:0.0} m/s";
         if (why == null) why = tide;
+        if (why == null && stopNoticed && senseNote != "") why = senseNote; // NoiseLab.Animals
         if (why == null && stopSun && day != SunHere.z >= 0.0) why = day ? "the sun has set" : "the sun has risen";
+        TellNotice();
         if (AdventureOver) { SetIdle(false, "the end"); idleTicks = 0; }
         else if (why != null) { SetIdle(false, why); idleWhy = why; walkNote = "by turns: " + why; idleTicks = 0; }
         viewStale = true;
@@ -387,6 +389,7 @@ public partial class NoiseLab
 
     void WalkSigns(Color32[] pixels)
     {
+        DrawSenses(pixels, WalkPixels); // NoiseLab.Senses
         DrawBreeze(pixels, WalkPixels);
         DrawGoal(pixels, WalkPixels); // NoiseLab.Goal
         DrawAdventure(pixels, WalkPixels); // NoiseLab.Adventure

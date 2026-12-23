@@ -204,7 +204,16 @@ public partial class NoiseLab
         Outline(r, GameLine);
     }
 
-    string GameMapSays() => !goalSet || GoalHere ? "" : $"Tu destino está al {Towards(EastOf(WalkX, goalX), goalY - WalkY)}.";
+    const string MapMetresKey = "NoiseLab.mapMetres";
+
+    // Whether the map also says how far the goal is: chosen there, and kept on this device. Off as the app opens.
+    bool MapMetres
+    {
+        get => PlayerPrefs.GetInt(MapMetresKey, 0) != 0;
+        set { PlayerPrefs.SetInt(MapMetresKey, value ? 1 : 0); PlayerPrefs.Save(); }
+    }
+
+    string GameMapSays() => !goalSet || GoalHere ? "" : $"Tu destino está al {Towards(EastOf(WalkX, goalX), goalY - WalkY)}" + (MapMetres ? $", a {GoalDistance:0} m en línea recta." : ".");
 
     string GameMapSummary()
     {

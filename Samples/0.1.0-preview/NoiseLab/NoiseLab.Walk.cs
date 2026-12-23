@@ -87,6 +87,7 @@ public partial class NoiseLab
         walkSteps = 0;
         walkPath.Clear();
         walkNote = "";
+        ClearAnimals(); // NoiseLab.Animals
     }
 
     // The zone of 305 m, opened or reached with the scale's arrows: on foot and with signs (large ones stay). Walk: off is one tap away.
@@ -123,6 +124,7 @@ public partial class NoiseLab
     void WalkTap(float fx, float fy)
     {
         long toX = closeX / WalkCell + Mathf.Clamp((int)(fx * walkAcross), 0, walkAcross - 1), toY = closeY / WalkCell + Mathf.Clamp((int)(fy * walkAcross), 0, walkAcross - 1);
+        if (throwing) { Throw(toX, toY); return; } // NoiseLab.Hunt
         // On oneself (or a cell or two away: a finger is no finer) while on the way: stop here.
         bool stops = (walkGoing || restMode != 0) && System.Math.Abs(toX - WalkX) <= StopNear && System.Math.Abs(toY - WalkY) <= StopNear;
         if (TraceBegin("tap", WalkerCell))
@@ -306,6 +308,10 @@ public partial class NoiseLab
         var heatWatch = System.Diagnostics.Stopwatch.StartNew();
         heatAdds = heatMade ? MakeHeat(x0, y0, across, useBurst, out fireLit) : null;
         AddExposure();
+        MakeWind(); // NoiseLab.Animals
+        if (animalsOn) MakeRiverLoud();
+        HerdsHere();
+        MakeView(useBurst); // NoiseLab.Senses
         heatMs = (float)heatWatch.Elapsed.TotalMilliseconds;
         int walker = (int)(wy - y0) * across + (int)(wx - x0);
         bool heat = heatShown && heatAdds != null;
@@ -363,7 +369,7 @@ public partial class NoiseLab
                 if (heights) HeightColours(k, walker, ref dark, ref light); // NoiseLab.Height
                 if (k == walker)
                 {
-                    sign = walkMode[k] == StepRule.Swim ? SwimmerGlyph : WalkerGlyph;
+                    sign = walkMode[k] == StepRule.Swim ? SwimmerGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph;
                     dark = new Color32(0, 0, 0, 255);
                     light = new Color32(255, 255, 255, 255);
                 }
@@ -463,13 +469,21 @@ public partial class NoiseLab
             TraceSay("blocked", cj * across + ci, "by", KindNames[thing & CoverRule.KindBits]);
             return false;
         }
+        ms = SenseRule.Paced(ms, mode, gait); // the way is looked for as if walking
         if (mode == StepRule.Swim && walkFlowX != null && walkCurrent > 0) carried = Carry(ref i, ref j, to, ms / 1000.0);
         else walkDriftX = walkDriftY = 0.0;
         long beforeX = ViewX, beforeY = ViewY;
         SetView(ViewX + (long)(i - ci) * WalkCell, ViewY + (long)(j - cj) * WalkCell);
         if (ViewX == beforeX && ViewY == beforeY && carried == 0) return false; // a pole; carried back to where it was, a stroke counts all the same
         double run = WalkMetres * (sx != 0 && sy != 0 ? 1.4142135623730951 : 1.0), rise = bigHeights != null ? ((double)bigHeights[to] - bigHeights[cj * across + ci]) * MetresPerHeight : 0.0;
-        SpendTime(to, ms / 1000.0, BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), rise / run, run, ms / 1000.0)); // NoiseLab.Body
+        double effort = BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), rise / run, run, ms / 1000.0);
+        byte how = mode == StepRule.Swim || mode == StepRule.Wade && gait == SenseRule.Run ? SenseRule.Walk : gait;
+        if (how == SenseRule.Run) effort = System.Math.Max(effort, SenseRule.RunEffort(rise / run, run, ms / 1000.0));
+        else if (how == SenseRule.Sneak) effort += SenseRule.SneakEffort;
+        faceX = sx;
+        faceY = sy;
+        lookedRound = false;
+        SpendTime(to, ms / 1000.0, effort, false, how); // NoiseLab.Body
         drownTicks = 0;
         walkMetresGone += run;
         walkSteps++;
@@ -477,6 +491,7 @@ public partial class NoiseLab
         walkLastMs = ms;
         walkCarried = carried;
         walkNote = "";
+        TellNotice(); // NoiseLab.Animals
         TraceWalked(to, ms, carried, rise); // NoiseLab.Trace
         AdventureCheck(to); // NoiseLab.Adventure
         viewStale = true;
@@ -664,6 +679,7 @@ public partial class NoiseLab
         if (TideLine() is string tide) lines.Add(tide);
         if (BreezeLine() is string blows) lines.Add(blows);
         if (BodyLine(k) is string body) lines.Add(body);
+        if (SenseLine() is string senses) lines.Add(senses); // NoiseLab.Senses
         return lines.ToArray();
     }
 
@@ -691,7 +707,7 @@ public partial class NoiseLab
             }
         }
         return $"walk: {on}{walkSteps} steps; a window of {walkAcross} cells of {KmPerView * 1000f * WalkCell / UnitsPerView:0.00} m; the last step {walkStepMs:0.0} ms; " +
-               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}\n{HourSummary()}\n{AirSummary()}\n{TideSummary()}\n{ExposureSummary()}\n{SeasonSummary()}\n{BodySummary()}\n{AdventureSummary()}\n{TraceSummary()}";
+               $"{cellTiles.Count} tiles of {WalkN} cells kept, the last {walkTilesMade} new in {walkTileMs:0} ms\n{HeightSummary()}\n{HeatSummary()}\n{HourSummary()}\n{AirSummary()}\n{TideSummary()}\n{ExposureSummary()}\n{SeasonSummary()}\n{AnimalSummary()}\n{BodySummary()}\n{AdventureSummary()}\n{TraceSummary()}";
     }
 
     // Burst check, walking: the window cut out of the tiles against the same cells of the zone made as a picture around the

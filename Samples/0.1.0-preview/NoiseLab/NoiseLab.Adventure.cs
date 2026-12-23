@@ -140,10 +140,11 @@ public partial class NoiseLab
         walkEffort = BodyRule.Still;
         if (number == 0) // a battery's: the rules of an adventure in the place and at the hour of the test, and a goal if it asks for one
         {
-            FindGoal(number);
+            if (!hunting) FindGoal(number);
             viewStale = bigDirty = true;
             return;
         }
+        animalsHeld = true; // NoiseLab.Animals: none is born while the place is looked for
         heatSources.Clear();
         seasons = tides = airSwing = breeze = water = 1f;
         walkCurrent = GameOn ? HardCurrent[gamePlays] : 1;
@@ -159,7 +160,9 @@ public partial class NoiseLab
         if (!found) FindStart(number);
         walkNote = found ? StartSays[kind] : kind != StartAnywhere ? $"no {StartNames[kind]} found: anywhere" : "";
         if (bigPicture == null) MakeBigPicture(WalkScale);
-        FindGoal(number); // NoiseLab.Goal
+        if (!hunting) FindGoal(number); // NoiseLab.Goal
+        animalsHeld = false;
+        ClearAnimals();
         viewStale = true;
         bigDirty = true;
         adventureMs = (float)watch.Elapsed.TotalMilliseconds;
@@ -171,6 +174,7 @@ public partial class NoiseLab
         if (!AdventureOver || adventureCause != Arrived) return;
         adventureCause = null;
         goalsReached++;
+        if (hunting) { HuntOn(); return; } // NoiseLab.Hunt
         long x = WalkX, y = WalkY;
         double east = EastOf(goalFromX, x), north = y - goalFromY;
         FindGoal(adventureNo, goalsReached, east, north);
@@ -234,7 +238,7 @@ public partial class NoiseLab
         if (body.celsius < 28.0) EndAdventure("cold", k);
         else if (body.celsius > 42.0) EndAdventure("heat", k);
         else if (drownTicks >= AdventureRule.DrownTicks) EndAdventure("drowned", k);
-        else if (GoalHere) EndAdventure(Arrived, k);
+        else if (GoalHere || HuntOver()) EndAdventure(Arrived, k); // NoiseLab.Hunt
     }
 
     void EndAdventure(string cause, int k)
@@ -250,7 +254,14 @@ public partial class NoiseLab
         double under = UnderAt(k), wet = BodyRule.WetGives(body, under), work = BodyRule.WorkGives(walkEffort, under);
         adventureSays.Clear();
         string worst;
-        if (cause == Arrived)
+        if (cause == Arrived && hunting)
+        {
+            worst = "";
+            adventureSays.Add(goalsReached == 0 ? "You touched a guanaco" : $"You touched a guanaco: herd {goalsReached + 1} with the same body");
+            adventureSays.Add(huntHit ? $"You had hit it with a stone before; {stones} left." : "And without hitting any with a stone.");
+            adventureSays.Add($"You are at {body.celsius:0.0} °C, with {100.0 * body.strength:0} % of your strength.");
+        }
+        else if (cause == Arrived)
         {
             worst = "";
             adventureSays.Add(goalsReached == 0 ? "You got there" : $"You got there: goal {goalsReached + 1} with the same body");
@@ -286,6 +297,7 @@ public partial class NoiseLab
         if (TraceBegin(cause == Arrived ? "goal" : "death", k))
         {
             if (cause != Arrived) { TraceAdd("cause", cause); TraceAdd("most of it", worst); if (goalSet) TraceAdd("goalLeft", GoalDistance); }
+            if (hunting) { TraceAdd("hit", huntHit ? 1 : 0); TraceAdd("stones", stones); }
             TraceAdd("lived", walkWorld);
             TraceAdd("metres", walkMetresGone);
             TraceAdd("steps", walkSteps);
@@ -310,7 +322,7 @@ public partial class NoiseLab
         if (AdventureOver && adventureCause == Arrived)
         {
             for (int i = 0; i < pixels.Length; i++) pixels[i] = Color32.Lerp(pixels[i], GoalGold, 0.3f);
-            Big(GameOn ? "LLEGASTE" : "YOU GOT THERE");
+            Big(hunting ? GameOn ? "LO TOCASTE" : "YOU TOUCHED IT" : GameOn ? "LLEGASTE" : "YOU GOT THERE");
         }
         else if (AdventureOver)
         {
@@ -351,7 +363,7 @@ public partial class NoiseLab
         }
         if (adventureCause == Arrived)
         {
-            if (GUI.Button(new Rect(box.x + 10f, y, inside, 30f), GameOn ? "Seguir hacia otro destino" : "Go on to another goal")) GoOn();
+            if (GUI.Button(new Rect(box.x + 10f, y, inside, 30f), hunting ? GameOn ? "Buscar otra manada" : "Look for another herd" : GameOn ? "Seguir hacia otro destino" : "Go on to another goal")) GoOn();
             y += 36f;
         }
         float third = (inside - 12f) / 3f;

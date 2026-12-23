@@ -9,7 +9,8 @@ using UnityEngine;
 public partial class NoiseLab
 {
     static readonly string[] StartNamesEs = { "sorpresa", "donde sea", "costa", "cumbre", "alero", "valle", "rápido" };
-    static readonly string[] GameGoalNames = { "150 m", "300 m", "500 m", "ninguno" };
+    static readonly string[] GameGoalNames = { "150 m", "300 m", "500 m", "ninguno", "guanaco" };
+    static readonly string[] GaitNamesEs = { "", "Sigilo", "Andar", "Correr" };
     static readonly string[] HardNamesEs = { "suave", "normal", "difícil" };
     static readonly string[] HardSays = { "El frío, como en la Tierra.", "El frío muerde el doble de rápido.", "El frío, tres veces más rápido; los ríos, el doble." };
     static readonly string[] TowardsEs = { "este", "noreste", "norte", "noroeste", "oeste", "suroeste", "sur", "sureste" }; // as CompassNames
@@ -36,6 +37,14 @@ public partial class NoiseLab
         { "no way from here to there", "No hay camino hasta ahí." },
         { SpentNote, "Sin fuerzas: recuperas el aliento." },
         { "drowning: no strength left", "Te ahogas: no te quedan fuerzas." },
+        { "no guanacos found near here", "No hay guanacos cerca: camina y búscalos." },
+        { "no stones left", "No te quedan piedras." },
+        { "too far for a stone: 10 m at most", "Está muy lejos: la piedra llega a 10 m." },
+        { "you hit it: it is stunned for five seconds", "¡Le diste! Queda aturdido cinco segundos: corre a tocarlo." },
+        { "the stone falls", "La piedra cae. Quien la oiga mirará hacia ahí." },
+        { "you missed: there is something in between", "Fallaste: hay algo en medio." },
+        { "you missed: it was running", "Fallaste: iba corriendo." },
+        { "you missed: it saw it coming", "Fallaste: la vio venir. Que no sepa de ti, o acércate a menos de 6 m." },
         { "it is too hot to stay here", "Hace demasiado calor para quedarse aquí." },
         { "it is too cold to stay here", "Hace demasiado frío para quedarse aquí." },
         { "no strength: wait for it to come back", "Sin fuerzas: espera a que vuelvan." },
@@ -48,13 +57,42 @@ public partial class NoiseLab
         { "the water has gone from here", "el agua se retiró de aquí" },
     };
 
+    string StonesLeftEs => stones == 0 ? "no te queda ninguna" : stones == 1 ? "te queda 1" : $"te quedan {stones}";
+
+    // What one notices, in lower case and without its point; null = it is not of the senses. Some end with where it is, as CompassNames.
+    static string SenseSaid(string note)
+    {
+        switch (note)
+        {
+            case "a guanaco has seen you": return "un guanaco te vio";
+            case "a guanaco has heard you": return "un guanaco te oyó";
+            case "a guanaco smells you": return "un guanaco te olió";
+            case "something has heard you": return "algo oyó tus pasos";
+            case "something smells you": return "algo sintió tu olor";
+        }
+        int at = note.LastIndexOf(": ");
+        int to = at < 0 ? -1 : System.Array.IndexOf(CompassNames, note.Substring(at + 2));
+        if (to < 0) return null;
+        switch (note.Substring(0, at))
+        {
+            case "you see a guanaco": return $"ves un guanaco al {TowardsEs[to]}";
+            case "you hear something": return $"oyes algo al {TowardsEs[to]}";
+            case "a guanaco calls": return $"un guanaco relincha al {TowardsEs[to]}: avisó a los demás";
+            case "there are guanacos": return $"hay guanacos al {TowardsEs[to]}. Dale a uno con la piedra, y tócalo";
+        }
+        return null;
+    }
+
+    static readonly string[] DoesEs = { "que pasta", "que mira hacia donde sospecha algo", "que te vigila", "que da la alarma", "que huye", "aturdido" };
+
     // A note of the rules, as the game says it.
     static string Said(string note)
     {
         if (string.IsNullOrEmpty(note)) return "";
         if (NotesEs.TryGetValue(note, out string says)) return says;
         const string turns = "by turns: ", blocked = "blocked by a large ", under = "your body is under ", over = "your body is over ", taken = "the river takes you at ";
-        if (note.StartsWith(turns)) return "El tiempo se detiene: " + Said(note.Substring(turns.Length)) + ".";
+        if (SenseSaid(note) is string sense) return Capital(sense) + ".";
+        if (note.StartsWith(turns)) return "El tiempo se detiene: " + (SenseSaid(note.Substring(turns.Length)) ?? Said(note.Substring(turns.Length))) + ".";
         if (note.StartsWith(blocked))
         {
             int kind = System.Array.IndexOf(KindNames, note.Substring(blocked.Length));
@@ -115,6 +153,8 @@ public partial class NoiseLab
         string where = k == me ? "Donde estás: " : $"A {System.Math.Max(1.0, metres):0} m al {Towards(dx, dy)}: ", what;
         int kind = cellThings != null ? cellThings[k] & CoverRule.KindBits : 0;
         if (goalSet && System.Math.Abs(EastOf(closeX / WalkCell + k % walkAcross, goalX)) <= GoalNear && System.Math.Abs(goalY - closeY / WalkCell - k / walkAcross) <= GoalNear) where += "tu destino; ";
+        Animal seen = AnimalAt(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross);
+        if (seen != null && Shown(seen)) return where + "un guanaco, " + DoesEs[seen.does] + (seen.does == Grazing && seen.ofYou.sure < SenseRule.Hint ? "; no sabe de ti" : "") + ".";
         if (walkMode[k] == StepRule.Blocked) what = (kind < BlocksEs.Length && BlocksEs[kind] != "" ? BlocksEs[kind] : "algo") + ", que cierra el paso";
         else if (WetAt(k)) what = WaterEs(k) + (walkMode[k] == StepRule.Swim ? ", hay que nadar" : $", se vadea con el agua hasta {UpTo(cellDepths[k])}") + CurrentEs(k);
         else what = CellNamesEs[cellTypes[k]] + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindIsEs.Length ? ", " + KindIsEs[kind] : "");
@@ -128,7 +168,13 @@ public partial class NoiseLab
     {
         double feels = BodyRule.Feels(body, FeltAt(k), UnderAt(k), walkEffort);
         adventureSays.Clear();
-        if (cause == Arrived)
+        if (cause == Arrived && hunting)
+        {
+            adventureSays.Add(goalsReached == 0 ? "¡Tocaste un guanaco!" : $"¡Tocaste un guanaco! Manada {goalsReached + 1} con el mismo cuerpo.");
+            adventureSays.Add(huntHit ? $"Antes le diste a uno con la piedra; {StonesLeftEs}." : "Y sin darle a ninguno con la piedra.");
+            adventureSays.Add($"Estás a {Num(body.celsius, "0.0")} °C y con el {100.0 * body.strength:0} % de tus fuerzas.");
+        }
+        else if (cause == Arrived)
         {
             adventureSays.Add(goalsReached == 0 ? "¡Llegaste!" : $"¡Llegaste! Destino {goalsReached + 1} con el mismo cuerpo.");
             var hard = new List<string>();

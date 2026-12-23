@@ -319,6 +319,8 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         AdventureStep(); // NoiseLab.Adventure
         if (!gameMapOpen && !IdleStep() && !BodyStep()) WalkStep(); // NoiseLab.Drift: time on its own; NoiseLab.Body; NoiseLab.Walk: a step towards where a tap asked
 
+        if (!gameMapOpen) LookRound(); // NoiseLab.Senses
+
         // 2b: a slider inside the ×4 / ×16 picture moved: redraw it (once per frame at most).
         if (bigPicture != null && bigDirty)
         {
@@ -1290,7 +1292,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
                       $"({(burstMs > 0 ? managedMs / burstMs : 0):0.0}×, {GridNoiseJob<Simplex2D<Simplex>>.StateName(state)}); " +
                       $"values that differ {differ} of {total}, max |Δ| {worst:G3}" +
                       (planet ? $"; planet seam (view at x and x + {PlanetPeriod:0}): {seamDiffer} differ, max |Δ| {seamWorst:G3}" : "") +
-                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + NarrowsCheck() + AtHighTide(() => WalkCheck() + DoorCheckLine() + RoofCheck()) + HeatCheck() + SoilCheck();
+                      "\n" + ClimateCheck() + FlowCheck() + OceanCheck() + RiverCheck() + InlandCheck() + ErosionCheck() + RiseCheck() + DeltaCheck() + WaveCheck() + ZoomCheck() + ChannelCheck() + SandCheck() + MeanderCheck() + MouthCheck() + FineCheck() + GroundCheck() + CellCheck() + NarrowsCheck() + AtHighTide(() => WalkCheck() + DoorCheckLine() + RoofCheck()) + HeatCheck() + SoilCheck() + SenseCheck(); // the last one: it clears the animals
         dirty = true; // repaint with the path in use
         Debug.Log($"[NoiseLab] {burstStatus}");
     }
@@ -3728,6 +3730,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             HeightButtons(); // NoiseLab.Height
             HeatButtons(); // NoiseLab.Heat
         }
+        if (walking && WalkAvailable && CellsShown && Section("animals", "Senses and animals", "What you see, guanacos, how you go, the torch and the stone.")) SenseControls(); // NoiseLab.Senses
         if (IdleAvailable && Section("time", "Time and stops", "How time goes by, and what stops it with Idle on."))
         {
             DriftTime(); // NoiseLab.Drift

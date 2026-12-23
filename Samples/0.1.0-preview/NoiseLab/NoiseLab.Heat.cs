@@ -57,7 +57,7 @@ struct HeatJob : IJobFor
 {
     [ReadOnly] public NativeArray<byte> ground;    // with a margin of SnowReach on each side: bit 0 snow, bit 1 hides a fire, bit 2 a crown over it, bit 3 a roof
     [ReadOnly] public NativeArray<float> height;   // the same
-    [ReadOnly] public NativeArray<int3> sources;   // cells from the window's first one, and 1 = lava
+    [ReadOnly] public NativeArray<int3> sources;   // cells from the window's first one, and 1 = lava, 2 = a torch, which only lights
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> adds; // °C over the air of the place
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> lit;  // light of the sources, 0 to 1 (HourRule)
     public int n, wide, margin;
@@ -104,7 +104,14 @@ struct HeatJob : IJobFor
         for (int s = 0; s < sources.Length; s++)
         {
             int3 at = sources[s];
-            double dx = (at.x - x) * metres, dy = (at.y - y) * metres, w = HeatRule.Source(at.z != 0 ? HeatRule.LavaWarms : fireWarms, dx * dx + dy * dy);
+            double dx = (at.x - x) * metres, dy = (at.y - y) * metres;
+            if (at.z == 2)
+            {
+                double torch = HourRule.Lit(false, dx * dx + dy * dy);
+                if (torch > light && Sees(x, y, at.x, at.y)) light = torch;
+                continue;
+            }
+            double w = HeatRule.Source(at.z != 0 ? HeatRule.LavaWarms : fireWarms, dx * dx + dy * dy);
             if (w <= 0.0 || !Sees(x, y, at.x, at.y)) continue; // the light ends nearer than the heat
             warm += w;
             light = math.max(light, HourRule.Lit(at.z != 0, dx * dx + dy * dy));
@@ -209,6 +216,11 @@ public partial class NoiseLab
             long dx = ((s.x - x0) % round + round) % round, dy = s.y - y0;
             if (dx > round / 2) dx -= round;
             if (dx > -reach && dy > -reach && dx < across + reach && dy < across + reach) near.Add(new int3((int)dx, (int)dy, s.lava ? 1 : 0));
+        }
+        if (torchOn) // NoiseLab.Hunt
+        {
+            long dx = EastOf(x0, WalkX), dy = WalkY - y0;
+            if (dx > -reach && dy > -reach && dx < across + reach && dy < across + reach) near.Add(new int3((int)dx, (int)dy, 2));
         }
         double3 sun = SunOver(y0 + across / 2);
         using var nGround = new NativeArray<byte>(ground, Allocator.TempJob);

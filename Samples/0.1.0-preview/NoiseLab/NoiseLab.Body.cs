@@ -170,16 +170,17 @@ public partial class NoiseLab
     double UnderAt(int k) => cellTypes[k] <= CellJob.Shallow && cellDepths[k] > 0f ? PlaceRule.Under(cellDepths[k]) : 0.0;
 
     // Time goes by for who walks and for the world. `k`: the cell where it does.
-    void SpendTime(int k, double seconds, double effort, bool asleep = false)
+    void SpendTime(int k, double seconds, double effort, bool asleep = false, byte going = SenseRule.Still)
     {
-        double world = seconds * System.Math.Max(1.0, walkTime);
+        double fast = WorldFast, world = seconds * System.Math.Max(1.0, fast); // NoiseLab.Animals: at one's own pace while something runs
         body.warmth = warmth;
         walkEffort = effort;
         walkWorld += world;
         DriftGoesBy(seconds); // NoiseLab.Drift: what floats goes on with who swims
         if (bodyOn && heatAdds != null && bigTemp != null && k >= 0 && k < heatAdds.Length)
             BodyRule.Pass(ref body, seconds, world, effort, FeltAt(k), UnderAt(k), System.Math.Abs(walkBreeze), asleep, coldBites);
-        if (walkTime > 0f) MoveClock(seconds * walkTime);
+        if (walkTime > 0f) MoveClock(seconds * fast);
+        AnimalsGoBy(seconds, going, asleep); // NoiseLab.Animals
     }
 
     void MoveClock(double worldSeconds)
@@ -228,9 +229,10 @@ public partial class NoiseLab
         if (drowns) { Rest(0, "drowning"); seconds = tick; }
         double before = body.celsius;
         bool rests = restMode != 0 || restLeft > 0.0;
+        double fast = WorldFast;
         SpendTime(k, seconds, drowns ? BodyRule.SwimEffort : swims ? BodyRule.Float : BodyRule.Still, restMode == 2);
         if (drowns) drownTicks++;
-        if (restLeft > 0.0) restLeft -= seconds * System.Math.Max(1.0, walkTime);
+        if (restLeft > 0.0) restLeft -= seconds * System.Math.Max(1.0, fast);
         walkCarried = 0;
         string leaves = rests && byHand ? BodyRule.Leaves(before, body.celsius) : null;
         if (restMode == 2 && (body.awake <= 0.0 || body.celsius < 35.5 || leaves != null && body.celsius > 37.0))
@@ -249,6 +251,8 @@ public partial class NoiseLab
         else if (body.spent) walkNote = SpentNote;
         else if (restMode == 2) walkNote = "asleep";
         else if (rests || walkNote == SpentNote || walkNote.StartsWith("drowning")) walkNote = "";
+        if (senseNote != "" && restMode == 1 && byHand) Rest(0, senseNote); // one stops resting to look
+        TellNotice();
         int i = k % walkAcross, j = k / walkAcross;
         if (swims && walkFlowX != null && walkCurrent > 0)
         {

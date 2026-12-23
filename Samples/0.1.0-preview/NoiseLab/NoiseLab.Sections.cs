@@ -13,7 +13,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     const string SectionsKey = "NoiseLab.sections", StopsKey = "NoiseLab.stops";
-    const string SectionsOpen = "adventure;foot;time", StopsOpen = "cold=36.5;heat=37.5;current=2"; // as the app opens
+    const string SectionsOpen = "adventure;foot;time", StopsOpen = "cold=36.5;heat=37.5;current=2;noticed"; // as the app opens
 
     HashSet<string> sectionsOpen;
     readonly HashSet<string> sectionsDrawn = new HashSet<string>();
@@ -63,7 +63,7 @@ public partial class NoiseLab
     // What stops Idle
     // ---------------------------------------------------------------------------------
 
-    bool stopCold, stopHeat, stopRested, stopCurrent, stopSun, stopTide;
+    bool stopCold, stopHeat, stopRested, stopCurrent, stopSun, stopTide, stopNoticed;
     float stopColdAt, stopHeatAt, stopCurrentAt;
     bool stopsRead;
     string idleWhy = "";              // the last one, beside the button
@@ -75,7 +75,7 @@ public partial class NoiseLab
     {
         stopsRead = true;
         if (text == null) text = PlayerPrefs.GetString(StopsKey, StopsOpen);
-        stopCold = stopHeat = stopRested = stopCurrent = stopSun = stopTide = false;
+        stopCold = stopHeat = stopRested = stopCurrent = stopSun = stopTide = stopNoticed = false;
         stopColdAt = 36.5f; stopHeatAt = 37.5f; stopCurrentAt = 2f;
         foreach (string part in text.Split(';'))
         {
@@ -89,6 +89,7 @@ public partial class NoiseLab
                 case "current": stopCurrent = true; if (has) stopCurrentAt = Mathf.Clamp(at, 0.2f, 5f); break;
                 case "sun": stopSun = true; break;
                 case "tide": stopTide = true; break;
+                case "noticed": stopNoticed = true; break;
             }
         }
     }
@@ -102,6 +103,7 @@ public partial class NoiseLab
         if (stopCurrent) on.Add("current=" + F(stopCurrentAt));
         if (stopSun) on.Add("sun");
         if (stopTide) on.Add("tide");
+        if (stopNoticed) on.Add("noticed");
         return string.Join(";", on);
     }
 
@@ -120,6 +122,7 @@ public partial class NoiseLab
         stopCurrent = HeightButton(stopCurrent, "Current", "Afloat, the river takes you into water faster than this: a rapid is near.");
         stopSun = HeightButton(stopSun, "Sun", "The sun rises or sets. The hour only moves with Time over 0.");
         stopTide = HeightButton(stopTide, "Tide", "The water reaches the cell you stand on, or leaves it. The tide only moves with Time over 0.");
+        stopNoticed = HeightButton(stopNoticed, "Noticed", "You see or hear an animal, or one gives a sign that it has noticed you. Each kind of news, once in 30 s.");
         GUILayout.EndHorizontal();
         if (stopCold) stopColdAt = Mathf.Round(10f * Slider("Stop cold", stopColdAt, 28f, 36.9f, "0.0", "°C of the body under which Idle stops. 36.5 = half a degree lost; at 35 one is in danger.", 0.1f)) / 10f;
         if (stopHeat) stopHeatAt = Mathf.Round(10f * Slider("Stop heat", stopHeatAt, 37.1f, 42f, "0.0", "°C of the body over which Idle stops. 37.5 = half a degree more; at 40 one is in danger.", 0.1f)) / 10f;

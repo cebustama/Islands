@@ -22,6 +22,9 @@ using UnityEngine;
 //       "start": "coast",                 surprise, anywhere, coast, summit, shelter, valley or rapid: where the adventure begins; empty = anywhere
 //       "stops": "cold=35;sun",  what stops Idle: those named, and no other (NoiseLab.Sections); empty = as the app opens
 //       "moonfoam": "0", "glints": "0", "flecks": "0", "driftwood": "0",  the sliders of that name; empty = as the app opens
+//       "animals": "on", "hunt": true,   on foot: guanacos, and a herd near the start instead of a goal (hunt also puts them on); empty = none, and nothing goes dark
+//       "dark": "0.5", "remembers": "4", "traces": true, "gait": "sneak", "torch": true,   the sliders Darkness and Remembers, My traces, how one goes, the torch; parts of a walk can be
+//                                         hunt N: the program that hunts, so many steps at most; gait run; torch: on or off; stone 6,2: thrown so many cells east and north
 //       "fireheat": "60", "log": "off",   on foot: Fire heat, empty = as the app opens; no log of the test (empty = one, beside its pictures)
 //       "current": "x2",                  on foot: how much the current of a river counts: off, x1, x2; empty = x1
 //       "foot": true,                     at 305 m: Walk on, standing, and its plays run there
@@ -40,7 +43,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
-    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth, start, flecks, driftwood, moonfoam, glints, stops; public bool foot, heat, body, hand; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth, start, flecks, driftwood, moonfoam, glints, stops, animals, gait, dark, remembers; public bool hunt, torch, traces, foot, heat, body, hand; public BatteryPlay[] play; }
     [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
 
     BatteryFile battery;              // the one running, null = none
@@ -183,6 +186,18 @@ public partial class NoiseLab
         bodyOn = test.body;
         batteryHand = test.hand || !string.IsNullOrWhiteSpace(test.adventure);
         adventure = false;
+        hunting = test.hunt; // NoiseLab.Hunt
+        animalsOn = hunting || (test.animals ?? "").Trim() == "on";
+        darkness = Mathf.Clamp01(Of(test.dark, 0.5f, "dark"));
+        sensesOn = animalsOn || !string.IsNullOrWhiteSpace(test.dark);
+        remembers = Mathf.Clamp(Of(test.remembers, 4f, "remembers"), 0f, 12f);
+        ownSenses = test.traces;
+        torchOn = test.torch;
+        int goes = string.IsNullOrWhiteSpace(test.gait) ? SenseRule.Walk : System.Array.IndexOf(SenseRule.GaitNames, test.gait.Trim());
+        if (goes < SenseRule.Sneak) { goes = SenseRule.Walk; wrong = $"gait is sneak, walk or run, not {test.gait}"; }
+        gait = (byte)goes;
+        hunterSteps = 0;
+        ClearAnimals();
         adventureCause = null;
         drownTicks = adventureAsked = 0;
         body = Body.Fresh;
@@ -222,6 +237,23 @@ public partial class NoiseLab
     {
         ticks = 0;
         return leg.Trim().StartsWith("idle") && int.TryParse(leg.Trim().Substring(4).Trim(), out ticks) && ticks > 0;
+    }
+
+    // Of the animals: hunt 60, gait run, torch, stone 6,2. does: it is done now, and not only read.
+    bool SenseLeg(string leg, bool does)
+    {
+        leg = leg.Trim();
+        if (leg == "torch") { if (does) SetTorch(!torchOn); return true; }
+        if (leg.StartsWith("gait "))
+        {
+            int goes = System.Array.IndexOf(SenseRule.GaitNames, leg.Substring(5).Trim());
+            if (goes >= SenseRule.Sneak && does) { gait = (byte)goes; bigDirty = true; }
+            return goes >= SenseRule.Sneak;
+        }
+        if (leg.StartsWith("hunt ") && int.TryParse(leg.Substring(5).Trim(), out int steps)) { if (does) hunterSteps = steps; return steps > 0; }
+        if (!leg.StartsWith("stone ") || !WalkLeg(leg.Substring(6), out int east, out int north, out double rests) || rests > 0.0) return false;
+        if (does) Throw(WalkX + east, WalkY + north);
+        return true;
     }
 
     // A part of a walk: "40,-12" or "rest 60".
@@ -313,7 +345,7 @@ public partial class NoiseLab
                     if (batteryPlay > 0) { batteryPhase = 4; return; }
                     batteryPlay = 1;
                     bool read = WalkOn;
-                    foreach (string leg in test.walk.Split(';')) { read &= leg.Trim() == "goal" || leg.Trim() == "next" ? goalSet : IdleLeg(leg, out _) || WalkLeg(leg, out _, out _, out double rests) && (rests <= 0.0 || bodyOn); batteryLegs.Enqueue(leg); }
+                    foreach (string leg in test.walk.Split(';')) { read &= leg.Trim() == "goal" || leg.Trim() == "next" ? goalSet || hunting : SenseLeg(leg, false) || IdleLeg(leg, out _) || WalkLeg(leg, out _, out _, out double rests) && (rests <= 0.0 || bodyOn); batteryLegs.Enqueue(leg); }
                     if (!read)
                     {
                         batteryLegs.Clear();
@@ -384,8 +416,10 @@ public partial class NoiseLab
                     if (here >= 0) { idleTicks--; IdleTick(here, IdleEvery * idleSpeed); return; }
                     idleTicks = 0;
                 }
+                if (hunterSteps > 0) { HunterStep(); return; }
                 if (batteryLegs.Count > 0 && bigPicture != null)
                 {
+                    if (SenseLeg(batteryLegs.Peek(), true)) { batteryLegs.Dequeue(); return; }
                     if (IdleLeg(batteryLegs.Peek(), out int ticks)) { batteryLegs.Dequeue(); idleTicks = ticks; return; }
                     if (batteryLegs.Peek().Trim() == "goal") { batteryLegs.Dequeue(); FollowGoal(); return; }
                     if (batteryLegs.Peek().Trim() == "next") { batteryLegs.Dequeue(); GoOn(); return; }

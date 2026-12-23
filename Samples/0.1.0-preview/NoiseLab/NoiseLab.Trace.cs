@@ -187,6 +187,8 @@ public partial class NoiseLab
             TraceAdd("chosenMoon", playMoon);
         }
         if (adventure) TraceAdd("adventure", adventureNo);
+        TraceAdd("animals", animalsOn ? 1 : 0); // NoiseLab.Animals
+        if (hunting) TraceAdd("hunt", 1);
         if (adventure)
         {
             TraceAdd("place", StartNames[adventureKind]);
@@ -289,6 +291,7 @@ public partial class NoiseLab
         TraceBegin("step", k);
         TraceAdd("ms", ms);
         TraceAdd("rise", rise);
+        if (gait != SenseRule.Walk) TraceAdd("gait", SenseRule.GaitNames[gait]);
         if (carried > 0) TraceAdd("carried", carried);
         TraceEnd();
         TraceBody(k);
