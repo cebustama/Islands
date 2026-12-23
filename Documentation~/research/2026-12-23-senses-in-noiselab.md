@@ -62,3 +62,12 @@ Ficha de «Pendientes por probar»: **bien**, sus siete pasos. Datos en `<anfitr
 4. **Paso:** «yo juntaría las 3 opciones en un solo botón que vaya cambiando cada vez que se aprieta y pase de Sigilo a Andar a Correr y de vuelta».
 5. **Ruido:** «Al correr, podría también mostrarse hasta dónde llega el ruido, así podemos comparar con la versión anterior caminando o con sigilo».
 6. **Anillos:** «Podría ser toggleable cada capa de sentidos».
+
+## 7. Los mandos de la caza (0.14.28)
+
+- **Zoom:** se amplía el centro del dibujo ya hecho; la ventana de cálculo no cambia. La misma caza a ×1, ×2 y ×4 da los mismos 48 pasos y los mismos dos aciertos.
+- **Por qué no tocaba a ninguno:** el aviso de correr existía, pero se borraba al primer paso; además, lanzar gastaba uno de los cinco segundos de aturdimiento. En la batería, seguir en Sigilo da tres aciertos y ningún guanaco; correr, uno en 48 pasos.
+- **Ruido en matorral:** se oye a 5 m en sigilo, 17 andando y 54 corriendo (capturas, en difícil).
+- **Dificultad:** certeza ×0,7 / 1 / 1,4; temen a 34 / 42 / 52 m; aturdidos 8 / 5 / 3,5 s. Números nuestros. Una caza por nivel: 62 pasos, 66 y sin lograrlo en 89.
+- **Sus partidas:** las 15 veces que lo notaron en el S22 (0.14.27) fue por la vista. De ahí la propuesta de dibujar hasta dónde te ven.
+- Wrapped: https://claude.ai/artifact/TswC3M8TyyWwPnxqp6fwAN. Batería: `2026-12-23_las-manos-de-la-caza_wrapped/battery.json`.

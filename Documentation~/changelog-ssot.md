@@ -9,6 +9,18 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: the hands of the hunt (sample only)
+Date: 2026-12-23 (0.14.28). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.27.
+- **Zoom** (`NoiseLab.Near.cs`): x1, x2, x4. It only magnifies the middle of the picture; the window stays at 64 cells, so heat, paths and animals do not change (the same hunt at x1, x2 and x4: 48 steps, the same two hits). Known animals out of the picture leave a mark at its edge. x1 as it comes.
+- **Cross** of eight directions, one step a tap; on as it comes on phones, with a button to hide it. **One gait button:** Sigilo, Andar, Correr.
+- **Reach of the stone** (white 10 m, gold 6 m) while choosing, and **how far one is heard** at the three gaits when the gait changes. *Vista*, *Oído* and *Olfato* switch each layer. *Distancia* is on as it comes.
+- **After a hit** the game keeps saying how long the animal is stunned and whether one arrives at this gait or running; the gait button turns gold if running is enough. The note that said to run already existed, and went away with the first step. The throw used up one of the five seconds; now they are five.
+- **The difficulty changes the animals** (ours, not measured): they learn x0.7 / 1 / 1.4, flee within 34 / 42 / 52 m, stay stunned 8 / 5 / 3.5 s.
+- Battery: fields `near`, `hard`; legs `creep N`, `aim`. `screens.trigger` checks zoom, taps and cross.
+- With the final code, in the editor: suite 415/415 (20:18); screens, everything True (adventure 1, start 2); *Run all tests* (20:20, 61.6 s): senses, 0 of 4096 cells differ; battery `manos`, 11 of 11.
+- Build 0.14.28 (code 27, 652 s, with Burst; version read from the apk) at 20:32, in `<host>/Builds/NoiseLab-claude.apk`. **Not installed on the S22**, which adb could not reach; not played.
+- **Known limits:** nobody has hunted with a finger; one hunt for each difficulty (62 and 66 steps; hard not done in 89); all 14 stones hit; the gentle and hard lines of *Run all tests* do not tell the difficulties apart, since no animal notices anyone in that place. With `adventure=12, start=5` the screens gave one False (same start, another goal from the tools); not looked into, a possible cause, not checked, is that game and tools differ in cold and current.
+
 ## NoiseLab: the senses, the guanaco and the stone (sample only)
 Date: 2026-12-23 (0.14.27). No runtime code changed. PL-14. Order accepted by Claudio; the torch, the gaits and the distance on the map asked for by him.
 - **One rule of the senses** (`NoiseLab.SenseRule.cs`) for who walks and for an animal: sight, hearing and smell add up to a certainty. What one does not see goes dark (*Darkness* 0.5, *Remembers* 4 steps; the ground is remembered, animals are not). Own noise and smell show by themselves for some seconds when they give one away, without saying to whom.
