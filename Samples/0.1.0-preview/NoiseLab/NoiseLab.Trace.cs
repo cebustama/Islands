@@ -8,7 +8,7 @@ using UnityEngine;
 //   is closed or falls, what was written stays. Nothing leaves the device.
 // - Where: <outputs>/partidas/<date>_<time>_<version>.jsonl; those of a battery, in the battery's folder.
 // - Every line: n (its number), e (the event), t (real seconds), w (seconds of the world), hour, day, the cell, what is on it, the
-//   whole body, and the heat by its parts: air + sun + snow + fire + wind + water = felt; + wet + work = feels.
+//   whole body, and the heat by its parts: air + sun + snow + fire + wind + water = felt; + wet + work + clothes = feels.
 // - It only reads: with Log off, or on, the map and the body are the same to the bit. But for t, two passes of a battery write the same.
 // - Reading it: Documentation~/research/2026-12-22-telemetry-and-adventure/partida.py.
 public partial class NoiseLab
@@ -19,7 +19,7 @@ public partial class NoiseLab
     GameLog trace; // the game being written, null = none
     string traceTest; // a battery's: what its file is called
 
-    static readonly string[] TraceControlNames = { "Time", "Hour", "Date", "Moon", "Seasons", "Tides", "Swing", "Breeze", "Water", "Current", "Fire heat", "Body" };
+    static readonly string[] TraceControlNames = { "Time", "Hour", "Date", "Moon", "Seasons", "Tides", "Swing", "Breeze", "Water", "Current", "Fire heat", "Body", "Goal", "Cold", "Warmth" };
     const int TraceClock = 1, TraceClocks = 3; // Hour, Date and Moon also move by themselves
 
     sealed class GameLog
@@ -36,7 +36,7 @@ public partial class NoiseLab
         public readonly System.Diagnostics.Stopwatch cost = new System.Diagnostics.Stopwatch();
     }
 
-    double[] TraceControls() => new double[] { walkTime, walkHour, yearDay, moonDay, seasons, tides, airSwing, breeze, water, walkCurrent, fireWarms, bodyOn ? 1.0 : 0.0 };
+    double[] TraceControls() => new double[] { walkTime, walkHour, yearDay, moonDay, seasons, tides, airSwing, breeze, water, walkCurrent, fireWarms, bodyOn ? 1.0 : 0.0, goalMetres, coldBites, warmth };
 
     // ---- One line: TraceBegin, its own fields with TraceAdd, TraceEnd.
 
@@ -116,6 +116,7 @@ public partial class NoiseLab
         TraceAdd("felt", FeltAt(k));
         TraceAdd("wet", BodyRule.WetGives(body, under));
         TraceAdd("work", BodyRule.WorkGives(walkEffort, under));
+        if (body.warmth > 0.0) TraceAdd("clothes", BodyRule.WarmthGives(body, FeltAt(k) + BodyRule.WetGives(body, under) + BodyRule.WorkGives(walkEffort, under), under));
         TraceAdd("feels", BodyRule.Feels(body, FeltAt(k), under, walkEffort));
         TraceCloseObject();
         return true;
@@ -178,6 +179,17 @@ public partial class NoiseLab
         TraceAdd("metresPerCell", WalkMetres);
         if (battery != null) TraceAdd("battery", $"{battery.name}: {traceTest}");
         if (adventure) TraceAdd("adventure", adventureNo);
+        if (goalSet)
+        {
+            TraceOpenObject("goal");
+            TraceAdd("x", goalX);
+            TraceAdd("y", goalY);
+            TraceAdd("straight", goalStraight);
+            TraceAdd("way", goalWay);
+            TraceAdd("seconds", goalWaySeconds);
+            TraceAdd("tried", goalTried);
+            TraceCloseObject();
+        }
         TraceOpenObject("controls");
         for (int c = 0; c < TraceControlNames.Length; c++) TraceAdd(TraceControlNames[c], trace.controls[c]);
         TraceCloseObject();

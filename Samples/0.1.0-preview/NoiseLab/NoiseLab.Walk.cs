@@ -399,6 +399,7 @@ public partial class NoiseLab
         if (bigPicture == null)
             bigPicture = new Texture2D(WalkPixels, WalkPixels, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         DrawBreeze(pixels, WalkPixels);
+        DrawGoal(pixels, WalkPixels); // NoiseLab.Goal
         DrawAdventure(pixels, WalkPixels); // NoiseLab.Adventure
         DrawBody(pixels, WalkPixels); // NoiseLab.Body
         if (heat) DrawHeatScale(pixels, WalkPixels);
@@ -659,6 +660,7 @@ public partial class NoiseLab
         if (walkSteps > 0) second += (second == "" ? "" : " · ") + $"step {walkLastMs / 1000f:0.00} s" + (walkCarried > 0 ? $" · carried {walkCarried}" : "");
         if (walkNote != "") second = walkNote;
         var lines = new List<string> { first };
+        if (GoalLine() is string goal) lines.Insert(0, goal);
         if (FeelsLine(k) is string feels) second = second == "" ? feels : feels + " · " + second;
         if (second != "") lines.Add(second);
         if (HeightLine(k) is string high) lines.Add(high + (WarmthLine() is string warm ? " · " + warm : ""));

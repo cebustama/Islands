@@ -18,6 +18,7 @@ using UnityEngine;
 //       "body": true, "time": "60", "date": "355", "seasons": "1",   on foot; empty = no body, the hour still, 21 March and no seasons
 //       "hand": true,                     on foot: as by hand: once spent the way is given up, and resting ends when it gets too hot or cold; false = it goes on, as told
 //       "adventure": "3",                 at 305 m: that adventure of the map (and as by hand); its place, date and hour instead of the test's; "0" = its rules, where and when the test says
+//       "goal": "300", "cold": "1", "warmth": "30",   the sliders of that name, empty = as the app opens (no goal in adventure 0); a part of a walk can be goal: to the goal of the adventure, by the way found
 //       "fireheat": "60", "log": "off",   on foot: Fire heat, empty = as the app opens; no log of the test (empty = one, beside its pictures)
 //       "current": "x2",                  on foot: how much the current of a river counts: off, x1, x2; empty = x1
 //       "foot": true,                     at 305 m: Walk on, standing, and its plays run there
@@ -36,7 +37,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
-    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log; public bool foot, heat, body, hand; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth; public bool foot, heat, body, hand; public BatteryPlay[] play; }
     [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
 
     BatteryFile battery;              // the one running, null = none
@@ -160,6 +161,10 @@ public partial class NoiseLab
         yearDay = Mathf.Clamp(Of(test.date, 80f, "date"), 1f, 365f);
         seasons = Mathf.Clamp(Of(test.seasons, string.IsNullOrWhiteSpace(test.date) && !(test.play != null && System.Array.Exists(test.play, p => p.slider == "Date")) ? 0f : 1f, "seasons"), 0f, 2f);
         fireWarms = Mathf.Clamp(Of(test.fireheat, (float)HeatRule.FireWarms, "fireheat"), 0f, 60f);
+        goalMetres = Mathf.Clamp(Of(test.goal, (test.adventure ?? "").Trim() == "0" ? 0f : 300f, "goal"), 0f, 600f);
+        coldBites = Mathf.Clamp(Of(test.cold, 1f, "cold"), 0f, 4f);
+        warmth = Mathf.Clamp(Of(test.warmth, 0f, "warmth"), 0f, 60f);
+        DropTheGoal();
         bodyOn = test.body;
         batteryHand = test.hand || !string.IsNullOrWhiteSpace(test.adventure);
         adventure = false;
@@ -287,11 +292,11 @@ public partial class NoiseLab
                     if (batteryPlay > 0) { batteryPhase = 4; return; }
                     batteryPlay = 1;
                     bool read = WalkOn;
-                    foreach (string leg in test.walk.Split(';')) { read &= WalkLeg(leg, out _, out _, out double rests) && (rests <= 0.0 || bodyOn); batteryLegs.Enqueue(leg); }
+                    foreach (string leg in test.walk.Split(';')) { read &= leg.Trim() == "goal" ? goalSet : WalkLeg(leg, out _, out _, out double rests) && (rests <= 0.0 || bodyOn); batteryLegs.Enqueue(leg); }
                     if (!read)
                     {
                         batteryLegs.Clear();
-                        batteryLines.Add($"  walk {test.walk}: NOT RUN, " + (WalkOn ? "each part is two whole numbers, cells east and north, or rest and its minutes (with body)" : "walking is only in Ground at 305 m"));
+                        batteryLines.Add($"  walk {test.walk}: NOT RUN, " + (WalkOn ? "each part is two whole numbers, cells east and north, or rest and its minutes (with body), or goal (in an adventure that has one)" : "walking is only in Ground at 305 m"));
                         return;
                     }
                     recordName = $"{Application.version}_{batteryTest + 1:00}-{testName}_walk";
@@ -343,8 +348,18 @@ public partial class NoiseLab
             case 5: // the walk
             {
                 if (walkGoing || restLeft > 0.0 || BatteryWaits || bigDirty || recordWant) return;
+                if (goalLegs.Count > 0 && bigPicture != null)
+                {
+                    (long x, long y) to = goalLegs.Dequeue();
+                    walkToX = WalkX + EastOf(WalkX, to.x);
+                    walkToY = to.y;
+                    walkGoing = true;
+                    walkLeft = 256;
+                    return;
+                }
                 if (batteryLegs.Count > 0 && bigPicture != null)
                 {
+                    if (batteryLegs.Peek().Trim() == "goal") { batteryLegs.Dequeue(); FollowGoal(); return; }
                     WalkLeg(batteryLegs.Dequeue(), out int east, out int north, out double rests);
                     restLeft = 60.0 * rests;
                     if (rests > 0.0) return;

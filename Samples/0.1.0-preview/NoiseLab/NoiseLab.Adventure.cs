@@ -11,6 +11,7 @@ using UnityEngine;
 //   must hold its own heat on the very cell, at the hour of the start. It says nothing of the night to come.
 // - Three deaths, all of rules that were there: cold (under 28 °C), heat (over 42), and drowning: with no strength left where one cannot
 //   stand, 130 s of the body (6.5 s of ours) in which only the current can save, by taking one to where the feet touch.
+// - One way to end well: the goal (NoiseLab.Goal), some way off from the start.
 // - It only uses what walking has. No hunger, thirst, shelter or fights yet.
 public static class AdventureRule
 {
@@ -35,7 +36,8 @@ public partial class NoiseLab
 
     bool adventure;
     int adventureNo, adventureAsked; // asked: Update starts it; 0 = none
-    string adventureCause;           // null = alive
+    const string Arrived = "arrived";
+    string adventureCause;           // null = alive and on the way; Arrived = at the goal; or what one died of
     readonly List<string> adventureSays = new List<string>();
     int drownTicks, adventureTried;
     float adventureMs;
@@ -48,12 +50,13 @@ public partial class NoiseLab
     void AdventureButtons()
     {
         GUILayout.BeginHorizontal();
-        bool on = HeightButton(adventure, "Adventure", "You appear on some habitable land of this planet, at eight in the morning of some day, with a fresh body and the world ten times as fast. It ends when you die: of cold, of heat or drowned. Off = leave it and stay here.");
+        bool on = HeightButton(adventure, "Adventure", "You appear on some habitable land of this planet, at eight in the morning of some day, with a fresh body and the world ten times as fast. A gold arrow leads to a place that can be reached on foot: it ends when you get there, or when you die of cold, of heat or drowned. Off = leave it and stay here.");
         if (on && !adventure) AskAdventure(PlayerPrefs.GetInt(AdventureKey, 0) + 1);
         else if (!on && adventure) LeaveAdventure();
         TraceButtons(); // NoiseLab.Trace
         if (bodyOn && !adventure && BodyRule.Out(body) && GUILayout.Button(new GUIContent("Wake up", "A fresh body, here."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f))) WakeUp();
         GUILayout.EndHorizontal();
+        goalMetres = Mathf.Round(Slider("Goal", goalMetres, 0f, 600f, "0", "How far off the goal of the next adventure is, in metres in a straight line. It can be reached walking and wading. 0 = none: one only lives as long as one can.", 50f));
     }
 
     void WakeUp()
@@ -78,6 +81,7 @@ public partial class NoiseLab
         if (AdventureOver) body = Body.Fresh;
         adventure = false;
         adventureCause = null;
+        DropTheGoal();
         drownTicks = 0;
         traceNew = true;
         bigDirty = true;
@@ -93,7 +97,7 @@ public partial class NoiseLab
             StartAdventure(number);
             return;
         }
-        if (adventure && !WalkOn && !dirty) { adventure = false; adventureCause = null; drownTicks = 0; } // gone to another picture
+        if (adventure && !WalkOn && !dirty) { adventure = false; adventureCause = null; drownTicks = 0; DropTheGoal(); } // gone to another picture
     }
 
     void StartAdventure(int number)
@@ -101,6 +105,7 @@ public partial class NoiseLab
         if (!RiversAvailable || bigPicture == null || !walking) return;
         var watch = System.Diagnostics.Stopwatch.StartNew();
         TraceClose("a new adventure");
+        DropTheGoal();
         WalkReset();
         adventure = true;
         adventureNo = number;
@@ -109,7 +114,12 @@ public partial class NoiseLab
         bodyOn = true;
         body = Body.Fresh;
         walkEffort = BodyRule.Still;
-        if (number == 0) { bigDirty = true; return; } // a battery's: the rules of an adventure in the place and at the hour of the test
+        if (number == 0) // a battery's: the rules of an adventure in the place and at the hour of the test, and a goal if it asks for one
+        {
+            FindGoal(number);
+            viewStale = bigDirty = true;
+            return;
+        }
         heatSources.Clear();
         seasons = tides = airSwing = breeze = water = 1f;
         walkCurrent = 1;
@@ -119,6 +129,7 @@ public partial class NoiseLab
         yearDay = 1 + AdventureRule.Draw(seed, number, 0) % 365;
         moonDay = AdventureRule.Draw(seed, number, 1) % 295 / 10f;
         FindStart(number);
+        FindGoal(number); // NoiseLab.Goal
         viewStale = true;
         bigDirty = true;
         adventureMs = (float)watch.Elapsed.TotalMilliseconds;
@@ -178,6 +189,7 @@ public partial class NoiseLab
         if (body.celsius < 28.0) EndAdventure("cold", k);
         else if (body.celsius > 42.0) EndAdventure("heat", k);
         else if (drownTicks >= AdventureRule.DrownTicks) EndAdventure("drowned", k);
+        else if (GoalHere) EndAdventure(Arrived, k);
     }
 
     void EndAdventure(string cause, int k)
@@ -188,11 +200,19 @@ public partial class NoiseLab
         restMode = 0;
         restLeft = 0.0;
         batteryLegs.Clear();
+        goalLegs.Clear();
         HeatParts p = HeatPartsAt(k);
         double under = UnderAt(k), wet = BodyRule.WetGives(body, under), work = BodyRule.WorkGives(walkEffort, under);
         adventureSays.Clear();
         string worst;
-        if (cause == "drowned")
+        if (cause == Arrived)
+        {
+            worst = "";
+            adventureSays.Add("You got there");
+            adventureSays.Add($"It was {goalStraight:0} m away in a straight line, and {goalWay:0} m by the quickest dry way there was at the start.");
+            adventureSays.Add($"You arrive at {body.celsius:0.0} °C, with {100.0 * body.strength:0} % of your strength.");
+        }
+        else if (cause == "drowned")
         {
             int near = NearestStanding(k);
             worst = "strength";
@@ -217,10 +237,9 @@ public partial class NoiseLab
         int minutes = (int)(walkWorld / 60.0);
         adventureSays.Add($"You lived {minutes / 1440} d {minutes / 60 % 24} h {minutes % 60} min and walked {walkMetresGone:0} m in {walkSteps} steps. Adventure {adventureNo}.");
         walkNote = adventureSays[0];
-        if (TraceBegin("death", k))
+        if (TraceBegin(cause == Arrived ? "goal" : "death", k))
         {
-            TraceAdd("cause", cause);
-            TraceAdd("most of it", worst);
+            if (cause != Arrived) { TraceAdd("cause", cause); TraceAdd("most of it", worst); if (goalSet) TraceAdd("goalLeft", GoalDistance); }
             TraceAdd("lived", walkWorld);
             TraceAdd("metres", walkMetresGone);
             TraceAdd("steps", walkSteps);
@@ -242,7 +261,12 @@ public partial class NoiseLab
     // On the picture, so that a recording has it: the warning while one drowns, and the grey of the end.
     void DrawAdventure(Color32[] pixels, int wide)
     {
-        if (AdventureOver)
+        if (AdventureOver && adventureCause == Arrived)
+        {
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = Color32.Lerp(pixels[i], GoalGold, 0.3f);
+            Big("YOU GOT THERE");
+        }
+        else if (AdventureOver)
         {
             for (int i = 0; i < pixels.Length; i++) pixels[i] = Color32.Lerp(Grey(pixels[i]), new Color32(20, 16, 24, 255), 0.45f);
             Big(adventureCause == "drowned" ? "DROWNED" : adventureCause == "cold" ? "DEAD OF COLD" : "DEAD OF HEAT");
@@ -277,7 +301,7 @@ public partial class NoiseLab
         if (GUI.Button(new Rect(box.x + 22f + 2f * third, y, third, 30f), "Leave")) LeaveAdventure();
     }
 
-    string AdventureSummary() => !adventure ? "adventure: no" : $"adventure {adventureNo}: {(adventureCause ?? "alive")}; {walkMetresGone:0} m walked; the start found in {adventureTried} windows, {adventureMs:0} ms";
+    string AdventureSummary() => !adventure ? "adventure: no" : $"adventure {adventureNo}: {(adventureCause ?? "alive")}; {walkMetresGone:0} m walked; the start found in {adventureTried} windows, {adventureMs:0} ms with its goal; {GoalSummary()}";
 
     // Part of the heat check: the starts of the first adventures, on the planet's grid only: how many places it takes, and that they differ.
     string AdventureCheck()

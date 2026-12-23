@@ -10,11 +10,13 @@ using UnityEngine;
 // - Strength, the green bar: it goes with what is over a sustainable effort and comes back with what is under it (critical power, Skiba).
 //   At 0 one cannot move until a quarter of it is back. Being cold, hot or without sleep lowers how full it can be.
 // - Heat: between two temperatures the body holds itself; a little past them it shivers or sweats and holds; farther, it goes off 37 °C.
-//   Wet clothes take heat and dry sooner in the warm and the wind. Clothes, food and wounds: not here.
+//   Wet clothes take heat and dry sooner in the warm and the wind. Air takes the heat of the body four times slower than water
+//   (research/2026-12-23-goal-and-cold.md). What one wears is a number, warmth. Food and wounds: not here.
 // - Time only passes by doing something: a step, resting, sleeping.
 public struct Body
 {
     public double celsius, wet, strength, awake; // °C inside; 0 to 1; 0 to 1 of a fresh body's; hours
+    public double warmth;                        // °C that what it wears adds in the cold (BodyRule.WarmthGives); 0 = next to nothing on
     public bool spent;                           // at 0 and not yet back to a quarter
 
     public static Body Fresh => new Body { celsius = 37.0, strength = 1.0, awake = 2.0 };
@@ -29,7 +31,9 @@ public static class BodyRule
 
     public const double Cold = 17.0, Hot = 32.0;           // °C felt between which the body needs nothing, lightly dressed (ours)
     public const double ShiverHolds = 8.0, SweatHolds = 6.0; // °C past them that shivering and sweating make up for (ours)
-    public const double Cools = 0.35, Warms = 0.25;        // °C an hour for each degree farther (ours: water of 10 °C can kill in an hour, near 0 in 15 to 45 min)
+    public const double Cools = 0.35, Warms = 0.25;        // °C an hour for each degree farther, in water (ours: water of 10 °C can kill in an hour, near 0 in 15 to 45 min) and in the heat
+    public const double CoolsAir = 0.095;                  // the same out of the water: from 37 to 30 °C in the hours of Tikuisis (1995, its abstract read) for who sits naked in still air of -30 to 0 °C, within 10 %
+    public const double Snug = 20.0, SoakedLoses = 0.8;    // °C felt up to which clothes warm (over it one opens them); share of their warmth lost when soaked or under water (ours)
     public const double WetTakes = 6.0, EffortGives = 2.0; // °C felt: soaked, out of the water; for each MET over sitting still
     public const double Tired = 16.0, Worn = 40.0;         // hours awake from which the bar shrinks, and at which it is at its least
     public const double SleepPays = 2.0;                   // hours awake paid by each one asleep
@@ -52,8 +56,14 @@ public static class BodyRule
     }
 
     // What this body feels, of what the place gives (felt, °C), with so much of it under water (0 to 1).
-    public static double Feels(in Body b, double felt, double under, double effort) =>
-        felt - WetTakes * b.wet * (1.0 - under) + EffortGives * (effort - 1.0) * (1.0 - 0.8 * under);
+    public static double Feels(in Body b, double felt, double under, double effort)
+    {
+        double bare = felt - WetTakes * b.wet * (1.0 - under) + EffortGives * (effort - 1.0) * (1.0 - 0.8 * under);
+        return b.warmth > 0.0 ? bare + WarmthGives(b, bare, under) : bare;
+    }
+    // What it wears adds, where it would feel `bare` without it: only against the cold.
+    public static double WarmthGives(in Body b, double bare, double under) =>
+        math.min(b.warmth * (1.0 - SoakedLoses * math.max(b.wet, under)), math.max(0.0, Snug - bare));
     public static double WetGives(in Body b, double under) => -WetTakes * b.wet * (1.0 - under); // the parts of it, for the log
     public static double WorkGives(double effort, double under) => EffortGives * (effort - 1.0) * (1.0 - 0.8 * under);
 
@@ -62,9 +72,11 @@ public static class BodyRule
     public static string Leaves(double before, double now) =>
         now > 37.0 + RestLeaves && now > before ? "it is too hot to stay here" : now < 37.0 - RestLeaves && now < before ? "it is too cold to stay here" : null;
 
-    // `seconds` of strength; `worldSeconds` of heat, wet and sleep (the same, unless a day is made shorter).
-    public static void Pass(ref Body b, double seconds, double worldSeconds, double effort, double felt, double under, double wind, bool asleep = false)
+    // `seconds` of strength; `worldSeconds` of heat, wet and sleep (the same, unless a day is made shorter). `cold`: how fast the cold takes
+    // the heat of the body, 1 = as measured, 0 = it does nothing.
+    public static void Pass(ref Body b, double seconds, double worldSeconds, double effort, double felt, double under, double wind, bool asleep = false, double cold = 1.0)
     {
+        double cools = cold * (CoolsAir + (Cools - CoolsAir) * under);
         while (worldSeconds > 0.0 || seconds > 0.0)
         {
             double world = math.min(30.0, worldSeconds), part = worldSeconds > 0.0 ? world / worldSeconds : 1.0, now = seconds * part, hours = world / 3600.0;
@@ -73,14 +85,14 @@ public static class BodyRule
             if (under >= b.wet) b.wet = under;
             else b.wet = math.max(under, b.wet - hours * (0.4 + 0.06 * math.max(0.0, felt - 10.0)) * (1.0 + 0.15 * wind));
             double feels = Feels(b, felt, under, effort), low = Cold - feels, high = feels - Hot;
-            if (low > ShiverHolds) b.celsius -= Cools * (low - ShiverHolds) * hours;
+            if (low > ShiverHolds) b.celsius -= cools * (low - ShiverHolds) * hours;
             else if (high > SweatHolds && b.celsius >= 37.0) b.celsius += Warms * (high - SweatHolds) * hours;
             else if (b.celsius < 37.0 && low <= 0.0) b.celsius = math.min(37.0, b.celsius + (1.0 + 0.1 * -low) * hours);
             else if (b.celsius < 37.0 && b.celsius > 32.0) b.celsius = math.min(37.0, b.celsius + 0.3 * hours); // shivering makes a little up
             else if (b.celsius > 37.0) b.celsius = math.max(37.0, b.celsius - hours);
             b.celsius = math.clamp(b.celsius, 20.0, 43.0);
             b.awake = asleep ? math.max(0.0, b.awake - SleepPays * hours) : b.awake + hours;
-            double most = Most(b), work = effort + (low > 0.0 && !asleep ? Shiver * math.min(1.0, low / ShiverHolds) : 0.0);
+            double most = Most(b), work = effort + (low > 0.0 && !asleep ? Shiver * math.min(1.0, cold) * math.min(1.0, low / ShiverHolds) : 0.0);
             b.strength = math.clamp(b.strength + (Sustained - work) * now / Capacity, 0.0, most);
             if (b.strength <= 0.0) b.spent = true;
             else if (b.strength >= BackFrom * most) b.spent = false;
@@ -99,6 +111,7 @@ public partial class NoiseLab
 {
     bool bodyOn = true;
     float walkTime;                  // how many times faster the world's time goes than the walker's: 0 = the hour stands still
+    float coldBites = 1f, warmth;    // how fast the cold cools the body; °C of what one wears
     Body body = Body.Fresh;
     double clockHour = 12.0;         // walkHour with all its digits
     double walkEffort = BodyRule.Still, walkWorld; // METs of the last thing done; seconds of the world since Walk was turned on
@@ -125,6 +138,8 @@ public partial class NoiseLab
         GUI.enabled = enabled;
         GUILayout.EndHorizontal();
         walkTime = Slider("Time", walkTime, 0f, 60f, "0", "Walking, resting and sleeping spend time. 0 = the hour stands still, and only the body feels it. 1 = as long as it takes. 60 = a day in 24 minutes of walking: the sun, the tides, the moon and the date move on, and one gets cold and dries that much faster; tired, no.", 1f);
+        coldBites = R2(Slider("Cold", coldBites, 0f, 4f, "0.00", "How fast the cold takes the heat of the body. 1 = as published: sitting naked at -10 °C, from 37 to 30 °C in 4 hours; in water, much faster. 0 = the cold does nothing. 4 = out of the water, about as it was until 0.14.17."));
+        warmth = Slider("Warmth", warmth, 0f, 60f, "0", "What you wear, in °C it adds when you feel cold; soaked, it keeps a fifth. 0 = next to nothing on. 30 = about two loose layers. 60 = harmless down to some 50 °C below zero while you are dry.", 1f);
     }
 
     // Begins (1 resting, 2 asleep) or ends (0) it, and says why.
@@ -151,10 +166,11 @@ public partial class NoiseLab
     void SpendTime(int k, double seconds, double effort, bool asleep = false)
     {
         double world = seconds * System.Math.Max(1.0, walkTime);
+        body.warmth = warmth;
         walkEffort = effort;
         walkWorld += world;
         if (bodyOn && heatAdds != null && bigTemp != null && k >= 0 && k < heatAdds.Length)
-            BodyRule.Pass(ref body, seconds, world, effort, FeltAt(k), UnderAt(k), System.Math.Abs(walkBreeze), asleep);
+            BodyRule.Pass(ref body, seconds, world, effort, FeltAt(k), UnderAt(k), System.Math.Abs(walkBreeze), asleep, coldBites);
         if (walkTime > 0f) MoveClock(seconds * walkTime);
     }
 
@@ -179,6 +195,7 @@ public partial class NoiseLab
     // Update, before a step: standing still, resting or asleep. True = the walker may not step now.
     bool BodyStep()
     {
+        body.warmth = warmth;
         if (!WalkOn || !bodyOn || bigPicture == null || bigDirty || dirty || recordWant || !WalkWindowReady) return bodyOn && WalkOn && BodyStops;
         if (AdventureOver) return true;
         if (battery != null ? !walkGoing && restLeft <= 0.0 && !BatteryWaits : playing != null) return false; // a battery only rests when told, or when spent on its way
@@ -311,6 +328,15 @@ public partial class NoiseLab
         wet.wet = 1.0;
         int dry = 0;
         while (wet.wet > 0.05 && dry < 1440) { BodyRule.Pass(ref wet, 60, 60, 1.0, 45.0, 0.0, 0.0); dry++; }
+        // Out of the water, sitting still: hours from 37 to 30 °C, against Tikuisis (1995).
+        string Air(double celsius, double wears)
+        {
+            Body b = Body.Fresh;
+            b.warmth = wears;
+            int s = 0;
+            while (b.celsius > 30.0 && s < 24 * 3600) { BodyRule.Pass(ref b, 60, 60, BodyRule.Still, celsius, 0.0, 0.0); s += 60; }
+            return b.celsius > 30.0 ? "over 24" : (s / 3600.0).ToString("0.0", Inv);
+        }
         // Spent in the water: how long until one can swim again, in seconds of the body and of the screen.
         string Back(double celsius)
         {
@@ -334,7 +360,8 @@ public partial class NoiseLab
             }
             return $"{felt:0} °C goes on for a day";
         }
-        return $"\nspent in water of {Back(11)}; {Back(14)}; {Back(18)}; {Back(24)}; resting where it feels {Stay(-5)}; {Stay(10)}; {Stay(36)}; {Stay(45)}; {Stay(60)}; a fire adds {HeatRule.Source(fireWarms, WalkMetres * WalkMetres):0.0} °C on the next cell, {HeatRule.Source(fireWarms, 4 * WalkMetres * WalkMetres):0.0} two cells away and {HeatRule.Source(fireWarms, 9 * WalkMetres * WalkMetres):0.0} three" +
+        return $"\ncold, hours sitting still to 30 °C inside, with nothing on at -30, -20, -10, 0 and 10 °C: {Air(-30, 0)}, {Air(-20, 0)}, {Air(-10, 0)}, {Air(0, 0)}, {Air(10, 0)} (published 1.8, 2.5, 4.1, 9.0, over 24); with Warmth 30 at -50, -40, -30, -20, -10: {Air(-50, 30)}, {Air(-40, 30)}, {Air(-30, 30)}, {Air(-20, 30)}, {Air(-10, 30)} (two loose layers 4.0, 5.6, 8.6, 15.4, over 24)" +
+               $"\nspent in water of {Back(11)}; {Back(14)}; {Back(18)}; {Back(24)}; resting where it feels {Stay(-5)}; {Stay(10)}; {Stay(36)}; {Stay(45)}; {Stay(60)}; a fire adds {HeatRule.Source(fireWarms, WalkMetres * WalkMetres):0.0} °C on the next cell, {HeatRule.Source(fireWarms, 4 * WalkMetres * WalkMetres):0.0} two cells away and {HeatRule.Source(fireWarms, 9 * WalkMetres * WalkMetres):0.0} three" +
                $"\nbody, afloat in water of {Water(2)}; {Water(10)}; {Water(14)}; {Water(18)}; {Water(25)}; the bar lasts {Till(BodyRule.SwimEffort):0} s of swimming, {Till(BodyRule.Effort(StepRule.Walk, 0, 0, 0.3, 1, StepRule.Milliseconds(StepRule.Walk, CellJob.Grass, 0, 0, 0, 0.3, 1) / 1000.0)):0} s up a slope of 30 % and {(Till(BodyRule.Effort(StepRule.Walk, 0, 0, 0, 1, 1.23)) < 0 ? "for ever" : "not for ever")} on the level; " +
                $"empty, one moves again after {back} s and is full in {all}; soaked, dry by a fire in {dry} min; an hour at once or in 1,200 parts: {System.Math.Abs(one.celsius - many.celsius):0.0e+0} °C and {System.Math.Abs(one.strength - many.strength):0.0e+0} apart";
     }

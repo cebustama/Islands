@@ -9,6 +9,13 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: a goal for each adventure, and cold one can set (sample only)
+Date: 2026-12-23 (0.14.18). No runtime code changed. PL-14. Tiles, map code and the door are the same. Note: `research/2026-12-23-goal-and-cold.md`.
+- **Goal:** `NoiseLab.Goal.cs`: a point *Goal* metres off (slider, 0 to 600, 300 by default) from the seed and the number of the adventure, with a way on foot found by A* over the tiles between the two, never swimming; another direction where there is none. A gold arrow, a gold frame and an end of its own (`goal` in the log).
+- **Cold:** out of the water the body cools at 0.095 °C an hour per degree instead of 0.35, set on the published hours of Tikuisis (1995, abstract read) for who sits naked at -30 to 0 °C; water as before. Sliders *Cold* (0 = harmless) and *Warmth* (`Body.warmth`, what clothes will set).
+- **Battery:** fields `goal`, `cold`, `warmth`; `walk: "goal"`; a goal in adventure 0 when asked for.
+- Checked in the editor: suite 415/415 on the final code (02:44); *Run all tests* (02:02), 0 of 4,096 cells differ in walk, door and heat; battery `un-lugar` 10 of 10 twice with the same events; 84 starts with a way, ten walked to the end. Build 0.14.18 installed on the S22, not opened there yet.
+
 ## NoiseLab: senses and animal behaviour, design only
 Date: 2026-12-22. No code of the package or the sample changed. PL-14. Note: `research/2026-12-22-senses-and-behaviour.md`; JavaScript prototype and its checks in `research/2026-12-22_sentidos_wrapped/`.
 - **Proposed:** one rule for player and animals: sight, hearing and smell are reaches in metres, certainty grows inside them, no dice; an animal is a row of numbers and the action worth most wins; a crouch against the player always leaves a sign.

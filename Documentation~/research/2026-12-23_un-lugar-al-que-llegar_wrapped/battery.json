@@ -1,0 +1,127 @@
+{
+ "name": "un-lugar",
+ "code": "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=6.388;y=-1.911;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;c=-1:-1,0:-1,0.1:-0.3,0.2:0.25,0.5:0.4,1:0.7/-1:1,-0.2:0.6,0.3:0.15,1:0.05/-1:-0.3,-0.3:-0.05,0.2:0.1,0.6:0.45,1:0.6;k=z;n4=simplex/perlin,2,4,2,0.5;n5=simplex/perlin,3,4,2,0.5;cl=0.8,0.5,0.5,0.1,0.05,0.7,0.17,0.3,0.5,10,1.5,0.5,0.5;wd=300,0.6,0.6,0.01,0.05;wf=0.5,200;pl=1;oc=0.25,1.56,0.5;rv=500,0.5,0.03,1,1;er=0.98,0.7,0.7,0.5,0,0.5;sr=0.03;dl=0.8;wv=1;ch=1;sd=0.6;mo=0.5;me=0.6;gu=0.7;gd=0.5;cv=0.5;as=0.75;wl=0.5;fg=0.5;ro=0.5;xf=-932,751;sh=1;ov=rivers:1;v=2:relief,waves",
+ "tests": [
+  {
+   "name": "bosque",
+   "adventure": "2",
+   "walk": "goal",
+   "scale": "305 m",
+   "signs": "small",
+   "body": true
+  },
+  {
+   "name": "pradera",
+   "adventure": "3",
+   "walk": "goal",
+   "scale": "305 m",
+   "signs": "small",
+   "body": true
+  },
+  {
+   "name": "playa",
+   "set": "x=5.48;y=-3.725;xf=184,-442",
+   "hour": "12",
+   "adventure": "0",
+   "goal": "300",
+   "walk": "goal",
+   "time": "10",
+   "date": "20",
+   "scale": "305 m",
+   "signs": "small",
+   "body": true
+  },
+  {
+   "name": "rio",
+   "set": "x=-8.176;y=-5.38;xf=-736,1033",
+   "hour": "19",
+   "moon": "14.8",
+   "adventure": "0",
+   "goal": "300",
+   "walk": "goal",
+   "time": "10",
+   "date": "20",
+   "scale": "305 m",
+   "signs": "small",
+   "body": true
+  },
+  {
+   "name": "boca",
+   "set": "x=6.124;y=5.809;xf=0,0",
+   "hour": "12",
+   "adventure": "0",
+   "goal": "300",
+   "walk": "rest 2",
+   "time": "10",
+   "date": "20",
+   "scale": "305 m",
+   "signs": "small",
+   "body": true
+  },
+  {
+   "name": "lejos",
+   "adventure": "5",
+   "goal": "600",
+   "walk": "rest 2",
+   "scale": "305 m",
+   "signs": "small",
+   "body": true
+  },
+  {
+   "name": "frio-antes",
+   "cold": "4",
+   "warmth": "0",
+   "set": "x=-12.496;y=-6.168;xf=0,0",
+   "hour": "17",
+   "date": "200",
+   "moon": "14.8",
+   "time": "10",
+   "walk": "rest 240",
+   "scale": "305 m",
+   "signs": "small",
+   "body": true
+  },
+  {
+   "name": "frio-ahora",
+   "cold": "1",
+   "warmth": "0",
+   "set": "x=-12.496;y=-6.168;xf=0,0",
+   "hour": "17",
+   "date": "200",
+   "moon": "14.8",
+   "time": "10",
+   "walk": "rest 240",
+   "scale": "305 m",
+   "signs": "small",
+   "body": true
+  },
+  {
+   "name": "frio-abrigo",
+   "cold": "1",
+   "warmth": "30",
+   "set": "x=-12.496;y=-6.168;xf=0,0",
+   "hour": "17",
+   "date": "200",
+   "moon": "14.8",
+   "time": "10",
+   "walk": "rest 240",
+   "scale": "305 m",
+   "signs": "small",
+   "body": true
+  },
+  {
+   "name": "frio-apagado",
+   "cold": "0",
+   "warmth": "0",
+   "set": "x=-12.496;y=-6.168;xf=0,0",
+   "hour": "17",
+   "date": "200",
+   "moon": "14.8",
+   "time": "10",
+   "walk": "rest 240",
+   "scale": "305 m",
+   "signs": "small",
+   "body": true
+  }
+ ]
+}

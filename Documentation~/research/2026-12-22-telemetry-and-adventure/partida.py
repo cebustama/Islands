@@ -7,7 +7,7 @@ Solo biblioteca estándar. Formato: NoiseLab.Trace.cs.
 """
 import collections, html, json, os, sys
 
-PARTS = ["air", "sun", "snow", "fire", "wind", "water", "wet", "work"]
+PARTS = ["air", "sun", "snow", "fire", "wind", "water", "wet", "work", "clothes"]
 CASUAL = {"t", "when", "battery"}  # lo que cambia de una pasada a otra
 
 
@@ -62,7 +62,7 @@ def summary(path):
         print("  vacía")
         return
     first, last = rows[0], rows[-1]
-    ends = {r["e"]: r for r in rows if r["e"] in ("end", "death")}
+    ends = {r["e"]: r for r in rows if r["e"] in ("end", "death", "goal")}
     steps = [r for r in rows if r["e"] == "step"]
     print(f"  {first.get('app')} · {first.get('device')} · {first.get('when')}" + (f" · aventura {first['adventure']}" if "adventure" in first else ""))
     print(f"  {len(rows)} líneas; {last['t']:.0f} s reales, {clock(last['w'])} del mundo; {len(steps)} pasos" + (f"; {ends['end']['metres']:.0f} m" if "end" in ends else ""))
@@ -93,6 +93,8 @@ def summary(path):
             jumps += 1
             if jumps <= 40:
                 print(f"{at}  {r['from']} → {r['to']}: {heat(r)}")
+        elif e == "goal":
+            print(f"{at}  LLEGÓ: vivió {clock(r['lived'])}, {r['metres']:.0f} m (en línea recta {first.get('goal', {}).get('straight', 0):.0f})")
         elif e == "death":
             print(f"{at}  MUERTE: {r['cause']} (sobre todo: {r['most of it']}); vivió {clock(r['lived'])}, {r['metres']:.0f} m; {where(r)}; {heat(r)}")
     if jumps > 40:
