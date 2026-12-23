@@ -13,7 +13,7 @@ Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.26
 2. Respuestas del wrapped «Un juego aparte» (https://claude.ai/artifact/DiRd85Fh9TYhoRgHPdfXdy, slug `66f65534-0133-45ea-9f5b-b1b94afe2008`, colección `respuestas`). Lleva dos propuestas: *Un mapa de lo andado* y *El juego en castellano*. Si acepta alguna, preguntar si va antes que los animales.
 3. Fichas de Islands en «Pendientes por probar»: `islands-juego-aparte` e `islands-jugar-el-puma`.
 4. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
-5. Si el S22 no tiene la 0.14.25, instalarla: `adb install -r Builds/NoiseLab-claude.apk` (la build ocupa unos 875 MB, y al móvil le quedaban 887 MB libres: mirar antes).
+5. La 0.14.25 (código 24) está instalada en el S22 desde el 23-dic a las 13:54 (`versionName` leído con adb), sin abrir. Si Claudio jugó, sacar por adb `…/files/NoiseLab-outputs/partidas/`: las del juego llevan `mode: game` y `difficulty`.
 
 ## Lo que hay desde la 0.14.25
 - **Tres pantallas** (`NoiseLab.Game.cs`, `Screens`): Home, Game y Tools. `OnGUI` llama a `DrawGameScreens` y no sigue si no son las herramientas. La app abre en Home.

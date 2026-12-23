@@ -115,7 +115,7 @@ W.c implemented and committed, governed docs pending; noise range fix A+D merged
   Note: `research/2026-12-23-river-reach.md` §9.
   **Water one can read and Idle DONE 2026-12-23 in the editor (app 0.14.21; not run on the S22):** `NoiseLab.Drift.cs`, `DriftJob`; sliders *Eddy* (`ed=`), *Rocks* (`rk=`), *Flecks*, *Driftwood*, *Idle speed*; button *By turns / Idle*.
   Note: `research/2026-12-23-river-legible.md` §5b.
-  **The adventure as a game DONE 2026-12-23 in the editor (app 0.14.25; not run on the S22):** `NoiseLab.Game.cs`; the app opens on its start screen, and the tools are one tap away. What a game sets has to be in `KeepTools` and `GiveToolsBack`.
+  **The adventure as a game DONE 2026-12-23 in the editor (app 0.14.25; installed on the S22, not opened there yet):** `NoiseLab.Game.cs`; the app opens on its start screen, and the tools are one tap away. What a game sets has to be in `KeepTools` and `GiveToolsBack`.
   **Folding sections, stops one can choose and foam under the moon DONE 2026-12-23 (app 0.14.22; panel and stops PASS on the S22); a flake or a sun in place of the bar of temperature (0.14.23); start by a rapid and moon glints (0.14.24, PASS on the S22):** `NoiseLab.Sections.cs`; slider *Moon foam*. Any new slider goes in one of its sections, and any new event that should stop *Idle* goes in `StopsControls`.
   **HZc DONE 2026-12-17**: positions in whole units of 0.6 m beside the `float` offset, ground tiles of 38 m cells fixed to the world,
   pictures of 4.9 and 1.2 km, and *Ground* (`gd=`), fine relief and river banks in the shading; the pictures of before give the same bits
