@@ -11,6 +11,8 @@ using UnityEngine;
 // - What the tools had (the place, the hour, every slider that a game sets) is kept as the game begins and given back as it ends.
 // - The planet of Home and of the map is one picture, made once for each map and kept.
 // - A battery and Run all tests are of the tools: they close the game first.
+// - Second round, the same day: in Spanish (NoiseLab.Spanish); when it begins (NoiseLab.When); a map with the way walked (NoiseLab.GameMap);
+//   a line with what one stands on, and Mirar, which reads the cell tapped instead of walking to it.
 public partial class NoiseLab
 {
     enum Screens { Home, Game, Tools }
@@ -20,9 +22,7 @@ public partial class NoiseLab
     const string GameKey = "NoiseLab.game", GameLastKey = "NoiseLab.gameLast";
     static readonly int[] GameStarts = { StartSurprise, StartCoast, StartSummit, StartShelter, StartValley, StartRapid, StartAnywhere };
     static readonly int[] GameGoals = { 150, 300, 500, 0 };
-    static readonly string[] GameGoalNames = { "150 m", "300 m", "500 m", "none" };
     static readonly string[] HardNames = { "gentle", "normal", "hard" };
-    static readonly string[] HardSays = { "The cold as it is on Earth.", "The cold bites twice as fast.", "The cold, three times as fast; the rivers, twice." };
     static readonly float[] HardCold = { 1f, 2f, 3f };
     static readonly int[] HardCurrent = { 1, 1, 2 };
 
@@ -33,7 +33,11 @@ public partial class NoiseLab
     const float LeaveAsks = 3f;
     string gameSays = "";          // on Home: why it could not begin
 
-    // The last game: its map's seed, number, start as chosen and as found, goal and difficulty.
+    bool gameLooks;                // Mirar: a tap reads a cell
+    long lookX, lookY;             // that cell
+    bool lookSet;
+
+    // The last game: its map's seed, number, start as chosen and as found, goal, difficulty, hour, season and moon.
     int[] gameLast;
 
     Texture2D planetMap;
@@ -43,7 +47,7 @@ public partial class NoiseLab
 
     static readonly Color32 MapShallow = new Color32(0x3E, 0x7C, 0x9C, 255), MapDeep = new Color32(0x10, 0x22, 0x3A, 255);
     static readonly Color GameGold = new Color(1f, 0.82f, 0.19f), GameInk = new Color(0.05f, 0.06f, 0.09f), GameLine = new Color(1f, 1f, 1f, 0.28f);
-    GUIStyle gameText, gameTitle, gameSmall;
+    GUIStyle gameText, gameTitle, gameSmall, gameSays2;
 
     // ---- What the tools had
 
@@ -97,8 +101,18 @@ public partial class NoiseLab
             return n;
         }
         bool Fits(int start, int hard) => start >= 0 && start < StartNames.Length && hard >= 0 && hard < HardNames.Length;
-        if (Numbers(GameKey, 3) is int[] c && Fits(c[0], c[2]) && System.Array.IndexOf(GameGoals, c[1]) >= 0) { gameStart = c[0]; gameGoal = c[1]; gameHard = c[2]; }
-        gameLast = Numbers(GameLastKey, 6);
+        // Those of 0.14.25 had no hour, season nor moon.
+        int[] With(string key, int count)
+        {
+            if (Numbers(key, count + 3) is int[] all) return When(all[count], all[count + 1], all[count + 2]) ? all : null;
+            if (!(Numbers(key, count) is int[] old)) return null;
+            System.Array.Resize(ref old, count + 3);
+            old[count] = HourMorning;
+            return old;
+        }
+        bool When(int hour, int season, int moon) => hour >= 0 && hour < HourNamesEs.Length && season >= 0 && season < SeasonNamesEs.Length && moon >= 0 && moon < MoonNamesEs.Length;
+        if (With(GameKey, 3) is int[] c && Fits(c[0], c[2]) && System.Array.IndexOf(GameGoals, c[1]) >= 0) { gameStart = c[0]; gameGoal = c[1]; gameHard = c[2]; gameHour = c[3]; gameSeason = c[4]; gameMoon = c[5]; }
+        gameLast = With(GameLastKey, 6);
         if (gameLast != null && (!Fits(gameLast[2], gameLast[5]) || !Fits(gameLast[3], 0) || gameLast[1] <= 0)) gameLast = null;
     }
 
@@ -137,25 +151,29 @@ public partial class NoiseLab
         if (!RiversAvailable || adventureAsked != 0 || again && !GameLastHere) return;
         gameSays = "";
         gameAgain = again;
-        if (!again) { WriteGame(GameKey, gameStart, gameGoal, gameHard); AskAdventure(PlayerPrefs.GetInt(AdventureKey, 0) + 1); }
+        if (!again) { WriteGame(GameKey, gameStart, gameGoal, gameHard, gameHour, gameSeason, gameMoon); AskAdventure(PlayerPrefs.GetInt(AdventureKey, 0) + 1); }
         else { adventureAsked = gameLast[1]; adventureSaid = false; } // the counter goes on from where it was
     }
 
     // Update, before AdventureStep, which then begins the adventure asked for.
     void GameStep()
     {
+        if (GameOn && gameMapOpen) GameMapStep(); // NoiseLab.GameMap
         if (screenNow != Screens.Home || dirty) return;
         if (!homeSeen) return;
         MakePlanetMap();
         if (adventureAsked == 0 || !adventureSaid) return;
         KeepTools();
         screenNow = Screens.Game;
-        gameMapOpen = false;
+        gameMapOpen = gameLooks = lookSet = false;
         gameLeaveAt = -10f;
         if (gameAgain) { startSame = true; adventureKind = gameLast[3]; }
         startKind = gameAgain ? gameLast[2] : gameStart;
         goalMetres = gameAgain ? gameLast[4] : gameGoal;
         gamePlays = gameAgain ? gameLast[5] : gameHard;
+        playHour = gameAgain ? gameLast[6] : gameHour;
+        playSeason = gameAgain ? gameLast[7] : gameSeason;
+        playMoon = gameAgain ? gameLast[8] : gameMoon;
         coldBites = HardCold[gamePlays];
         warmth = 0f;
         fireWarms = (float)HeatRule.FireWarms;
@@ -178,7 +196,9 @@ public partial class NoiseLab
     void GameBegan()
     {
         if (!GameOn) return;
-        gameLast = new[] { seed, adventureNo, startKind, adventureKind, (int)goalMetres, gamePlays };
+        gameLast = new[] { seed, adventureNo, startKind, adventureKind, (int)goalMetres, gamePlays, playHour, playSeason, playMoon };
+        gameLooks = lookSet = false;
+        DropGameMaps();
         WriteGame(GameLastKey, gameLast);
     }
 
@@ -192,7 +212,8 @@ public partial class NoiseLab
         body = Body.Fresh;
         walkEffort = BodyRule.Still;
         adventureAsked = 0;
-        gameMapOpen = false;
+        gameMapOpen = gameLooks = lookSet = false;
+        DropGameMaps();
         if (bigPicture != null) { Destroy(bigPicture); bigPicture = null; }
         GiveToolsBack();
         bigDirty = viewStale = false; // the view is again the one the panels were made for
@@ -203,6 +224,7 @@ public partial class NoiseLab
     void OpenGameMap(bool open)
     {
         gameMapOpen = open;
+        if (open) ZoomGameMap(gameZoom);
         idleAt = Time.unscaledTime;
     }
 
@@ -244,6 +266,7 @@ public partial class NoiseLab
         gameText = new GUIStyle(GUI.skin.label) { fontSize = 14, alignment = TextAnchor.MiddleCenter, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) };
         gameSmall = new GUIStyle(gameText) { fontSize = 12, wordWrap = true };
         gameTitle = new GUIStyle(gameText) { fontSize = 26 };
+        gameSays2 = new GUIStyle(gameSmall) { alignment = TextAnchor.UpperLeft };
     }
 
     static void Tell(Rect r, string text, GUIStyle style, Color colour)
@@ -255,7 +278,7 @@ public partial class NoiseLab
     }
 
     // Dark, with a thin edge; gold while it is on.
-    bool GameButton(Rect r, string text, bool lit, bool can = true, bool full = false)
+    bool GameButton(Rect r, string text, bool lit, bool can = true, bool full = false, bool small = false)
     {
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && can;
@@ -265,7 +288,7 @@ public partial class NoiseLab
         DrawRect(r, full ? new Color(GameGold.r, GameGold.g, GameGold.b, a) : new Color(1f, 1f, 1f, lit ? 0.12f : 0.05f));
         if (!full) Outline(r, lit ? GameGold : new Color(GameLine.r, GameLine.g, GameLine.b, GameLine.a * a));
         Color ink = full ? GameInk : lit ? GameGold : Color.white;
-        Tell(r, text, gameText, new Color(ink.r, ink.g, ink.b, a));
+        Tell(r, text, small ? gameSmall : gameText, new Color(ink.r, ink.g, ink.b, a));
         return pressed;
     }
 
@@ -302,7 +325,7 @@ public partial class NoiseLab
         if (Event.current.type == EventType.Repaint) homeSeen = true;
         const float margin = 16f;
         bool tall = width < height * 0.9f;
-        float column = Mathf.Min(380f, width - 2f * margin), x = tall ? 0.5f * (width - column) : width - column - 3f * margin, y = tall ? 44f : 90f;
+        float column = Mathf.Min(380f, width - 2f * margin), x = tall ? 0.5f * (width - column) : width - column - 3f * margin, y = tall ? 34f : 90f;
         Tell(new Rect(x, y, column, 34f), Application.productName, gameTitle, Color.white);
         y += 46f;
         float mapWide = tall ? column : Mathf.Min(x - 5f * margin, 2f * (height - 4f * margin));
@@ -314,23 +337,35 @@ public partial class NoiseLab
 
         bool looking = adventureAsked != 0, enabled = GUI.enabled;
         GUI.enabled = enabled && !looking;
-        int start = GameChoice(ref y, x, column, "Start", System.Array.ConvertAll(GameStarts, s => StartNames[s]), System.Array.IndexOf(GameStarts, gameStart), 4);
+        int start = GameChoice(ref y, x, column, "Comienzo", System.Array.ConvertAll(GameStarts, s => StartNamesEs[s]), System.Array.IndexOf(GameStarts, gameStart), 4);
         gameStart = GameStarts[start];
-        gameGoal = GameGoals[GameChoice(ref y, x, column, "Goal, in a straight line", GameGoalNames, System.Array.IndexOf(GameGoals, gameGoal), 4)];
-        gameHard = GameChoice(ref y, x, column, "Difficulty", HardNames, gameHard, 3);
+        gameGoal = GameGoals[GameChoice(ref y, x, column, "Destino, en línea recta", GameGoalNames, System.Array.IndexOf(GameGoals, gameGoal), 4)];
+        gameHard = GameChoice(ref y, x, column, "Dificultad", HardNamesEs, gameHard, 3);
         Tell(new Rect(x, y - 6f, column, 18f), HardSays[gameHard], gameSmall, new Color(1f, 1f, 1f, 0.6f));
-        y += 24f;
-        if (GameButton(new Rect(x, y, column, 52f), looking ? "Looking for a place…" : "Play", false, RiversAvailable && !looking, true)) AskGame(false);
+        y += 20f;
+        const float three = 6f;
+        float third = (column - 2f * three) / 3f;
+        int Turn(int i, string name, string[] names, int chosen) // each tap, the next one
+        {
+            float left = x + i * (third + three);
+            Tell(new Rect(left, y, third, 18f), name, gameSmall, new Color(1f, 1f, 1f, 0.6f));
+            return GameButton(new Rect(left, y + 21f, third, 32f), names[chosen], false) ? (chosen + 1) % names.Length : chosen;
+        }
+        gameHour = Turn(0, "Hora", HourNamesEs, gameHour);
+        gameSeason = Turn(1, "Estación", SeasonNamesEs, gameSeason);
+        gameMoon = Turn(2, "Luna", MoonNamesEs, gameMoon);
+        y += 65f;
+        if (GameButton(new Rect(x, y, column, 52f), looking ? "Buscando un lugar…" : "Jugar", false, RiversAvailable && !looking, true)) AskGame(false);
         y += 60f;
         if (GameLastHere)
         {
-            string goal = gameLast[4] > 0 ? $"{gameLast[4]} m" : "no goal";
-            if (GameButton(new Rect(x, y, column, 36f), $"Again: {StartNames[gameLast[3]]} · {goal} · {HardNames[gameLast[5]]}", false, RiversAvailable && !looking)) AskGame(true);
+            string goal = gameLast[4] > 0 ? $"{gameLast[4]} m" : "sin destino";
+            if (GameButton(new Rect(x, y, column, 36f), $"La misma: {StartNamesEs[gameLast[3]]} · {goal} · {HardNamesEs[gameLast[5]]} · {HourNamesEs[gameLast[6]]}", false, RiversAvailable && !looking)) AskGame(true);
             y += 44f;
         }
-        string says = !RiversAvailable ? "This map has no planet to walk on. In Tools: Code, Test map." : gameSays;
+        string says = !RiversAvailable ? "Este mapa no tiene planeta donde caminar. En Herramientas: Code, Test map." : gameSays;
         if (says != "") Tell(new Rect(x, y, column, 34f), says, gameSmall, GameGold);
-        if (GameButton(new Rect(width - margin - 76f, height - margin - 32f, 76f, 32f), "Tools", false)) GoToTools();
+        if (GameButton(new Rect(width - margin - 110f, height - margin - 32f, 110f, 32f), "Herramientas", false)) GoToTools();
         GUI.enabled = enabled;
         if (looking && Event.current.type == EventType.Repaint) adventureSaid = true;
     }
@@ -338,39 +373,61 @@ public partial class NoiseLab
     void DrawGame(float width, float height)
     {
         if (bigPicture == null) return;
-        const float margin = 12f, high = 44f, gap = 8f;
+        const float margin = 12f, high = 44f, gap = 8f, strip = 50f;
+        const int buttons = 5;
         bool tall = width < height * 0.9f;
-        float side = tall ? Mathf.Min(width - 2f * margin, height - high - 5f * margin) : height - 2f * margin;
-        var r = tall ? new Rect(0.5f * (width - side), Mathf.Max(margin, 0.42f * (height - side - high)), side, side) : new Rect(0.5f * (width - side), margin, side, side);
+        float side = tall ? Mathf.Min(width - 2f * margin, height - high - strip - 6f * margin) : height - 2f * margin;
+        var r = tall ? new Rect(0.5f * (width - side), Mathf.Max(margin, 0.42f * (height - side - high - strip)), side, side) : new Rect(0.5f * (width - side), margin, side, side);
         GUI.DrawTexture(r, bigPicture);
         if (!gameMapOpen)
         {
             DrawWalker(r); // NoiseLab.Walk
+            DrawLook(r);
             AdventurePanel(r); // NoiseLab.Adventure
         }
 
-        // Four, in a row under the picture, or in a column to its right.
+        // Five, in a row under the picture and its words, or in a column to its right.
         Rect Place(int i)
         {
-            if (!tall) return new Rect(r.xMax + margin, r.yMax - (4 - i) * (high + gap) + gap, Mathf.Min(96f, width - r.xMax - 2f * margin), high);
-            float each = (r.width - 3f * gap) / 4f;
-            return new Rect(r.x + i * (each + gap), r.yMax + margin, each, high);
+            if (!tall) return new Rect(r.xMax + margin, r.yMax - (buttons - i) * (high + gap) + gap, Mathf.Min(96f, width - r.xMax - 2f * margin), high);
+            float each = (r.width - (buttons - 1) * gap) / buttons;
+            return new Rect(r.x + i * (each + gap), r.yMax + strip + 1.5f * margin, each, high);
         }
         bool busy = adventureAsked != 0, alive = !AdventureOver && !busy;
-        if (GameButton(Place(0), "Idle", idleOn, alive && !gameMapOpen))
+        if (GameButton(Place(0), "Esperar", idleOn, alive && !gameMapOpen, false, true))
         {
             SetIdle(!idleOn, "by hand"); // NoiseLab.Drift
             if (idleWhy != "") walkNote = idleWhy;
         }
-        if (GameButton(Place(1), "Rest", restMode != 0, alive && !gameMapOpen && !BodyRule.Out(body))) Rest(restMode != 0 ? 0 : 1, "by hand"); // NoiseLab.Body
-        if (GameButton(Place(2), "Map", gameMapOpen, planetMap != null && !busy)) OpenGameMap(!gameMapOpen);
-        bool asks = Time.unscaledTime - gameLeaveAt < LeaveAsks, leaves = GameButton(Place(3), asks ? "Sure?" : "Leave", asks, !busy);
+        if (GameButton(Place(1), "Descansar", restMode != 0, alive && !gameMapOpen && !BodyRule.Out(body), false, true)) Rest(restMode != 0 ? 0 : 1, "by hand"); // NoiseLab.Body
+        if (GameButton(Place(2), "Mirar", gameLooks, alive && !gameMapOpen, false, true)) { gameLooks = !gameLooks; lookSet = false; }
+        if (GameButton(Place(3), "Mapa", gameMapOpen, !busy, false, true)) OpenGameMap(!gameMapOpen);
+        bool asks = Time.unscaledTime - gameLeaveAt < LeaveAsks, leaves = GameButton(Place(4), asks ? "¿Seguro?" : "Salir", asks, !busy, false, true);
+
+        // Under the picture, or at the top of its right: the zooms of the map, or what happens and what one stands on or looks at.
+        var words = tall ? new Rect(r.x, r.yMax + 0.5f * margin, r.width, strip) : new Rect(r.xMax + margin, r.y, Mathf.Min(300f, width - r.xMax - 2f * margin), 120f);
+        if (gameMapOpen)
+        {
+            float each = tall ? (words.width - 4f * 6f) / 5f : 90f;
+            for (int z = 0; z < MapScales.Length; z++)
+            {
+                var at = tall ? new Rect(words.x + z * (each + 6f), words.y, each, 32f) : new Rect(words.x, words.y + z * 38f, each, 32f);
+                if (GameButton(at, MapScaleNames[z], z == gameZoom, z != MapPlanet || planetMap != null, false, true) && z != gameZoom) ZoomGameMap(z);
+            }
+        }
+        else if (!busy && !AdventureOver && Event.current.type == EventType.Repaint)
+        {
+            string note = Said(walkNote), ground = gameLooks ? lookSet ? LookSays(LookCell) : "Toca una celda para saber qué es." : TreadSays(); // NoiseLab.Spanish
+            float tallNote = note == "" ? 0f : gameSays2.CalcHeight(new GUIContent(note), words.width);
+            if (note != "") Tell(new Rect(words.x, words.y, words.width, tallNote), note, gameSays2, GameGold);
+            Tell(new Rect(words.x, words.y + tallNote, words.width, tall && note != "" ? Mathf.Max(16f, strip - tallNote) : words.height), ground, gameSays2, new Color(1f, 1f, 1f, 0.8f));
+        }
 
         Event e = Event.current;
         if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) // on the phone, also its Back
         {
             e.Use();
-            if (gameMapOpen) OpenGameMap(false); else leaves = !busy;
+            if (gameMapOpen) OpenGameMap(false); else if (gameLooks) gameLooks = lookSet = false; else leaves = !busy;
         }
         if (leaves)
         {
@@ -379,23 +436,60 @@ public partial class NoiseLab
         }
         if (gameMapOpen)
         {
-            DrawPlanetMap(r);
+            DrawGameMap(r); // NoiseLab.GameMap
+            if (GameMapSays() is string says && says != "" && !gameMapPaint)
+            {
+                var foot = new Rect(r.x, r.yMax - 22f, r.width, 22f);
+                DrawRect(foot, new Color(GameInk.r, GameInk.g, GameInk.b, 0.7f));
+                Tell(foot, says, gameSmall, Color.white);
+            }
             if (e.type == EventType.MouseUp && r.Contains(e.mousePosition)) { OpenGameMap(false); e.Use(); }
             return;
         }
         if (busy) return;
         if (e.type == EventType.MouseUp && r.Contains(e.mousePosition))
         {
-            WalkTap((e.mousePosition.x - r.x) / r.width, (r.yMax - e.mousePosition.y) / r.width);
+            float fx = (e.mousePosition.x - r.x) / r.width, fy = (r.yMax - e.mousePosition.y) / r.width;
+            if (gameLooks) LookAt(fx, fy); else WalkTap(fx, fy);
             e.Use();
         }
         else if (IdleKey(e)) { }
         else if (MoveByKey(e, bigScale)) viewStale = bigDirty = true;
     }
 
+    // ---- Looking: no time goes by, and nobody walks
+
+    void LookAt(float fx, float fy)
+    {
+        lookX = closeX / WalkCell + Mathf.Clamp((int)(fx * walkAcross), 0, walkAcross - 1);
+        lookY = closeY / WalkCell + Mathf.Clamp((int)(fy * walkAcross), 0, walkAcross - 1);
+        lookSet = true;
+    }
+
+    // Of the window; -1 = it is out of it now.
+    int LookCell
+    {
+        get
+        {
+            long i = EastOf(closeX / WalkCell, lookX), j = lookY - closeY / WalkCell;
+            return i < 0 || j < 0 || i >= walkAcross || j >= walkAcross ? -1 : (int)(j * walkAcross + i);
+        }
+    }
+
+    void DrawLook(Rect r)
+    {
+        if (!gameLooks || !lookSet || AdventureOver || Event.current.type != EventType.Repaint || !WalkWindowReady) return;
+        int k = LookCell;
+        if (k < 0) { lookSet = false; return; }
+        float unit = r.width / walkAcross, w = Mathf.Max(9f, unit) + 2f, cx = r.x + (k % walkAcross + 0.5f) * unit, cy = r.yMax - (k / walkAcross + 0.5f) * unit;
+        Outline(new Rect(cx - 0.5f * w - 1f, cy - 0.5f * w - 1f, w + 2f, w + 2f), new Color(0f, 0f, 0f, 0.8f));
+        Outline(new Rect(cx - 0.5f * w, cy - 0.5f * w, w, w), GameGold);
+    }
+
     // Over the window, which waits: the whole planet and where one is.
     void DrawPlanetMap(Rect r)
     {
+        if (planetMap == null) return;
         DrawRect(r, new Color(GameInk.r, GameInk.g, GameInk.b, 0.88f));
         var map = new Rect(r.x + 6f, r.center.y - 0.25f * (r.width - 12f), r.width - 12f, 0.5f * (r.width - 12f));
         GUI.DrawTexture(map, planetMap);
@@ -407,8 +501,8 @@ public partial class NoiseLab
         Outline(new Rect(cx - 7f, cy - 7f, 14f, 14f), new Color(0f, 0f, 0f, 0.8f));
         Outline(new Rect(cx - 6f, cy - 6f, 12f, 12f), GameGold);
         DrawRect(new Rect(cx - 1f, cy - 1f, 2f, 2f), GameGold);
-        Tell(new Rect(map.x, map.yMax + 8f, map.width, 20f), $"You are here: latitude {LatitudeName((float)(viewsY - LatitudeSpan))}", gameText, Color.white);
+        Tell(new Rect(map.x, map.yMax + 8f, map.width, 20f), $"Estás aquí: latitud {LatitudeName((float)(viewsY - LatitudeSpan))}", gameText, Color.white);
     }
 
-    string GameSummary() => $"screen: {screenNow}" + (GameOn ? $", {HardNames[gamePlays]}" : "") + $"; the planet of the map: {(planetMap == null ? "not made" : $"{planetMapMs:0} ms")}";
+    string GameSummary() => $"screen: {screenNow}" + (GameOn ? $", {HardNames[gamePlays]}" : "") + $"; the planet of the map: {(planetMap == null ? "not made" : $"{planetMapMs:0} ms")}; {GameMapSummary()}";
 }

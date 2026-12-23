@@ -179,7 +179,13 @@ public partial class NoiseLab
         TraceAdd("metresPerCell", WalkMetres);
         if (battery != null) TraceAdd("battery", $"{battery.name}: {traceTest}");
         TraceAdd("mode", GameOn ? "game" : "tools"); // NoiseLab.Game
-        if (GameOn) TraceAdd("difficulty", HardNames[gamePlays]);
+        if (GameOn)
+        {
+            TraceAdd("difficulty", HardNames[gamePlays]);
+            TraceAdd("chosenHour", playHour); // NoiseLab.When: indexes of its lists; season and moon, 0 = any
+            TraceAdd("chosenSeason", playSeason);
+            TraceAdd("chosenMoon", playMoon);
+        }
         if (adventure) TraceAdd("adventure", adventureNo);
         if (adventure)
         {

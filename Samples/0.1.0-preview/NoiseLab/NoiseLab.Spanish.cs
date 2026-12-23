@@ -1,0 +1,162 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// PL-14: the words of the game, in Spanish. Asked for by Claudio on 2026-12-23: Home, the game and its end; the tools stay in English.
+//
+// - The rules, the notes (walkNote) and the log speak English, the same from the game and from the tools. Only what is drawn is said here.
+// - Said: a note of the rules, by a list. One that is not in it is shown as it is; ClaudeScreensBridge asks for all of them.
+// - TreadSays and LookSays: what one stands on and what one looks at, in plain words and without the numbers of the rules.
+public partial class NoiseLab
+{
+    static readonly string[] StartNamesEs = { "sorpresa", "donde sea", "costa", "cumbre", "alero", "valle", "rápido" };
+    static readonly string[] GameGoalNames = { "150 m", "300 m", "500 m", "ninguno" };
+    static readonly string[] HardNamesEs = { "suave", "normal", "difícil" };
+    static readonly string[] HardSays = { "El frío, como en la Tierra.", "El frío muerde el doble de rápido.", "El frío, tres veces más rápido; los ríos, el doble." };
+    static readonly string[] TowardsEs = { "este", "noreste", "norte", "noroeste", "oeste", "suroeste", "sur", "sureste" }; // as CompassNames
+
+    static readonly string[] CellNamesEs = { "agua honda", "agua baja", "arena", "grava", "barro", "pantano", "tierra desnuda", "pasto", "matorral", "suelo de bosque", "roca", "nieve", "turbera" };
+    // Of CoverRule's kinds: how one is with it on the same cell, and what it is from afar.
+    static readonly string[] KindWithEs = { "", "bajo un árbol frondoso", "bajo una conífera", "bajo una palma", "bajo un árbol de ribera", "entre arbustos", "junto a un cactus", "entre juncos", "entre piedras", "junto a un chagual", "entre coirones", "sobre una llareta", "entre quilas", "entre tillandsias", "entre nalcas" };
+    static readonly string[] KindIsEs = { "", "un árbol frondoso", "una conífera", "una palma", "un árbol de ribera", "un arbusto", "un cactus", "juncos", "piedras", "un chagual", "un coirón", "una llareta", "quilas", "tillandsias", "una nalca" };
+    static readonly string[] BlocksEs = { "", "el tronco de un árbol frondoso", "el tronco de una conífera", "el tronco de una palma", "el tronco de un árbol de ribera", "", "", "", "una roca enorme" };
+
+    static readonly Dictionary<string, string> NotesEs = new Dictionary<string, string>
+    {
+        { "you wake on a coast", "Despiertas en una costa." },
+        { "you wake on a summit", "Despiertas en una cumbre." },
+        { "you wake under a rock shelter", "Despiertas bajo un alero de roca." },
+        { "you wake in a valley", "Despiertas en un valle." },
+        { "you wake by a rapid", "Despiertas junto a un rápido." },
+        { "no coast found: anywhere", "No encontré una costa: despiertas donde sea." },
+        { "no summit found: anywhere", "No encontré una cumbre: despiertas donde sea." },
+        { "no shelter found: anywhere", "No encontré un alero: despiertas donde sea." },
+        { "no valley found: anywhere", "No encontré un valle: despiertas donde sea." },
+        { "no rapid found: anywhere", "No encontré un rápido: despiertas donde sea." },
+        { "no way on from here: live as long as you can", "Desde aquí no hay más camino: aguanta cuanto puedas." },
+        { "no way from here to there", "No hay camino hasta ahí." },
+        { SpentNote, "Sin fuerzas: recuperas el aliento." },
+        { "drowning: no strength left", "Te ahogas: no te quedan fuerzas." },
+        { "it is too hot to stay here", "Hace demasiado calor para quedarse aquí." },
+        { "it is too cold to stay here", "Hace demasiado frío para quedarse aquí." },
+        { "no strength: wait for it to come back", "Sin fuerzas: espera a que vuelvan." },
+        { "the adventure is over", "La aventura terminó." },
+        { "no strength left", "te quedaste sin fuerzas" },
+        { "your strength is back", "recuperaste las fuerzas" },
+        { "the sun has set", "se puso el sol" },
+        { "the sun has risen", "salió el sol" },
+        { "the water has reached you", "te alcanzó el agua" },
+        { "the water has gone from here", "el agua se retiró de aquí" },
+    };
+
+    // A note of the rules, as the game says it.
+    static string Said(string note)
+    {
+        if (string.IsNullOrEmpty(note)) return "";
+        if (NotesEs.TryGetValue(note, out string says)) return says;
+        const string turns = "by turns: ", blocked = "blocked by a large ", under = "your body is under ", over = "your body is over ", taken = "the river takes you at ";
+        if (note.StartsWith(turns)) return "El tiempo se detiene: " + Said(note.Substring(turns.Length)) + ".";
+        if (note.StartsWith(blocked))
+        {
+            int kind = System.Array.IndexOf(KindNames, note.Substring(blocked.Length));
+            return kind > 0 && kind < BlocksEs.Length && BlocksEs[kind] != "" ? $"Te cierra el paso {BlocksEs[kind]}." : "Algo te cierra el paso.";
+        }
+        if (note.StartsWith(under)) return "tu cuerpo bajó de " + Comma(note.Substring(under.Length));
+        if (note.StartsWith(over)) return "tu cuerpo pasó de " + Comma(note.Substring(over.Length));
+        if (note.StartsWith(taken)) return "el río te lleva a " + Comma(note.Substring(taken.Length));
+        return note;
+    }
+
+    static string Comma(string number) => number.Replace('.', ',');
+    static string Num(double value, string format) => Comma(value.ToString(format, Inv));
+    static string Capital(string text) => text == "" ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
+    static string Towards(double east, double north) => TowardsEs[(Mathf.RoundToInt(Mathf.Atan2((float)north, (float)east) * Mathf.Rad2Deg / 45f) + 8) % 8];
+
+    // ---- What one stands on, and what one looks at
+
+    // The water of a cell of the window: whose it is. With its article, to go after «en».
+    string WaterEs(int k)
+    {
+        byte tide = tideState != null && k < tideState.Length ? tideState[k] : TideJob.NotSea;
+        if (tide == TideJob.Pool) return "una poza que dejó la marea";
+        if (tide == TideJob.Sea || TideRule.IsSea(cellTypes[k], cellDepths[k], bigHeights[k], threshold, MetresPerHeight)) return "el mar";
+        return walkFlowX != null && (walkFlowX[k] != 0f || walkFlowY[k] != 0f) ? "el río" : "agua quieta";
+    }
+
+    static string UpTo(double depth) => depth < 0.2 ? "los tobillos" : depth < 0.5 ? "las rodillas" : depth < 0.9 ? "la cintura" : "el pecho";
+
+    string CurrentEs(int k)
+    {
+        double speed = WalkSpeedAt(k);
+        return speed < 0.1 ? "" : $"; corriente {(speed < 0.5 ? "suave" : speed < 1.5 ? "fuerte" : "violenta")} hacia el {Towards(walkFlowX[k], walkFlowY[k])}";
+    }
+
+    bool WetAt(int k) => cellTypes[k] <= CellJob.Shallow && cellDepths[k] > 0f;
+
+    string TreadSays()
+    {
+        int k = WalkWindowReady && bigHeights != null ? WalkerCell : -1;
+        if (k < 0) return "";
+        if (walkMode[k] == StepRule.Swim) return $"Nadas en {WaterEs(k)}{CurrentEs(k)}.";
+        if (WetAt(k)) return $"Vadeas en {WaterEs(k)}, con el agua hasta {UpTo(cellDepths[k])}{CurrentEs(k)}.";
+        int kind = cellThings != null ? cellThings[k] & CoverRule.KindBits : 0;
+        SlopeAt(k, out double east, out double north);
+        double slope = System.Math.Sqrt(east * east + north * north);
+        return Capital(CellNamesEs[cellTypes[k]]) + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindWithEs.Length ? ", " + KindWithEs[kind] : "")
+            + (slope < 0.14 ? "" : $"; {(slope < 0.4 ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + "."; // 8 and 22 degrees
+    }
+
+    // A cell of the window, seen from where one stands.
+    string LookSays(int k)
+    {
+        int me = WalkWindowReady && bigHeights != null ? WalkerCell : -1;
+        if (me < 0 || k < 0 || k >= walkMode.Length) return "";
+        int dx = k % walkAcross - me % walkAcross, dy = k / walkAcross - me / walkAcross;
+        double metres = WalkMetres * System.Math.Sqrt(dx * dx + dy * dy), higher = HeightAt(k) - HeightAt(me);
+        string where = k == me ? "Donde estás: " : $"A {System.Math.Max(1.0, metres):0} m al {Towards(dx, dy)}: ", what;
+        int kind = cellThings != null ? cellThings[k] & CoverRule.KindBits : 0;
+        if (goalSet && System.Math.Abs(EastOf(closeX / WalkCell + k % walkAcross, goalX)) <= GoalNear && System.Math.Abs(goalY - closeY / WalkCell - k / walkAcross) <= GoalNear) where += "tu destino; ";
+        if (walkMode[k] == StepRule.Blocked) what = (kind < BlocksEs.Length && BlocksEs[kind] != "" ? BlocksEs[kind] : "algo") + ", que cierra el paso";
+        else if (WetAt(k)) what = WaterEs(k) + (walkMode[k] == StepRule.Swim ? ", hay que nadar" : $", se vadea con el agua hasta {UpTo(cellDepths[k])}") + CurrentEs(k);
+        else what = CellNamesEs[cellTypes[k]] + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindIsEs.Length ? ", " + KindIsEs[kind] : "");
+        return where + what + (System.Math.Abs(higher) < 2.0 ? "" : $"; {System.Math.Abs(higher):0} m más {(higher > 0.0 ? "arriba" : "abajo")}") + ".";
+    }
+
+    // ---- The end
+
+    // In place of what EndAdventure says to the tools. worst: as in the log.
+    void EndInSpanish(string cause, string worst, int k)
+    {
+        double feels = BodyRule.Feels(body, FeltAt(k), UnderAt(k), walkEffort);
+        adventureSays.Clear();
+        if (cause == Arrived)
+        {
+            adventureSays.Add(goalsReached == 0 ? "¡Llegaste!" : $"¡Llegaste! Destino {goalsReached + 1} con el mismo cuerpo.");
+            var hard = new List<string>();
+            if (goalClimb >= 5.0) hard.Add($"{goalClimb:0} m de subida");
+            if (goalWade >= 1.0) hard.Add($"{goalWade:0} m de vadeo");
+            adventureSays.Add($"Estaba a {goalStraight:0} m en línea recta, y a {goalWay:0} m por el camino más rápido" + (hard.Count > 0 ? ", con " + string.Join(" y ", hard) : "") + ".");
+            adventureSays.Add($"Llegas a {Num(body.celsius, "0.0")} °C y con el {100.0 * body.strength:0} % de tus fuerzas.");
+        }
+        else if (cause == "drowned")
+        {
+            int near = NearestStanding(k);
+            adventureSays.Add("Te ahogaste");
+            adventureSays.Add("Se te acabaron las fuerzas en el agua, " + (near < 0 ? "sin ningún lugar a la vista donde hacer pie." : $"a {near * WalkMetres:0} m de donde hacías pie."));
+            adventureSays.Add("Volver cuesta lo mismo que ir: da la vuelta con media barra.");
+        }
+        else if (cause == "cold")
+        {
+            adventureSays.Add("Te venció el frío");
+            adventureSays.Add($"Sentías {feels:0} °C, y lo que más calor te quitó fue {(worst == "water" ? "el agua" : worst == "wet clothes" ? "la ropa mojada" : worst == "wind" ? "el viento" : "el aire")}.");
+            adventureSays.Add(worst == "water" ? "Sal del agua antes de tiritar con fuerza: quita el calor mucho más rápido que el aire." : worst == "wet clothes" ? "Sécate antes de seguir, al sol o fuera del viento." : worst == "wind" ? "Entre los árboles o junto a la roca, el viento es más débil." : "Muévete: caminar da calor, y de noche hará más frío.");
+        }
+        else
+        {
+            adventureSays.Add("Te venció el calor");
+            adventureSays.Add($"Sentías {feels:0} °C, y lo que más calor te dio fue {(worst == "fire" ? "el fuego" : worst == "sun" ? "el sol" : worst == "effort" ? "el esfuerzo" : "el aire")}.");
+            adventureSays.Add(worst == "fire" ? "Bastan dos o tres pasos de distancia para calentarse con un fuego." : worst == "sun" ? "Busca sombra al mediodía, o agua." : worst == "effort" ? "Descansa a la sombra antes de seguir subiendo." : "El agua refresca a cualquier hora.");
+        }
+        int minutes = (int)(walkWorld / 60.0), days = minutes / 1440;
+        adventureSays.Add($"Viviste {(days > 0 ? $"{days} d " : "")}{minutes / 60 % 24} h {minutes % 60} min y anduviste {walkMetresGone:0} m en {walkSteps} pasos. Aventura {adventureNo}.");
+    }
+}

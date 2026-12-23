@@ -63,6 +63,7 @@ public partial class NoiseLab
             int at = (int)(AdventureRule.Draw(seed, number, 2 + look++) % (uint)(RiverW * RiverH)), gx = at % RiverW, gy = at / RiverW;
             if (seaFar[at] < 0.5f || gy < 2 || gy >= RiverH - 2) continue;
             double latitude = ((gy + 0.5) / RiverPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan;
+            WhenAt(number, latitude); // NoiseLab.When
             double day = Celsius(riverTemp[at]) + seasons * SeasonRule.Air(latitude, seaFar[at] * KmPerView / RiverPerView, yearDay);
             if (day < (kind == StartSummit || kind == StartShelter ? StartWarm : AdventureRule.Coolest) || day > AdventureRule.Warmest) continue;
             if (StartPromises(kind, gx, gy, out double relief)) startGroup.Add((at, relief));
@@ -88,6 +89,7 @@ public partial class NoiseLab
             int at = StartNext(number, kind, ref look);
             if (at < 0) return false;
             startTiles++;
+            WhenAt(number, ((at / RiverW + 0.5) / RiverPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan); // others were looked at since
             if (!StartSpot(kind, number, at % RiverW, at / RiverW, out long spotX, out long spotY)) continue;
             adventureTried++;
             StandOn(spotX, spotY);

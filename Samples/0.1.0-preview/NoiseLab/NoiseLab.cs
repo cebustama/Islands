@@ -326,6 +326,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             MakeBigPicture(bigWanted);
         }
 
+        TrackGame(); // NoiseLab.GameMap: the way walked
         TraceStep(); // NoiseLab.Trace: the log of the game
         BatteryStep(); // NoiseLab.Battery: the next thing a list of tests asks for
         RecordStep(); // NoiseLab.Record: the picture of a play's last step

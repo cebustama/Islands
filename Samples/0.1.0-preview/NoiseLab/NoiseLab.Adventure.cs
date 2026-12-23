@@ -148,10 +148,7 @@ public partial class NoiseLab
         seasons = tides = airSwing = breeze = water = 1f;
         walkCurrent = GameOn ? HardCurrent[gamePlays] : 1;
         walkTime = (float)AdventureRule.Fast;
-        walkHour = (float)AdventureRule.Hour;
-        clockHour = AdventureRule.Hour;
-        yearDay = 1 + AdventureRule.Draw(seed, number, 0) % 365;
-        moonDay = AdventureRule.Draw(seed, number, 1) % 295 / 10f;
+        WhenItBegins(number); // NoiseLab.When: at eight, its date and its moon; a game may choose
         int kind = startSame ? adventureKind : StartKindOf(number); // NoiseLab.Start
         bool surprise = !startSame && startKind == StartSurprise;
         startSame = false;
@@ -194,6 +191,7 @@ public partial class NoiseLab
             int at = (int)(AdventureRule.Draw(seed, number, 2 + look) % (uint)(RiverW * RiverH)), gx = at % RiverW, gy = at / RiverW;
             if (seaFar[at] < 0.5f || gy < 2 || gy >= RiverH - 2) continue;
             double latitude = ((gy + 0.5) / RiverPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan;
+            WhenAt(number, latitude);
             double day = Celsius(riverTemp[at]) + seasons * SeasonRule.Air(latitude, seaFar[at] * KmPerView / RiverPerView, yearDay);
             if (day < AdventureRule.Coolest || day > AdventureRule.Warmest) continue;
             adventureTried++;
@@ -283,6 +281,7 @@ public partial class NoiseLab
         }
         int minutes = (int)(walkWorld / 60.0);
         adventureSays.Add($"You lived {minutes / 1440} d {minutes / 60 % 24} h {minutes % 60} min and walked {walkMetresGone:0} m in {walkSteps} steps. Adventure {adventureNo}.");
+        if (GameOn) EndInSpanish(cause, worst, k); // NoiseLab.Spanish
         walkNote = adventureSays[0];
         if (TraceBegin(cause == Arrived ? "goal" : "death", k))
         {
@@ -311,14 +310,14 @@ public partial class NoiseLab
         if (AdventureOver && adventureCause == Arrived)
         {
             for (int i = 0; i < pixels.Length; i++) pixels[i] = Color32.Lerp(pixels[i], GoalGold, 0.3f);
-            Big("YOU GOT THERE");
+            Big(GameOn ? "LLEGASTE" : "YOU GOT THERE");
         }
         else if (AdventureOver)
         {
             for (int i = 0; i < pixels.Length; i++) pixels[i] = Color32.Lerp(Grey(pixels[i]), new Color32(20, 16, 24, 255), 0.45f);
-            Big(adventureCause == "drowned" ? "DROWNED" : adventureCause == "cold" ? "DEAD OF COLD" : "DEAD OF HEAT");
+            Big(GameOn ? adventureCause == "drowned" ? "TE AHOGASTE" : adventureCause == "cold" ? "HIPOTERMIA" : "GOLPE DE CALOR" : adventureCause == "drowned" ? "DROWNED" : adventureCause == "cold" ? "DEAD OF COLD" : "DEAD OF HEAT");
         }
-        else if (Drowning) Big($"DROWNING {(AdventureRule.DrownTicks - drownTicks) * RestEvery:0.0}");
+        else if (Drowning) Big($"{(GameOn ? "TE AHOGAS" : "DROWNING")} {(AdventureRule.DrownTicks - drownTicks) * RestEvery:0.0}");
         void Big(string text)
         {
             int size = 2 * wide / 256;
@@ -333,7 +332,7 @@ public partial class NoiseLab
         {
             var says = new Rect(r.center.x - 90f, r.center.y - 14f, 180f, 28f);
             DrawRect(says, new Color(0f, 0f, 0f, 0.75f));
-            GUI.Label(says, "Looking for a place…", new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter });
+            GUI.Label(says, GameOn ? "Buscando un lugar…" : "Looking for a place…", new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter });
             if (Event.current.type == EventType.Repaint) adventureSaid = true;
             return;
         }
@@ -352,13 +351,13 @@ public partial class NoiseLab
         }
         if (adventureCause == Arrived)
         {
-            if (GUI.Button(new Rect(box.x + 10f, y, inside, 30f), "Go on to another goal")) GoOn();
+            if (GUI.Button(new Rect(box.x + 10f, y, inside, 30f), GameOn ? "Seguir hacia otro destino" : "Go on to another goal")) GoOn();
             y += 36f;
         }
         float third = (inside - 12f) / 3f;
-        if (GUI.Button(new Rect(box.x + 10f, y, third, 30f), "Another place")) AskAdventure(adventureNo + 1);
-        if (GUI.Button(new Rect(box.x + 16f + third, y, third, 30f), "Same place")) { AskAdventure(adventureNo); startSame = true; }
-        if (GUI.Button(new Rect(box.x + 22f + 2f * third, y, third, 30f), "Leave")) { if (GameOn) LeaveGame(); else LeaveAdventure(); }
+        if (GUI.Button(new Rect(box.x + 10f, y, third, 30f), GameOn ? "Otro lugar" : "Another place")) AskAdventure(adventureNo + 1);
+        if (GUI.Button(new Rect(box.x + 16f + third, y, third, 30f), GameOn ? "El mismo" : "Same place")) { AskAdventure(adventureNo); startSame = true; }
+        if (GUI.Button(new Rect(box.x + 22f + 2f * third, y, third, 30f), GameOn ? "Salir" : "Leave")) { if (GameOn) LeaveGame(); else LeaveAdventure(); }
     }
 
     string AdventureSummary() => !adventure ? "adventure: no" : $"adventure {adventureNo}: {(adventureCause ?? "alive")}; start: {StartNames[adventureKind]}, goals reached before this one: {goalsReached}; {walkMetresGone:0} m walked; the start found in {adventureTried} windows, {startTiles} tiles of the ground and {startCold} too cold or too hot, {adventureMs:0} ms with its goal; {GoalSummary()}";

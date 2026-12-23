@@ -642,7 +642,7 @@ public partial class NoiseLab
     string[] WalkLines()
     {
         if (!WalkWindowReady) return null;
-        if (GameOn) return walkNote == "" ? null : new[] { walkNote }; // only what happens to one, not the numbers
+        if (GameOn) return null; // it has its own words, under the window: NoiseLab.Game
         int k = (int)(WalkY - closeY / WalkCell) * walkAcross + (int)(WalkX - closeX / WalkCell);
         if (k < 0 || k >= walkMode.Length) return null;
         byte type = cellTypes[k], thing = cellThings != null ? cellThings[k] : CoverRule.None;
