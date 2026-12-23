@@ -1,0 +1,73 @@
+# Que el agua se lea: motas, madera a la deriva, rocas y contracorriente (PL-14, R2b)
+
+Fecha: 2026-12-23. **Investigación y diseño; sin código todavía.** Sigue a [`2026-12-23-river-reach.md`](2026-12-23-river-reach.md) (§9). Aceptado por Claudio: contracorriente que se note, ver la corriente, madera a la deriva y «un par de rocas» en el rápido. Arranque: [`ARRANQUE_rios.md`](../planning/active/ARRANQUE_rios.md).
+
+## 1. Contracorriente: −0,34 conserva el agua (medido)
+
+`2026-12-23-river-reach/eddy.py`, cambiando solo `LAM`. Prototipo con un río de 150 m; no es NoiseLab.
+
+| Vuelta en la orilla, del chorro | Agua por sección | Ganancia neta: recto / curva de 6 anchos / de 3 | Quien flota a 0,85 de la orilla, 2 min |
+| --- | --- | --- | --- |
+| −0,17 (hoy) | 1,000000 | 0,01 % / 0,7 % / 1,5 % | 57 m río arriba |
+| **−0,34 (propuesto)** | 1,000000 | 0,01 % / 0,9 % / 1,8 % | 123 m río arriba |
+| −0,50 | 1,000000 | 0,01 % / 1,1 % / 2,1 % | 176 m río arriba |
+
+Mando *Eddy*, de 0 a 0,5. `EddyBack` deja de ser constante y viaja en `NarrowRule.At`; las dos integrales (`EddyMean`, `EddyInner`) no dependen de él. Clave `ed`. **Un código antiguo con `rp` y sin `ed` se lee como 0,17**, para que dé los mismos bits; un mapa nuevo empieza en 0,34. El valor se redondea a centésimas en `double` antes de usarlo: 0,17 debe dar exactamente 1,17.
+
+## 2. Madera: números de Chile
+
+| Sitio | Diámetro medio | Largo medio | Largo máximo | Fuente |
+| --- | --- | --- | --- | --- |
+| Río Blanco (Chaitén), tras la erupción | 0,24–0,27 m | 2,9–4,8 m, según tramo y fecha | 28 m | Tonon et al. 2017 |
+| Tres Arroyos | 0,50 m | 3,0 m | 25,7 m | Mao et al. 2013 |
+| Río Toro | 0,33 m | 3,6 m | 15 m | Mao et al. 2013 |
+
+- **Viajan alineados con la corriente**, sea cual sea su posición al entrar, por la diferencia de velocidad a lo ancho; giran al tocar un obstáculo (Braudrick 1997, tesis, en canal de laboratorio).
+- Troncos movidos por una crecida chilena: 63 % quedaron paralelos a la corriente (Mao et al. 2013).
+- En Vuelta de Zorra solo viajaron los más cortos que el ancho del cauce, unos 117 m de media (Ulloa et al. 2011, citado por Mao et al. 2013).
+- **No encontrado:** velocidad de un tronco contra la del agua. Se toma la misma.
+
+**Por defecto (nuestro):** largo de 3 a 12 m, más que la media chilena para que se vea (3,6 m son 3 celdas), y nunca más de un tercio del ancho del río.
+
+## 3. Moverse sin guardar nada: tres maneras
+
+| | Cómo | A favor | En contra |
+| --- | --- | --- | --- |
+| A. Partículas con estado | Cada una avanza en cada paso | Lo normal en un juego | Mover la ventana o recargar las cambia |
+| B. Textura deformada en dos fases (Vlachos 2010, Portal 2) | Se arrastra un dibujo y se reinicia | Muy barata en GPU | Pinta ondas, no objetos: un tronco se deformaría |
+| **C. Trayectoria corta desde un ancla fija (elegida)** | Una rejilla fija al mundo sortea anclas; cada mota pasa por la suya a mitad de su vida, y se integra hacia atrás o hacia delante | Depende solo de la hora y del lugar | Aparecen y desaparecen: hay que fundirlas |
+
+Con el ancla a mitad de vida el recorrido hasta ella es la mitad, y el margen que hace falta alrededor de la ventana, también. La C es del agente: no se encontró publicada con esta forma.
+
+- **Reloj del agua:** los segundos del caminante, los mismos que arrastran al nadador, así que una mota a su lado baja con él. Vuelve a 0 cada 600 s; vidas de 15 s (motas) y 60 s (troncos), que dividen 600: el salto no se nota.
+- **Quieto en la orilla el juego no gasta tiempo.** Propuesta: que el agua siga corriendo en la vista mientras se mira.
+- **Troncos:** dos extremos que leen la corriente; la diferencia los hace girar. Solo + − × ÷ y √, así que Burst y C# dan lo mismo.
+- Mando *Drift time* para mover el reloj a mano y grabarlo con la batería.
+
+## 4. Rocas
+
+- En coordenadas del río, como la garganta: una fila cada 20 m del rápido, y en cada fila una roca o ninguna, sorteada con la sal del tramo. Radio de 1,5 a 4 m, y no más de un décimo del ancho. Números nuestros: la búsqueda no dio separación ni tamaño aplicables.
+- Mando *Rocks*, clave `rk`; ausente = 0 = los bits de antes. Por defecto 0,5: una cada 40 m, unas dos en la ventana de 76 m.
+- Se guardan como la roca grande que ya existe (`Boulder`, nivel 0), así que `StepRule` corta el paso sin reglas nuevas. La corriente no se desvía; una estela de espuma detrás dice hacia dónde va.
+- Con *Cover* a 0 tienen que existir igual: hoy esa capa es nula.
+
+## 5. Coste previsto, sin medir
+
+- **Campo de corriente propio**, 256 × 256 celdas de 1,19 m, fijo al mundo y con margen: una llamada más a `RiverBed` cada 64 pasos, 2–4 ms en el PC. Las baldosas de caminar no sirven: el margen obligaría a fabricar vecinas, de unos 250 ms cada una.
+- Motas y troncos: unos 1.000 candidatos, menos de 1 ms con Burst.
+- Quieto: se guarda la imagen sin motas y solo se copia y se pinta encima, unas 8 veces por segundo; 1–2 ms por imagen en el PC. El S22, por medir.
+
+## 6. Cómo se mide
+
+1. *Eddy* 0,17, *Rocks* 0, motas y troncos a 0: las imágenes de 0.14.19, iguales.
+2. C# contra Burst y ventana movida: 0 distintas, también en las posiciones de motas y troncos.
+3. Agua por sección conservada con −0,34 dentro de NoiseLab.
+4. Un nadador y una mota que salen juntos siguen juntos, salvo el redondeo a celdas.
+5. Batería: la poza desde arriba y a nado, el rápido con rocas; y wrapped.
+
+## 7. Cómo se leyó cada fuente
+
+- **Original, partes pertinentes** (texto extraído del PDF, buscado por palabras): Tonon et al. 2017, *Catena* 156; Mao et al. 2013, *Bosque* 34(3); Braudrick 1997 (tesis).
+- **Solo el resumen:** Iroumé, Ulloa, Lenzi et al., *Bosque* (Vuelta de Zorra y Pichún): el largo, y no el diámetro, gobierna la movilidad.
+- **Citado por otra fuente:** Ulloa et al. 2011.
+- **Resumen de búsqueda:** Vlachos 2010.

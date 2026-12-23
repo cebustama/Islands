@@ -4,7 +4,7 @@ Se abre con «sigamos con los ríos». Escrito el 2026-12-23, tras cerrar R1 y R
 
 1. `git status` en Islands: si otra sesión tiene cambios en `Samples/.../NoiseLab`, esperar.
 2. Las respuestas de «El río se cierra» (https://claude.ai/artifact/SXSvnjePw8jj3ZZcReTyaC) ya están leídas (23-dic): garganta, agua blanca y fuerza del rápido, ME GUSTA; las dos propuestas, ACEPTAR. No volver a preguntarlas.
-3. Leer `research/2026-12-23-river-reach.md` §5 y §9, y `Hydrology_Module_Design.md` §7d.
+3. Leer `research/2026-12-23-river-reach.md` §5 y §9, y `Hydrology_Module_Design.md` §7d. **La investigación y el diseño de R2b ya están hechos (23-dic, sin código): `research/2026-12-23-river-legible.md`; se programa desde ahí.**
 
 ## Primero: que el agua se lea (R2b)
 
