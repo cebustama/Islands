@@ -127,7 +127,7 @@ public partial class NoiseLab
     void DrawBreeze(Color32[] pixels, int wide)
     {
         if (System.Math.Abs(walkBreeze) < 0.5) return;
-        double size = wide / 512.0, half = (9.0 + 2.6 * System.Math.Min(12.0, System.Math.Abs(walkBreeze))) * size, cx = wide - 44.0 * size, cy = wide - 44.0 * size;
+        double size = 0.6 * wide / 512.0, half = (9.0 + 2.6 * System.Math.Min(12.0, System.Math.Abs(walkBreeze))) * size, cx = wide - 60.0 * size, cy = wide - 60.0 * size;
         void Line(double ax, double ay, double bx, double by, double thick, Color32 c)
         {
             int x0 = (int)(System.Math.Min(ax, bx) - thick), x1 = (int)(System.Math.Max(ax, bx) + thick) + 1, y0 = (int)(System.Math.Min(ay, by) - thick), y1 = (int)(System.Math.Max(ay, by) + thick) + 1;

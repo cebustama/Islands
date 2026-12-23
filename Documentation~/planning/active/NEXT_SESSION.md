@@ -8,22 +8,28 @@ Escrito: 2026-12-23, de madrugada, al cerrar la tanda del **destino y el frío a
 
 ---
 
-Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.20). Tanda de código, la primera con animales.
+Proyecto Islands.PCG: **los sentidos, el guanaco y la piedra** (NoiseLab 0.14.21). Tanda de código, la primera con animales.
 
 **Ya aceptado por Claudio (23-dic); no volver a preguntar qué hilo sigue.** Orden: sentidos, guanaco y piedra → supervivencia → puma.
 
 **Antes de empezar, en dos minutos:**
-1. Leer las respuestas del wrapped «Un lugar al que llegar» (https://claude.ai/artifact/4nszz5txoLjSjVofJLhKTi, slug `1eb350b9-65ec-40e0-8179-e16538b32525`, colección `respuestas`): flecha, distancia, frío, y dos propuestas (varios destinos seguidos; elegir dónde se empieza). Lo que acepte dice «en la próxima tanda de código»: entra en esta, primero y en pequeño.
+1. Leer las respuestas del wrapped «Desde la cima» (https://claude.ai/artifact/Yc7B2B8dZjvYrz9mNhcXxw, slug `fff2226f-3f82-4798-8523-889ee41498fc`, colección `respuestas`): interfaz, comienzos, viaje. Las de «Un lugar al que llegar» ya se contestaron y se hicieron en la 0.14.20. **Criterio de Claudio para toda interfaz: elegante, minimalista y nada intrusiva.**
 2. Leer sus fichas de Islands en «Pendientes por probar» (`islands-destino-y-frio`, `islands-jugar-el-puma`).
-3. **La 0.14.18 ya está instalada en el S22** (23-dic, 02:43). Si jugó, pedirle el cable o la `IP:puerto` y sacar por adb `…/files/NoiseLab-outputs/partidas/` y los informes, y leerlos con `research/2026-12-22-telemetry-and-adventure/partida.py`. Las líneas `mark` son lo que él señaló; la línea `goal` es una llegada. Si algo salió roto, arreglarlo va primero.
+3. **La 0.14.20 (código 19)** está compilada (23-dic, 04:48; `<anfitrión>/Builds/NoiseLab-claude.apk`) y **sin instalar**: el móvil no estaba en la red. Al instalarla, copiar también `battery.json`. En el S22 sigue la 0.14.18. Pedir la `IP:puerto` (cambia cada vez) o el cable. Si jugó, sacar por adb `…/files/NoiseLab-outputs/partidas/` y los informes, y leerlos con `research/2026-12-22-telemetry-and-adventure/partida.py`. Si algo salió roto, arreglarlo va primero.
 
 ### Qué hay que hacer: los sentidos (diseñados, sin código de juego)
 Notas: `research/2026-12-22-senses-and-behaviour.md` (la regla) y `research/2026-12-23-senses-view-and-guanaco.md` (vista, dieta del guanaco, piedra). Pruebas en JavaScript: `research/2026-12-22_sentidos_wrapped/` y `research/2026-12-23_vista-de-sentidos_wrapped/`.
 **Aceptado (23-dic):** el guanaco antes que el puma, con piedra y modo «Caza un guanaco»; el terreno que no se ve, a oscuras; ruido y olor propios con interruptor, y solos cuando te delatan; el aviso del ataque, con interruptor. La sombra lleva dos mandos pedidos por Claudio: *Oscuridad* (50 %) y *Pasos que recuerdas* (4). En la partida solo se ven los sentidos propios.
 **Por resolver al programarlo:** los animales al ritmo de los pasos y no a ×10, y el viento tierra adentro (la brisa es solo de costa).
 
-**Hecho cuando:** suite en verde, *Run all tests* con 0 distintas, batería que se graba sola en el editor, build 0.14.20 (código 19: la 0.14.19 de los ríos no se llevó al S22) y wrapped con preguntas.
+**Hecho cuando:** suite en verde, *Run all tests* con 0 distintas, batería que se graba sola en el editor, build 0.14.21 (código 20) y wrapped con preguntas.
 **Fuera:** puma, inventario, sed y hambre.
+
+### Lo último (0.14.20, segunda vuelta del destino)
+- **Comienzos** (`NoiseLab.Start.cs`, botón *Start*), **destinos encadenados** (`GoOn`), destino a 500 m que prefiere el camino con más obstáculo, *Cold* 2 de fábrica.
+- **Interfaz:** sin barras fijas; líneas bajo el caminante y bordes teñidos (`DrawBody`), punta dorada en el borde (`DrawGoal`). Los sentidos tienen que convivir con eso.
+- **Batería:** campo `start` y tramo `next`. Verificado en el editor (04:36–04:38): suite 415/415, 0 distintas, batería 7 de 7. Empezar una aventura tarda 1,2 s de mediana en el PC; en el S22, sin medir.
+- **Pedido por Claudio y para después:** más reto («la capa de supervivencia y el puma podrían ayudar»).
 
 ### Lo que hay (0.14.18)
 - **Destino** (`NoiseLab.Goal.cs`): cada aventura tiene un punto a *Goal* metros (0 a 600, 300 de fábrica), alcanzable andando y vadeando (A* sobre las baldosas); flecha dorada, marco dorado, y un final «You got there».

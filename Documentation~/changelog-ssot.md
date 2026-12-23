@@ -9,6 +9,14 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: starts to choose, goals one after another, and an interface that hides (sample only)
+Date: 2026-12-23 (0.14.20). No runtime code changed. PL-14. Tiles, map code and the door are the same. Note: `research/2026-12-23-goal-and-cold.md`, «Segunda vuelta».
+- **Starts:** `NoiseLab.Start.cs`, button *Start*: surprise (default), anywhere, coast, summit, shelter, valley; found in one tile of the ground (9.8 km) after the planet's grid.
+- **Goals:** 500 m by default; of two directions with a way, the one with more to climb, wade or go round; *Go on to another goal* with the same body and hour.
+- **Interface:** a small gold point at the edge; the bars of the corner are gone: lines under the walker and tinted edges, only when tired, cold or hot. The arrow of the breeze is smaller.
+- **Cold** opens at 2 (twice the published rate). Battery: field `start`, part `next`; its own defaults stay at 300 m, cold 1, anywhere. Log: `place`, `next goal`.
+- Checked in the editor: suite 415/415 (04:38); *Run all tests* (04:36), 0 of 4,096 cells differ in walk, door and heat; battery `desde-la-cima` 7 of 7. Not run on the S22.
+
 ## NoiseLab: rivers that narrow, run white and turn back (sample only)
 Date: 2026-12-23 (0.14.19). No runtime code changed. PL-14, R1 and R2. Note: `research/2026-12-23-river-reach.md` §9.
 - **Narrows** (`nw=`, `NoiseLab.Narrows.cs`, `NarrowRule`): width by slope and rock, and gorges of 12 widths placed by a die with the salt of the stretch; as deep as narrow. **Rapids** (`rp=`): white water in the last half of a gorge, a pool after it, and an eddy along its banks. Both 0 to 1, 0 by default. In the close pictures, the tiles of *Walk* and the door; no height changes.

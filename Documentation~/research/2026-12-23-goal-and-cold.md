@@ -46,6 +46,28 @@ Horas hasta 30 °C de cuerpo, el final que usa el modelo publicado.
 
 Wrapped con preguntas: «Un lugar al que llegar», https://claude.ai/artifact/4nszz5txoLjSjVofJLhKTi (`2026-12-23_un-lugar-al-que-llegar_wrapped/`).
 
+## Segunda vuelta (0.14.20, la misma noche)
+
+Respuestas de Claudio al wrapped: aceptados el viaje de varios destinos y elegir el comienzo. La flecha, «demasiado grande y muy separada del borde»: interfaz elegante y no intrusiva. La distancia, poca, «pero el problema más que nada es que son todas las aventuras iguales»: comienzos interesantes y algún obstáculo. El frío, exagerarlo y configurable. Un indicador de frío o calor.
+
+- **Interfaz:** punta dorada pequeña en el borde; nada fijo en pantalla. Bajo el caminante, una línea de fuerza (solo si no está llena) y otra de frío (azul, a la izquierda) o calor (naranja, a la derecha); los bordes de la imagen se tiñen según lo que siente y lo lejos que está de 37 °C. *Breath of the Wild* tiene un indicador de temperatura que se congela o arde en los climas extremos, y un modo «Pro» que lo quita ([Zelda Wiki](https://zeldawiki.wiki/wiki/Temperature), [Shacknews](https://shacknews.com/article/98914/zelda-breath-of-the-wild-hud-pro-mode-gives-you-a-sparse-ui)); leído solo en el resumen de una búsqueda.
+- **Comienzos** (`NoiseLab.Start.cs`): la rejilla del planeta (39 km) dice dónde mirar y una baldosa de terreno (9,8 km, celdas de 38 m) dice el sitio; el alero pide además baldosas de 1,19 m en lo más empinado. *Surprise* sortea entre los cuatro y cae en un valle si no encuentra.
+- **Destinos:** 500 m de fábrica; de las dos primeras direcciones con camino, la que tiene más subida, vado o rodeo; al llegar, *Go on* marca otro sin volver atrás, con el mismo cuerpo y la misma hora.
+- **Frío:** *Cold* 2 de fábrica, el doble de lo publicado.
+
+| Comienzo (PC, 12 aventuras) | Encontrados | Mediana, con su destino | Peor |
+| --- | --- | --- | --- |
+| Cima | 12 | 1,2 s | 3,0 s |
+| Alero | 6 con 8 baldosas, 10 con 12; pedido a propósito mira 16 (sin medir aparte) | 2,4 s con 8 | 3,7 s con 8 |
+| Costa | 12 | 1,4 s | 2,3 s |
+| Valle | 12 | 1,0 s | 2,2 s |
+| Surprise | 12 con carácter (los que no hallan alero, valle) | 1,2 s | 2,1 s |
+
+- Batería `desde-la-cima`, 7 de 7: cuatro viajes de dos destinos (costa, cima, alero, valle), todos llegan; la fuerza no baja del 86 %. En la nieve con *Cold* 2, inconsciente a los 140 min; con *Warmth* 30, 37 °C a las 4 h.
+- **Límites:** a ras de suelo una cima parece una pradera, porque el terreno es suave. Andar sigue siendo fácil: el reto espera al puma y a la supervivencia. Sin medir en el S22.
+
+Wrapped: «Desde la cima», https://claude.ai/artifact/Yc7B2B8dZjvYrz9mNhcXxw (`2026-12-23_desde-la-cima_wrapped/`).
+
 ## Fuentes
 
 | Dato | Fuente | Cómo se leyó |

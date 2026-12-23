@@ -111,7 +111,7 @@ public partial class NoiseLab
 {
     bool bodyOn = true;
     float walkTime;                  // how many times faster the world's time goes than the walker's: 0 = the hour stands still
-    float coldBites = 1f, warmth;    // how fast the cold cools the body; °C of what one wears
+    float coldBites = 2f, warmth;    // how fast the cold cools the body; °C of what one wears
     Body body = Body.Fresh;
     double clockHour = 12.0;         // walkHour with all its digits
     double walkEffort = BodyRule.Still, walkWorld; // METs of the last thing done; seconds of the world since Walk was turned on
@@ -121,12 +121,12 @@ public partial class NoiseLab
     const float RestEvery = 0.1f;    // s between two ticks
     const double RestTick = 2.0, LongTick = 120.0, SleepTick = 900.0, SwimTick = 5.0; // seconds in each
 
-    static readonly Color32 BarBack = new Color32(12, 14, 20, 255), BarEdge = new Color32(235, 240, 245, 255), BarGreen = new Color32(0x4C, 0xD0, 0x5A, 255), BarLow = new Color32(0xF0, 0xB4, 0x2C, 255), BarSpent = new Color32(0xE0, 0x3C, 0x30, 255), BarLost = new Color32(0x54, 0x58, 0x64, 255);
+    static readonly Color32 BarBack = new Color32(12, 14, 20, 255), BarGreen = new Color32(0x4C, 0xD0, 0x5A, 255), BarLow = new Color32(0xF0, 0xB4, 0x2C, 255), BarSpent = new Color32(0xE0, 0x3C, 0x30, 255), BarLost = new Color32(0x54, 0x58, 0x64, 255);
 
     void BodyControls()
     {
         GUILayout.BeginHorizontal();
-        bool on = HeightButton(bodyOn, "Body", "The one who walks gets tired, cold, hot, wet and sleepy. The green bar is the strength: climbing, wading and swimming take it, standing still gives it back; at 0 one cannot move until a quarter is back. Grey = what cannot be filled now, for cold, heat or lack of sleep. The bar under it is the heat of the body, 28 to 42 °C, the mark at 37. Off and on again = a fresh body.");
+        bool on = HeightButton(bodyOn, "Body", "The one who walks gets tired, cold, hot, wet and sleepy. The green line under the walker is the strength, and shows only when it is not full: climbing, wading and swimming take it, standing still gives it back; at 0 one cannot move until a quarter is back. Grey = what cannot be filled now, for cold, heat or lack of sleep. The line under it shows when it feels cold (blue, to the left) or hot (orange, to the right), and the edges of the picture take that colour, more the worse it gets. Off and on again = a fresh body.");
         if (on != bodyOn) { body = Body.Fresh; Rest(0, "Body off or on"); walkEffort = BodyRule.Still; bigDirty = true; }
         bodyOn = on;
         bool enabled = GUI.enabled;
@@ -138,7 +138,7 @@ public partial class NoiseLab
         GUI.enabled = enabled;
         GUILayout.EndHorizontal();
         walkTime = Slider("Time", walkTime, 0f, 60f, "0", "Walking, resting and sleeping spend time. 0 = the hour stands still, and only the body feels it. 1 = as long as it takes. 60 = a day in 24 minutes of walking: the sun, the tides, the moon and the date move on, and one gets cold and dries that much faster; tired, no.", 1f);
-        coldBites = R2(Slider("Cold", coldBites, 0f, 4f, "0.00", "How fast the cold takes the heat of the body. 1 = as published: sitting naked at -10 °C, from 37 to 30 °C in 4 hours; in water, much faster. 0 = the cold does nothing. 4 = out of the water, about as it was until 0.14.17."));
+        coldBites = R2(Slider("Cold", coldBites, 0f, 4f, "0.00", "How fast the cold takes the heat of the body. 2 = twice as fast as it should, as the app opens. 1 = as published: sitting naked at -10 °C, from 37 to 30 °C in 4 hours; in water, much faster. 0 = the cold does nothing. 4 = out of the water, about as it was until 0.14.17."));
         warmth = Slider("Warmth", warmth, 0f, 60f, "0", "What you wear, in °C it adds when you feel cold; soaked, it keeps a fifth. 0 = next to nothing on. 30 = about two loose layers. 60 = harmless down to some 50 °C below zero while you are dry.", 1f);
     }
 
@@ -267,29 +267,66 @@ public partial class NoiseLab
         TraceSay("goal dropped", WalkerCell, "why", why);
     }
 
-    // The strength and the heat, in the upper left corner of the window: part of the picture, so that a recording has them.
+    // How cold (below 0) or hot (over 0) the one who walks is, from -1 to 1: for the most part by what it feels, and by how far its body has
+    // gone from 37 °C. 0 = at ease.
+    double BodyFeeling(int k, out double danger)
+    {
+        double feels = BodyRule.Feels(body, FeltAt(k), UnderAt(k), walkEffort), by = feels < BodyRule.Cold ? (feels - BodyRule.Cold) / 30.0 : feels > BodyRule.Hot ? (feels - BodyRule.Hot) / 20.0 : 0.0;
+        double gone = body.celsius < 36.5 ? (body.celsius - 36.5) / 8.5 : body.celsius > 37.6 ? (body.celsius - 37.6) / 4.4 : 0.0;
+        danger = System.Math.Min(1.0, System.Math.Abs(gone));
+        double all = System.Math.Abs(gone) > 0.05 && gone * by < 0.0 ? gone : by + gone; // still cold inside beside a fire: cold
+        return System.Math.Min(1.0, System.Math.Max(-1.0, all));
+    }
+
+    static readonly Color32 FeelsCold = new Color32(0x7C, 0xC4, 0xFF, 255), FeelsHot = new Color32(0xFF, 0x8A, 0x3C, 255);
+
+    // Nothing while all is well. Under the walker, a thin line of strength when it is not full, and one that grows from its middle to the
+    // left when it is cold or to the right when it is hot; the edges of the picture take that colour. Part of the picture, so that a
+    // recording has them. (Asked for by Claudio on 2026-12-23: elegant, not intrusive.)
     void DrawBody(Color32[] pixels, int wide)
     {
-        if (!bodyOn) return;
-        int unit = wide / 128, left = 2 * unit, long_ = 40 * unit, high = 3 * unit, top = wide - 2 * unit;
-        void Fill(int x0, int x1, int y0, int y1, Color32 c) { for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) pixels[y * wide + x] = c; }
-        int At(double part) => left + (int)System.Math.Round(long_ * System.Math.Min(1.0, System.Math.Max(0.0, part)));
-        Fill(left - unit / 2, left + long_ + unit / 2, top - high - unit / 2, top + unit / 2, BarEdge);
-        Fill(left, left + long_, top - high, top, BarBack);
-        double most = BodyRule.Most(body);
-        Fill(At(most), left + long_, top - high, top, BarLost);
-        Fill(left, At(body.strength), top - high, top, body.spent ? BarSpent : body.strength < 0.3 ? BarLow : BarGreen);
-        int low = top - high - 2 * unit; // the heat, 28 to 42 °C: blue, white at 37, red
-        Fill(left - unit / 2, left + long_ + unit / 2, low - 2 * unit - unit / 2, low + unit / 2, BarEdge);
-        for (int x = left; x < left + long_; x++)
+        if (!bodyOn || AdventureOver) return;
+        int k = heatAdds != null && bigTemp != null && WalkWindowReady ? WalkerCell : -1;
+        double danger = 0.0, feeling = k < 0 ? 0.0 : BodyFeeling(k, out danger), most = BodyRule.Most(body);
+        if (System.Math.Abs(feeling) > 0.02 && !heatShown) TintEdges(pixels, wide, feeling < 0.0 ? FeelsCold : FeelsHot, (float)(0.25 * System.Math.Abs(feeling) + 0.55 * danger));
+
+        int block = wide / walkAcross, unit = Mathf.Max(1, wide / 256), half = 10 * unit, thick = Mathf.Max(2, 3 * unit / 2);
+        int cx = (int)((WalkX - closeX / WalkCell + 0.5) * block), top = (int)((WalkY - closeY / WalkCell) * block) - 5 * unit;
+        if (top < 6 * thick) top += block + 10 * unit + 5 * thick; // by the south pole: over it
+        void Fill(int x0, int x1, int y0, int y1, Color32 c, float a)
         {
-            double c = 28.0 + 14.0 * (x - left) / long_;
-            Color32 of = c < 35.0 ? Color32.Lerp(new Color32(0x20, 0x40, 0xC0, 255), new Color32(0x70, 0xB4, 0xFF, 255), (float)((c - 28.0) / 7.0)) : c <= 38.0 ? new Color32(0xF4, 0xE8, 0xC8, 255) : Color32.Lerp(new Color32(0xFF, 0xA0, 0x40, 255), new Color32(0xD0, 0x20, 0x10, 255), (float)((c - 38.0) / 4.0));
-            Fill(x, x + 1, low - 2 * unit, low, of);
+            for (int y = Mathf.Max(0, y0); y < Mathf.Min(wide, y1); y++)
+                for (int x = Mathf.Max(0, x0); x < Mathf.Min(wide, x1); x++) pixels[y * wide + x] = Color32.Lerp(pixels[y * wide + x], c, a);
         }
-        int mark = At((body.celsius - 28.0) / 14.0);
-        Fill(mark - unit, mark + unit, low - 3 * unit, low + unit, BarBack);
-        Fill(mark - unit / 2, mark + unit / 2, low - 3 * unit + unit / 2, low + unit / 2, Color.white);
+        if (body.strength < 0.98 || body.spent)
+        {
+            int At(double part) => cx - half + (int)System.Math.Round(2 * half * System.Math.Min(1.0, System.Math.Max(0.0, part)));
+            Fill(cx - half - 1, cx + half + 1, top - thick - 1, top + 1, BarBack, 0.7f);
+            Fill(At(most), cx + half, top - thick, top, BarLost, 1f);
+            Fill(cx - half, At(body.strength), top - thick, top, body.spent ? BarSpent : body.strength < 0.3 ? BarLow : BarGreen, 1f);
+            top -= thick + 2 * unit;
+        }
+        if (System.Math.Abs(feeling) > 0.02)
+        {
+            int far = Mathf.Max(unit, (int)System.Math.Round(half * System.Math.Abs(feeling)));
+            Fill(cx - half - 1, cx + half + 1, top - thick - 1, top + 1, BarBack, 0.7f);
+            Fill(feeling < 0.0 ? cx - far : cx, feeling < 0.0 ? cx : cx + far, top - thick, top, feeling < 0.0 ? FeelsCold : FeelsHot, 1f);
+            Fill(cx - unit / 2, cx - unit / 2 + Mathf.Max(1, unit / 2), top - thick - 1, top + 1, Color.white, 1f);
+        }
+    }
+
+    // A colour that comes in from the edges of the picture, over a seventh of it.
+    static void TintEdges(Color32[] pixels, int wide, Color32 colour, float most)
+    {
+        int band = wide / 7;
+        for (int y = 0; y < wide; y++)
+            for (int x = 0; x < wide; x++)
+            {
+                int edge = Mathf.Min(Mathf.Min(x, wide - 1 - x), Mathf.Min(y, wide - 1 - y));
+                if (edge >= band) { x = wide - 1 - band; continue; } // the middle has none: on to the other side
+                float a = 1f - edge / (float)band;
+                pixels[y * wide + x] = Color32.Lerp(pixels[y * wide + x], colour, most * a * a);
+            }
     }
 
     string BodyLine(int k)

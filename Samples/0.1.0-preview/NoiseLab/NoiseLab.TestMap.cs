@@ -8,7 +8,7 @@ using UnityEngine;
 // - The values of the component in the scene are only used if this code cannot be read.
 public partial class NoiseLab
 {
-    const string TestName = "PL-14, a river that reacts: Map > View > Open 1.2 km for the whole gorge, or 305 m on foot. A river of 994 m³/s and 158 m at 60° south squeezes into half its width, runs white and opens into a pool; the walker starts on the bank of the pool. Narrows and Rapids are under Shelters: at 0 the river is the one of before. On foot, swim down the middle of the pool and then along its bank: there the water turns back upstream. The line at the foot says the depth and the current. Fire and Lava, Heat, Hour, Body, Adventure and Log are as they were.";
+    const string TestName = "PL-14, a river that reacts: Map > View > Open 1.2 km for the whole gorge, or 305 m on foot. A river of 994 m³/s and 158 m at 60° south squeezes into half its width, runs white and opens into a pool; the walker starts on the bank of the pool. Narrows and Rapids are under Shelters: at 0 the river is the one of before. On foot, swim down the middle of the pool and then along its bank: there the water turns back upstream. The line at the foot says the depth and the current. Adventure: choose where it begins (Start), follow the small gold point at the edge, and go on from goal to goal with the same body. Blue edges = it is cold, orange = it is hot.";
     const string TestCode =
         "NL1;t=simplex/simplex;s=88775;f=8;o=1;l=2;g=0.5;w=%71;x=-8.16178;y=-5.36552;pal=mapa;b=50,30,20/4,30,30,16,12,8;q=w;h=s;" +
         "n1=simplex/perlin,0.15,4,2,0.5;n2=simplex/perlin,3,3,2,0.5;n3=simplex/perlin,8,4,2,0.5;" +

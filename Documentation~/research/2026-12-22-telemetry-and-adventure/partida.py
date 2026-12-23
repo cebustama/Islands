@@ -64,7 +64,7 @@ def summary(path):
     first, last = rows[0], rows[-1]
     ends = {r["e"]: r for r in rows if r["e"] in ("end", "death", "goal")}
     steps = [r for r in rows if r["e"] == "step"]
-    print(f"  {first.get('app')} · {first.get('device')} · {first.get('when')}" + (f" · aventura {first['adventure']}" if "adventure" in first else ""))
+    print(f"  {first.get('app')} · {first.get('device')} · {first.get('when')}" + (f" · aventura {first['adventure']}, comienzo: {first.get('place', 'cualquiera')}" if "adventure" in first else ""))
     print(f"  {len(rows)} líneas; {last['t']:.0f} s reales, {clock(last['w'])} del mundo; {len(steps)} pasos" + (f"; {ends['end']['metres']:.0f} m" if "end" in ends else ""))
     if "end" not in ends:
         print("  SIN LÍNEA FINAL: la app se cerró de golpe o la partida sigue")
@@ -93,6 +93,9 @@ def summary(path):
             jumps += 1
             if jumps <= 40:
                 print(f"{at}  {r['from']} → {r['to']}: {heat(r)}")
+        elif e == "next goal":
+            g = r.get("goal")
+            print(f"{at}  SIGUIENTE DESTINO: " + (f"{g['straight']:.0f} m en línea recta, {g['climb']:.0f} m de subida, {g['wade']:.0f} m de vado" if g else "ninguno alcanzable"))
         elif e == "goal":
             print(f"{at}  LLEGÓ: vivió {clock(r['lived'])}, {r['metres']:.0f} m (en línea recta {first.get('goal', {}).get('straight', 0):.0f})")
         elif e == "death":

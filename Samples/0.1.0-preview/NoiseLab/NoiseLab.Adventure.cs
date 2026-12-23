@@ -11,7 +11,8 @@ using UnityEngine;
 //   must hold its own heat on the very cell, at the hour of the start. It says nothing of the night to come.
 // - Three deaths, all of rules that were there: cold (under 28 °C), heat (over 42), and drowning: with no strength left where one cannot
 //   stand, 130 s of the body (6.5 s of ours) in which only the current can save, by taking one to where the feet touch.
-// - One way to end well: the goal (NoiseLab.Goal), some way off from the start.
+// - One way to end well: the goal (NoiseLab.Goal), some way off from the start; from there one can go on to another with the same body.
+// - It begins at a coast, a summit, a shelter or a valley (NoiseLab.Start), or anywhere.
 // - It only uses what walking has. No hunger, thirst, shelter or fights yet.
 public static class AdventureRule
 {
@@ -36,6 +37,7 @@ public partial class NoiseLab
 
     bool adventure;
     int adventureNo, adventureAsked; // asked: Update starts it; 0 = none
+    bool adventureSaid;              // the picture has told that a place is being looked for
     const string Arrived = "arrived";
     string adventureCause;           // null = alive and on the way; Arrived = at the goal; or what one died of
     readonly List<string> adventureSays = new List<string>();
@@ -50,9 +52,10 @@ public partial class NoiseLab
     void AdventureButtons()
     {
         GUILayout.BeginHorizontal();
-        bool on = HeightButton(adventure, "Adventure", "You appear on some habitable land of this planet, at eight in the morning of some day, with a fresh body and the world ten times as fast. A gold arrow leads to a place that can be reached on foot: it ends when you get there, or when you die of cold, of heat or drowned. Off = leave it and stay here.");
+        bool on = HeightButton(adventure, "Adventure", "You appear on some habitable land of this planet, at eight in the morning of some day, with a fresh body and the world ten times as fast. A gold arrow leads to a place that can be reached on foot: when you get there you can go on to another; it ends when you die of cold, of heat or drowned. Off = leave it and stay here.");
         if (on && !adventure) AskAdventure(PlayerPrefs.GetInt(AdventureKey, 0) + 1);
         else if (!on && adventure) LeaveAdventure();
+        StartButton(); // NoiseLab.Start
         TraceButtons(); // NoiseLab.Trace
         if (bodyOn && !adventure && BodyRule.Out(body) && GUILayout.Button(new GUIContent("Wake up", "A fresh body, here."), GUILayout.MinWidth(40f), GUILayout.MaxWidth(80f), GUILayout.Height(30f))) WakeUp();
         GUILayout.EndHorizontal();
@@ -73,12 +76,13 @@ public partial class NoiseLab
         PlayerPrefs.SetInt(AdventureKey, number);
         PlayerPrefs.Save();
         adventureAsked = number;
+        adventureSaid = false;
     }
 
     void LeaveAdventure()
     {
         TraceSay("left", WalkerCell);
-        if (AdventureOver) body = Body.Fresh;
+        if (AdventureOver && adventureCause != Arrived) body = Body.Fresh;
         adventure = false;
         adventureCause = null;
         DropTheGoal();
@@ -90,7 +94,7 @@ public partial class NoiseLab
     // Update, before the body and the steps.
     void AdventureStep()
     {
-        if (adventureAsked != 0)
+        if (adventureAsked != 0 && adventureSaid) // once the picture says that it is looking
         {
             int number = adventureAsked;
             adventureAsked = 0;
@@ -128,11 +132,33 @@ public partial class NoiseLab
         clockHour = AdventureRule.Hour;
         yearDay = 1 + AdventureRule.Draw(seed, number, 0) % 365;
         moonDay = AdventureRule.Draw(seed, number, 1) % 295 / 10f;
-        FindStart(number);
+        int kind = startSame ? adventureKind : StartKindOf(number); // NoiseLab.Start
+        bool surprise = !startSame && startKind == StartSurprise;
+        startSame = false;
+        startTiles = startCold = 0;
+        bool found = kind != StartAnywhere && FindPlace(number, kind);
+        if (!found && surprise && kind != StartValley) found = FindPlace(number, kind = StartValley); // nearly every tile has one
+        adventureKind = found ? kind : StartAnywhere;
+        if (!found) FindStart(number);
+        walkNote = found ? StartSays[kind] : kind != StartAnywhere ? $"no {StartNames[kind]} found: anywhere" : "";
         FindGoal(number); // NoiseLab.Goal
         viewStale = true;
         bigDirty = true;
         adventureMs = (float)watch.Elapsed.TotalMilliseconds;
+    }
+
+    // On from the goal reached, to another: the same body, hour and weather.
+    void GoOn()
+    {
+        if (!AdventureOver || adventureCause != Arrived) return;
+        adventureCause = null;
+        goalsReached++;
+        long x = WalkX, y = WalkY;
+        double east = EastOf(goalFromX, x), north = y - goalFromY;
+        FindGoal(adventureNo, goalsReached, east, north);
+        walkNote = goalSet ? "" : "no way on from here: live as long as you can";
+        if (TraceBegin("next goal", WalkerCell)) { TraceGoal(); TraceEnd(); }
+        viewStale = bigDirty = true;
     }
 
     // Takes the view to the first place where one can stand and the body holds its heat. The middle of a tile, so that one tile is enough
@@ -199,7 +225,7 @@ public partial class NoiseLab
         walkPath.Clear();
         restMode = 0;
         restLeft = 0.0;
-        batteryLegs.Clear();
+        if (cause != Arrived || batteryLegs.Count == 0 || batteryLegs.Peek().Trim() != "next") batteryLegs.Clear();
         goalLegs.Clear();
         HeatParts p = HeatPartsAt(k);
         double under = UnderAt(k), wet = BodyRule.WetGives(body, under), work = BodyRule.WorkGives(walkEffort, under);
@@ -208,8 +234,8 @@ public partial class NoiseLab
         if (cause == Arrived)
         {
             worst = "";
-            adventureSays.Add("You got there");
-            adventureSays.Add($"It was {goalStraight:0} m away in a straight line, and {goalWay:0} m by the quickest dry way there was at the start.");
+            adventureSays.Add(goalsReached == 0 ? "You got there" : $"You got there: goal {goalsReached + 1} with the same body");
+            adventureSays.Add($"It was {goalStraight:0} m away in a straight line, and {goalWay:0} m by the way found" + (goalClimb >= 5.0 ? $", with {goalClimb:0} m to climb" : "") + (goalWade >= 1.0 ? $"{(goalClimb >= 5.0 ? " and" : ", with")} {goalWade:0} m to wade" : "") + ".");
             adventureSays.Add($"You arrive at {body.celsius:0.0} °C, with {100.0 * body.strength:0} % of your strength.");
         }
         else if (cause == "drowned")
@@ -282,9 +308,17 @@ public partial class NoiseLab
     // Over the window, once it is over: why, what would have changed it, and again.
     void AdventurePanel(Rect r)
     {
+        if (adventureAsked != 0)
+        {
+            var says = new Rect(r.center.x - 90f, r.center.y - 14f, 180f, 28f);
+            DrawRect(says, new Color(0f, 0f, 0f, 0.75f));
+            GUI.Label(says, "Looking for a place…", new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter });
+            if (Event.current.type == EventType.Repaint) adventureSaid = true;
+            return;
+        }
         if (!AdventureOver) return;
         adventureStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true, alignment = TextAnchor.UpperLeft };
-        float wide = Mathf.Min(r.width - 16f, 340f), inside = wide - 20f, high = 44f;
+        float wide = Mathf.Min(r.width - 16f, 340f), inside = wide - 20f, high = adventureCause == Arrived ? 80f : 44f;
         foreach (string text in adventureSays) high += adventureStyle.CalcHeight(new GUIContent(text), inside) + 4f;
         var box = new Rect(r.center.x - 0.5f * wide, Mathf.Min(r.y + 0.36f * r.height, r.yMax - high - 4f), wide, high);
         DrawRect(box, new Color(0f, 0f, 0f, 0.85f));
@@ -295,13 +329,18 @@ public partial class NoiseLab
             GUI.Label(new Rect(box.x + 10f, y, inside, tall), text, adventureStyle);
             y += tall + 4f;
         }
+        if (adventureCause == Arrived)
+        {
+            if (GUI.Button(new Rect(box.x + 10f, y, inside, 30f), "Go on to another goal")) GoOn();
+            y += 36f;
+        }
         float third = (inside - 12f) / 3f;
         if (GUI.Button(new Rect(box.x + 10f, y, third, 30f), "Another place")) AskAdventure(adventureNo + 1);
-        if (GUI.Button(new Rect(box.x + 16f + third, y, third, 30f), "Same place")) adventureAsked = adventureNo;
+        if (GUI.Button(new Rect(box.x + 16f + third, y, third, 30f), "Same place")) { AskAdventure(adventureNo); startSame = true; }
         if (GUI.Button(new Rect(box.x + 22f + 2f * third, y, third, 30f), "Leave")) LeaveAdventure();
     }
 
-    string AdventureSummary() => !adventure ? "adventure: no" : $"adventure {adventureNo}: {(adventureCause ?? "alive")}; {walkMetresGone:0} m walked; the start found in {adventureTried} windows, {adventureMs:0} ms with its goal; {GoalSummary()}";
+    string AdventureSummary() => !adventure ? "adventure: no" : $"adventure {adventureNo}: {(adventureCause ?? "alive")}; start: {StartNames[adventureKind]}, goals reached before this one: {goalsReached}; {walkMetresGone:0} m walked; the start found in {adventureTried} windows, {startTiles} tiles of the ground and {startCold} too cold or too hot, {adventureMs:0} ms with its goal; {GoalSummary()}";
 
     // Part of the heat check: the starts of the first adventures, on the planet's grid only: how many places it takes, and that they differ.
     string AdventureCheck()

@@ -19,7 +19,7 @@ public partial class NoiseLab
     GameLog trace; // the game being written, null = none
     string traceTest; // a battery's: what its file is called
 
-    static readonly string[] TraceControlNames = { "Time", "Hour", "Date", "Moon", "Seasons", "Tides", "Swing", "Breeze", "Water", "Current", "Fire heat", "Body", "Goal", "Cold", "Warmth" };
+    static readonly string[] TraceControlNames = { "Time", "Hour", "Date", "Moon", "Seasons", "Tides", "Swing", "Breeze", "Water", "Current", "Fire heat", "Body", "Goal", "Cold", "Warmth", "Start" };
     const int TraceClock = 1, TraceClocks = 3; // Hour, Date and Moon also move by themselves
 
     sealed class GameLog
@@ -36,7 +36,7 @@ public partial class NoiseLab
         public readonly System.Diagnostics.Stopwatch cost = new System.Diagnostics.Stopwatch();
     }
 
-    double[] TraceControls() => new double[] { walkTime, walkHour, yearDay, moonDay, seasons, tides, airSwing, breeze, water, walkCurrent, fireWarms, bodyOn ? 1.0 : 0.0, goalMetres, coldBites, warmth };
+    double[] TraceControls() => new double[] { walkTime, walkHour, yearDay, moonDay, seasons, tides, airSwing, breeze, water, walkCurrent, fireWarms, bodyOn ? 1.0 : 0.0, goalMetres, coldBites, warmth, startKind };
 
     // ---- One line: TraceBegin, its own fields with TraceAdd, TraceEnd.
 
@@ -179,22 +179,35 @@ public partial class NoiseLab
         TraceAdd("metresPerCell", WalkMetres);
         if (battery != null) TraceAdd("battery", $"{battery.name}: {traceTest}");
         if (adventure) TraceAdd("adventure", adventureNo);
-        if (goalSet)
+        if (adventure)
         {
-            TraceOpenObject("goal");
-            TraceAdd("x", goalX);
-            TraceAdd("y", goalY);
-            TraceAdd("straight", goalStraight);
-            TraceAdd("way", goalWay);
-            TraceAdd("seconds", goalWaySeconds);
-            TraceAdd("tried", goalTried);
-            TraceCloseObject();
+            TraceAdd("place", StartNames[adventureKind]);
+            TraceAdd("startMs", adventureMs);
+            TraceAdd("startTiles", startTiles);
+            TraceAdd("startCold", startCold);
         }
+        TraceGoal();
         TraceOpenObject("controls");
         for (int c = 0; c < TraceControlNames.Length; c++) TraceAdd(TraceControlNames[c], trace.controls[c]);
         TraceCloseObject();
         TraceAdd("code", BuildCode());
         TraceEnd();
+    }
+
+    void TraceGoal()
+    {
+        if (!goalSet) return;
+        TraceOpenObject("goal");
+        TraceAdd("x", goalX);
+        TraceAdd("y", goalY);
+        TraceAdd("straight", goalStraight);
+        TraceAdd("way", goalWay);
+        TraceAdd("climb", goalClimb);
+        TraceAdd("wade", goalWade);
+        TraceAdd("seconds", goalWaySeconds);
+        TraceAdd("tried", goalTried);
+        TraceAdd("before", goalsReached);
+        TraceCloseObject();
     }
 
     void TraceClose(string why)

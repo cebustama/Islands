@@ -8,18 +8,22 @@ using UnityEngine;
 //   and the same slider are the same goal.
 // - It can be reached on foot: the way is looked for over the tiles between the two (A*, with the costs of StepRule), walking and wading,
 //   never swimming. The tiles have the sea at its highest, so no tide closes the way. The strength and the heat are not looked at.
+// - Of the first two directions with a way, the one with more to overcome: climbing, wading, going round (asked for on 2026-12-23).
 // - Where a way does not reach, another direction; if none does, the farthest dry cell that any of them reached.
+// - Once there one can go on (NoiseLab.Adventure.GoOn) to another goal, never back the way one came.
 public partial class NoiseLab
 {
-    const int GoalTries = 6, GoalUse = 5000;  // directions tried; the first of its draws (AdventureRule.Draw)
+    const int GoalTries = 6, GoalWays = 2, GoalUse = 5000, GoalUses = 200;  // directions tried; the first of its draws (AdventureRule.Draw)
     const int GoalNear = 1, GoalSnap = 12;    // cells: from here one has arrived; how far from the point drawn a dry cell is looked for
     const double GoalLeast = 30.0;            // metres: nearer than this it is no goal
     static readonly Color32 GoalGold = new Color32(0xFF, 0xD0, 0x30, 255);
 
-    float goalMetres = 300f;     // of the next adventure; 0 = none
+    float goalMetres = 500f;     // of the next adventure; 0 = none
     bool goalSet;
     long goalX, goalY;           // its cell
-    int goalTried;
+    int goalTried, goalsReached; // goals reached before this one with the same body
+    long goalFromX, goalFromY;   // where one stood when it was set
+    double goalClimb, goalWade, goalScore; // metres of the way that go up, and in the water; what it has to overcome
     float goalMs;
     double goalStraight, goalWay, goalWaySeconds; // from the start: in a straight line, by the way found, and its seconds
     readonly List<long> goalPath = new List<long>(); // that way, from the start: x, y of each cell
@@ -44,17 +48,25 @@ public partial class NoiseLab
         goalLegs.Clear();
         goalTried = 0;
         goalMs = 0f;
-        goalStraight = goalWay = goalWaySeconds = 0.0;
+        goalStraight = goalWay = goalWaySeconds = goalClimb = goalWade = 0.0;
+        goalScore = double.NegativeInfinity;
+        goalsReached = 0;
     }
 
     // From where one stands, once the start is found.
-    void FindGoal(int number)
+    void FindGoal(int number) => FindGoal(number, 0, 0.0, 0.0);
+
+    // The goal after so many reached: not back towards where one came from (cameX, cameY: the way one came, in cells).
+    void FindGoal(int number, int reached, double cameX, double cameY)
     {
         DropTheGoal();
+        goalsReached = reached;
+        goalFromX = WalkX;
+        goalFromY = WalkY;
         if (goalMetres < GoalLeast) return;
         var watch = System.Diagnostics.Stopwatch.StartNew();
         long keepX = ViewX, keepY = ViewY, x = WalkX, y = WalkY, high = WalkTilesHigh * WalkN;
-        int use = GoalUse;
+        int use = GoalUse + reached * GoalUses, ways = 0;
         double far = goalMetres / WalkMetres;
         cellTileClock++; // the tiles of this search are not thrown away while it lasts
         while (goalTried < GoalTries)
@@ -66,10 +78,10 @@ public partial class NoiseLab
                 a = AdventureRule.Draw(seed, number, use++) / 2147483648.0 - 1.0;
                 b = AdventureRule.Draw(seed, number, use++) / 2147483648.0 - 1.0;
                 length = System.Math.Sqrt(a * a + b * b);
-            } while (length < 0.1 || length > 1.0);
+            } while (length < 0.1 || length > 1.0 || a * cameX + b * cameY < -0.3 * length * System.Math.Sqrt(cameX * cameX + cameY * cameY));
             long toX = x + (long)System.Math.Floor(far * a / length + 0.5), toY = y + (long)System.Math.Floor(far * b / length + 0.5);
             if (toY < WalkN || toY >= high - WalkN) continue;
-            if (GoalWay(x, y, toX, toY, 0.6 * far)) break;
+            if (GoalWay(x, y, toX, toY, 0.6 * far) && ++ways == GoalWays) break;
         }
         SetView(keepX, keepY);
         TrimCellTiles();
@@ -78,8 +90,8 @@ public partial class NoiseLab
         goalMs = (float)watch.Elapsed.TotalMilliseconds;
     }
 
-    // The quickest way on foot, over the tiles that hold both ends, to a dry cell by that point. What it finds is kept if it is farther than
-    // what there was. True: it got there, or at least so many cells away.
+    // The quickest way on foot, over the tiles that hold both ends, to a dry cell by that point. What it finds is kept if there is more to
+    // overcome than in what there was, or, while none got there, if it is farther. True: it got there, or at least so many cells away.
     bool GoalWay(long x, long y, long toX, long toY, double enough)
     {
         long tx0 = FloorDiv(System.Math.Min(x, toX - GoalSnap), WalkN), tx1 = FloorDiv(System.Math.Max(x, toX + GoalSnap), WalkN);
@@ -176,22 +188,33 @@ public partial class NoiseLab
             }
         }
 
-        double got = Straight(best);
-        if (got * metres <= goalStraight) return false;
+        double got = Straight(best), way = 0.0, climb = 0.0, wade = 0.0;
+        bool reached = best == goal || got >= enough;
+        for (int k = best; from[k] >= 0; k = from[k])
+        {
+            double run = metres * (k % w == from[k] % w || k / w == from[k] / w ? 1.0 : 1.4142135623730951);
+            way += run;
+            climb += System.Math.Max(0.0, ((double)Tile(k, out int c).heights[c] - Tile(from[k], out int b).heights[b]) * MetresPerHeight);
+            if (Mode(k) == StepRule.Wade) wade += run;
+        }
+        double score = reached ? 1e6 + 2.0 * climb + 3.0 * wade + way - got * metres : got * metres; // ours
+        if (score <= goalScore) return reached;
+        goalScore = score;
         goalStraight = got * metres;
         goalWaySeconds = cost[best] / 1000.0;
-        goalWay = 0.0;
+        goalWay = way;
+        goalClimb = climb;
+        goalWade = wade;
         goalPath.Clear();
         for (int k = best; k >= 0; k = from[k])
         {
             goalPath.Add(ty0 * WalkN + k / w); // y, x: turned round below
             goalPath.Add(tx0 * WalkN + k % w);
-            if (from[k] >= 0) goalWay += metres * (k % w == from[k] % w || k / w == from[k] / w ? 1.0 : 1.4142135623730951);
         }
         goalPath.Reverse();
         goalX = tx0 * WalkN + best % w;
         goalY = ty0 * WalkN + best / w;
-        return best == goal || got >= enough;
+        return reached;
     }
 
     // A battery's: along the way found, by parts that fit in the window.
@@ -203,52 +226,43 @@ public partial class NoiseLab
         if (goalSet) goalLegs.Enqueue((goalX, goalY));
     }
 
-    // On the picture, so that a recording has it: the goal's cell in a gold frame or, while it is out of the window, a gold arrow by who
-    // walks, and how far it is.
+    // On the picture, so that a recording has it: the goal's cell in a thin gold frame or, while it is out of the window, a small gold point
+    // at the edge, where the way to it leaves. How far it is, in the lines at the foot. (Small and at the edge: Claudio, 2026-12-23.)
     void DrawGoal(Color32[] pixels, int wide)
     {
         if (!goalSet || AdventureOver) return;
         int across = walkAcross, block = wide / across;
         long x0 = closeX / WalkCell, y0 = closeY / WalkCell;
         long gi = EastOf(x0, goalX), gj = goalY - y0;
-        double metres = GoalDistance;
-        void Put(int x, int y, Color32 c) { if (x >= 0 && y >= 0 && x < wide && y < wide) pixels[y * wide + x] = c; }
-        var black = new Color32(0, 0, 0, 255);
-        double cx, cy;
+        void Put(int x, int y, Color32 c, float a) { if (x >= 0 && y >= 0 && x < wide && y < wide) pixels[y * wide + x] = Color32.Lerp(pixels[y * wide + x], c, a); }
+        var dark = new Color32(20, 16, 8, 255);
         if (gi >= 0 && gj >= 0 && gi < across && gj < across)
         {
-            int left = (int)gi * block, low = (int)gj * block, thick = Mathf.Max(3, wide / 128);
-            for (int y = -thick - 2; y < block + thick + 2; y++)
-                for (int x = -thick - 2; x < block + thick + 2; x++)
+            int left = (int)gi * block, low = (int)gj * block, thick = Mathf.Max(2, wide / 256);
+            for (int y = -thick - 1; y < block + thick + 1; y++)
+                for (int x = -thick - 1; x < block + thick + 1; x++)
                 {
                     int outside = Mathf.Max(Mathf.Max(-x, x - block + 1), Mathf.Max(-y, y - block + 1));
-                    if (outside > 0) Put(left + x, low + y, outside <= thick ? GoalGold : black);
+                    if (outside > 0) Put(left + x, low + y, outside <= thick ? GoalGold : dark, outside <= thick ? 1f : 0.6f);
                 }
-            cx = left + 0.5 * block;
-            cy = low - thick - 4;
+            return;
         }
-        else
-        {
-            double wx = (EastOf(x0, WalkX) + 0.5) * block, wy = (WalkY - y0 + 0.5) * block, dx = EastOf(WalkX, goalX), dy = goalY - WalkY, length = System.Math.Sqrt(dx * dx + dy * dy);
-            dx /= length;
-            dy /= length;
-            double size = wide / 24.0;
-            cx = wx + 0.27 * wide * dx;
-            cy = wy + 0.27 * wide * dy;
-            int reach = (int)(1.5 * size) + 3;
-            for (int y = -reach; y <= reach; y++)
-                for (int x = -reach; x <= reach; x++)
-                {
-                    double along = x * dx + y * dy, side = System.Math.Abs(-x * dy + y * dx); // a triangle, its point ahead
-                    bool In(double more) => along >= -0.7 * size - more && side <= 0.42 * (size - along) + more && along <= size + more;
-                    if (In(0.0)) Put((int)cx + x, (int)cy + y, GoalGold);
-                    else if (In(2.5)) Put((int)cx + x, (int)cy + y, black);
-                }
-            cy -= size + 4;
-        }
-        string text = $"{metres:0} M";
-        int scale = wide / 256;
-        DrawLabel(pixels, wide, wide, (int)cx - 2 * scale * text.Length, wide - (int)cy, text, scale);
+        double wx = (EastOf(x0, WalkX) + 0.5) * block, wy = (WalkY - y0 + 0.5) * block, dx = EastOf(WalkX, goalX), dy = goalY - WalkY, length = System.Math.Sqrt(dx * dx + dy * dy);
+        dx /= length;
+        dy /= length;
+        double size = wide / 56.0, side = 1.4 * size, head = 0.075 * wide, foot = 0.13 * wide; // the title and the lines at the foot are over the picture
+        double run = System.Math.Min(dx > 0.0 ? (wide - side - wx) / dx : dx < 0.0 ? (side - wx) / dx : 1e9, dy > 0.0 ? (wide - head - wy) / dy : dy < 0.0 ? (foot - wy) / dy : 1e9);
+        double cx = wx + run * dx, cy = wy + run * dy;
+        int reach = (int)(1.5 * size) + 2;
+        for (int y = -reach; y <= reach; y++)
+            for (int x = -reach; x <= reach; x++)
+            {
+                double along = x * dx + y * dy, off = System.Math.Abs(-x * dy + y * dx);
+                // A point with a notch behind it: a chevron.
+                bool In(double more) => along <= size + more && off <= 0.62 * (size - along) + more && along >= -0.8 * size + 0.55 * (size - off) - more;
+                if (In(0.0)) Put((int)cx + x, (int)cy + y, GoalGold, 1f);
+                else if (In(1.5)) Put((int)cx + x, (int)cy + y, dark, 0.6f);
+            }
     }
 
     string GoalLine()
@@ -259,5 +273,5 @@ public partial class NoiseLab
     }
 
     string GoalSummary() => !goalSet ? $"goal: none ({goalTried} directions tried, {goalMs:0} ms)"
-        : $"goal: {goalStraight:0} m away in a straight line, {goalWay:0} m and {goalWaySeconds / 60.0:0.0} min by the way found, in {goalTried} directions and {goalMs:0} ms; now {GoalDistance:0} m";
+        : $"goal: {goalStraight:0} m away in a straight line, {goalWay:0} m and {goalWaySeconds / 60.0:0.0} min by the way found, {goalClimb:0} m up and {goalWade:0} m in the water, in {goalTried} directions and {goalMs:0} ms; now {GoalDistance:0} m";
 }
