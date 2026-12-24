@@ -9,6 +9,19 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: things to pick up and throw (sample only)
+Date: 2026-12-24 (0.14.30). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.29. Research and rule: `research/2026-12-24-items-and-torch.md`.
+- **Things** (`NoiseLab.Items.cs`): stones without end from gravel and from the bed of a fast river, loose stones, sticks by the trunks, dung of the signs. Taken from one's cell or beside it, a second each. This replaces the counter of three stones; another herd no longer gives three more.
+- **Thrown:** each thing with its three reaches, its noise and its stun; dung only scares. What falls stays there; in water it is lost.
+- **Torch:** a stick, 40 min of the world. It tells at 10 min and when it ends. The one of the tools stays free.
+- **A throw that cannot hit** is told first and spends nothing; a second tap throws.
+- **Senses pinned** (`pinned`, `NoiseLab.Insight.cs`): the areas of one animal stay while one moves and sees it.
+- **Cross:** its middle waits one second. **Signos:** the game without signs (`plainView`), only the picture; the first of the ways to draw it (PL-13).
+- Log: `take`, `pin`, `torch` with what is left, `stone` with what was thrown. Battery: `take`, `hold`, `to stone|stick|gravel`.
+- With the final code, in the editor: suite 415/415 (01:19); battery `objetos`, 9 of 9; *Run all tests* (01:21), senses 0 of 4096 cells differ, things 0 of 3224; screens, everything True (adventure 1, start 2), 73 notes in Spanish.
+- Android build made by the agent (383 s, 0 errors), installed on the S22 (01:30), opened without exceptions; not played yet. Wrapped: https://claude.ai/artifact/LtEhH1jeA79J8B9EyMp5ym.
+- **Known limits:** nobody has played it with a finger; swimming does not put the torch out; weights and reaches are ours.
+
 ## NoiseLab: finding the guanaco (sample only)
 Date: 2026-12-24 (0.14.29). No runtime code changed. PL-14. Asked for by Claudio after 1,754 steps without a guanaco. Research and rule: `research/2026-12-24-tracks-and-water.md`.
 - **Signs** (`NoiseLab.Tracks.cs`): footprints, browsed branches, dung and dust baths, with their time and direction, found from close by. A herd is born with the way it came by.
