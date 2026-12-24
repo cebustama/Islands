@@ -22,6 +22,7 @@ Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una histori
 2. **Solo parejas con sentido, o buscar más lejos.** En sus cuatro partidas de la 0.14.32 hubo seis pasos: **tres llevaron a otro lugar igual**, dos a uno suelto y solo uno (fogón → presa del puma) a una pareja con sentido. `StoryScore` prefiere las parejas, pero solo entre lo que ya encontró cerca.
 3. **Una línea discreta al encontrar cada lugar:** número, nombre y qué lo une al anterior.
 4. **Respiro tras lo duro** (aceptado el 24-dic; esperaba a saber qué era «NO SE NOTA», y ya se sabe): si el último tramo tuvo mucha subida o vado, `StoryScore` favorece fogón o laguna. `goalClimb` y `goalWade` ya se calculan (`NoiseLab.Goal.cs`), pero se borran al buscar: hay que guardarlos. Usar el tramo y no el cuerpo, para que se repita. No debe pesar más que las parejas con sentido (punto 2). Origen: *Spelunky*, `research/2026-12-capturas.md`.
+5. **Un hilo por historia** (aceptado el 24-dic): alguien pasó antes, con un solo deseo, un giro y un final; cada lugar se cuenta desde ahí. Diseño, 44 frases en borrador y comprobaciones en `../../research/2026-12-24-story-threads.md`. Sus frases se leen antes en «Textos pendientes» (`islands-hilos-frases`): sin el «listo» de Claudio van marcadas ✦ IA.
 
 ## Tanda 3 · Lugares (aceptados)
 - **Ballena varada, huellas humanas (no tienen por qué ser tres) y tronco gigante:** `reference/places-catalog.md`.
@@ -38,7 +39,7 @@ Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una histori
 - **Fuego que se propaga** (aceptado): sesión propia con investigación.
 - **El puma** (aceptado) y otros animales. Antes, que cada `Animal` lleve su especie: `Species.Guanaco` está escrito a mano en unas 19 líneas.
 - **Supervivencia** (aceptada el 22-dic): sed, hambre, refugio, ropa.
-- **Comer sin cazar, y la manada que recuerda** (idea de Claudio, 24-dic; guardada, sin código): siempre otra comida además del guanaco; amistad con hojas de sus plantas y más miedo si te ven atacar. Va con Supervivencia. `../../research/2026-12-capturas.md`.
+- **Un ecosistema completo** (aceptado el 24-dic; idea de Claudio): comer sin cazar, la manada que recuerda y, después, el puma. Propuesta, el este de Torres del Paine. Reglas, meses de cada fruto y números en `../../research/2026-12-24-one-ecosystem.md`; D-ECO-1..3 por decidir. Va con Supervivencia.
 - **Vestíbulos:** en `mundo-islas/PLAN.md`. **Escrituras generadas:** esperan a que haya NPC que escriban. La ventana rectangular (aceptada).
 
 ## Lo que hay que saber
