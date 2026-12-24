@@ -346,13 +346,14 @@ public partial class NoiseLab
                     byte type = cellTypes[k], thing = cellThings != null ? cellThings[k] : CoverRule.None;
                     int kind = thing & CoverRule.KindBits;
                     sign = rock && !seenThrough ? CellGlyphs[CellJob.Rock] : CellGlyphs[type];
-                    if (kind != 0 && !seenThrough && !rock && ThingSays(kind, thing >> CoverRule.LevelShift & 3, type)) // under a crown, the sign of the ground
+                    if (kind != 0 && !seenThrough && !rock && (MixedView || ThingSays(kind, thing >> CoverRule.LevelShift & 3, type))) // under a crown, the sign of the ground
                     {
                         sign = KindGlyphs[kind];
                         Color32 leaf = KindColours[kind];
                         if (kind == CoverRule.Broadleaf) SeasonLeaf(k, x0, y0, across, ref leaf); // NoiseLab.Season
                         light = Color32.Lerp(leaf, Color.white, 0.45f);
                     }
+                    else if (MixedView && type > CellJob.Shallow && !(rock && !seenThrough)) { sign = 0UL; dark = Color32.Lerp(Color.black, c, MixedGround); } // NoiseLab.Near
                 }
                 if (walkMode[k] == StepRule.Blocked) // step 5d: what blocks is seen, in colours and with signs
                 {
@@ -594,7 +595,7 @@ public partial class NoiseLab
                 int ni = i + (d == 0 || d == 3 || d == 5 ? -1 : d == 2 || d == 4 || d == 7 ? 1 : 0), nj = j + (d < 3 ? -1 : d < 5 ? 0 : 1);
                 if (ni < 0 || nj < 0 || ni >= across || nj >= across) continue;
                 int n = nj * across + ni, ms = WalkMs(k, n, out byte mode);
-                if (ms == 0) continue;
+                if (ms == 0 || n != goal && heatSources.Count > 0 && FireAt(n)) continue; // NoiseLab.Act: round a fire
                 int there = cost + StepRule.PlanMilliseconds(mode, ms, WalkSpeedAt(n));
                 if (there >= planCost[n]) continue;
                 planCost[n] = there;

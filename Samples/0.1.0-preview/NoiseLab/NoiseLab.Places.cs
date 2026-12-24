@@ -96,7 +96,7 @@ public partial class NoiseLab
     const double CondorsFrom = 300.0, LightsFrom = 90.0, FrogsFrom = 60.0; // metres to its signal
     const double CarrionFrom = 90.0, DungFrom = 70.0; // metres down a good wind from which one smells it (ours: larger than life)
     const int BlindFrom = 32;                    // cells from which stones set by hand stand out by day
-    const double FliesHush = 15.0, FrogsHush = 30.0, CondorsGone = 300.0;  // seconds of the animals' clock
+    const double FliesHush = 15.0, FrogsHush = 30.0;  // seconds of the animals' clock
     const double FrogLoud = 1e5;                 // at a metre: 50 dB each, as a river at 1 m/s (ours: they are louder)
 
     // A tile as a machine asks for it: only what is the ground's, without the tide or the snow of the day.
@@ -122,7 +122,7 @@ public partial class NoiseLab
         public int machine;
         public long tile, x, y;
         public bool found, signalled;
-        public double frogsHush = -1.0, condorsBack = -1.0;
+        public double frogsHush = -1.0;
         public readonly List<(Part part, long x, long y, int dx, int dy, double hours)> pieces = new List<(Part, long, long, int, int, double)>();
         public readonly List<Fly> flies = new List<Fly>();
         public readonly List<(long x, long y)> frogs = new List<(long, long)>();
@@ -306,14 +306,13 @@ public partial class NoiseLab
     // ---- What they do
 
     bool FrogsSing(Place p) => p.frogs.Count > 0 && fliesOut && animalClock >= p.frogsHush;
-    bool CondorsOver(Place p) => p.machine == PumaKill && SunHere.z > 0.05 && animalClock >= p.condorsBack;
+    bool CondorsOver(Place p) => p.machine == PumaKill && SunHere.z > 0.05;
 
     // From SpendTime, after the animals: who goes by puts the lights out around, hushes the frogs and drives the condors off.
     void PlacesGoBy(byte going)
     {
         foreach (Place p in places)
         {
-            if (p.machine == PumaKill && MetresTo(p.x, p.y) < 12.0 && going != SenseRule.Still) p.condorsBack = animalClock + CondorsGone;
             if (p.flies.Count == 0 || !fliesOut) continue;
             Startles(p, WalkX, WalkY, going == SenseRule.Sneak ? 2 : going == SenseRule.Walk ? 5 : going == SenseRule.Run ? 10 : 0, true);
             foreach (Animal a in animals) if (OnGround(a.x, a.y)) Startles(p, a.x, a.y, a.gait == SenseRule.Run ? 10 : a.gait == SenseRule.Walk ? 4 : 0, false);
@@ -382,7 +381,7 @@ public partial class NoiseLab
             if (p.found) continue;
             double metres = MetresTo(p.x, p.y);
             string note = null;
-            if (Sees(p.x, p.y, PlaceFrom)) note = p.machine == Lagoon && !fliesOut ? "a lagoon among trees" : Machines[p.machine].note;
+            if (Sees(p.x, p.y, PlaceFrom)) note = p.machine == Lagoon && !fliesOut ? "a lagoon among trees" : CondorsOver(p) ? "a dead guanaco under condors" : Machines[p.machine].note;
             else if (!p.signalled)
             {
                 string at = ": " + ToThe(EastOf(WalkX, p.x), p.y - WalkY);
@@ -483,8 +482,8 @@ public partial class NoiseLab
             if (CondorsOver(p))
                 for (int b = 0; b < 3; b++)
                 {
-                    double turn = 2.0 * math.PI_DBL * (clock / DriftJob.Round * (15 + b) + b / 3.0), radius = (6.0 + 1.5 * b) * block, cos = HourRule.Cosine(turn), sin = HourRule.Sine(turn);
-                    Bird(pixels, wide, cx + radius * cos, cy + radius * sin, -sin, cos, 2.5 * block, true); // only the shadow, 3 m across as the bird: they fly higher than the eye here, and are seen on the map (Claudio, 2026-12-24)
+                    double turn = 2.0 * math.PI_DBL * (clock / DriftJob.Round * (15 + b) + b / 3.0), radius = (5.0 + 1.5 * b) * block, cos = HourRule.Cosine(turn), sin = HourRule.Sine(turn);
+                    Bird(pixels, wide, cx + radius * cos, cy + radius * sin, -sin, cos, 4.0 * block, true); // only the shadow, half as large again as the bird (3 m), or it was not seen; and it stays when one comes. They fly higher than the eye here, and are seen on the map (Claudio, 2026-12-24)
                 }
             if (cx < 0.0 || cy < 0.0 || cx >= wide || cy >= wide) PointAt(p);
         }
@@ -536,9 +535,13 @@ public partial class NoiseLab
             {
                 double along = (x * hx + y * hy) / span, off = System.Math.Abs(-x * hy + y * hx) / span; // shares of the wings
                 bool wing = off <= 0.5 && along <= 0.09 - 0.10 * off && along >= -0.11 + 0.08 * off, body = off <= 0.055 && along <= 0.17 && along >= -0.26, tail = along < -0.13 && along >= -0.27 && off <= 0.05 - 0.35 * (along + 0.13);
-                if (!wing && !body && !tail) continue;
+                if (!wing && !body && !tail)
+                {
+                    if (shade && off <= 0.53 && along <= 0.13 - 0.10 * off && along >= -0.15 + 0.08 * off) Dot(pixels, wide, (int)cx + x, (int)cy + y, BoneColour, 0.4f); // a pale rim: on a dark forest a shadow alone is not seen
+                    continue;
+                }
                 bool white = wing && off > 0.09 && off < 0.33 && along < -0.02 || body && along > 0.10 && along < 0.135;
-                Dot(pixels, wide, (int)cx + x, (int)cy + y, shade ? SignDark : white ? BoneColour : CondorDark, shade ? 0.38f : 0.95f);
+                Dot(pixels, wide, (int)cx + x, (int)cy + y, shade ? SignDark : white ? BoneColour : CondorDark, shade ? 0.72f : 0.95f);
             }
     }
 

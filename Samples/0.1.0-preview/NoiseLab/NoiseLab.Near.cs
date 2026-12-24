@@ -22,10 +22,12 @@ public partial class NoiseLab
     Color32[] nearPixels;
     int FingerCells => 2 / Near;              // a finger is no finer
 
-    // How the game draws the ground: with signs, or in plain colours (Claudio, 2026-12-24; a mixed one was tried and
-    // did not work). Only the picture: the grid is the same. The first of the ways to draw it (planning/exploration/NoiseLab_Views_Catalog.md).
-    const int ViewSigns = 0, ViewPlain = 1;
-    static readonly string[] ViewNamesEs = { "Signos", "Colores" };
+    // How the game draws the ground: with signs, or in plain colours (Claudio, 2026-12-24), or with
+    // signs for all but the ground, which goes in plain colours (the same day, after 0.14.33: less noise). Only the picture: the grid is the same. The first of the ways to draw it (planning/exploration/NoiseLab_Views_Catalog.md).
+    const int ViewSigns = 0, ViewPlain = 1, ViewMixed = 2;
+    const float MixedGround = 0.62f; // how light the ground is, of its colour: what stands on it is at 0.55
+    static readonly string[] ViewNamesEs = { "Signos", "Colores", "Mixta" };
+    bool MixedView => groundView == ViewMixed && (GameOn || battery != null);
     int groundView;
     int GameGlyphs => groundView == ViewPlain ? 0 : 1;
 
@@ -47,7 +49,7 @@ public partial class NoiseLab
         sensesOn = !kept || by[2] == "1";
         showNoise = kept && by[3] == "1";
         showSmell = kept && by[4] == "1";
-        groundView = by.Length < 6 ? ViewSigns : by[5] == "1" ? ViewPlain : ViewSigns;
+        groundView = by.Length < 6 ? ViewSigns : by[5] == "1" ? ViewPlain : by[5] == "2" ? ViewMixed : ViewSigns;
         dataOn = by.Length == 7 && by[6] == "1";
     }
 

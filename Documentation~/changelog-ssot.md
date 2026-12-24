@@ -9,6 +9,19 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: what is at hand (sample only)
+Date: 2026-12-24 (0.14.34). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.33 on the S22 (`research/2026-12-24-feedback-0.14.33.md`: «bien», without stutter; «La historia, primero» accepted and still to do).
+- **Interactuar** (`NoiseLab.Act.cs`): *Mirar* pressed again opens a panel with what is within reach: a fire (how much of each fuel, how long it would last, rest), a thing to take, an old hearth, an animal to strike, a place to read. A fire with under 20 min of flame offers *Avivar* by itself, first.
+- **Fire:** within 6 m (*Fire tells*, 0 to 20) the words under the picture say what it has left. Standing on it burns: +0.25 °C and −5 % of strength each second of one's own, half on embers, never the last tenth of strength. A planned way goes round it.
+- **Bag:** no limit by kind, for now.
+- **Data:** the biome by name and the metres over the sea.
+- **View *Mixta*:** only the ground without a sign.
+- **Condors:** the shadow is larger and darker, with a pale rim, and it no longer goes away when one comes near. The birds stay on the map of 1.2 km (his choice, 0.14.31).
+- **Start *cuesta*:** the foot of a climb of 76 m at 10 % or more. At 150 m and 12 % none was found in eight tiles: this land is gentle. The words under the picture say when the staff helps.
+- **Verified (editor, final code):** EditMode suite 415 passed, 0 failed; screens: 127 notes, none without Spanish; *Run all tests* (`noiselab-tests-20261224-190530.txt`): senses, things, places and heat 0 different; battery `interactuar` of twelve cases: two seconds on a fire, +0.55 °C and −10 %; four slopes of four found; climbing 40 m, strength 96 % without the staff and 100 % with it, in two of the four (in the other two it never fell).
+- **S22, 0.14.33:** his own *Run all tests* (`NoiseLabPerf/S22/noiselab-tests-20261224-183311.txt`): the same zeros; 3.8 ms a step (median).
+- **Proposed, not built:** araucarias, the bag, wounds: `research/2026-12-24-araucaria-bag-and-wounds.md`.
+
 ## NoiseLab: a night by the fire (sample only)
 Date: 2026-12-24 (0.14.33). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.32 (`research/2026-12-24-feedback-0.14.32.md`). Research, his answers of the day and what was measured: `research/2026-12-24-a-night-by-the-fire.md`.
 - **Fire** (`NoiseLab.Wood.cs`): the more wood, the slower it burns, and embers at the end, which warm 0.8 and hardly light. Lit (3 sticks) and loaded with a full bag (4): 5.4 h of flame and 2.7 of embers. *Craft* has *Cargar para la noche*; the panel of rest says until what hour it lasts, whether it reaches dawn and how many sticks are missing.
@@ -19,9 +32,9 @@ Date: 2026-12-24 (0.14.33). No runtime code changed. PL-14. Asked for by Claudio
 - Battery: legs `load` and `condors`. Log: `fire` is `fed` (with, left, lasts) and `embers`.
 - **Found on the way:** with embers at half the heat, the cold woke one at 04:20 beside a fire on the snow; at 0.8 both nights (snow and forest) reach 06:00.
 - **Verified (editor, final code):** EditMode suite 415 passed, 0 failed; screens all True, 122 notes with none lacking its Spanish; *Run all tests* (`noiselab-tests-20261224-174457.txt`): senses 0 of 4,096 cells differ, things 0 of 3,224, places 0, heat 0, the story the same twice; battery `noche` of eight cases without exceptions.
-- **S22:** build 0.14.33 (code 32), 0 errors, installed; it starts without errors in the log. Not played.
+- **S22:** build 0.14.33 (code 32), 0 errors, installed; played by Claudio the same day: «bien», without stutter beside the flame.
 - **His runs of 0.14.32** (S22): of six steps of the story, three led to a place of the same kind; see §6 of the research note.
-- **Known limits:** the staff has been seen in the battery on almost level ground only; the cost of the flame on the S22 is not measured.
+- **Known limits:** the staff has been seen in the battery on almost level ground only; the cost of the flame on the S22 is not measured, but he saw no stutter.
 
 ## NoiseLab: the story, the hands and the rest (sample only)
 Date: 2026-12-24 (0.14.32). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.31 (his words: `research/2026-12-24-feedback-0.14.31.md`). Research and design: `research/2026-12-24-story-hands-and-rest.md`; other games: `research/2026-12-24-machines-in-other-games.md`.

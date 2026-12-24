@@ -99,6 +99,15 @@ public static class BodyRule
         }
     }
 
+    // On a flame, by one's own seconds (ours: heat stroke in 12 s and unconscious in 20; a fire is crossed with a step). It never takes the last strength,
+    // or one could not get off it. share: 1 = a flame, less = embers.
+    public const double BurnWarms = 0.25, BurnTakes = 0.05, BurnLeaves = 0.1; // °C and strength each second; strength it does not go under
+    public static void Burn(ref Body b, double seconds, double share)
+    {
+        b.celsius = math.min(43.0, b.celsius + BurnWarms * share * seconds);
+        b.strength = math.max(math.min(b.strength, BurnLeaves), b.strength - BurnTakes * share * seconds);
+    }
+
     public static bool Out(in Body b) => b.celsius < 28.0 || b.celsius > 42.0; // unconscious (under 28: the Swiss stages)
 
     public static string State(in Body b, double feels) =>
@@ -180,6 +189,12 @@ public partial class NoiseLab
         DriftGoesBy(seconds); // NoiseLab.Drift: what floats goes on with who swims
         if (bodyOn && heatAdds != null && bigTemp != null && k >= 0 && k < heatAdds.Length)
             BodyRule.Pass(ref body, seconds, world, effort, FeltAt(k), UnderAt(k), System.Math.Abs(walkBreeze), asleep, coldBites, asleep ? FireGains : effort <= BodyRule.Still ? RestGain : 1.0); // NoiseLab.Rest
+        if (bodyOn && BurnsHere is double burns && burns > 0.0) // NoiseLab.Act
+        {
+            BodyRule.Burn(ref body, seconds, burns);
+            if (fireSays == "") fireSays = "you are burning: get off the fire";
+            TraceSay("burns", k, "celsius", body.celsius.ToString("0.0", Inv));
+        }
         if (walkTime > 0f) MoveClock(seconds * fast);
         torchCell = k;
         BurnTorch(world); // NoiseLab.Items
@@ -221,7 +236,9 @@ public partial class NoiseLab
         if (BodyRule.Out(body)) { DropGoal("unconscious"); Rest(0, "unconscious"); restLeft = 0.0; walkNote = BodyRule.State(body, 0.0) + ": press Wake up"; return true; }
         if (byHand) DropGoal("spent"); // getting one's breath back does not send one on again
         bool full = body.strength >= BodyRule.Most(body) - 1e-6;
-        if (restMode == 0 && restLeft <= 0.0 && !spent && (full || Time.unscaledTime < stillSince + 0.6f)) return false;
+        bool burning = BurnsHere > 0.0; // NoiseLab.Act
+        if (burning) Rest(0, "it burns");
+        if (restMode == 0 && restLeft <= 0.0 && !spent && !burning && (full || Time.unscaledTime < stillSince + 0.6f)) return false;
         if (battery == null && Time.unscaledTime < restDue) return true;
         restDue = Time.unscaledTime + RestEvery;
         int k = WalkerCell;
@@ -231,6 +248,7 @@ public partial class NoiseLab
         if (!drowns) drownTicks = 0;
         double tick = drowns ? AdventureRule.DrownTick : swims ? SwimTick : restMode == 2 ? SleepTick : waitLeft > 7200.0 ? WaitTick : restMode == 1 || restLeft > 0.0 ? LongTick : RestTick;
         if (battery != null && spent && restLeft <= 0.0) tick = SwimTick;
+        if (burning) tick = RestEvery; // in the time it takes
         // With the time made faster a long tick is as long for the world, not longer: resting is for the world's sake.
         double seconds = restMode != 0 || restLeft > 0.0 ? tick / System.Math.Max(1.0, walkTime) : tick;
         if (swims && restMode == 2) Rest(1, "afloat");

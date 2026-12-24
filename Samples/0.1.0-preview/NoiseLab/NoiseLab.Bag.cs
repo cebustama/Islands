@@ -28,7 +28,7 @@ public partial class NoiseLab
         {
             float a = has[kind] > 0 ? 1f : 0.4f;
             Icon(new Rect(x, y + 4f, 36f, 36f), kind, a);
-            Tell(new Rect(x + 42f, y, wide - 42f - 84f, 16f), $"{Items[kind].es}: {has[kind]} de {Items[kind].most}", gameSays2, new Color(1f, 1f, 1f, a));
+            Tell(new Rect(x + 42f, y, wide - 42f - 84f, 16f), $"{Items[kind].es}: {has[kind]}", gameSays2, new Color(1f, 1f, 1f, a));
             Tell(new Rect(x + 42f, y + 15f, wide - 42f - 84f, row - 15f), ItemSays[kind], gameSays2, new Color(1f, 1f, 1f, 0.6f * a));
             if (GameButton(new Rect(box.xMax - 10f - 78f, y + 6f, 78f, 32f), "Arrojar", false, alive && has[kind] > 0, false, true)) { ClosePanel(); Arm(true); held = kind; }
         }
@@ -40,9 +40,10 @@ public partial class NoiseLab
     void DrawData(Rect r)
     {
         int k = WalkWindowReady ? WalkerCell : -1;
-        if (!dataOn || Event.current.type != EventType.Repaint || k < 0 || heatAdds == null || bigTemp == null) return;
+        if (!dataOn || Event.current.type != EventType.Repaint || k < 0 || heatAdds == null || bigTemp == null || bigHeights == null) return;
         double wind = System.Math.Sqrt(windX * windX + windY * windY), under = UnderAt(k);
-        string says = $"{HourText(walkHour)} · {(SunHere.z < 0.0 ? $"noche, luna al {100.0 * MoonLight:0} %" : "de día")}\n" +
+        string says = $"{Capital(BiomeEs(k))} · {((double)bigHeights[k] - threshold) * MetresPerHeight:0} msnm\n" +
+            $"{HourText(walkHour)} · {(SunHere.z < 0.0 ? $"noche, luna al {100.0 * MoonLight:0} %" : "de día")}\n" +
             $"Aire {Celsius(bigTemp[k]) + walkAir:0} °C · sientes {BodyRule.Feels(body, FeltAt(k), under, BodyRule.Still):0} °C\n" +
             $"Viento {Num(wind, "0.0")} m/s hacia el {Towards(windX, windY)}\n" +
             $"Cuerpo {Num(body.celsius, "0.0")} °C · {(body.wet < 0.02 ? "seco" : $"mojado al {100.0 * body.wet:0} %")}" +
@@ -52,6 +53,19 @@ public partial class NoiseLab
         var at = new Rect(r.x + 4f, r.y + 4f, Mathf.Min(size.x + 10f, r.width - 60f), size.y + 6f);
         DrawRect(at, new Color(GameInk.r, GameInk.g, GameInk.b, 0.62f));
         Tell(new Rect(at.x + 5f, at.y + 3f, at.width - 6f, at.height), says, gameSays2, new Color(1f, 1f, 1f, 0.85f));
+    }
+
+    // By BiomeType, with the names of Chile where one fits (Claudio, 2026-12-24).
+    static readonly string[] BiomeNamesEs = { "agua", "nieves", "tundra", "bosque austral", "estepa fría", "matorral", "bosque templado", "selva valdiviana", "desierto", "pastizal", "bosque tropical seco", "selva tropical" };
+
+    // Of a cell of the window: that of its climate, with the water its ground holds, as Read says it.
+    string BiomeEs(int k)
+    {
+        bool land = cellTypes[k] > CellJob.Shallow && cellFacts != null && cellFacts.Length == cellTypes.Length * CellJob.Facts;
+        float t = land ? cellFacts[k * CellJob.Facts + CellJob.FactTemp] : bigTemp[k], m = land ? cellFacts[k * CellJob.Facts + CellJob.FactMoist] : bigMoist[k];
+        int tBands = Islands.PCG.Layout.Maps.BiomeTable.TemperatureBands, mBands = Islands.PCG.Layout.Maps.BiomeTable.MoistureBands;
+        int biome = (int)Islands.PCG.Layout.Maps.BiomeTable.WhittakerTable[Mathf.Clamp((int)(t * tBands), 0, tBands - 1) * mBands + Mathf.Clamp((int)(m * mBands), 0, mBands - 1)];
+        return biome < BiomeNamesEs.Length ? BiomeNamesEs[biome] : "";
     }
 
     // Where the wind goes to: part of the picture.

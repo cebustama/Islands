@@ -13,12 +13,14 @@ using UnityEngine;
 // - The last word is still the window's (NoiseLab.Adventure): dry, and where the body holds its own heat.
 public partial class NoiseLab
 {
-    const int StartSurprise = 0, StartAnywhere = 1, StartCoast = 2, StartSummit = 3, StartShelter = 4, StartValley = 5, StartRapid = 6, StartHere = 7, StartStory = 8;
-    static readonly string[] StartNames = { "surprise", "anywhere", "coast", "summit", "shelter", "valley", "rapid", "here", "place" };
-    static readonly string[] StartSays = { "", "", "you wake on a coast", "you wake on a summit", "you wake under a rock shelter", "you wake in a valley", "you wake by a rapid", "you wake where you chose", "you wake near a place with a story" };
+    const int StartSurprise = 0, StartAnywhere = 1, StartCoast = 2, StartSummit = 3, StartShelter = 4, StartValley = 5, StartRapid = 6, StartHere = 7, StartStory = 8, StartSlope = 9;
+    static readonly string[] StartNames = { "surprise", "anywhere", "coast", "summit", "shelter", "valley", "rapid", "here", "place", "slope" };
+    static readonly string[] StartSays = { "", "", "you wake on a coast", "you wake on a summit", "you wake under a rock shelter", "you wake in a valley", "you wake by a rapid", "you wake where you chose", "you wake near a place with a story", "you wake at the foot of a slope" };
     const int StartKindUse = 4999, StartSpotUse = 4900;   // draws (AdventureRule.Draw) that neither the places nor the goals use
     const double StartRelief = 250.0;                     // metres between cells of the planet's grid, to look there for a summit, a shelter or a valley (ours)
     const double SummitRises = 30.0, ValleySinks = 12.0;  // metres: over the mean of its tile; under both its sides 380 m away (ours: the land is gentle)
+    const int SlopeRuns = 2;                              // cells of 38 m that a slope goes on climbing for
+    const double SlopeLeast = 0.10, SlopeEnough = 0.25, SlopeMost = 0.60; // rise over run of each: over StaffSlope; no better from here; rock
     const int ShelterSpots = 3;                           // steepest spots of a tile looked at closely
     const int StartTiles = 8, StartGroup = 12;           // and of so many places that promise, those with most relief first
     // StartTiles: tiles of the ground looked at, at most, 0.25 s each on the PC; twice as many when a shelter is asked for, which are rare.
@@ -73,7 +75,7 @@ public partial class NoiseLab
 
     void StartButton()
     {
-        if (GUILayout.Button(new GUIContent("Start: " + StartNames[startKind], "Where the next adventure begins: a coast, the top of a mountain, under a rock shelter, the bottom of a valley, anywhere mild, or the bank of a rapid (that needs Narrows and Rapids over 0). Surprise = one of the first four, by the number of the adventure. It looks for some seconds; where it finds none, a surprise is a valley and the others are anywhere."), GUILayout.MinWidth(90f), GUILayout.MaxWidth(170f), GUILayout.Height(30f)))
+        if (GUILayout.Button(new GUIContent("Start: " + StartNames[startKind], "Where the next adventure begins: a coast, the top of a mountain, under a rock shelter, the bottom of a valley, the foot of a slope, anywhere mild, or the bank of a rapid (that needs Narrows and Rapids over 0). Surprise = one of the first four, by the number of the adventure. It looks for some seconds; where it finds none, a surprise is a valley and the others are anywhere."), GUILayout.MinWidth(90f), GUILayout.MaxWidth(170f), GUILayout.Height(30f)))
             startKind = (startKind + 1) % StartNames.Length;
     }
 
@@ -124,7 +126,7 @@ public partial class NoiseLab
         adventureTried = startTiles = startCold = 0;
         startGroup.Clear();
         int look = 0;
-        while (startTiles < (kind == StartShelter && startKind == StartShelter ? 2 : 1) * StartTiles && adventureTried < AdventureWindows)
+        while (startTiles < ((kind == StartShelter || kind == StartSlope) && startKind == kind ? 2 : 1) * StartTiles && adventureTried < AdventureWindows)
         {
             int at = StartNext(number, kind, ref look);
             if (at < 0) return false;
@@ -240,6 +242,30 @@ public partial class NoiseLab
                         for (int a = -edge; a <= edge && top; a++) top = h[k + b * n + a] <= h[k];
                     if (top) best = k;
                 }
+            if (best < 0) return false;
+        }
+        else if (kind == StartSlope) // its foot: that whose gentlest part climbs the most (Claudio, 2026-12-24: somewhere to try the staff)
+        {
+            double steadiest = SlopeLeast, apart = GroundUnits * WalkMetres / WalkCell;
+            for (int d = 0; d < 9; d++)
+            {
+                int a = d % 3 - 1, b = d / 3 - 1, step = b * n + a;
+                if (step == 0) continue;
+                double run = apart * (a != 0 && b != 0 ? 1.4142135623730951 : 1.0);
+                for (int j = edge; j < n - edge; j++)
+                    for (int i = edge; i < n - edge; i++)
+                    {
+                        int k = j * n + i;
+                        if (h[k] <= threshold) continue;
+                        double least = SlopeEnough;
+                        for (int s = 0; s < SlopeRuns && least > steadiest; s++)
+                        {
+                            double climbs = ((double)h[k + (s + 1) * step] - h[k + s * step]) * MetresPerHeight / run;
+                            least = climbs > SlopeMost ? 0.0 : System.Math.Min(least, climbs);
+                        }
+                        if (least > steadiest) { steadiest = least; best = k; }
+                    }
+            }
             if (best < 0) return false;
         }
         else if (kind == StartValley)

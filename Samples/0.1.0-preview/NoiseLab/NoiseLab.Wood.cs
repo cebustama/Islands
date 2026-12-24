@@ -216,6 +216,11 @@ public partial class NoiseLab
             fed++;
         }
         while (all && has[Muck] + has[Stick] > 0 && f.Wood <= FireHolds - DungFeeds);
+        Fed(f, fed);
+    }
+
+    void Fed(Campfire f, int fed)
+    {
         if (TraceBegin("fire", WalkerCell)) { TraceAdd("is", "fed"); TraceAdd("with", fed); TraceAdd("left", f.left); TraceAdd("lasts", f.Lasts); TraceEnd(); }
         AtTheFire(2.0);
     }

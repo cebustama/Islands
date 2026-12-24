@@ -182,6 +182,7 @@ public partial class NoiseLab
         BodyControls(); // NoiseLab.Body
         ColdSliders();
         fireWarms = Slider("Fire heat", fireWarms, 0f, 60f, "0", "°C that a fire adds at one metre; it falls with the square of the distance. 25 = a campfire of some 30 kW (at a metre, about the heat of a sun overhead on who faces it). 0 = it only gives light. 60 = as it was before.", 1f);
+        fireTells = Slider("Fire tells", fireTells, 0f, 20f, "0", "Metres from which a fire says, under the picture of the game, how long it has left. 0 = never.", 1f); // NoiseLab.Act
     }
 
     void LavaPool(long x, long y)

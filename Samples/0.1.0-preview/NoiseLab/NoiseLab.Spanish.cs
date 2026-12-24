@@ -8,7 +8,7 @@ using UnityEngine;
 // - TreadSays and LookSays: what one stands on and what one looks at, in plain words and without the numbers of the rules.
 public partial class NoiseLab
 {
-    static readonly string[] StartNamesEs = { "sorpresa", "donde sea", "costa", "cumbre", "alero", "valle", "rápido", "mi punto", "un lugar" };
+    static readonly string[] StartNamesEs = { "sorpresa", "donde sea", "costa", "cumbre", "alero", "valle", "rápido", "mi punto", "un lugar", "cuesta" };
     static readonly string[] GaitNamesEs = { "", "Sigilo", "Andar", "Correr" };
     static readonly string[] HardNamesEs = { "suave", "normal", "difícil" };
     static readonly string[] HardSays = { "Frío como en la Tierra; guanacos confiados.", "Frío ×2; guanacos atentos.", "Frío ×3, ríos ×2; guanacos ariscos." };
@@ -36,8 +36,13 @@ public partial class NoiseLab
         { "no here found: anywhere", "En ese punto no se puede estar de pie: despiertas donde sea." },
         { "you wake near a place with a story", "Despiertas cerca de un lugar con historia. Búscalo." },
         { "no place found: anywhere", "No encontré un lugar con historia: despiertas donde sea." },
+        { "you wake at the foot of a slope", "Despiertas al pie de una cuesta. Con un palo en la mano (Equipo) subirla cansa menos." },
+        { "no slope found: anywhere", "No encontré una cuesta: despiertas donde sea." },
+        { "nothing at hand", "No hay nada a tu alcance: acércate a una cosa, a un fuego o a un animal." },
+        { "you are burning: get off the fire", "¡Te quemas! Sal del fuego." },
         { "a lagoon with fireflies", "Un humedal con luciérnagas: se apagan donde algo pasa cerca. Mientras las ranas cantan, no se te oye." },
         { "a lagoon among trees", "Un humedal entre árboles. De noche debe de estar llena de luces." },
+        { "a dead guanaco under condors", "Un guanaco muerto, y las sombras de los cóndores que giran encima. Con Mirar puedes leer de qué murió." },
         { "a dead guanaco", "Un guanaco muerto. Con Mirar puedes leer de qué murió." },
         { "several dead guanacos", "Varios guanacos muertos, juntos. Con Mirar puedes leer de qué murieron." },
         { "huge bones", "Huesos enormes junto al agua. No son de guanaco." },
@@ -209,8 +214,11 @@ public partial class NoiseLab
         SlopeAt(k, out double east, out double north);
         double slope = System.Math.Sqrt(east * east + north * north);
         return Capital(CellNamesEs[cellTypes[k]]) + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindWithEs.Length ? ", " + KindWithEs[kind] : "")
-            + (slope < 0.14 ? "" : $"; {(slope < 0.4 ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + (FoundAt(WalkX, WalkY) is Sign s ? "; " + SignEs(s) : "") + (PlaceEs(WalkX, WalkY) is string story && story != "" ? "; " + story : "") + LyingEs(WalkX, WalkY) + "."; // 8 and 22 degrees
+            + (slope < 0.14 ? "" : $"; {(slope < 0.4 ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + StaffHelpsEs(k, slope) + (FoundAt(WalkX, WalkY) is Sign s ? "; " + SignEs(s) : "") + (PlaceEs(WalkX, WalkY) is string story && story != "" ? "; " + story : "") + LyingEs(WalkX, WalkY) + "."; // 8 and 22 degrees
     }
+
+    // As WalkOneStep counts it: uphill, whichever way that is.
+    string StaffHelpsEs(int k, double slope) => !StaffInHand || walkMode[k] != StepRule.Walk ? "" : slope >= StaffSlope ? "; el palo te ayuda al subir" : "";
 
     // A cell of the window, seen from where one stands.
     string LookSays(int k)
@@ -271,7 +279,7 @@ public partial class NoiseLab
         else
         {
             adventureSays.Add("Te venció el calor");
-            adventureSays.Add($"Sentías {feels:0} °C, y lo que más calor te dio fue {(worst == "fire" ? "el fuego" : worst == "sun" ? "el sol" : worst == "effort" ? "el esfuerzo" : "el aire")}.");
+            adventureSays.Add(BurnsHere > 0.0 ? "Te quedaste de pie sobre el fuego." : $"Sentías {feels:0} °C, y lo que más calor te dio fue {(worst == "fire" ? "el fuego" : worst == "sun" ? "el sol" : worst == "effort" ? "el esfuerzo" : "el aire")}.");
             adventureSays.Add(worst == "fire" ? "Bastan dos o tres pasos de distancia para calentarse con un fuego." : worst == "sun" ? "Busca sombra al mediodía, o agua." : worst == "effort" ? "Descansa a la sombra antes de seguir subiendo." : "El agua refresca a cualquier hora.");
         }
         if (storyOn) adventureSays.Add(storyFound == 0 ? "No llegaste a encontrar ningún lugar." : storyFound == 1 ? "Encontraste un lugar con historia." : $"Encontraste {storyFound} lugares con historia.");

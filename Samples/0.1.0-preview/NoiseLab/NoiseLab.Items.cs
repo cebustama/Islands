@@ -20,7 +20,7 @@ public partial class NoiseLab
         public readonly double kilos;            // for the strength of who throws, one day
         public readonly double sure, reach, far; // metres: also at one that knows; at one that does not; sometimes
         public readonly double loud, stuns;      // at a metre, as SenseRule.Loud; of KeenStuns
-        public readonly int most, given;         // carried, and at the start
+        public readonly int most, given;         // that a battery gives; at the start
         public readonly bool floats;
         public Item(string name, string es, string some, double kilos, double sure, double reach, double far, double loud, double stuns, int most, int given, bool floats = false)
         {
@@ -189,7 +189,7 @@ public partial class NoiseLab
 
     // ---- To take
 
-    // From where one stands, or a cell away: first what lies there, then the gravel. False: nothing that one could still carry.
+    // From where one stands, or a cell away: first what lies there, then the gravel. False: nothing.
     bool Reachable(out long x, out long y, out byte kind, out bool endless)
     {
         x = WalkX; y = WalkY; kind = NoItem; endless = false;
@@ -202,11 +202,11 @@ public partial class NoiseLab
                 y = WalkY + at / 3 - 1;
                 if (pass == 0) kind = LiesAt(x, y);
                 else kind = FootAt(x, y, out Foot f) && StonyAt(f) ? Stone : NoItem;
-                if (kind == NoItem || has[kind] >= Items[kind].most) continue;
+                if (kind == NoItem) continue; // no limit for now (Claudio, 2026-12-24): what the bag holds is to be designed
                 endless = pass == 1;
                 return true;
             }
-        if (FloaterNear() is Floater w && has[Stick] < Items[Stick].most) { x = (long)System.Math.Floor(w.x); y = (long)System.Math.Floor(w.y); kind = Stick; endless = true; return true; } // one that the river brings
+        if (FloaterNear() is Floater w) { x = (long)System.Math.Floor(w.x); y = (long)System.Math.Floor(w.y); kind = Stick; endless = true; return true; } // one that the river brings
         kind = NoItem;
         return false;
     }

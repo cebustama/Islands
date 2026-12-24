@@ -200,6 +200,7 @@ public partial class NoiseLab
         walkNear = (int)Of(test.near, 1f, "near");
         if (walkNear != 1 && walkNear != 2 && walkNear != 4) { walkNear = 1; wrong = $"near is 1, 2 or 4, not {test.near}"; }
         torchOn = test.torch;
+        groundView = ViewSigns;
         int goes = string.IsNullOrWhiteSpace(test.gait) ? SenseRule.Walk : System.Array.IndexOf(SenseRule.GaitNames, test.gait.Trim());
         if (goes < SenseRule.Sneak) { goes = SenseRule.Walk; wrong = $"gait is sneak, walk or run, not {test.gait}"; }
         gait = (byte)goes;
@@ -240,6 +241,8 @@ public partial class NoiseLab
         return heatSources.Count > 0;
     }
 
+    static readonly string[] ViewLegs = { "signs", "plain", "mixed" }; // as ViewSigns and the others
+
     static bool IdleLeg(string leg, out int ticks)
     {
         ticks = 0;
@@ -258,6 +261,9 @@ public partial class NoiseLab
         if (leg == "feed") { if (does) FeedFire(); return true; }
         if (leg == "load") { if (does) FeedFire(true); return true; }
         if (leg == "condors") { if (does) { for (int far = 0; far < 30; far++) { while (CondorLook()) { } if (condorsFar.Exists(p => MetresTo(p.x, p.y) < CondorsFrom)) break; StandOn(WalkX + 4 * WalkN, WalkY); } viewStale = bigDirty = true; batteryWait = 60; } return true; } // NoiseLab.Condors: to where some can be seen from afar
+        if (leg == "on fire") { if (does && campfires.Count > 0) { StandOn(campfires[0].x, campfires[0].y); viewStale = bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } } return true; } // NoiseLab.Act
+        if (leg == "climb") { if (does) GoToTop(); return true; }
+        if (leg.StartsWith("view ")) { int view = System.Array.IndexOf(ViewLegs, leg.Substring(5).Trim()); if (view >= 0 && does) { groundView = view; cellGlyphs = GameGlyphs; bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } } return view >= 0; } // NoiseLab.Near
         if (leg == "sit") { if (does) { Sit(!sitting); if (rec != null) { playValue = walkSteps; recordWant = true; } } return true; } // NoiseLab.Rest
         if (leg == "strike") { if (does) Strike(); return true; } // NoiseLab.Equip
         if (leg.StartsWith("right ") || leg.StartsWith("left ")) { int kind = System.Array.FindIndex(Items, i => i.name == leg.Substring(leg.IndexOf(' ') + 1).Trim()); if (kind >= 0 && does) Hold(leg[0] == 'l' ? 0 : 1, (byte)kind); return kind >= 0; }
