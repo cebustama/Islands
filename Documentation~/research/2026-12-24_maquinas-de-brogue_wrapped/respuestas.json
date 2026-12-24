@@ -1,0 +1,5 @@
+{"pagina":"maquinas-de-brogue","items":[
+{"sel":"#p1","tipo":"decide","id":"rarezas","titulo":"Que las recompensas se compensen","accion":"en el prototipo, contar lo que cada región ha dado y hacer más probable lo que falta, con una prueba de mil partidas."},
+{"sel":"#p2","tipo":"decide","id":"encadenadas","titulo":"Dos lugares encadenados","accion":"una pareja de lugares donde el primero da lo que el segundo pide, dentro del mismo cuadro de 305 m."},
+{"sel":"#p3","tipo":"decide","id":"vestibulos","titulo":"Vestíbulos","accion":"apuntarlo en el plan de mundo-islas para cuando haya cuevas y casas; sin código ahora."},
+{"sel":"#p4","tipo":"decide","id":"fuego","titulo":"Pasto seco y fuego","accion":"dejar la máquina del pasto seco como primer caso de prueba de la sesión del sistema de fuego."}]}

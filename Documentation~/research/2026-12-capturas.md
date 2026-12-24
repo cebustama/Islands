@@ -2,6 +2,15 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-24 · Level machines: how Brogue makes a random level look thought out (video)
+- **Type and origin:** video, Brian Walker, *Procedural level design in Brogue and beyond*, Roguelike Celebration 2018, 32:47, published 2018-10-10 (https://youtu.be/Uo9-IcHhq_w). Automatic captions read in full; numbers of the tables from the code of BrogueCE.
+- **What Claudio said:** «También creo que sería bueno desde ya incorporar el concepto de level machines a todo lo que sea diseño de *lugares de gameplay*».
+- **Wrapped (in Spanish, private, answered on the page):** https://claude.ai/artifact/1LyvfveHqjjjkkBqRXmwk8 · source `2026-12-24_maquinas-de-brogue_wrapped/` · 19 frames in `D:/Projects/_bandeja/capturas/2026-12-24-brogue-machines/`.
+- **In short:** rooms added one by one (2:40); doors where the way round is long (4:14); a lake only where it does not cut the level (5:49); **machines**, groups of parts with relations between them (6:21): dry grass that burns, statues that wake, a treasure in the lava, one that is the key of another (7:09–10:48). They are written as «near» and «far», never on a grid (11:45). By function: reward, key guard, flavour (13:44); by shape: room, vestibule, area (14:33). None of it ever works perfectly; only never block the way (29:56).
+- **Done the same day (0.14.31):** eight places as machines in `NoiseLab.Places.cs`; rule in `project_instructions.md`; card in `reference/places-catalog.md`.
+- 💡 agent · **Proposals:** (1) dry grass and fire, as the first case of the session on fire; (2) two places chained; (3) rewards that even out, counted by region; (4) vestibules, for the caves and houses of `mundo-islas`. ALWTTT not looked at.
+- **Status:** seed; the four wait for his answer on the page.
+
 ## 2026-12-23 · The river that fits in a gorge: what makes the Congo, and what NoiseLab lacks (video)
 - **Type and origin:** video, *Exploring The Deepest River On Earth*, Planet Proof, 27:43, published 2026-12-12 (https://youtu.be/CuGhtOVahYw). Automatic captions read in full.
 - **What Claudio said:** «Cómo integramos esto en la generación del mundo? Qué características definen el río y pueden representarse en el motor? Si no, qué falta?»

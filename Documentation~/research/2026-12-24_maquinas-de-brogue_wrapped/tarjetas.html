@@ -1,0 +1,74 @@
+<section class="card"><div class="hero"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="eyebrow">Wrapped de una captura · 24-dic-2026</div><h1>Máquinas de lugar</h1>
+<p class="lead">Cómo hace <em>Brogue</em> que un nivel sorteado parezca pensado por alguien. Y cómo entra eso, desde hoy, en tus lugares con historia.</p>
+<p class="note">Lo dice su autor, Brian Walker, en una charla de 2018. Las cifras de la tabla del juego salen del código de BrogueCE.</p></div>
+<div class="map" role="img" aria-label="Mapa de letras: un altar al fondo de una sala llena de pasto seco, con una llama en la pared cerca de la entrada">################
+#<b>""""""""""""</b><i>Ω</i>#
+#<b>"""""""""""""</b>#
+#<b>"""""""""""""</b>#
+#<b>"""""""""""""</b>#
+#<b>"""""""""""""</b>#
+<i>^</i>.<b>""""""""""""</b>#
+#@##############</div></div></section>
+
+<section class="card"><div class="eyebrow">La pregunta <span class="min">6:21–7:09</span></div><h2>¿Por qué un nivel al azar aburre?</h2>
+<p class="lead">Porque sus piezas no se conocen entre sí. Hay hierba, hay fuego, hay un tesoro, pero nadie los puso juntos.</p>
+<p>La respuesta de Walker son las <strong>máquinas</strong>: grupos de piezas con una relación entre ellas. El juego las busca un sitio en el nivel ya hecho.</p>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Lo pediste hoy</span><strong>Islands.</strong> «Incorporar el concepto de <em>level machines</em> a todo lo que sea diseño de lugares de gameplay». Ya es regla escrita del proyecto.</p><p class="note">Fuente: Islands/Documentation~/project_instructions.md, «Places are machines».</p></div></section>
+
+<section class="card"><div class="eyebrow">Primero, el suelo <span class="min">2:40–6:00</span></div><h2>Salas, rodeos y lagos</h2>
+<ul><li><strong>Se añade una sala cada vez</strong>, pegada a lo que ya hay (2:40).</li><li>Eso da un árbol perfecto: solo hay un camino a cada sitio, y volver es aburrido. Así que <strong>abre puertas donde el rodeo es largo</strong> (4:14).</li><li><strong>El lago se prueba antes de ponerse</strong>: si corta el nivel en dos, no va ahí (5:49).</li></ul>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya lo tienes, de otra forma</span><strong>NoiseLab.</strong> Tu mundo sale de ruido y erosión, sin salas. Lo equivalente es la meta: se busca una ruta a pie hasta ella, y si no la hay se prueba otra dirección.</p><p class="note">Fuente: NoiseLab.Goal.cs, cabecera.</p></div></section>
+
+<section class="card"><div class="eyebrow">Máquina 1 <span class="min">7:09–8:03</span></div><h2>El pasto que arde</h2>
+<figure><img src="img/0725.jpg" alt="Sala de Brogue llena de pasto seco con un altar"><figcaption>7:25 · El altar está lejos y la llama, cerca de la entrada.</figcaption></figure>
+<p class="lead">Un tesoro al fondo de una sala con pasto seco. Al cogerlo, se enciende la pared junto a la puerta.</p>
+<p>Son cuatro piezas y dos relaciones: <em>lejos de la entrada</em> y <em>cerca de la entrada</em>. Quien juega puede quemar el pasto antes, desde fuera.</p>
+<div class="yours" id="p4"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span><strong>Tu sistema de fuego.</strong> La antorcha lanzada a un matorral seco es esta máquina al revés: la enciendes tú. Sería el primer caso de prueba de esa sesión.</p></div></section>
+
+<section class="card"><div class="eyebrow">Más máquinas <span class="min">8:03–10:48</span></div><h2>Una abre la otra</h2>
+<figure><img src="img/0920.jpg" alt="Nivel de Brogue con varias máquinas encadenadas"><figcaption>9:20 · La llave de una está dentro de otra.</figcaption></figure>
+<ul><li>Estatuas que cobran vida cuando coges lo que guardan (8:03).</li><li>Un tesoro en medio de la lava, y en otro sitio lo que permite cruzarla (8:22).</li><li>Un nivel entero encadenado: cada recompensa es la llave de la siguiente (8:58).</li></ul>
+<div class="yours" id="p2"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span><strong>Lugares encadenados.</strong> Un guanaco muerto cuyo rastro de puma lleva al alero; allí, el fogón. Hoy cada lugar va solo.</p><p class="note">Cómo medirlo: en mil cuadros de 305 m, cuántas parejas salen y si se puede ir a pie de una a otra.</p></div></section>
+
+<section class="card"><div class="eyebrow">Cómo se escribe <span class="min">11:45–12:35</span></div><h2>Una tabla, no un plano</h2>
+<figure><img src="img/1205.jpg" alt="Diapositiva con los componentes de una máquina"><figcaption>12:05 · Los componentes.</figcaption></figure>
+<p class="lead">Cada pieza dice cuántas hay, a qué distancia y sobre qué suelo. Nunca una casilla exacta.</p>
+<p>Si una pieza no llega a su mínimo, se deshace todo y se prueba en otro sitio. En el código, diez intentos.</p>
+<pre>laguna:  desde agua quieta, más de 6 °C
+  agua        40 celdas   a menos de 13
+  árboles      5          a menos de 15
+  luciérnagas 12–34       1–15, separadas 1,5
+  ranas        3–6        en la orilla</pre>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Hecho hoy</span><strong>NoiseLab 0.14.31.</strong> Ocho lugares con este formato, y la ficha para convertir en receta un lugar real que captures.</p><p class="note">Fuente: NoiseLab.Places.cs, tabla Machines; reference/places-catalog.md.</p></div></section>
+
+<section class="card"><div class="eyebrow">Para qué sirve cada una <span class="min">13:44–14:33</span></div><h2>Premio, llave o ambiente</h2>
+<ul><li><strong>Premio:</strong> da algo. El juego lleva la cuenta: si hace mucho que no sale uno, sube la probabilidad.</li><li><strong>Guardián de la llave:</strong> pone un problema delante de algo que quieres.</li><li><strong>Ambiente:</strong> no da nada. Hace que el sitio parezca vivo.</li></ul>
+<div class="yours" id="p1"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span><strong>Que las recompensas se compensen.</strong> Hoy cada cuadro sortea por su cuenta y puede haber rachas sin palos ni refugio. Llevar la cuenta lo evita.</p><p><span class="tag warn">Ojo</span>Choca con algo tuyo: el lugar es del mundo y no de la partida. La cuenta tendría que ser por región, no por lo que has jugado.</p></div></section>
+
+<section class="card"><div class="eyebrow">Qué forma toma <span class="min">14:33–16:11</span></div><h2>Sala, vestíbulo o área</h2>
+<figure><img src="img/1515.jpg" alt="Diapositiva de vestíbulos"><figcaption>15:15 · Lo que guarda una entrada.</figcaption></figure>
+<ul><li><strong>Sala:</strong> un hueco con una sola entrada.</li><li><strong>Vestíbulo:</strong> solo la puerta. Una reja, una palanca, una trampa.</li><li><strong>Área:</strong> un trozo de suelo abierto alrededor de un punto.</li></ul>
+<div class="yours" id="p3"><h3>En tus proyectos</h3><p>Al aire libre, todos tus lugares son <strong>áreas</strong>. Los otros dos necesitan paredes.</p><p><span class="tag idea">Propuesta</span><strong>mundo-islas.</strong> Guardar «vestíbulo» para las cuevas y las casas: una cascada que tapa una entrada es un vestíbulo.</p></div></section>
+
+<section class="card"><div class="eyebrow">Ocho preguntas</div><h2>El marco PCG</h2><div class="tblwrap"><table><thead><tr><th>Pregunta</th><th>Brogue</th><th>NoiseLab, hoy</th></tr></thead><tbody>
+<tr><td>¿Para qué se genera?</td><td>Situaciones, no decorado</td><td>Señal, reacción y sinergia en cada lugar</td></tr>
+<tr><td>¿Antes o después de decidir?</td><td>Antes: el nivel ya está</td><td>Antes. Tus actos cambian lo que ya hay</td></tr>
+<tr><td>¿Qué se sabe y cuándo?</td><td>Se ve la trampa antes de caer</td><td>Cóndores y luces a lo lejos; la causa, mirando</td></tr>
+<tr><td>¿Con memoria?</td><td>Los premios, sí</td><td>No</td></tr>
+<tr><td>¿Qué se garantiza?</td><td>Mínimos, y no cortar el paso</td><td>Mínimos. Solo piedras bajas, que se pisan</td></tr>
+<tr><td>¿Se reproduce?</td><td>Con semilla; la usa para depurar (30:54)</td><td>Semilla y cuadro; la prueba los hace dos veces</td></tr>
+<tr><td>¿Se controla?</td><td>Frecuencia y profundidad</td><td>Uno de cada tantos cuadros; sin mando todavía</td></tr>
+<tr><td>¿Qué falta?</td><td>—</td><td>Encadenar y compensar</td></tr></tbody></table></div><p class="note">ALWTTT no se ha revisado para esto.</p></section>
+
+<section class="card"><div class="eyebrow">Propuestas</div><h2>Qué haría con esto</h2><div class="tblwrap"><table><thead><tr><th>Proyecto</th><th>Qué se haría</th><th>Hoy</th><th>Esfuerzo</th></tr></thead><tbody>
+<tr><td>Islands</td><td>Pasto seco y fuego. <strong>Empezaría por esta.</strong></td><td>Fuego que solo calienta</td><td>Sesión propia, con investigación</td></tr>
+<tr><td>Islands</td><td>Dos lugares encadenados</td><td>Van sueltos</td><td>Código, medio</td></tr>
+<tr><td>Islands</td><td>Recompensas que se compensan</td><td>Sorteo sin memoria</td><td>Código, medio</td></tr>
+<tr><td>mundo-islas</td><td>Vestíbulos para cuevas y casas</td><td>Sin cuevas</td><td>Solo apuntarlo</td></tr></tbody></table></div><p class="note">Se contestan en su tarjeta: 4, 5, 7 y 8.</p></section>
+
+<section class="card"><div class="eyebrow">Galería · 19 fotogramas</div><h2>Para elegir</h2><div class="gal">@@GAL@@</div><p class="note">El destino es una propuesta. Hoy todos siguen en la bandeja.</p></section>
+
+<section class="card"><div class="eyebrow">Antes de aplicarlo</div><h2>Te cuestiono</h2>
+<ul><li><strong>Brogue es pequeño; tu mundo no.</strong> Una máquina brilla porque el nivel cabe en una pantalla. Al aire libre puedes pasar a 100 m sin enterarte. Sin señal a lo lejos, un lugar no existe.</li><li><strong>Ocho recetas se aprenden pronto.</strong> A la tercera laguna ya sabes qué hay. Lo que da variedad es que se crucen con el viento, la hora y los animales.</li><li>El propio Walker avisa de que nada de esto funcionará nunca del todo; lo único que cuida siempre es no bloquear el avance (29:56).</li></ul>
+<div class="yours"><h3>Para profundizar</h3><p>El código de BrogueCE, archivo <em>Architect.c</em>: ahí está el constructor de máquinas. Y la segunda parte de la charla, desde 18:57: un juego de plataformas hecho con las mismas ideas.</p></div></section>
