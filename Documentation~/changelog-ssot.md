@@ -9,6 +9,20 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: a night by the fire (sample only)
+Date: 2026-12-24 (0.14.33). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.32 (`research/2026-12-24-feedback-0.14.32.md`). Research, his answers of the day and what was measured: `research/2026-12-24-a-night-by-the-fire.md`.
+- **Fire** (`NoiseLab.Wood.cs`): the more wood, the slower it burns, and embers at the end, which warm 0.8 and hardly light. Lit (3 sticks) and loaded with a full bag (4): 5.4 h of flame and 2.7 of embers. *Craft* has *Cargar para la noche*; the panel of rest says until what hour it lasts, whether it reaches dawn and how many sticks are missing.
+- **A living flame** (`NoiseLab.Flames.cs`): the flame and the light of a fire tremble, by turns too. Only the picture: the heat and what animals see are the same. Moving shadows: not done.
+- **Splash:** eight square drops and one faint ring, in place of three large ones.
+- **Condors from afar** (`NoiseLab.Condors.cs`): a place was only known some 40 m away, so the call from 130 m could hardly be given. Now the tiles around are asked for a puma's kill; the call is from 300 m, with direction and distance, and a point stays on the edge.
+- **Staff:** a stick in the hand takes 0.8 of the effort uphill (10 % or more) and on hard ground; nothing on the level.
+- Battery: legs `load` and `condors`. Log: `fire` is `fed` (with, left, lasts) and `embers`.
+- **Found on the way:** with embers at half the heat, the cold woke one at 04:20 beside a fire on the snow; at 0.8 both nights (snow and forest) reach 06:00.
+- **Verified (editor, final code):** EditMode suite 415 passed, 0 failed; screens all True, 122 notes with none lacking its Spanish; *Run all tests* (`noiselab-tests-20261224-174457.txt`): senses 0 of 4,096 cells differ, things 0 of 3,224, places 0, heat 0, the story the same twice; battery `noche` of eight cases without exceptions.
+- **S22:** build 0.14.33 (code 32), 0 errors, installed; it starts without errors in the log. Not played.
+- **His runs of 0.14.32** (S22): of six steps of the story, three led to a place of the same kind; see §6 of the research note.
+- **Known limits:** the staff has been seen in the battery on almost level ground only; the cost of the flame on the S22 is not measured.
+
 ## NoiseLab: the story, the hands and the rest (sample only)
 Date: 2026-12-24 (0.14.32). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.31 (his words: `research/2026-12-24-feedback-0.14.31.md`). Research and design: `research/2026-12-24-story-hands-and-rest.md`; other games: `research/2026-12-24-machines-in-other-games.md`.
 - **Story** (`NoiseLab.Story.cs`): the only way to play a game. It leads to the area where the next place is, never to its cell: first the pairs that tell something, then the kinds seen least, always within reach on foot. No end but death or leaving. The places are the world's; nothing is put there. The goal in metres and the hunt stay in the tools and the batteries.
