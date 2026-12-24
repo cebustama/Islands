@@ -38,6 +38,7 @@ Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una histori
 - **Fuego que se propaga** (aceptado): sesión propia con investigación.
 - **El puma** (aceptado) y otros animales. Antes, que cada `Animal` lleve su especie: `Species.Guanaco` está escrito a mano en unas 19 líneas.
 - **Supervivencia** (aceptada el 22-dic): sed, hambre, refugio, ropa.
+- **Comer sin cazar, y la manada que recuerda** (idea de Claudio, 24-dic; guardada, sin código): siempre otra comida además del guanaco; amistad con hojas de sus plantas y más miedo si te ven atacar. Va con Supervivencia. `../../research/2026-12-capturas.md`.
 - **Vestíbulos:** en `mundo-islas/PLAN.md`. **Escrituras generadas:** esperan a que haya NPC que escriban. La ventana rectangular (aceptada).
 
 ## Lo que hay que saber

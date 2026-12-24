@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>La historia al revés</title>
+<meta name="claude:search" content="Wrapped en español de la charla de Jason Grinblat (Roguelike Celebration 2017) sobre cómo Caves of Qud genera la vida de sus sultanes: primero el suceso, después la causa. Baraja de tarjetas con un generador que se puede tocar, fotogramas, contraste con el artículo y propuestas que se aceptan o descartan en la página. También: historia procedural, reputación, resumen de video.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0e3b3c,#061c1d);--card:light-dark(#f6faf8,#0f2c2d);--ink:light-dark(#0d2526,#e6f3f0);
+--soft:light-dark(#466062,#a3c0bd);--line:light-dark(#c3d6d2,#2c5454);--hot:light-dark(#b0125f,#ff8cc4);--blue:light-dark(#0c5a5c,#8fd6cf);
+--wash:light-dark(#e2eeea,#173c3d);--rs-hi:#ffb3d9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18.5px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;color:#fff;font-size:14px}
+.bar p{flex:1 1 240px;margin:0}.bar a{color:#fff}
+.bar button{min-width:44px;min-height:44px;border:1px solid #ffffff99;border-radius:6px;background:none;color:#fff;font:600 18px "Alegreya Sans";cursor:pointer}
+.bar button:disabled{opacity:.4}
+#count{font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border-radius:10px;padding:clamp(18px,4vw,38px);display:flex;flex-direction:column;gap:15px}
+.eye{color:var(--hot);font-weight:600;font-size:14.5px}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,52px)}h2{font-size:clamp(30px,5vw,42px)}h3{font-size:20px}
+p,ul,ol{margin:0;max-width:68ch}ul,ol{padding-left:1.2em;display:grid;gap:7px}
+.lead{font-size:1.13em;font-weight:500}
+.y{background:var(--wash);border-radius:8px;padding:16px;display:grid;gap:9px}
+.n{font-size:14px;color:var(--soft)}
+.t{font-weight:700;font-size:13px;border-radius:4px;padding:2px 7px;margin-right:5px;white-space:nowrap;background:var(--blue);color:var(--card)}
+.t.i{background:#c2186f;color:#fff}.t.w{background:none;color:var(--hot);box-shadow:inset 0 0 0 1.5px var(--hot)}
+a{color:var(--blue)}.y a{color:inherit}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:6px}figcaption{font-size:14px;color:var(--soft);margin-top:5px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px;align-items:start}.two>div{display:grid;gap:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;min-width:600px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--soft)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.prop{border-top:2px solid var(--line);padding-top:16px;display:grid;gap:9px}
+.dots{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.dots button{width:24px;height:28px;border:0;background:none;cursor:pointer;padding:10px 3px}.dots button::before{content:"";display:block;height:7px;border-radius:4px;background:#ffffff70}
+.dots button[aria-current=true]::before{background:#ffb3d9}
+:focus-visible{outline:3px solid #ffb3d9;outline-offset:2px}
+.hist{background:light-dark(#0e3b3c,#061c1d);color:#fff;border-radius:8px;padding:16px;display:grid;gap:12px}
+.hist .fila{display:flex;gap:8px;flex-wrap:wrap}.hist button{min-height:44px;padding:8px 14px;border:1.5px solid #ffffffb0;border-radius:6px;background:none;color:#fff;font:600 16px "Alegreya Sans";cursor:pointer}
+.hist button[aria-pressed=true]{background:#ffb3d9;border-color:#ffb3d9;color:#26000f}
+.hist ol{list-style:none;padding:0;gap:0;min-height:20em}.hist li{border-left:2px solid #ffffff55;padding:0 0 12px 14px;margin-left:4px}.hist li b{display:block;font-size:15px;color:#b9dcd7;font-weight:500}.hist li.con span{color:#ffb3d9}
+.hist .n{color:#cfe5e1}
+.regla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;padding:0;list-style:none}.regla li{border-top:2px solid var(--hot);padding-top:8px}
+/*RSCSS*/
+</style></head><body>
+<div class="wrap">
+<div class="bar"><p>Jason Grinblat, «Procedural History in Caves of Qud», Roguelike Celebration 2017 (31:48). <a href="https://youtu.be/ClGAApZYIvI">Ver el video</a></p>
+<button id="prev" type="button" aria-label="Tarjeta anterior">←</button><span id="count"></span><button id="next" type="button" aria-label="Tarjeta siguiente">→</button></div>
+<div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+
+<section class="card" id="toca"><div class="two"><div>
+<div class="eye">Wrapped de una captura, 24-dic-2026</div>
+<h1>La historia al revés</h1>
+<p class="lead"><em>Caves of Qud</em> inventa cinco vidas de sultanes en cada partida. Primero sortea qué pasó; después busca un porqué que encaje. Quien juega ve una biografía.</p>
+<p>Prueba el truco con lugares de Islands. El sorteo no cambia: solo cambia si alguien le pone un hilo. Fíjate en lo que pasa cuando sale dos veces el mismo lugar.</p>
+<p class="n">Las frases son un borrador del agente ✦ IA. No están en el juego.</p></div>
+<div class="hist"><div class="fila" id="hilos" role="group" aria-label="Elige un hilo"></div><ol id="vida" aria-live="polite"></ol><div class="fila"><button type="button" id="otra">Sortear otra</button></div></div>
+</div></section>
+
+<section class="card"><div class="eye">El pasado se encuentra · 3:51–6:01</div><h2>Nadie te lee la historia</h2>
+<div class="two"><div><p class="lead">No hay un libro con la historia del mundo. Solo hay restos: santuarios, botellas pintadas, armas grabadas. Cada uno cuenta una escena.</p>
+<ul><li>Se encuentran en cualquier orden. Un diario los ordena por fecha.</li><li>El diario llegó después. En las preguntas, un jugador cuenta que se perdía entre tantos nombres; Grinblat reconoce que era un problema real (29:05).</li><li>También hay secretos: se cambian con otros personajes (13:51).</li></ul></div>
+<figure><img src="img/0451.jpg" alt="Maza de hierro con una escena grabada de la vida del sultán Oseh"><figcaption>4:51. Una maza cualquiera, con el nacimiento de Oseh grabado.</figcaption></figure></div>
+<div class="y"><h3>En tus proyectos</h3><p><span class="t">Ya lo haces</span><strong>Islands.</strong> Tus lugares son máquinas que se leen en el suelo: huesos, fogones, huellas. Falta lo que los une.</p><p class="n">Islands, places-catalog.md y NoiseLab.Story.cs. En el código no hay un diario de lo encontrado.</p></div></section>
+
+<section class="card"><div class="eye">El truco · 17:57–19:21</div><h2>Primero el hecho, luego el porqué</h2>
+<div class="two"><div><p class="lead">Unos perros salvan a Xerxerseh de caer por un barranco. Después, ella lucha por liberar a los perros. Parece causa y efecto. No lo es.</p>
+<p>La batalla salió por sorteo. Al escribirla, el juego miró qué sabía de ella, encontró «tiene lazos con los perros» y lo usó como motivo.</p></div>
+<figure><img src="img/1820.jpg" alt="Diario con dos sucesos seguidos de Xerxerseh rodeados en verde"><figcaption>18:20. Los dos sucesos que parecen encadenados.</figcaption></figure></div>
+<ol class="regla"><li><strong>Sortea</strong> un suceso, sin mirar los anteriores.</li><li><strong>Busca</strong> en el estado del sultán algo que lo explique: aliados, oficio, obsesión.</li><li><strong>Si no hay nada,</strong> se lo inventa y lo apunta como si siempre hubiera estado.</li><li><strong>Cambia</strong> el estado, que servirá de motivo al siguiente.</li></ol>
+<p class="n">El tercer paso no sale en la charla: está en el artículo de Grinblat y Bucklew (2017), §4.3.</p>
+<div class="y"><h3>En tus proyectos</h3><p><span class="t">Conexión fuerte</span><strong>Islands, la próxima sesión.</strong> Tu modo historia solo tiene frase para siete parejas de lugares. Para las demás dice «Hay algo más al norte». En tus cuatro partidas, solo uno de seis pasos fue una pareja con sentido, y tres llevaron a otro lugar igual.</p><p class="n">NoiseLab.Story.cs, StoryPairs y StoryEs; planning/active/NEXT_SESSION.md, tanda 2.</p></div></section>
+
+<section class="card"><div class="eye">El hilo · 8:23–10:57</div><h2>Una obsesión basta</h2>
+<div class="two"><div><p class="lead">Cada sultán tiene un «dominio»: las joyas, el hielo, las estrellas, el azar. Casi todas sus frases lo rozan, y por eso parece una persona.</p>
+<p>Lo prueba un fallo. Durante un tiempo el único suceso que salía era la boda. Uudukht se casó con gatos, electricistas, babuinos y cerdos, pero siempre entre hielo. Aun con el generador roto, seguía siendo ella.</p></div>
+<figure><img src="img/1030.jpg" alt="Lista de bodas de la sultana Uudukht, todas entre hielo y escarcha"><figcaption>10:30. Uudukht, la de los muchos matrimonios.</figcaption></figure></div>
+<div class="y"><h3>En tus proyectos</h3><p><span class="t i">Propuesta</span><strong>Islands.</strong> Con un hilo, repetir lugar deja de ser un defecto. Tres fogones seguidos son tres fogones, o son alguien que tenía frío. Es la propuesta 1.</p></div></section>
+
+<section class="card"><div class="eye">Lo contado existe · 6:10–8:23 y 12:18–17:48</div><h2>Si lo dice, está ahí</h2>
+<div class="two"><figure><img src="img/0740.jpg" alt="Plano de una ruina con jardines y una sala central señalados en verde"><figcaption>7:40. Tewan era un barrio rico: por eso hay jardines.</figcaption></figure>
+<figure><img src="img/1735.jpg" alt="Ficha del hacha Freezingacus, con hielo tallado y perros grabados"><figcaption>17:35. El hacha que Xerxerseh perdió en una batalla, encontrada.</figcaption></figure></div>
+<p class="lead">Un lugar o un objeto que sale en la historia se coloca en el mundo, con rasgos que vienen de ella. Leer una botella pintada te da una misión.</p>
+<div class="y"><h3>En tus proyectos</h3><p><span class="t">Ya lo pides</span><strong>Islands.</strong> Es tu regla del rastro: que el mundo guíe y no hagan falta la flecha ni el círculo.</p><p><span class="t w">Ojo</span>De ahí sale un límite para las frases: pueden inventar qué quería alguien, pero no decir que hay algo en el suelo que no esté.</p><p class="n">planning/exploration/Chained_Places_Seed.md.</p></div></section>
+
+<section class="card" id="perros"><div class="eye">La fama · 13:11–15:59</div><h2>Los perros te aprecian</h2>
+<div class="two"><div><p class="lead">Hay más de 60 facciones, y muchas son animales. Si los perros te aprecian, los agresivos no te atacan y puedes entrar en sus lugares sagrados.</p>
+<p>La fama se gana y se gasta. Compartes agua, que allí es sagrada, y cuentas un secreto que les importe: +50. Pides uno: −50.</p></div>
+<figure><img src="img/1355.jpg" alt="Tabla de reputación por facción, con los perros en 300 y casi todas las demás en cero o en negativo"><figcaption>13:55. Perros, 300. Osos, −475.</figcaption></figure></div>
+<div class="y"><h3>Tu idea de hoy</h3><p>«También me gustaría poder hacerme amigo de los guanacos, ofreciendo hojas de sus plantas favoritas […]. En cambio, si lo ven atacando animales, le tendrán miedo y asociarán su olor o vista con peligro y huirán más rápido.»</p>
+<p><span class="t">Conexión fuerte</span>Es lo mismo sin tabla ni número a la vista: la fama se vería en a qué distancia levantan la cabeza. Hoy el miedo del guanaco es una constante, igual para todos.</p><p class="n">NoiseLab.Animals.cs, línea 466.</p></div></section>
+
+<section class="card"><div class="eye">Manos fuera · 19:27–22:59</div><h2>Un sultán de un día</h2>
+<div class="two"><div><p class="lead">No imponen un viaje del héroe. Yseh se hizo sultán a los 100 años, en defensa de los cangrejos, y murió poco después. Nadie lo escribió así.</p>
+<ul><li>Casi la única regla: en algún momento hay que llegar a sultán.</li><li>Se lo permiten porque es un sistema secundario. Si sale una vida rara, la próxima partida trae otra.</li><li>Para que dos mundos se distingan, cambian también la sociedad: una dinastía entera, o barrios por riqueza en uno y por oficio en otro.</li></ul></div>
+<figure><img src="img/2038.jpg" alt="Santuario de Yseh, que mató al sultán a los cien años por los derechos de los cangrejos"><figcaption>20:38. «Sultán por un día».</figcaption></figure></div>
+<div class="y"><h3>En tus proyectos</h3><p><span class="t">Ya aceptado</span><strong>Islands.</strong> «Comarcas con carácter» es esa segunda idea: un rasgo que cambia la región entera, y no solo una pieza.</p><p class="n">Chained_Places_Seed.md, «Regions with character».</p></div></section>
+
+<section class="card"><div class="eye">Contraste, a 24-dic-2026</div><h2>Cuánto creerse</h2>
+<div class="scroll"><table><thead><tr><th>Afirmación</th><th>Estado</th><th>Qué se sabe</th></tr></thead><tbody>
+<tr><td>Los sucesos se eligen al azar y la causa se inventa después (18:19)</td><td>✅ confirmado</td><td>El artículo lo describe igual, con un matiz: el resultado de cada suceso sí depende del estado. <a href="https://pcgworkshop.com/archive/grinblat2017subverting.pdf">Grinblat y Bucklew, 2017</a></td></tr>
+<tr><td>Quien juega lo lee como una historia (5:36)</td><td>⚖️ sin medir</td><td>Los autores están satisfechos, pero llaman a sus resultados «menos definitivos»: pocos personajes viven lo bastante para reunir varias escenas. No hicieron un estudio con jugadores</td></tr>
+<tr><td>Cinco sultanes por partida (3:16)</td><td>✅ y uno más</td><td>Hoy son cinco generados y uno fijo, Resheph. <a href="https://wiki.cavesofqud.com/wiki/Sultan_histories">Wiki del juego</a></td></tr>
+<tr><td>Los perros son la única facción que empieza a favor (13:26)</td><td>✅ con matiz</td><td>Cierto en la tabla de partida; algunos rasgos y orígenes suman con otras. <a href="https://wiki.cavesofqud.com/wiki/Reputation">Wiki del juego</a></td></tr>
+</tbody></table></div>
+<p><strong>Lo nuevo:</strong> en 2017 el artículo dejaba para el futuro que un mismo hecho tuviera relatos enfrentados, como un asedio contado por cada bando. Hoy cada suceso tiene dos textos, el del «evangelio» y el de la tumba, y a veces no coinciden. En uno, el sultán pierde su reliquia en una apuesta tonta; en el otro, durante un ritual.</p>
+<p><strong>Veredicto:</strong> muy fiable en cómo funciona, porque lo cuenta quien lo hizo y está publicado. Que emocione a quien juega es su impresión, no un dato.</p></section>
+
+<section class="card"><div class="eye">Propuestas, 1 y 2 · ✦ del agente</div><h2>Para NoiseLab</h2>
+<div class="prop" id="p1"><h3>1. Un hilo por historia</h3><p><strong>Empezaría por esta.</strong> La semilla da a cada historia alguien que pasó antes y una sola obsesión: el frío, la sed o el puma. Cada lugar se cuenta desde ahí, encaje o no con el anterior. Es lo que hace el juguete de la portada.</p><p class="n">Hoy: siete parejas con frase. Cambia: ningún paso se queda sin motivo. Esfuerzo: código pequeño y unas 30 frases, que revisas tú. Complementa al rastro en el suelo, no lo sustituye. Se mide: tras tres lugares, ¿sabes decir qué le pasaba?</p></div>
+<div class="prop" id="p2"><h3>2. Comer sin cazar, y la confianza de la manada</h3><p>Dos reglas a partir de tu idea. <strong>Siempre hay algo que comer sin matar</strong> al alcance de donde empiezas. Y <strong>cada manada recuerda:</strong> te teme más si te vio herir a un animal, y menos si le dejas comida y te apartas.</p><p>Qué ganas con su confianza: la manada ya sabe dar la alarma, hoy solo por ti. Cuando haya puma y de ti no se asusten, su alarma será tu aviso.</p><p class="n">Hoy: un miedo igual para todos; los sentidos ya distinguen si te vieron, oyeron u olieron. Falta que haya comida y plantas que llevar. Esfuerzo: documento ahora; código con supervivencia. Se mide: distancia de huida antes y después, y mil comienzos sin ninguno que obligue a cazar.</p></div></section>
+
+<section class="card"><div class="eye">Propuestas, 3 y 4 · ✦ del agente</div><h2>Para los otros mundos</h2>
+<div class="prop" id="p3"><h3>3. Videojuego: el mismo hecho, dos relatos</h3><p>Una ficha por hecho con tres huecos: lo que pasó, cómo lo cuenta el pueblo y cómo lo escribe el afuerino. La primera, la razzia. Quien juega encuentra una versión y, más tarde, la otra.</p><p class="n">Hoy: el mito de la serpiente ya tiene dos versiones, y la razzia, la idea de que cada isla la cuente a su modo. Cambia: pasa de idea a formato. Esfuerzo: el agente prepara la ficha y tú escribes. Ojo: dos versiones no son dos verdades; el juego sabe qué pasó.</p></div>
+<div class="prop" id="p4"><h3>4. mundo-islas: la historia previa de un pueblo</h3><p>Una sección en la guía de asentamientos: unos pocos sucesos por pueblo, con este método, que dejen huella en el trazado y en lo que recuerda su gente.</p><p class="n">Hoy: pendiente desde el 27 de octubre, a la espera de leer este artículo; ya está leído. Esfuerzo: solo documento.</p></div></section>
+
+<section class="card"><div class="eye">Galería</div><h2>Los 18 fotogramas</h2><p>El destino es una propuesta. Se quedarían fuera las pantallas que repiten lo que ya enseña otra.</p><div class="gal" id="gal"></div></section>
+
+<section class="card"><div class="eye">Antes de aplicarlo</div><h2>Te cuestiono</h2>
+<div class="scroll"><table><thead><tr><th>¿El modo historia…</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead><tbody>
+<tr><td>da un motivo a cada paso?</td><td>Solo en siete parejas</td><td>Propuesta 1</td></tr>
+<tr><td>tiene a alguien dentro?</td><td>No: son lugares sueltos</td><td>Propuesta 1</td></tr>
+<tr><td>se lee en el suelo?</td><td>Aún no entre lugares</td><td>El rastro, ya en cola</td></tr>
+<tr><td>guarda lo encontrado?</td><td>No en el código</td><td>La línea al encontrar cada lugar, en cola</td></tr></tbody></table></div>
+<p class="n">«Hoy» sale de leer planes y código; no se ha jugado.</p>
+<ul><li><em>Qud</em> es un juego de leer. El tuyo es de andar. Si el hilo vive solo en una frase, puede volver a no notarse: tiene que tocar el suelo cuanto antes.</li><li>Inventar causas funciona con reyes legendarios. Con pueblos reales, un motivo inventado al azar es justo lo que hace la propaganda. Ahí el método necesita hechos fijos.</li><li>Amansar a una manada tiene un precio: la que no huye de ti tampoco huirá del siguiente. En tu otro juego, el siguiente es un afuerino.</li></ul>
+<div class="y"><h3>Foco</h3><p>El foco sigue siendo Carrera y ALWTTT. Solo la propuesta 1 pide código, y cabe en la sesión de Islands que ya estaba prevista.</p></div>
+<div class="y"><h3>Para profundizar</h3><p>El <a href="https://pcgworkshop.com/archive/grinblat2017subverting.pdf">artículo</a> es corto y trae una vida entera, la de Antixerpur, comentada frase a frase. Y <a href="https://mkremins.github.io/blog/history-generation-epitaph">Epitaph</a>, un generador de civilizaciones que cita este truco (no lo he leído).</p></div></section>
+</div><div class="dots" id="dots"></div></div>
+<script>{
+const L=['Fogón viejo','Presa del puma','Laguna','Apostadero de cazador','Muerto de sed'];
+const H={
+'Sin hilo':null,
+'El frío':['Aquí quemó lo último que le quedaba seco.','No quería la carne. Quería la piel.','Rodeó el agua: mojarse era no llegar.','No cazaba. Buscaba dónde no diera el viento.','Corrió del frío y se olvidó del agua.'],
+'La sed':['Paró a oscuras: de noche se suda menos.','Pensó que, donde hay presas, hay agua cerca.','Por fin. Es lo que buscaba desde el principio.','Esperaba a la manada para seguirla hasta el agua.','Este no llegó. Quien lo vio apretó el paso.'],
+'El puma':['El fuego no era para calentarse. Era para que no se acercara.','La vio antes que tú, y cambió de rumbo.','Se quedó poco: junto al agua se oye peor lo que viene.','Servía para esperar guanacos. También para cubrirse la espalda.','Huyó de los dientes y lo alcanzó la sed.']};
+const R={'El frío':'Otra vez lo mismo. El frío no le daba tregua.','La sed':'Otra vez lo mismo. Seguía sin encontrar agua.','El puma':'Otra vez lo mismo. Seguía sintiéndose seguido.'};
+const P={'0>1':1,'1>0':1,'4>2':1};
+let s=[0,0,1,0,3],h='Sin hilo';const caja=document.getElementById('hilos'),ol=document.getElementById('vida');
+const ver=()=>{[...caja.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===h));ol.innerHTML=s.map((l,n)=>{const igual=n&&s[n-1]===l;const f=H[h]?(igual&&!(h==='La sed'&&l===2)?R[h]:H[h][l]):n?(P[s[n-1]+'>'+l]?'Una pareja con sentido: aquí sí hay frase.':'Hay algo más al norte.'):'Algo hay al norte.';return `<li class="${H[h]?'con':''}"><b>${L[l]}</b><span>${f}</span></li>`}).join('')};
+for(const k in H){const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=()=>{h=k;ver()};caja.append(b)}
+document.getElementById('otra').onclick=()=>{s=Array.from({length:5},()=>Math.floor(Math.random()*5));ver()};ver();
+const g='General, Game Ideas';
+const G=[['0248','Santuario de Oseh',g],['0451','Maza grabada',g],['0518','Botella pintada','Fuera'],['0545','Diario de historias',g],['0652','Mapa con Tewan','Fuera'],['0740','La ruina de los ricos','General, PCG'],['1030','Las bodas de Uudukht',g],['1152','El carro de Xerxerseh','Fuera'],['1355','Reputación con los perros',g],['1435','Nelalb, perro legendario','Fuera'],['1545','El ritual del agua',g],['1625','El culto de Xerxerseh','Fuera'],['1735','El hacha Freezingacus','Fuera'],['1820','La causa inventada','General, PCG'],['2038','Sultán por un día',g],['2232','La dinastía Polydates','Fuera'],['2252','Barrios por función','Fuera'],['2415','La Estrella del Momento','Fuera']];
+document.getElementById('gal').innerHTML=G.map(([m,t,d])=>`<figure><img loading="lazy" src="g/${m}.jpg" alt="${t}"><figcaption><strong>${+m.slice(0,2)}:${m.slice(2)}</strong> ${t}. <em>${d}</em></figcaption></figure>`).join('');
+}</script>
+<script>window.RS={pagina:"2026-12-24-qud-historia",items:[
+{sel:"#p1",tipo:"decide",id:"hilo-por-historia",titulo:"1. Un hilo por historia",accion:"lo añado a la tanda 2 de la próxima sesión de Islands, junto al rastro en el suelo, y dejo el borrador de las frases en «Textos pendientes» para que las revises. El código se escribe en esa sesión."},
+{sel:"#p2",tipo:"decide",id:"confianza-manada",titulo:"2. Comer sin cazar y la confianza de la manada",accion:"escribo en Islands las reglas y los números de partida, como propuesta para la sesión de supervivencia, con fuentes sobre comida silvestre chilena. Sin código."},
+{sel:"#p3",tipo:"decide",id:"dos-relatos",titulo:"3. El mismo hecho, dos relatos",accion:"creo la ficha en videojuego-colonizacion/historia con la razzia como primer caso y dejo los huecos en «Textos pendientes» para que los escribas."},
+{sel:"#p4",tipo:"decide",id:"historia-previa",titulo:"4. La historia previa de un pueblo",accion:"añado la sección a la guía de asentamientos de mundo-islas, marcada como propuesta. Sin código."}]}</script>
+<script>/*RSJS*/</script>
+<script>{
+const deck=document.getElementById('deck'),C=[...deck.children],P=document.getElementById('prev'),N=document.getElementById('next'),D=document.getElementById('dots'),K=document.getElementById('count');let i=0,t;
+const pinta=()=>{K.textContent=`${i+1} / ${C.length}`;P.disabled=!i;N.disabled=i===C.length-1;[...D.children].forEach((d,n)=>d.setAttribute('aria-current',n===i))};
+const ir=n=>{i=Math.max(0,Math.min(C.length-1,n));deck.scrollTo({left:C[i].offsetLeft-deck.offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});pinta()};
+C.forEach((c,n)=>{const b=document.createElement('button');b.type='button';b.ariaLabel='Tarjeta '+(n+1);b.onclick=()=>ir(n);D.append(b)});
+P.onclick=()=>ir(i-1);N.onclick=()=>ir(i+1);
+addEventListener('keydown',e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();ir(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();ir(i-1)}});
+deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const x=c=>Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft);i=C.reduce((b,c,n)=>x(c)<x(C[b])?n:b,0);pinta()},90)});pinta();
+}</script></body></html>

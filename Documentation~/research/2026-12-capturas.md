@@ -2,6 +2,50 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-24 · First the event, then the cause: the histories of Caves of Qud (video)
+- **Type and origin:** video, Jason Grinblat, *Procedural History in Caves of Qud*, Roguelike Celebration 2017, 31:48, uploaded 2017-12-23 (https://youtu.be/ClGAApZYIvI). Automatic captions read in full, and the paper: Grinblat and Bucklew, *Subverting Historical Cause & Effect*, FDG 2017 (https://pcgworkshop.com/archive/grinblat2017subverting.pdf). It was already among his bookmarks (no. 214), with three lines in `../../../mundo-islas/ideas/2026-10-27-hallazgos-marcadores-chrome.md` §2.
+- **What Claudio said:** nothing beyond `/capturar -full`.
+- **Wrapped (in Spanish, private, to be answered on the page):** https://claude.ai/artifact/9AsMwYZY7ZtHbAEHMjK292 · source `2026-12-24_historia-al-reves_wrapped/` (`build.py` joins it) · 18 frames in `D:/Projects/_bandeja/capturas/2026-12-24-qud-historia/`.
+- **In plain words:**
+  - 3:16–6:01: five sultans in each game; their lives are found in pieces (shrines, painted and engraved things) and a journal puts them in order. The journal came later: players got lost (29:05).
+  - 18:05–19:21: **the event is drawn at random and the cause is made up afterwards**, from what is known of the sultan. If nothing fits, the event writes a new fact that explains it (paper, §4.3).
+  - 8:49: each sultan has a «domain» (ice, gems, stars) that nearly every sentence touches: that holds the life together, even with the bug of the weddings (10:00).
+  - 6:19–8:23 and 12:18: what the story names exists in the world, with traits that come from it.
+  - 13:26–15:59: 60+ factions, many of them animals; those that favor you do not attack; secrets are traded for standing.
+  - 19:35–20:15: no arc imposed; nearly the only rule is to become sultan at some point.
+- **Contrast (as of 2026-12-24):**
+
+| Claim (min.) | Status | What is known | Source |
+| --- | --- | --- | --- |
+| Events at random, cause afterwards (18:19) | ✅ | so in the paper; the outcome of each event does depend on the state | Grinblat and Bucklew, 2017 |
+| Players read it as a story (5:36) | ⚖️ | the authors are satisfied but call it «less definitive»; no study with players | same, §5 |
+| Five sultans (3:16) | ✅ | today five generated and a fixed one, Resheph | wiki.cavesofqud.com, Sultan histories |
+| Dogs, the only faction that starts in favor (13:26) | ✅ | in the base table; some traits and origins add others | wiki.cavesofqud.com, Reputation |
+
+- **New since then:** the paper left for the future that one fact had several accounts; today each event has two texts, gospel and tomb, that sometimes disagree (wiki).
+- **PCG frame:** (1) lives that read as a story; (2) output randomness told as cause; (3) the state is shown only through sentences; (4) curated events and grammar; (5) to become sultan; (6) the journal; (7) the domain, and dynasties for a whole world; (8) here: `StoryEs` gives a sentence to seven pairs only.
+- 💡 agent · **Proposals** (code read, not run):
+  1. **One thread for each story** (first): the seed gives each story someone who passed before and one obsession (cold, thirst, the puma), and each place is told from it, whether or not it fits the last one. Today `StoryPairs` has seven pairs; the rest say «Hay algo más al…». About 30 sentences, for Claudio to revise. It may make up what someone wanted, never what is on the ground. It adds to the trail, does not replace it. Measure: after three places, can one say what was wrong with them?
+  2. **Eat without hunting, and the trust of the herd:** the entry below.
+  3. **Videojuego:** one fact, two accounts (the people's, the outsider's); first the razzia. A card, for Claudio to write.
+  4. **mundo-islas:** a section «previous history» in the guide of settlements, pending since 27-Oct. Document only.
+- **I would not:** make up causes for real peoples; leave the thread only in a sentence.
+- **Connects with:** `../planning/active/NEXT_SESSION.md` (tanda 2), `../planning/exploration/Chained_Places_Seed.md`, `2026-12-24-machines-in-other-games.md`, `2026-11-13-pcg-games-proposals.md` no. 9.
+- **Status:** seed. Waiting for the answers on the page.
+
+## 2026-12-24 · Eat without hunting, and guanacos that trust or fear you (idea)
+- **Type and origin:** idea of Claudio, on reading about the job «Hija de la selva» of *Tangledeep* (his recording of 22-Dec; `referencias-visuales/lotes/2026-12-24-e.md`, i 3623).
+- **What Claudio said:** «Ayer lo pensaba, si no quiero cazar guanacos, hay que haber otra opción para comer. Pueden ser setas, frutos, pesca, etc. Siempre dar la opción al jugador. También me gustaría poder hacerme amigo de los guanacos, ofreciendo hojas de sus plantas favoritas, etc, y que se vuelvan amistosos con el jugador. En cambio, si lo ven atacando animales, le tendrán miedo y asociarán su olor o vista con peligro y huirán más rápido. Sería interesante jugar con esto.»
+- **From *Tangledeep*:** jobs that change how monsters treat you: the Hija de la selva (half as many hostile, learns from monsters and rides them, finds herbs) and the trait Intimidante.
+- 💡 agent · **Rule for food:** something to eat without killing, always within reach of the start. It goes with Supervivencia. The piñón is the first candidate (`2026-12-24-araucaria-bag-and-wounds.md`); fish, mushrooms and fruits have to be looked up.
+- 💡 agent · **Rule for the herd:** one value of fear for each herd that multiplies `Species.Guanaco.fears`, today the same for all (`NoiseLab.Animals.cs`, l. 466). It rises if they saw, heard or smelled you hurt an animal, and falls slowly with food left and distance kept. No number on screen: it shows in how far off they raise their heads. Offering would be a row of `ActsHere` (`NoiseLab.Act.cs`).
+- **What is missing in the code (read, not run):** food; plants to carry, by species; and memory between visits: a guanaco forgets in 40 s, and herds are born from the seed of the tile.
+- **Its favourite plants:** `2026-12-23-senses-view-and-guanaco.md` §5 (Tierra del Fuego): grasses, broad-leaved herbs, murtilla, lenga and ñirre in summer, coigüe de Magallanes in winter.
+- **What is real:** where they are poached they flee from farther (Cappa et al., PLOS ONE 2017; figures in `2026-12-22-senses-and-behaviour.md`), and where harassment stops they come to tolerate vehicles (Wildlife Research, WR11174; search excerpt only). **Not found:** that they know one person by sight or smell, or are tamed with leaves. That part is licence of the game.
+- **To question:** a hidden bonus would not be understood: one must see why they do not flee. And a herd that does not flee from you will not flee from the next one.
+- **Connects with:** `2026-12-22-roguelike-combat.md` (not fighting must always be feasible), `../reference/obstacles-and-ways.md`, the puma.
+- **Status:** saved for NoiseLab at Claudio's request; a line in «En cola» of `../planning/active/NEXT_SESSION.md`. No code.
+
 ## 2026-12-24 · Simple pieces under shared rules: how Spelunky was made (video)
 - **Type and origin:** video, Noclip, *The Making of Spelunky - Documentary*, 58:38, about nine years old (https://youtu.be/jv434Xyybqc). With Derek Yu, Andy Hull and Eirik Suhrke. Transcript read in full.
 - **What Claudio said:** nothing beyond `/capturar -full`.
