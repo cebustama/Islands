@@ -42,6 +42,9 @@ Asked by Claudio (2026-12-16) as a fixed step: before programming any new techni
 
 Keep it short: it ends when the choice is clear. It is not a reason to delay a small change to something that exists.
 
+## Places are machines
+Asked by Claudio (2026-12-24) for every design of a place to play in, after Brogue: a place is a table of parts and the relations between them (how many, how far, on what ground, facing what), never a plan on a grid; it is tried on ground that exists and dropped if a part does not reach its least. Each one is designed with its **signal** (what calls from afar), its **reaction** (what it changes) and its **synergy** with a system there is, and carries a check that counts them. Real places brought by `/capturar` enter by the card in `reference/places-catalog.md`; what they lack is written there.
+
 ## Evidence discipline
 - Only report work as done when you can point to evidence from this session (tool output, test result, file content, user confirmation). Anything else is reported explicitly as unverified or proposed.
 - If a check or test fails, say so with the output; do not soften or omit it.

@@ -9,6 +9,20 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: places with a story, campfire and the bag (sample only)
+Date: 2026-12-24 (0.14.31). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.30. Research: `research/2026-12-24-places-and-machines.md`; card and catalogue: `reference/places-catalog.md`.
+- **Places** (`NoiseLab.Places.cs`): eight machines after *Brogue* (a table of parts with relations; whole or nothing; ten tries), within one tile, over ground that exists. Tiles, Door and maps do not change. Wetland with fireflies and frogs, puma's kill with condors, dead of thirst, dead of a winter, lagoon of the giants, dung heap with its herd, hunter's blind, old hearth. New start *historia*.
+- **New rule** in `project_instructions.md`: *Places are machines*.
+- **Wood and fire** (`NoiseLab.Wood.cs`): sticks that go down the river and strand; campfire of three sticks, an hour, fed with sticks or dung. Swimming puts the torch out.
+- **Seen moving** (`NoiseLab.Slide.cs`): animals and what is thrown are drawn over the picture, going; the rules are the same.
+- **Bag, data and wind** (`NoiseLab.Bag.cs`); *Arrojar* with its choice; bones as a thing to throw.
+- **Mirar** in words; the areas only with *Ver sentidos*, and gone 5 s after losing the animal. **View:** Signos, Colores, Mixta (`groundView`, in place of `plainView`).
+- **Fixed:** a second tap on *Recoger* walked; gravel could not be told; tracks did not fade; the check of the thrown stones only looked 20 cells east (False on the S22 in 0.14.30).
+- Log: `place`, `found place`, `signal`, `fire`. Battery: field `place` (a machine, or `survey`), legs `fire`, `feed`, `to place`, `give`.
+- In the editor: suite 415/415 with the final code (03:03); battery `lugares`, 10 of 10, 0 exceptions (02:58); *Run all tests* (03:00), senses 0 of 4096 cells differ, things 0 of 3224, places made twice 0 differ; screens, everything True, 97 notes in Spanish (03:02). After the battery and the screens only one text of the bag was made shorter.
+- Android build made by the agent (411 s, 0 errors), installed on the S22 (03:11), opened without exceptions; not played yet. Wrapped: https://claude.ai/artifact/NwERp38YxXD9HX19v5eAgS.
+- **Known limits:** nobody has played it with a finger; lights and condors only move when time goes by; fauna from summaries of searches; distances and how often, ours.
+
 ## NoiseLab: things to pick up and throw (sample only)
 Date: 2026-12-24 (0.14.30). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.29. Research and rule: `research/2026-12-24-items-and-torch.md`.
 - **Things** (`NoiseLab.Items.cs`): stones without end from gravel and from the bed of a fast river, loose stones, sticks by the trunks, dung of the signs. Taken from one's cell or beside it, a second each. This replaces the counter of three stones; another herd no longer gives three more.
