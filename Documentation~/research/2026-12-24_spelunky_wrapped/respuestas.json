@@ -1,0 +1,6 @@
+{"pagina":"spelunky","items":[
+{"sel":"#p1","tipo":"decide","id":"cae-cuenta","titulo":"Islands: lo que cae también cuenta","accion":"lo apunto en la cola de Islands (NEXT_SESSION.md) como tanda corta, detrás de «Una noche junto al fuego». No se programa ahora."},
+{"sel":"#p2","tipo":"decide","id":"rasgo-region","titulo":"Islands: comarcas con carácter","accion":"lo añado a la semilla de lugares encadenados, junto a las recompensas por región, con su mando a 0 = como hoy. Sin código."},
+{"sel":"#p3","tipo":"decide","id":"respiro","titulo":"Islands: respiro tras lo duro","accion":"lo apunto en la cola, en espera de saber qué quisiste decir con «NO SE NOTA» del modo historia."},
+{"sel":"#p4","tipo":"decide","id":"noche-de","titulo":"ALWTTT: «Noche de…»","accion":"lo apunto en el plan de después de la demo, detrás de OLEADAS-1. Un solo gig de prueba, sin sistema general."},
+{"sel":"#p5","tipo":"decide","id":"una-frase","titulo":"ALWTTT: una frase por espectador","accion":"escribo la tabla (frase y qué te obliga a hacer distinto) de todo el público, como documento. No cambio ningún personaje."}]}

@@ -2,6 +2,39 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-24 · Simple pieces under shared rules: how Spelunky was made (video)
+- **Type and origin:** video, Noclip, *The Making of Spelunky - Documentary*, 58:38, about nine years old (https://youtu.be/jv434Xyybqc). With Derek Yu, Andy Hull and Eirik Suhrke. Transcript read in full.
+- **What Claudio said:** nothing beyond `/capturar -full`.
+- **Wrapped (in Spanish, private, to be answered on the page):** https://claude.ai/artifact/WhLtas3rE3WsiVhoyaV6F2 · source `2026-12-24_spelunky_wrapped/` (`build.py` joins it) · 20 frames, 941 px wide, in `D:/Projects/_bandeja/capturas/2026-12-24-spelunky/`.
+- **In plain words:**
+  - 18:46–20:10: what he kept of roguelikes: chance, permadeath, and that everything shares one physics.
+  - 27:53–30:29: each creature is one sentence, after the ghosts of Pac-Man; one that repeats another does not go in.
+  - 33:37–34:47: ice floats because leaves already floated; code generic enough for things not yet invented.
+  - 48:40–49:33: one path is promised without bombs; the rest may be walled off, because walls break.
+  - 47:33–48:36: *level feelings*: now and then a whole level has one trait, told in one line (47:47, «It feels like the fourth of July…»). Flooded mines were left out.
+  - 45:09–46:30: after the hardest area, one with empty space and odd neighbours.
+  - 30:56–33:26: hits cost a lot, healing means carrying someone; dying is quick and funny.
+- **Contrast (as of 2026-12-24):**
+
+| Claim (min.) | Status | What is known | Source |
+| --- | --- | --- | --- |
+| One guaranteed path, the rest closed (49:08) | ✅ | 4×4 walk rebuilt from the game itself | Kazemi, tinysubversions.com/spelunkyGen (2013); excerpt of Yu's book, gamedeveloper.com |
+| One Pac-Man ghost moves at random (29:16) | ❌ | Clyde follows a rule: he chases from afar, and goes to his corner within eight tiles | *The Pac-Man Dossier*, pacman.holenet.info (v1.0.27, 2015) |
+| Jack Thompson never paid the $10,000 (12:56) | ✅ | the video leaves out that Penny Arcade gave it in his name | GameSpot and Engadget (Oct-2005); Wikipedia |
+| The damsel was criticised as sexist (39:42) | ✅ | reported by Destructoid (search excerpt; the page gave 403). *Spelunky 2* uses pets; why, not found | Destructoid; reviews of *Spelunky 2* |
+| Procedural music does not suit melody (50:35) | ❓ | their opinion; not looked up | — |
+
+- **PCG frame:** (1) varied levels one can finish; (2) input randomness; (3) clear signs, one line for a special level; (4) not said; (5) one path, always; (6) not said; (7) a trait for the whole level; (8) here: no trait by region, and what is thrown touches only animals.
+- 💡 agent · **Proposals** (code read, not run; the working tree had another session's changes):
+  1. **What falls also counts** (first): a stick that lands on a campfire feeds it, a stone hushes the frogs, a trunk stops the shot. Today `Falls` (`NoiseLab.Items.cs`) looks at none of them; `Feed` and `Startles` exist. Small code. Measure: one battery case for each crossing.
+  2. **Regions with character:** the seed marks a few regions and changes which places abound there, with one line on entering. Today `oneIn` is fixed (`NoiseLab.Places.cs`). With the bag for each region; knob at 0 = as today. Measure: twenty regions in a row, can one tell them apart?
+  3. **Rest after the hard stretch:** `StoryScore` leans to a hearth or lagoon after much climbing or wading. `goalClimb` and `goalWade` exist but are cleared on each search (`NoiseLab.Goal.cs`). Waits for what «NO SE NOTA» meant.
+  4. **ALWTTT, «Noche de…»:** the «?» node now and then brings a gig with one trait, told beforehand. After OLEADAS-1.
+  5. **ALWTTT, one sentence for each spectator** as a filter; first case, the two toads. Document only.
+- **I would not:** stones that bounce back and hurt (no wounds here, and D17), hearts, 4×4 templates in open ground, more animals before the puma.
+- **Connects with:** `banco-ideas-juego/juegos-procedurales/investigacion/pcg-16-20.md` §16 (full reconstruction of the generator); the Brogue entry below; `videojuego-colonizacion/historia/2026-11-02-el-arqueologo-afuerino.md` (38:34: the explorer blows up what should be in a museum).
+- **Status:** seed; proposals and frames wait for Claudio.
+
 ## 2026-12-24 · Generated scripts, one per people (link)
 - **Main entry:** [`mundo-islas/ideas/2026-12-24-escrituras-generadas.md`](../../../mundo-islas/ideas/2026-12-24-escrituras-generadas.md), with a prototype that runs in the browser; wrapped (private): https://claude.ai/artifact/BeUgTJLM7YvJkWnj2y8NxN.
 - **What Claudio said:** «Esto está increíble, no perderlo y agregarlo al juego de noislab cuando tengamos NPC humanos o capaces de escritura.»

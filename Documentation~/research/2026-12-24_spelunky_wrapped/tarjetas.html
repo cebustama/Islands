@@ -1,0 +1,93 @@
+<section class="card"><div class="hero"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="eyebrow">Wrapped de una captura · 24-dic-2026</div><h1>Reglas que chocan</h1>
+<p class="lead">Cómo se hizo <em>Spelunky</em>: piezas muy simples que comparten las mismas reglas, y un nivel al azar que siempre se puede pasar.</p>
+<p class="note">Cuentan Derek Yu (diseño), Andy Hull (programación) y Eirik Suhrke (música) en un documental de Noclip, de hace unos nueve años.</p></div>
+<div class="cueva"><svg id="cueva" viewBox="0 0 320 320" role="img" aria-label="Nivel de cuatro por cuatro salas con un camino de la entrada a la salida"></svg>
+<div class="rs-b"><button type="button" id="otra">Otra cueva</button></div><p class="note" id="cuenta" aria-live="polite"></p></div></div></section>
+
+<section class="card"><div class="eyebrow">El origen <span class="min">17:27–20:10</span></div><h2>Qué hace que un roguelike lo sea</h2>
+<p class="lead">Yu venía quemado de un juego comercial. Quiso volver a hacer juegos sin presión y juntó dos géneros que no pegaban: plataformas y roguelike.</p>
+<p>Para unirlos se quedó con tres cosas, y ninguna es «mazmorra vista desde arriba»:</p>
+<ul><li>El azar.</li><li>Morir de verdad, con sus consecuencias.</li><li><strong>Todo comparte la misma física</strong> (19:18): una poción o un cadáver se pueden patear, coger y lanzar.</li></ul>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Conexión fuerte</span><strong>Islands.</strong> Vas por el mismo sitio con otra vista: piedra, palo, bosta y hueso se cogen y se lanzan, y el palo flota.</p><p class="note">Fuente: NoiseLab.Items.cs:33-39.</p></div></section>
+
+<section class="card"><div class="eyebrow">Idea 1 <span class="min">27:53–30:29</span></div><h2>Una frase por bicho</h2>
+<figure><img src="img/2915.jpg" alt="Pac-Man perseguido por los fantasmas rosa, azul y rojo; el naranja va por otro lado"><figcaption>29:15 · Tres reglas distintas que juntas parecen un plan.</figcaption></figure>
+<p class="lead">La rana salta. La piraña va y viene. El murciélago baja si te acercas. Cada uno se explica en una frase; lo complicado sale al juntarlos.</p>
+<p>La idea viene de los fantasmas de <em>Pac-Man</em>. Y hay un filtro: si un bicho hace lo mismo que otro, no entra (28:32).</p>
+<p><span class="tag warn">❌ Un detalle falla</span>Dice que uno de los fantasmas se mueve al azar. El naranja sigue una regla fija: te persigue de lejos y, a menos de ocho casillas, se va a su esquina. Solo <em>parece</em> azar, y eso refuerza su argumento. <a href="https://pacman.holenet.info/">The Pac-Man Dossier</a>.</p>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya lo haces</span><strong>ALWTTT.</strong> La Trompa «te sorbe la Inspiración», los Tentáculos «cuentan hasta tres», el Pino «no ataca nunca».</p><p><span class="tag warn">Ojo</span>El Sapo y El Gran Sapo comparten dos habilidades. El grande añade el croar en cada loop.</p><p class="note">Fuente: Resources/Data/Characters/Audience/. Tu idea de un laberinto que explique los fantasmas (Pacman-game) también cabe aquí.</p></div></section>
+
+<section class="card"><div class="eyebrow">Idea 2 <span class="min">33:37–34:47 · 50:04–50:35</span></div><h2>Código que no sabe para quién trabaja</h2>
+<p class="lead">El hielo de <em>Spelunky</em> flota porque antes flotaron unas hojas.</p>
+<ul><li>Un enemigo congelado caía por el agua como si no existiera. Hull ya tenía hojas que se mecían en la superficie, y les prestó esa regla a los bloques de hielo.</li><li>Su norma: escribir cada cosa lo bastante general para que otra, todavía sin inventar, pueda usarla (34:40).</li><li>Una piedra sobre un muelle rebota y te tumba. Nadie lo planeó (50:16).</li></ul>
+<div class="yours" id="p1"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span><strong>Islands: lo que cae también cuenta.</strong> Hoy lo lanzado suena para los guanacos y se queda en el suelo, pero no toca nada más. Tres cruces: un palo que cae en la fogata la alimenta, una piedra calla a las ranas, un tronco en medio para el tiro.</p><p>Las piezas existen: alimentar el fuego y asustar ranas ya son funciones. Falta llamarlas desde la caída.</p><p class="note">Fuente: NoiseLab.Items.cs (Falls), NoiseLab.Wood.cs (Feed), NoiseLab.Places.cs (Startles). Código leído, no ejecutado. Medir: un caso de batería por cruce, y si lo descubres sin que nadie te lo diga.</p></div></section>
+
+<section class="card"><div class="eyebrow">Idea 3 <span class="min">48:40–49:33</span></div><h2>Un camino seguro y lo demás, a bombazos</h2>
+<figure><img src="img/4926.jpg" alt="Una explosión abre una pared en las minas"><figcaption>49:26 · La bomba convierte una sala cerrada en una decisión.</figcaption></figure>
+<p class="lead">El generador promete una sola cosa: un camino de la entrada a la salida sin gastar nada. El resto puede salir tapiado, porque el jugador puede romper la pared.</p>
+<p><span class="tag ok">✅ Confirmado</span>Darius Kazemi lo reconstruyó desde el propio juego: un paseo por una rejilla de 4×4 salas. Es lo que hace el dibujo de la portada. <a href="https://tinysubversions.com/spelunkyGen/">Spelunky Generator Lessons</a>.</p>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya lo tienes</span><strong>Islands.</strong> Se busca una ruta a pie hasta la meta y, si no la hay, se prueba otra dirección (NoiseLab.Goal.cs). Y ya reconstruiste este generador en vivo en «Juegos procedurales» (banco-ideas-juego).</p><p><span class="tag warn">Ojo</span>Las plantillas de 4×4 no encajan en un suelo de ruido: ya lo descartaste. Quedan para cuevas y casas.</p></div></section>
+
+<section class="card"><div class="eyebrow">Idea 4 <span class="min">47:33–48:36</span></div><h2>El nivel que hoy es distinto</h2>
+<figure><img src="img/4747.jpg" alt="Cueva de hielo con una nave y el rótulo It feels like the fourth of July"><figcaption>47:47 · Una línea avisa: hoy hay una nave enterrada.</figcaption></figure>
+<p class="lead">A veces un nivel entero trae un rasgo especial, con las mismas piezas de siempre: un lago bajo la selva, un ovni en el hielo.</p>
+<p>Hull quiso hacer unas minas inundadas: la misma cueva, pero llena de agua, cambia hasta dónde llegas. Se quedó sin tiempo, y sigue siendo la que se le escapó.</p>
+<div class="yours" id="p2"><h3>Islands</h3><p><span class="tag idea">Propuesta</span><strong>Comarcas con carácter.</strong> La semilla marca unas pocas regiones y cambia en ellas qué lugares abundan: «el valle del mal invierno», «la noche de las luciérnagas». Una frase al entrar.</p><p class="note">Hoy cada lugar se sortea por separado, con una probabilidad fija (NoiseLab.Places.cs, oneIn). Va con las recompensas por región, que ya aceptaste. Medir: veinte regiones en fila, ¿se distinguen?</p></div>
+<div class="yours" id="p4"><h3>ALWTTT</h3><p><span class="tag idea">Propuesta</span><strong>«Noche de…».</strong> A veces el «?» trae un gig con un solo rasgo, anunciado antes de entrar: «Noche de altos: hoy todos tapan».</p><p class="note">Hoy el «?» siempre dice «Nadie sabe quién vendrá esta noche» (LinearMapController.cs:60). Riesgo: que el mazo inicial no tenga respuesta. Medir: que quien juega sepa decir qué tenía de especial.</p></div></section>
+
+<section class="card"><div class="eyebrow">Idea 5 <span class="min">45:09–46:30</span></div><h2>Después de lo peor, aire</h2>
+<figure><img src="img/4602.jpg" alt="Cueva de hielo oscura con plataformas sueltas y ovnis pequeños"><figcaption>46:02 · Menos suelo, más vacío, y vecinos que no pegan.</figcaption></figure>
+<p class="lead">La selva es un muro de dificultad. Por eso la cueva de hielo que viene detrás respira: hay hueco, hay un abismo, y viven yetis y marcianos.</p>
+<p>No es más fácil sin más. Es difícil <em>de otra manera</em>, y se nota al entrar.</p>
+<div class="yours" id="p3"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span><strong>Islands, modo historia.</strong> Si el último tramo tuvo mucha subida o mucho vado, el siguiente lugar tiende a ser de descanso: un fogón, una laguna.</p><p class="note">Hoy el siguiente se elige por pareja, por tipo menos visto y por distancia (NoiseLab.Story.cs, StoryScore). La subida y el vado ya se calculan (NoiseLab.Goal.cs), pero se borran al buscar otra vez.</p><p><span class="tag ok">Ya lo tienes</span><strong>ALWTTT.</strong> El terapeuta, tras el mini jefe. No hace falta otro.</p></div></section>
+
+<section class="card"><div class="eyebrow">Idea 6 <span class="min">30:56–33:26 · 43:30–44:18</span></div><h2>Que duela, que avise y que haga gracia</h2>
+<figure><img src="img/4332.jpg" alt="Una planta carnívora roja sobre un suelo verde y ocre"><figcaption>43:32 · Casi nada más en la selva es así de rojo.</figcaption></figure>
+<ul><li><strong>Duele:</strong> cuatro vidas, y una flecha quita dos. Un amigo le pidió bajarlo a una; no quiso, porque así se piensa cada paso.</li><li><strong>Curarse cuesta:</strong> hay que llevar a alguien en brazos hasta la salida, y entonces no llevas otra cosa.</li><li><strong>Avisa:</strong> el rojo de la planta. Está bien que te coma una vez, porque la partida es corta.</li><li><strong>Hace gracia:</strong> morir es cómico, para que apetezca probar.</li></ul>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya decidido</span><strong>mundo-islas.</strong> «El combate no miente, aunque puede callar»: lo que hiere se anuncia (D17).</p><p><span class="tag warn">Ojo</span><strong>ALWTTT.</strong> El rojo significa dos cosas casi con el mismo tono: «no le gusta» en el público y «va a recibir daño» en los músicos. Si abres AURA-1 por el daltonismo, mira las dos a la vez.</p><p class="note">Fuente: mundo-islas/PLAN.md:52; TasteAura.cs:17 y SpriteOutlineController.cs:51.</p></div></section>
+
+<section class="card"><div class="eyebrow">Lo que se le resistía <span class="min">38:20–42:06</span></div><h2>Un explorador que rompe lo que explora</h2>
+<p class="lead">Yu lo dice él mismo: esas cuevas deberían estar en un museo, y tú las revientas a bombazos (38:34).</p>
+<ul><li>La damisela era un objeto: se carga, se lanza y da vida. Le criticaron que era sexista. Él ya lo pensaba, y escuchó.</li><li>No la quitó. En la versión de 2012 se puede elegir: ella, un hombre o un perro.</li></ul>
+<p><span class="tag ok">✅ La crítica existió</span>y <em>Spelunky 2</em> (2020) la resolvió con mascotas. No encontré a Yu explicando ese cambio.</p>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Conexión fuerte</span><strong>Videojuego de la colonización.</strong> <em>Spelunky</em> hace del saqueo un chiste. Tu nota del arqueólogo afuerino es la misma escena vista desde el pueblo: 273 tumbas del Loa, y piezas enviadas al museo de Ginebra. Quien juega ya conoce el papel del explorador; en tu juego lo vería llegar.</p><p class="note">Fuente: videojuego-colonizacion/historia/2026-11-02-el-arqueologo-afuerino.md.</p></div></section>
+
+<section class="card"><div class="eyebrow">La música <span class="min">50:35–52:11</span></div><h2>Un triángulo de timbres</h2>
+<p class="lead">Hablaron de música procedural y la dejaron: según ellos, no se lleva bien con escribir melodías.</p>
+<p>Suhrke puso tres sonidos en las esquinas de un triángulo: síntesis FM de recreativa, sampler de PC de los noventa e instrumentos tocados. Cada tema cae en un punto distinto del triángulo, y por eso todos suenan al mismo juego.</p>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="tag warn">Es su opinión</span>MidiGenPlay y ALWTTT son la apuesta contraria: melodía generada. No propongo nada nuevo aquí. El triángulo sirve como pregunta cuando elijas timbres de un estilo: ¿en qué punto cae?</p></div></section>
+
+<section class="card"><div class="eyebrow">La idea en una frase</div><h2>Pocas reglas, las mismas para todos</h2>
+<p class="lead">Lo inesperado no se programa. Aparece cuando muchas cosas simples obedecen las mismas leyes y se encuentran.</p>
+<p>Es tu tema favorito, la emergencia, hecho a mano: orden que nadie escribió, a partir de una rana que solo sabe saltar.</p></section>
+
+<section class="card"><div class="eyebrow">Propuestas ✦ IA</div><h2>Qué haría con esto</h2>
+<div class="tblwrap"><table><thead><tr><th>Proyecto</th><th>Qué se haría</th><th>Hoy</th><th>Qué cambia</th><th>Esfuerzo</th></tr></thead><tbody>
+<tr><td><strong>Islands</strong></td><td>Lo que cae también cuenta. <strong>Empezaría por esta.</strong></td><td>Lo lanzado solo afecta a los animales (Items.cs, Hunt.cs)</td><td>Fuego, ranas y troncos reaccionan</td><td>Código, pequeño</td></tr>
+<tr><td><strong>Islands</strong></td><td>Comarcas con carácter</td><td>Cada lugar, por separado (Places.cs)</td><td>Regiones que se recuerdan</td><td>Dato y código pequeño</td></tr>
+<tr><td><strong>Islands</strong></td><td>Respiro tras lo duro</td><td>Pareja, variedad y distancia (Story.cs)</td><td>El viaje tiene ritmo</td><td>Código, mínimo; espera a «NO SE NOTA»</td></tr>
+<tr><td><strong>ALWTTT</strong></td><td>«Noche de…»</td><td>El «?» no avisa (LinearMapController.cs)</td><td>Un gig que se recuerda</td><td>Contenido y poco código</td></tr>
+<tr><td><strong>ALWTTT</strong></td><td>Una frase por espectador, como filtro</td><td>Cada ficha tiene su porqué, sin comparar (disenos_publico.json)</td><td>Se ve quién repite</td><td>Solo documento</td></tr>
+</tbody></table></div>
+<p class="note">Se contestan en su tarjeta (ideas 2, 4 y 5). La de la frase por espectador se contesta aquí debajo.</p><div id="p5"></div></section>
+
+<section class="card"><div class="eyebrow">Galería · 20 fotogramas</div><h2>Míralos antes de aceptar</h2>
+<p class="note">Bajo cada uno, el destino que propongo. Salieron a 941 px de ancho, menos que otras veces, porque la ventana de Chrome no se dejó agrandar.</p><div class="gal">@@GAL@@</div></section>
+
+<section class="card"><div class="eyebrow">Comprobación para Islands</div><h2>¿Pasa el examen de Spelunky?</h2>
+<div class="tblwrap"><table><thead><tr><th>¿NoiseLab…</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead><tbody>
+<tr><td>da las mismas reglas a todo?</td><td>En parte: cuatro objetos; lo que cae no toca el fuego ni las ranas</td><td>Propuesta 1</td></tr>
+<tr><td>tiene bichos de una frase?</td><td>El guanaco, y ranas, luciérnagas y cóndores que reaccionan</td><td>El puma, ya en cola</td></tr>
+<tr><td>garantiza un camino?</td><td>Sí, a pie o vadeando</td><td>Nada</td></tr>
+<tr><td>tiene días o sitios distintos?</td><td>No como región</td><td>Propuesta 2</td></tr>
+<tr><td>alterna dureza y descanso?</td><td>Se descansa sentado, pero el viaje no lo tiene en cuenta</td><td>Propuesta 3</td></tr>
+<tr><td>avisa antes de hacer daño?</td><td>Sí: ahogo, frío y calor</td><td>Nada</td></tr></tbody></table></div>
+<p class="note">«Hoy» sale de leer el código, que tiene cambios sin commit de otra sesión. No lo he ejecutado.</p></section>
+
+<section class="card"><div class="eyebrow">Antes de aplicarlo</div><h2>Te cuestiono</h2>
+<ul><li><em>Spelunky</em> cabe en una pantalla y dura minutos: ves chocar las cosas porque están juntas. En un mundo del tamaño de un planeta, los cruces pueden ocurrir donde nadie mira. Importa más la densidad que el número de reglas.</li>
+<li>Lo cuentan sus autores, años después y con el juego ya convertido en éxito. No se habla de lo que no funcionó, salvo las minas inundadas.</li>
+<li>Es la segunda captura de niveles hoy, después de <em>Brogue</em>. Ya tienes más ideas aceptadas que sesiones para hacerlas.</li></ul>
+<div class="yours"><h3>Foco</h3><p>Carrera y ALWTTT. Aceptar aquí es apuntar en una cola, no abrir un frente.</p></div>
+<div class="yours"><h3>Para profundizar</h3><p>Derek Yu, <em>Spelunky</em> (Boss Fight Books, 2016), con un <a href="https://gamedeveloper.com/design/explorer-gmk-an-excerpt-from-the-spelunky-book">extracto gratis</a>. Kazemi, sobre por qué la novedad está en los obstáculos y no en las salas: <a href="https://tinysubversions.com/2009/09/spelunkys-procedural-space/index.html">Spelunky's Procedural Space</a>.</p></div></section>
