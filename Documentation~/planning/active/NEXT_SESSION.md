@@ -10,7 +10,7 @@ Proyecto Islands.PCG, NoiseLab: **que se note que es una historia**, y después 
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. Leer la ficha `islands-a-tu-alcance` de «Pendientes por probar». La 0.14.33 ya está contestada: `research/2026-12-24-feedback-0.14.33.md`.
+2. Leer las respuestas de «A tu alcance» (https://claude.ai/artifact/JP7PFQGGGr6Ti4PyectU6d, slug `8cc1a778-d8b6-4986-978e-3a93067d355a`, colección `respuestas`: bolsa, araucarias y heridas se deciden ahí) y la ficha `islands-a-tu-alcance` de «Pendientes por probar». La 0.14.33 ya está contestada: `research/2026-12-24-feedback-0.14.33.md`.
 3. Sacar del S22 las partidas de la 0.14.34 (`burns`, `fire`, `found place`).
 4. Preguntarle por lo que quede sin decidir de `research/2026-12-24-araucaria-bag-and-wounds.md`: araucarias (gastan el último número libre de la vegetación), bolsa por peso, primeras heridas.
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.

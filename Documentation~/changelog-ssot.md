@@ -18,8 +18,9 @@ Date: 2026-12-24 (0.14.34). No runtime code changed. PL-14. Asked for by Claudio
 - **View *Mixta*:** only the ground without a sign.
 - **Condors:** the shadow is larger and darker, with a pale rim, and it no longer goes away when one comes near. The birds stay on the map of 1.2 km (his choice, 0.14.31).
 - **Start *cuesta*:** the foot of a climb of 76 m at 10 % or more. At 150 m and 12 % none was found in eight tiles: this land is gentle. The words under the picture say when the staff helps.
-- **Verified (editor, final code):** EditMode suite 415 passed, 0 failed; screens: 127 notes, none without Spanish; *Run all tests* (`noiselab-tests-20261224-190530.txt`): senses, things, places and heat 0 different; battery `interactuar` of twelve cases: two seconds on a fire, +0.55 °C and −10 %; four slopes of four found; climbing 40 m, strength 96 % without the staff and 100 % with it, in two of the four (in the other two it never fell).
+- **Verified (editor, final code):** EditMode suite 415 passed, 0 failed; screens: 127 notes, none without Spanish; *Run all tests* (`noiselab-tests-20261224-190530.txt`): senses, things, places and heat 0 different; battery `interactuar` of twelve cases: two seconds on a fire, +0.55 °C and −10 %; four slopes of four found; walking 40 m uphill (7 m of height), strength 96 % without the staff and 100 % with it, in two of the four (in the other two it never fell).
 - **S22, 0.14.33:** his own *Run all tests* (`NoiseLabPerf/S22/noiselab-tests-20261224-183311.txt`): the same zeros; 3.8 ms a step (median).
+- **S22:** build 0.14.34 (code 33), 0 errors, installed. Not played.
 - **Proposed, not built:** araucarias, the bag, wounds: `research/2026-12-24-araucaria-bag-and-wounds.md`.
 
 ## NoiseLab: a night by the fire (sample only)
