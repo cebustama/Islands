@@ -16,11 +16,11 @@ public partial class NoiseLab
 {
     const string HandsKey = "NoiseLab.hands"; // of this device: closer, the cross, and the three senses
 
-    int walkNear = 1;                         // 1, 2 or 4 times as large
-    int Near => GameOn || battery != null ? walkNear : 1;
+    int walkNear = 1;                         // 1, 2 or 4 times as large; 0 = half, with twice the ground (NoiseLab.Far)
+    int Near => GameOn || battery != null ? System.Math.Max(1, walkNear) : 1;
     int shownI, shownJ, shownAcross = 64;
     Color32[] nearPixels;
-    int FingerCells => 2 / Near;              // a finger is no finer
+    int FingerCells => FarOn ? 4 : 2 / Near;              // a finger is no finer
 
     // How the game draws the ground: with signs, or in plain colours (Claudio, 2026-12-24), or with
     // signs for all but the ground, which goes in plain colours (the same day, after 0.14.33: less noise). Only the picture: the grid is the same. The first of the ways to draw it (planning/exploration/NoiseLab_Views_Catalog.md).
@@ -28,7 +28,7 @@ public partial class NoiseLab
     const float MixedGround = 0.62f; // how light the ground is, of its colour: what stands on it is at 0.55
     static readonly string[] ViewNamesEs = { "Signos", "Colores", "Mixta" };
     bool MixedView => groundView == ViewMixed && (GameOn || battery != null);
-    int groundView;
+    int groundView = ViewMixed;               // since 0.14.35 (Claudio, 2026-12-24: «me gusta mucho»)
     int GameGlyphs => groundView == ViewPlain ? 0 : 1;
 
     bool crossOn, crossAsked, crossHeld;
@@ -44,12 +44,12 @@ public partial class NoiseLab
     {
         string[] by = PlayerPrefs.GetString(HandsKey, "").Split(';');
         bool kept = by.Length >= 5 && by.Length <= 7; // the sixth, since 0.14.30: how the ground is drawn; the seventh, since 0.14.31: the data
-        walkNear = kept && by[0] == "2" ? 2 : kept && by[0] == "4" ? 4 : 1;
+        walkNear = kept && by[0] == "2" ? 2 : kept && by[0] == "4" ? 4 : kept && by[0] == "0" ? 0 : 1;
         crossOn = kept ? by[1] == "1" : Application.isMobilePlatform;
         sensesOn = !kept || by[2] == "1";
         showNoise = kept && by[3] == "1";
         showSmell = kept && by[4] == "1";
-        groundView = by.Length < 6 ? ViewSigns : by[5] == "1" ? ViewPlain : by[5] == "2" ? ViewMixed : ViewSigns;
+        groundView = by.Length < 6 ? ViewMixed : by[5] == "1" ? ViewPlain : by[5] == "2" ? ViewMixed : ViewSigns;
         dataOn = by.Length == 7 && by[6] == "1";
     }
 
@@ -69,6 +69,7 @@ public partial class NoiseLab
     // The middle of the picture, larger, in its place; with one's own cell in it also by a pole.
     void Nearer(Color32[] pixels, int wide)
     {
+        if (FarOn && farGround != null) { Farther(pixels, wide); return; } // NoiseLab.Far
         shownAcross = walkAcross / Near;
         shownI = Mathf.Clamp((int)(WalkX - closeX / WalkCell) - shownAcross / 2, 0, walkAcross - shownAcross);
         shownJ = Mathf.Clamp((int)(WalkY - closeY / WalkCell) - shownAcross / 2, 0, walkAcross - shownAcross);

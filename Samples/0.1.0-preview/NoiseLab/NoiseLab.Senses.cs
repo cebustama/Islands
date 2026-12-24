@@ -203,7 +203,7 @@ public partial class NoiseLab
         if (walker < 0) return;
         int wi = walker % walkAcross - shownI, wj = walker / walkAcross - shownJ;
         var on = new bool[n * n];
-        for (int k = 0; k < on.Length; k++) on[k] = inside(k % n - wi, k / n - wj, (k / n + shownJ) * walkAcross + k % n + shownI);
+        for (int k = 0; k < on.Length; k++) on[k] = inside(k % n - wi, k / n - wj, Mathf.Clamp(k / n + shownJ, 0, walkAcross - 1) * walkAcross + Mathf.Clamp(k % n + shownI, 0, walkAcross - 1)); // NoiseLab.Far: past the window, as at its edge
         for (int k = 0; k < on.Length; k++)
         {
             if (!on[k]) continue;

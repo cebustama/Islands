@@ -14,7 +14,7 @@ public partial class NoiseLab
     const double StaffSaves = 0.85;              // of the effort of wading (ours: no study found, only that river guides ask for one)
     // Uphill and on hard ground (Claudio, 2026-12-24). On the level poles take more energy and not less; uphill the studies find little saved and much less
     // felt: this is of what is felt, and larger than life (research/2026-12-24-a-night-by-the-fire.md).
-    const double StaffClimbs = 0.8, StaffSlope = 0.10, StaffRough = 1.3; // of the effort; rise over run; StepRule.Rough
+    const double StaffClimbs = 0.5, StaffSlope = 0.05, StaffRough = 1.3, StaffEases = 0.8; // of the effort, uphill (0.8 till 0.14.34: it was not noticed); rise over run; StepRule.Rough; of the effort, there
     const double StrikeStuns = 2.5;              // times what the same thing does thrown
 
     byte panel;
@@ -33,6 +33,7 @@ public partial class NoiseLab
         panel = which;
         if (which == PanelNone) return;
         gameLooks = lookSet = throwing = sensesOpen = false;
+        if (which != PanelAct) acting = false; // NoiseLab.Act
         SetIdle(false, "a panel");
         DropGoal("a panel");
         bigDirty = true;
@@ -77,7 +78,7 @@ public partial class NoiseLab
     static readonly string[] HandDoes =
     {
         "Para arrojar o golpear.",
-        "Golpea. En el río, cuesta arriba y en mal terreno, cansa menos.",
+        "Golpea. De bastón: no resbalas, y subir cansa mucho menos.",
         "Para arrojar: espanta.",
         "Para arrojar, o golpear casi como un palo.",
     };

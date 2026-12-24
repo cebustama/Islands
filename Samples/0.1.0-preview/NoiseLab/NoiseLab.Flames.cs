@@ -81,6 +81,7 @@ public partial class NoiseLab
             long i = EastOf(x0, s.x), j = s.y - y0;
             int k = WindowCell(s.x, s.y);
             if (s.lava || i < 0 || j < 0 || i >= shownAcross || j >= shownAcross || k < 0 || k == WalkerCell || EmbersAt(s.x, s.y) || viewShade != null && k < viewShade.Length && viewShade[k] > 0.35f * darkness) continue;
+            if (block < GlyphSize) { Mark(pixels, wide, (int)i * block + block / 2, (int)j * block - 2, FireMark, Mathf.Max(1, wide / 256), TorchColour); continue; } // from afar
             double strong = 1.0, own = (s.x * 7 + s.y * 13) % 16;
             foreach (Campfire f in campfires) if (f.x == s.x && f.y == s.y) strong = 0.6 + 0.4 * System.Math.Min(1.0, f.left / FireLasts);
             for (int x = 0; x < block; x++)

@@ -21,6 +21,7 @@ public partial class NoiseLab
     {
         condorsFar.Clear();
         condorsAsked.Clear();
+        condorsLooked.Clear(); // NoiseLab.Far
         condorMs = 0f;
     }
 

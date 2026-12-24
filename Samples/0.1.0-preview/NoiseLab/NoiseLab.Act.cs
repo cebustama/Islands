@@ -4,7 +4,8 @@ using UnityEngine;
 // PL-14: what one can do with what is at hand, and a fire that burns who stands on it. Asked for by Claudio on 2026-12-24, after playing 0.14.33.
 // His words and the design: Documentation~/research/2026-12-24-feedback-0.14.33.md.
 //
-// - Mirar, pressed again, is Interactuar: one panel with all that is within reach, each thing with what can be done with it. The panels stop the time.
+// - Mirar, pressed again, is Interactuar. Since 0.14.35 it is as Mirar (Claudio, after playing it: not a list): what is within reach is marked, a tap
+//   chooses one, and only then a small box beside it says what can be done with it. The ground too: gravel gives its stones only so.
 // - A fire asks how much of each fuel to put on, and says how long it would last. When it is about to go out, a chip offers it by itself.
 // - Near a fire, the words under the picture say how long it has left.
 // - On a fire one burns by one's own seconds, not by those of the world, or a step would be a minute of it. A way planned goes round it.
@@ -21,111 +22,209 @@ public partial class NoiseLab
     // How many more of a kind fit in it, over what is chosen.
     int FuelFits(Campfire f, int kind) => System.Math.Min(has[kind] - fuel[kind], (int)System.Math.Floor((FireHolds - f.Wood - FuelChosen) / FeedsOf(kind) + 1e-6));
 
-    readonly struct Deed
+    // A thing within reach, on its cell: what can be done with it. deeds: null = a fire, that has its own box. faint: the ground.
+    sealed class Target
     {
-        public readonly string[] mark;
-        public readonly Color32 colour;
-        public readonly string name, says, does;
-        public readonly System.Action go;
-        public Deed(string[] mark, Color32 colour, string name, string says, string does, System.Action go) { this.mark = mark; this.colour = colour; this.name = name; this.says = says; this.does = does; this.go = go; }
+        public long x, y;
+        public string[] mark;
+        public Color32 colour;
+        public string name, says;
+        public Campfire fire;
+        public bool faint;
+        public readonly List<(string does, bool can, bool stays, System.Action go)> deeds = new List<(string, bool, bool, System.Action)>();
     }
 
-    // All within reach but the fire, that has its own part of the panel.
-    List<Deed> ActsHere()
+    bool acting;                                 // the second Mirar: a tap chooses with what
+    long actX, actY;                             // the cell chosen, of the box that is open
+
+    // All that one can use from here, the nearest first of each kind; a cell may have more than one.
+    List<Target> ActsHere()
     {
-        var acts = new List<Deed>();
-        if (!WalkWindowReady || WalkerCell < 0 || AdventureOver) return acts;
-        if (StrikeHere() != null) acts.Add(new Deed(ItemMarks[StrikesWith], ItemColours[StrikesWith], "Un guanaco", $"A tu lado. Golpeas con: {Items[StrikesWith].es.ToLowerInvariant()}.", "Golpear", Strike));
-        if (Reachable(out _, out _, out byte kind, out bool endless)) acts.Add(new Deed(ItemMarks[kind], ItemColours[kind], Capital(Items[kind].some), $"Llevas {has[kind]}.{(endless && kind == Stone ? " Aquí no se acaban." : "")}", "Recoger", Take));
-        if (FireNear() == null && FireSpot(out _, out _, out bool hearth) && hearth) acts.Add(new Deed(FireMark, TorchColour, "Un fogón viejo", $"Bastan {HearthTakes} palos (tienes {has[Stick]}), y arde hora y media.", has[Stick] >= HearthTakes ? "Encender" : null, LightFire));
+        var acts = new List<Target>();
+        if (!WalkWindowReady || WalkerCell < 0 || AdventureOver || bigDirty && bigPicture == null) return acts;
+        Target Add(long x, long y, string[] mark, Color32 colour, string name, string says) { var t = new Target { x = x, y = y, mark = mark, colour = colour, name = name, says = says }; acts.Add(t); return t; }
+        foreach (Campfire f in campfires) if (System.Math.Abs(EastOf(WalkX, f.x)) <= 2 && System.Math.Abs(f.y - WalkY) <= 2) Add(f.x, f.y, FireMark, TorchColour, "Fogata", "").fire = f;
+        if (StrikeHere() is Animal a) Add(a.x, a.y, ItemMarks[StrikesWith], ItemColours[StrikesWith], "Un guanaco", $"Golpeas con: {Items[StrikesWith].es.ToLowerInvariant()}.").deeds.Add(("Golpear", true, false, Strike));
+        if (!TorchBurns) return acts;
+        if (FloaterNear() is Floater w) Picks(Add((long)System.Math.Floor(w.x), (long)System.Math.Floor(w.y), StickMark, StickColour, "Un palo que baja con el río", ""), Stick, true);
         for (int c = 0; c < 9; c++)
         {
-            int at = (c + 4) % 9;
+            int at = (c + 4) % 9; // one's own cell first
             long x = WalkX + at % 3 - 1, y = WalkY + at / 3 - 1;
-            if (HearthAt(x, y) || !(PlaceEs(x, y) is string story) || story == "") continue;
-            acts.Add(new Deed(BoneMark, BoneColour, "Lo que ves aquí", Capital(story) + ".", null, null));
-            break;
+            byte kind = LiesAt(x, y);
+            if (kind != NoItem) Picks(Add(x, y, ItemMarks[kind], ItemColours[kind], Capital(Items[kind].some), ""), kind, false);
+            else if (FootAt(x, y, out Foot under) && StonyAt(under)) { Target t = Add(x, y, StoneMark, StoneColour, under.type == CellJob.Gravel ? "Grava" : "El lecho del río", "Aquí las piedras no se acaban."); t.faint = true; Picks(t, Stone, true); }
+            if (HearthAt(x, y) && FireNear() == null) Add(x, y, FireMark, TorchColour, "Un fogón viejo", $"Bastan {HearthTakes} palos (tienes {has[Stick]}), y arde hora y media.").deeds.Add(("Encender", has[Stick] >= HearthTakes, false, LightFire));
+            else if (!HearthAt(x, y) && PlaceEs(x, y) is string story && story != "") Add(x, y, BoneMark, BoneColour, "Lo que ves aquí", Capital(story) + ".");
         }
         return acts;
+
+        void Picks(Target t, byte kind, bool endless)
+        {
+            t.says = (t.says == "" ? "" : t.says + " ") + WeighsEs(kind) + ".";
+            t.deeds.Add(("Recoger", FitsBag(kind), endless && kind == Stone, () => TakeFrom(t.x, t.y, kind, endless)));
+        }
     }
 
-    bool ActsAtHand => FireNear() != null || ActsHere().Count > 0;
-
-    // Mirar, for the second time; and the chip of a fire that goes out.
-    void OpenAct()
+    // The box, on the thing of that cell.
+    void ActOn(long x, long y)
     {
-        if (!ActsAtHand)
-        {
-            gameLooks = lookSet = false;
-            looked = null;
-            walkNote = noticeSaid = "nothing at hand";
-            noticeAt = Time.unscaledTime;
-            bigDirty = true;
-            return;
-        }
         System.Array.Clear(fuel, 0, fuel.Length);
-        if (FireNear() is Campfire f) { if (FuelFits(f, Stick) > 0) fuel[Stick] = 1; else if (FuelFits(f, Muck) > 0) fuel[Muck] = 1; }
+        actX = x;
+        actY = y;
+        foreach (Campfire f in campfires)
+            if (EastOf(f.x, x) == 0 && f.y == y) { if (FuelFits(f, Stick) > 0) fuel[Stick] = 1; else if (FuelFits(f, Muck) > 0) fuel[Muck] = 1; }
         OpenPanel(PanelAct); // NoiseLab.Equip
     }
 
-    void DrawAct(Rect r, bool alive)
-    {
-        const float row = 40f, tallRow = 60f, gap = 6f, high = 34f;
-        Campfire f = FireNear();
-        List<Deed> acts = ActsHere();
-        int fuels = 0;
-        if (f != null) for (int kind = 0; kind < fuel.Length; kind++) if (FeedsOf(kind) > 0.0 && has[kind] > 0) fuels++;
-        bool feeds = fuels > 0;
-        float fire = f == null ? 0f : 20f + fuels * (row + gap) + (feeds ? 34f : 20f) + high + 2f * gap;
-        PanelBox(r, fire + acts.Count * (tallRow + gap), "A tu alcance", out Rect box, out float x, out float y, out float wide);
-        if (f != null)
-        {
-            Picture(FireMark, TorchColour, new Rect(x, y - 2f, 20f, 20f));
-            Tell(new Rect(x + 26f, y, wide - 26f, 18f), FireLeftEs(f), gameSays2, GameGold);
-            y += 20f;
-            for (byte kind = 0; kind < fuel.Length; kind++)
-            {
-                if (FeedsOf(kind) <= 0.0 || has[kind] == 0) continue;
-                Icon(new Rect(x, y + 5f, 30f, 30f), kind, 1f);
-                Tell(new Rect(x + 38f, y + 4f, wide - 38f - 120f, 16f), Items[kind].es, gameSays2, Color.white);
-                Tell(new Rect(x + 38f, y + 19f, wide - 38f - 120f, 16f), $"Tienes {has[kind]}", gameSays2, new Color(1f, 1f, 1f, 0.6f));
-                float right = box.xMax - 10f;
-                if (GameButton(new Rect(right - 116f, y + 3f, 36f, high), "−", false, alive && fuel[kind] > 0)) fuel[kind]--;
-                Tell(new Rect(right - 80f, y + 3f, 44f, high), fuel[kind].ToString(Inv), gameText, fuel[kind] > 0 ? Color.white : new Color(1f, 1f, 1f, 0.5f));
-                if (GameButton(new Rect(right - 36f, y + 3f, 36f, high), "+", false, alive && FuelFits(f, kind) > 0)) fuel[kind]++;
-                y += row + gap;
-            }
-            double chosen = FuelChosen, lasts = Loaded(f, chosen);
-            bool night = SunHere.z < 0.0, dawn = night && lasts >= 3600.0 * HoursToSunrise(), full = chosen <= 0.0 && f.Wood > FireHolds - DungFeeds;
-            Tell(new Rect(x, y, wide, feeds ? 32f : 18f), !feeds ? "No llevas nada para echarle." : full ? "No cabe más leña." : chosen <= 0.0 ? "Elige cuánto echar." : $"Con eso aguanta {Hours(lasts)}, contando las brasas{(night ? dawn ? ": llega al amanecer" : ": no llega al amanecer" : "")}.", gameSays2, new Color(1f, 1f, 1f, 0.8f));
-            y += feeds ? 34f : 20f;
-            float half = (wide - gap) / 2f;
-            if (GameButton(new Rect(x, y, half, high), "Avivar", chosen > 0.0, alive && chosen > 0.0, false, true)) { ClosePanel(); FeedChosen(); return; }
-            if (GameButton(new Rect(x + half + gap, y, half, high), "Descansar", false, alive, false, true)) { OpenPanel(PanelRest); return; } // NoiseLab.Rest
-            y += high + 2f * gap;
-        }
-        foreach (Deed a in acts)
-        {
-            float words = wide - 42f - (a.does == null ? 0f : 84f);
-            Picture(a.mark, a.colour, new Rect(x, y + 6f, 32f, 32f));
-            Tell(new Rect(x + 42f, y, words, 16f), a.name, gameSays2, Color.white);
-            Tell(new Rect(x + 42f, y + 15f, words, tallRow - 15f), a.says, gameSays2, new Color(1f, 1f, 1f, 0.7f));
-            if (a.does != null && GameButton(new Rect(box.xMax - 10f - 78f, y + 5f, 78f, high), a.does, false, alive, false, true)) { ClosePanel(); a.go(); return; }
-            y += tallRow + gap;
-        }
-        PanelEnds(r, box);
+    // The chip of a fire that goes out.
+    void OpenAct() { if (FireNear() is Campfire f) ActOn(f.x, f.y); }
 
-        void Picture(string[] mark, Color32 colour, Rect at)
+    // A tap, while acting: on the nearest thing to the finger, that may be off by some cells.
+    void ActAt(float fx, float fy)
+    {
+        double tx = fx * shownAcross + shownI, ty = fy * shownAcross + shownJ, best = System.Math.Max(1.5, 0.07 * shownAcross);
+        Target near = null;
+        foreach (Target t in ActsHere())
         {
-            if (Event.current.type == EventType.Repaint) GUI.DrawTexture(at, Sprite(0UL, false, mark, colour), ScaleMode.StretchToFill, true, 0f, Color.white, 0f, 0f);
+            double dx = EastOf(closeX / WalkCell, t.x) + 0.5 - tx, dy = t.y - closeY / WalkCell + 0.5 - ty, far = System.Math.Sqrt(dx * dx + dy * dy) + (t.faint ? 0.6 : 0.0); // a thing before the ground
+            if (far >= best) continue;
+            best = far;
+            near = t;
+        }
+        if (near != null) { ActOn(near.x, near.y); return; }
+        walkNote = noticeSaid = "nothing at hand";
+        noticeAt = Time.unscaledTime;
+    }
+
+    Vector2 ActPoint(Rect r, long x, long y)
+    {
+        float unit = r.width / shownAcross;
+        return new Vector2(r.x + (EastOf(closeX / WalkCell, x) - shownI + 0.5f) * unit, r.yMax - (y - closeY / WalkCell - shownJ + 0.5f) * unit);
+    }
+
+    // What can be chosen: four corners about it; on the ground, a dot.
+    void DrawTargets(Rect r)
+    {
+        if (!acting || panel != PanelNone || AdventureOver || Event.current.type != EventType.Repaint) return;
+        float unit = r.width / shownAcross, half = 0.5f * Mathf.Max(13f, unit + 5f), arm = 0.34f * half, beat = 0.75f + 0.25f * Mathf.Sin(4f * Time.unscaledTime);
+        foreach (Target t in ActsHere())
+        {
+            Vector2 p = ActPoint(r, t.x, t.y);
+            if (!r.Contains(p)) continue;
+            Color ink = t.fire != null ? (Color)TorchColour : GameGold;
+            if (t.faint) { DrawRect(new Rect(p.x - 1.5f, p.y - 1.5f, 3f, 3f), new Color(ink.r, ink.g, ink.b, 0.8f)); continue; }
+            for (int c = 0; c < 4; c++)
+            {
+                float sx = (c & 1) == 0 ? -1f : 1f, sy = (c & 2) == 0 ? -1f : 1f, x = p.x + sx * half, y = p.y + sy * half;
+                var flat = Rect.MinMaxRect(Mathf.Min(x, x - sx * arm), y - 0.75f, Mathf.Max(x, x - sx * arm), y + 0.75f);
+                var up = Rect.MinMaxRect(x - 0.75f, Mathf.Min(y, y - sy * arm), x + 0.75f, Mathf.Max(y, y - sy * arm));
+                DrawRect(new Rect(flat.x - 1f, flat.y - 1f, flat.width + 2f, flat.height + 2f), new Color(0f, 0f, 0f, 0.5f));
+                DrawRect(new Rect(up.x - 1f, up.y - 1f, up.width + 2f, up.height + 2f), new Color(0f, 0f, 0f, 0.5f));
+                DrawRect(flat, new Color(ink.r, ink.g, ink.b, beat));
+                DrawRect(up, new Color(ink.r, ink.g, ink.b, beat));
+            }
         }
     }
 
-    // What was chosen, from a fire beside one.
-    void FeedChosen()
+    // Small, beside the thing and never over it; the rest of the picture stays as it is.
+    void DrawAct(Rect r, bool alive)
     {
-        Campfire f = FireNear();
-        if (f == null || bigDirty || BodyStops) return;
+        const float pad = 8f, row = 36f, gap = 6f, high = 32f;
+        List<Target> here = ActsHere();
+        here.RemoveAll(t => EastOf(t.x, actX) != 0 || t.y != actY);
+        if (here.Count == 0) { if (!bigDirty) ClosePanel(); return; }
+        float wide = Mathf.Min(248f, r.width - 16f), inner = wide - 2f * pad, tall = pad;
+        foreach (Target t in here) tall += Tall(t);
+        Vector2 at = ActPoint(r, actX, actY);
+        float away = 0.5f * Mathf.Max(13f, r.width / shownAcross) + 8f;
+        bool over = at.y - away - tall >= r.y;
+        var box = new Rect(Mathf.Clamp(at.x - 0.5f * wide, r.x + 4f, r.xMax - wide - 4f), over ? at.y - away - tall : Mathf.Min(at.y + away, r.yMax + 40f - tall), wide, tall);
+        DrawRect(box, new Color(GameInk.r, GameInk.g, GameInk.b, 0.9f));
+        Outline(box, here[0].fire != null ? new Color(TorchColour.r / 255f, TorchColour.g / 255f, TorchColour.b / 255f, 0.55f) : GameLine);
+        float x = box.x + pad, y = box.y + pad;
+        foreach (Target t in here) if (t.fire != null ? Fire(t.fire) : Thing(t)) return;
+        PanelEnds(r, box);
+
+        int Fuels() { int many = 0; for (int kind = 0; kind < fuel.Length; kind++) if (FeedsOf(kind) > 0.0 && has[kind] > 0) many++; return many; }
+        float Says(string text, float across) => gameSays2.CalcHeight(new GUIContent(text), across);
+        float Tall(Target t)
+        {
+            if (t.fire != null) return 34f + Fuels() * row + 34f + high + pad;
+            return Mathf.Max(28f, 17f + Says(t.says, inner - 34f)) + gap + (t.deeds.Count > 0 ? high + gap : 0f) + 2f;
+        }
+
+        bool Thing(Target t)
+        {
+            Picture(t.mark, t.colour, new Rect(x, y + 1f, 26f, 26f));
+            Tell(new Rect(x + 34f, y, inner - 34f, 17f), t.name, gameSays2, Color.white);
+            float words = Says(t.says, inner - 34f);
+            bool shut = t.deeds.Count > 0 && !t.deeds[0].can;
+            Tell(new Rect(x + 34f, y + 16f, inner - 34f, words + 2f), t.says, gameSays2, shut ? NoRed : new Color(1f, 1f, 1f, 0.7f));
+            y += Mathf.Max(28f, 17f + words) + gap;
+            if (t.deeds.Count == 0) { y += 2f; return false; }
+            float each = (inner - gap * (t.deeds.Count - 1)) / t.deeds.Count;
+            for (int d = 0; d < t.deeds.Count; d++)
+            {
+                var (does, can, stays, go) = t.deeds[d];
+                var on = new Rect(x + d * (each + gap), y, each, high);
+                if (!can) { ShutButton(on, does); continue; }
+                if (!GameButton(on, does, false, alive && !bigDirty, false, true)) continue;
+                if (!stays) ClosePanel();
+                go();
+                return true;
+            }
+            y += high + gap + 2f;
+            return false;
+        }
+
+        bool Fire(Campfire f)
+        {
+            Picture(FireMark, TorchColour, new Rect(x, y + 2f, 26f, 26f));
+            Tell(new Rect(x + 34f, y, inner - 34f, 34f), FireLeftEs(f), gameSays2, FireLight);
+            y += 34f;
+            for (byte kind = 0; kind < fuel.Length; kind++)
+            {
+                if (FeedsOf(kind) <= 0.0 || has[kind] == 0) continue;
+                Icon(new Rect(x + 1f, y + 4f, 24f, 24f), kind, 1f);
+                Tell(new Rect(x + 34f, y + 8f, 80f, 18f), $"{Items[kind].es} ({has[kind]})", gameSays2, Color.white);
+                float right = x + inner;
+                if (GameButton(new Rect(right - 108f, y, 34f, high), "−", false, alive && fuel[kind] > 0)) fuel[kind]--;
+                Tell(new Rect(right - 74f, y, 40f, high), fuel[kind].ToString(Inv), gameText, fuel[kind] > 0 ? Color.white : new Color(1f, 1f, 1f, 0.5f));
+                if (GameButton(new Rect(right - 34f, y, 34f, high), "+", false, alive && FuelFits(f, kind) > 0)) fuel[kind]++;
+                y += row;
+            }
+            double chosen = FuelChosen, lasts = Loaded(f, chosen);
+            bool night = SunHere.z < 0.0, dawn = night && lasts >= 3600.0 * HoursToSunrise(), full = chosen <= 0.0 && f.Wood > FireHolds - DungFeeds;
+            Tell(new Rect(x, y, inner, 32f), Fuels() == 0 ? "No llevas nada para echarle." : full ? "No cabe más leña." : chosen <= 0.0 ? "Elige cuánto echar." : $"Aguantará {Hours(lasts)}, con las brasas{(night ? dawn ? ": llega al amanecer" : ": no llega al amanecer" : "")}.", gameSays2, new Color(1f, 1f, 1f, 0.8f));
+            y += 34f;
+            float half = (inner - gap) / 2f;
+            if (GameButton(new Rect(x, y, half, high), "Avivar", chosen > 0.0, alive && chosen > 0.0, false, true)) { ClosePanel(); FeedChosen(f); return true; }
+            if (GameButton(new Rect(x + half + gap, y, half, high), "Descansar", false, alive, false, true)) { OpenPanel(PanelRest); return true; } // NoiseLab.Rest
+            y += high + pad;
+            return false;
+        }
+
+        void Picture(string[] mark, Color32 colour, Rect to)
+        {
+            if (Event.current.type == EventType.Repaint) GUI.DrawTexture(to, Sprite(0UL, false, mark, colour), ScaleMode.StretchToFill, true, 0f, Color.white, 0f, 0f);
+        }
+    }
+
+    // One that cannot be: there, in red, so that one sees why (Claudio, 2026-12-24).
+    static readonly Color NoRed = new Color(1f, 0.45f, 0.4f), FireLight = new Color(1f, 0.69f, 0.25f);
+    const string FireInk = "FFB040";
+    void ShutButton(Rect r, string text)
+    {
+        DrawRect(r, new Color(0.45f, 0.08f, 0.06f, 0.55f));
+        Outline(r, new Color(NoRed.r, NoRed.g, NoRed.b, 0.8f));
+        Tell(r, text, gameSmall, NoRed);
+    }
+
+    // What was chosen, from a fire beside one.
+    void FeedChosen(Campfire f)
+    {
+        if (bigDirty || BodyStops) return;
         int fed = 0;
         for (int kind = 0; kind < fuel.Length; kind++)
             for (int many = System.Math.Min(fuel[kind], has[kind]); many > 0 && FeedsOf(kind) > 0.0; many--) { has[kind]--; f.Feed(FeedsOf(kind)); fed++; }
@@ -142,7 +241,7 @@ public partial class NoiseLab
     {
         Campfire near = null;
         foreach (Campfire f in campfires) if (MetresTo(f.x, f.y) <= fireTells && (near == null || MetresTo(f.x, f.y) < MetresTo(near.x, near.y))) near = f;
-        return near == null ? "" : FireLeftEs(near) + " ";
+        return near == null ? "" : $"<color=#{FireInk}>{FireLeftEs(near)}</color> "; // in its own colour (Claudio, 2026-12-24)
     }
 
     // ---- To stand on it

@@ -20,7 +20,8 @@ public partial class NoiseLab
     const double StartRelief = 250.0;                     // metres between cells of the planet's grid, to look there for a summit, a shelter or a valley (ours)
     const double SummitRises = 30.0, ValleySinks = 12.0;  // metres: over the mean of its tile; under both its sides 380 m away (ours: the land is gentle)
     const int SlopeRuns = 2;                              // cells of 38 m that a slope goes on climbing for
-    const double SlopeLeast = 0.10, SlopeEnough = 0.25, SlopeMost = 0.60; // rise over run of each: over StaffSlope; no better from here; rock
+    double slopeLeast = SlopeSteep;                       // first one where one slips; if there is none, any slope
+    const double SlopeSteep = 0.17, SlopeLeast = 0.10, SlopeEnough = 0.25, SlopeMost = 0.60; // rise over run of each: over StaffSlope; no better from here; rock
     const int ShelterSpots = 3;                           // steepest spots of a tile looked at closely
     const int StartTiles = 8, StartGroup = 12;           // and of so many places that promise, those with most relief first
     // StartTiles: tiles of the ground looked at, at most, 0.25 s each on the PC; twice as many when a shelter is asked for, which are rare.
@@ -246,7 +247,7 @@ public partial class NoiseLab
         }
         else if (kind == StartSlope) // its foot: that whose gentlest part climbs the most (Claudio, 2026-12-24: somewhere to try the staff)
         {
-            double steadiest = SlopeLeast, apart = GroundUnits * WalkMetres / WalkCell;
+            double steadiest = slopeLeast, apart = GroundUnits * WalkMetres / WalkCell;
             for (int d = 0; d < 9; d++)
             {
                 int a = d % 3 - 1, b = d / 3 - 1, step = b * n + a;

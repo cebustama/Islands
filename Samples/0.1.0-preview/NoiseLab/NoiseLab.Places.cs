@@ -473,13 +473,14 @@ public partial class NoiseLab
         foreach (Place p in places)
         {
             double cx = (EastOf(x0, p.x) + 0.5) * block, cy = (p.y - y0 + 0.5) * block;
+            if (FarOn && CondorsOver(p)) DrawCondorsFar(pixels, wide, clock, p, x0, y0, block); // NoiseLab.Far
             if (cx < -30.0 * block || cy < -30.0 * block || cx > wide + 30.0 * block || cy > wide + 30.0 * block)
             {
                 PointAt(p);
                 continue;
             }
             if (fliesOut) foreach (Fly f in p.flies) Light(f);
-            if (CondorsOver(p))
+            if (CondorsOver(p) && !FarOn)
                 for (int b = 0; b < 3; b++)
                 {
                     double turn = 2.0 * math.PI_DBL * (clock / DriftJob.Round * (15 + b) + b / 3.0), radius = (5.0 + 1.5 * b) * block, cos = HourRule.Cosine(turn), sin = HourRule.Sine(turn);
@@ -487,7 +488,7 @@ public partial class NoiseLab
                 }
             if (cx < 0.0 || cy < 0.0 || cx >= wide || cy >= wide) PointAt(p);
         }
-        foreach (Place p in condorsFar) if (CondorsOver(p)) PointAt(p);
+        foreach (Place p in condorsFar) if (CondorsOver(p)) { if (FarOn) DrawCondorsFar(pixels, wide, clock, p, x0, y0, block); PointAt(p); }
 
         // One that called and has not been found: a point on the edge.
         void PointAt(Place p)
@@ -527,7 +528,7 @@ public partial class NoiseLab
     }
 
     // From above, flying to (hx, hy): wings, tail, a white collar and white on the wings, as a condor's. shade: only its shadow.
-    static void Bird(Color32[] pixels, int wide, double cx, double cy, double hx, double hy, double span, bool shade)
+    static void Bird(Color32[] pixels, int wide, double cx, double cy, double hx, double hy, double span, bool shade, bool rim = false)
     {
         int reach = (int)(0.6 * span) + 2;
         for (int y = -reach; y <= reach; y++)
@@ -537,7 +538,7 @@ public partial class NoiseLab
                 bool wing = off <= 0.5 && along <= 0.09 - 0.10 * off && along >= -0.11 + 0.08 * off, body = off <= 0.055 && along <= 0.17 && along >= -0.26, tail = along < -0.13 && along >= -0.27 && off <= 0.05 - 0.35 * (along + 0.13);
                 if (!wing && !body && !tail)
                 {
-                    if (shade && off <= 0.53 && along <= 0.13 - 0.10 * off && along >= -0.15 + 0.08 * off) Dot(pixels, wide, (int)cx + x, (int)cy + y, BoneColour, 0.4f); // a pale rim: on a dark forest a shadow alone is not seen
+                    if ((shade || rim) && off <= 0.53 && along <= 0.13 - 0.10 * off && along >= -0.15 + 0.08 * off) Dot(pixels, wide, (int)cx + x, (int)cy + y, BoneColour, rim ? 0.75f : 0.4f); // a pale rim: on a dark forest a shadow alone is not seen
                     continue;
                 }
                 bool white = wing && off > 0.09 && off < 0.33 && along < -0.02 || body && along > 0.10 && along < 0.135;
@@ -551,7 +552,8 @@ public partial class NoiseLab
         get
         {
             if (!PlacesOn) return false;
-            foreach (Place p in places) if ((CondorsOver(p) || p.flies.Count > 0 && fliesOut) && MetresTo(p.x, p.y) < 80.0 || !p.found && OdourOf(p) > 0.0) return true;
+            if (FarOn) foreach (Place p in condorsFar) if (CondorsOver(p) && MetresTo(p.x, p.y) < CondorsFrom) return true; // NoiseLab.Far
+            foreach (Place p in places) if (FarOn && CondorsOver(p) && MetresTo(p.x, p.y) < CondorsFrom || (CondorsOver(p) || p.flies.Count > 0 && fliesOut) && MetresTo(p.x, p.y) < 80.0 || !p.found && OdourOf(p) > 0.0) return true;
             return false;
         }
     }

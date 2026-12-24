@@ -12,25 +12,45 @@ public partial class NoiseLab
 
     static readonly string[] ItemSays =
     {
-        "Aturde. Llega a 20 m. Donde hay grava no se acaban.",
-        "Antorcha o fogata. Llega a 14 m. En el agua flota.",
-        "Espanta sin herir. Seca, aviva el fuego 10 min.",
-        "Aturde casi como una piedra y suena más. Llega a 16 m.",
+        "Aturde. Llega a 20 m.",
+        "Bastón, antorcha o leña. Flota.",
+        "Espanta. Aviva el fuego.",
+        "Aturde y suena mucho. 16 m.",
     };
+
+    // Its weight (Claudio, 2026-12-24: without a limit it does not feel right). The kilos of each thing are in Items; these are ours: a night by the fire
+    // takes some 4 kg of wood, and then there is little room for stones. One day, a better bag and a stronger body.
+    const double CarryMost = 8.0, CarryLight = 4.0, CarryTires = 0.5; // kg; up to where it is not noticed; how much more effort with all of it
+    double Carried { get { double all = 0.0; for (int i = 0; i < has.Length; i++) all += has[i] * Items[i].kilos; return all; } }
+    double Room => System.Math.Max(0.0, CarryMost - Carried);
+    bool FitsBag(int kind) => Items[kind].kilos <= Room + 1e-6;
+    double Laden(double effort) => effort * (1.0 + CarryTires * System.Math.Min(1.0, System.Math.Max(0.0, Carried - CarryLight) / (CarryMost - CarryLight)));
+    string WeighsEs(int kind) => $"{Num(Items[kind].kilos, "0.0")} kg; te caben {Num(Room, "0.0")}"; // short: it has to fit in a chip
+
+    // One of them to the ground, where one stands or beside. Dung breaks.
+    void Leave(byte kind)
+    {
+        if (has[kind] == 0 || bigDirty || BodyStops) return;
+        has[kind]--;
+        Falls(kind, WalkX, WalkY); // NoiseLab.Items
+        if (TraceBegin("leave", WalkerCell)) { TraceAdd("is", Items[kind].name); TraceAdd("has", has[kind]); TraceAdd("kilos", Carried); TraceEnd(); }
+        bigDirty = true;
+    }
 
     void OpenBag(bool open) => OpenPanel(open ? PanelBag : PanelNone); // NoiseLab.Equip
 
     void DrawBag(Rect r, bool alive)
     {
         const float row = 46f, gap = 6f;
-        PanelBox(r, has.Length * (row + gap) - gap, HandsEmpty ? "No llevas nada" : "Lo que llevas", out Rect box, out float x, out float y, out float wide);
+        PanelBox(r, has.Length * (row + gap) - gap, HandsEmpty ? "No llevas nada" : $"Llevas {Num(Carried, "0.0")} de {CarryMost:0} kg{(Carried > CarryLight ? ": te cansas más" : "")}", out Rect box, out float x, out float y, out float wide);
         for (byte kind = 0; kind < has.Length; kind++, y += row + gap)
         {
             float a = has[kind] > 0 ? 1f : 0.4f;
             Icon(new Rect(x, y + 4f, 36f, 36f), kind, a);
-            Tell(new Rect(x + 42f, y, wide - 42f - 84f, 16f), $"{Items[kind].es}: {has[kind]}", gameSays2, new Color(1f, 1f, 1f, a));
-            Tell(new Rect(x + 42f, y + 15f, wide - 42f - 84f, row - 15f), ItemSays[kind], gameSays2, new Color(1f, 1f, 1f, 0.6f * a));
-            if (GameButton(new Rect(box.xMax - 10f - 78f, y + 6f, 78f, 32f), "Arrojar", false, alive && has[kind] > 0, false, true)) { ClosePanel(); Arm(true); held = kind; }
+            Tell(new Rect(x + 42f, y, wide - 42f - 132f, 16f), $"{Items[kind].es}: {has[kind]}{(has[kind] > 0 ? $" · {Num(has[kind] * Items[kind].kilos, "0.0")} kg" : "")}", gameSays2, new Color(1f, 1f, 1f, a));
+            Tell(new Rect(x + 42f, y + 15f, wide - 42f - 132f, row - 15f), ItemSays[kind], gameSays2, new Color(1f, 1f, 1f, 0.6f * a));
+            if (GameButton(new Rect(box.xMax - 10f - 126f, y + 6f, 60f, 32f), "Soltar", false, alive && !bigDirty && has[kind] > 0, false, true)) Leave(kind);
+            if (GameButton(new Rect(box.xMax - 10f - 60f, y + 6f, 60f, 32f), "Arrojar", false, alive && has[kind] > 0, false, true)) { ClosePanel(); Arm(true); held = kind; }
         }
         PanelEnds(r, box);
     }
@@ -47,7 +67,7 @@ public partial class NoiseLab
             $"Aire {Celsius(bigTemp[k]) + walkAir:0} °C · sientes {BodyRule.Feels(body, FeltAt(k), under, BodyRule.Still):0} °C\n" +
             $"Viento {Num(wind, "0.0")} m/s hacia el {Towards(windX, windY)}\n" +
             $"Cuerpo {Num(body.celsius, "0.0")} °C · {(body.wet < 0.02 ? "seco" : $"mojado al {100.0 * body.wet:0} %")}" +
-            (FireNear(8) is Campfire f ? $"\nFuego: {(f.Embers ? "" : $"llama {Hours(f.left)}, ")}brasas {Hours(f.Lasts - f.left)}" : "");
+            (FireNear(8) is Campfire f ? $"\n<color=#{FireInk}>Fuego: {(f.Embers ? "" : $"llama {Hours(f.left)}, ")}brasas {Hours(f.Lasts - f.left)}</color>" : "");
         var words = new GUIContent(says);
         Vector2 size = gameSays2.CalcSize(words);
         var at = new Rect(r.x + 4f, r.y + 4f, Mathf.Min(size.x + 10f, r.width - 60f), size.y + 6f);

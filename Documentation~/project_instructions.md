@@ -45,6 +45,13 @@ Keep it short: it ends when the choice is clear. It is not a reason to delay a s
 ## Places are machines
 Asked by Claudio (2026-12-24) for every design of a place to play in, after Brogue: a place is a table of parts and the relations between them (how many, how far, on what ground, facing what), never a plan on a grid; it is tried on ground that exists and dropped if a part does not reach its least. Each one is designed with its **signal** (what calls from afar), its **reaction** (what it changes) and its **synergy** with a system there is, and carries a check that counts them. Real places brought by `/capturar` enter by the card in `reference/places-catalog.md`; what they lack is written there.
 
+## Interface
+Asked by Claudio (2026-12-24) as a design rule for every screen of the game: **menus by context, and an interface that is minimal, elegant and out of the way.** Reference: *Breath of the Wild* with its Pro HUD.
+- One chooses the thing in the world first, and only then come its options, beside it and small. No lists of all that could be done.
+- What comes up by itself is one short button, only while it matters, and never one that is always there.
+- What cannot be done is shown in red, shut, with the reason, when knowing it teaches a rule; otherwise it is not shown.
+- A thing speaks in its own colour (a fire's hours in the colour of fire). Before adding something to the screen, ask what can be taken off it.
+
 ## Evidence discipline
 - Only report work as done when you can point to evidence from this session (tool output, test result, file content, user confirmation). Anything else is reported explicitly as unverified or proposed.
 - If a check or test fails, say so with the output; do not soften or omit it.

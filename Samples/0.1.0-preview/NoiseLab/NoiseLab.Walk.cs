@@ -22,6 +22,7 @@ public partial class NoiseLab
     const int WalkTilesKept = 9;                               // about 1.9 MB each (5.5 with what Tap: reads keeps)
     const long WalkTilesAround = (long)PlanetPeriod * UnitsPerView / (WalkN * WalkCell);
     const float WalkStepsPerSecond = 12f;                      // after a tap, by hand; a battery walks a step per picture
+    const ulong SteepGlyph = 0x0002040810204000UL;            // a slope where one slips: NoiseLab.Slope
     const ulong WalkerGlyph = 0x18183C5A18242400UL;
     const ulong SwimmerGlyph = 0x0000185A3C00A55AUL;           // head and arms over two waves
     const ulong BlockGlyph = 0x003C7E7E7E7E3C00UL;             // step 5d: a cell that blocks the way: a trunk seen from above, a stone
@@ -73,7 +74,7 @@ public partial class NoiseLab
 
     bool WalkAvailable => bigScale == WalkScale && bigColour == BigColour.Ground && RiversAvailable;
     bool WalkOn => walking && WalkAvailable && !makingTile;
-    float BigSpan => WalkOn ? WalkScale * walkAcross / WalkN / Near : bigScale; // of a view: what the picture shows across
+    float BigSpan => WalkOn ? WalkScale * walkAcross / WalkN / Near * (FarOn ? 2f : 1f) : bigScale; // of a view: what the picture shows across
 
     void WalkReset()
     {
@@ -246,7 +247,7 @@ public partial class NoiseLab
         long keepX = ViewX, keepY = ViewY;
         int made = 0;
         bool dim = LightWanted(SunOver(y0 + across / 2)), heatMade = HeatWanted || dim || bodyOn;
-        int pad = heatMade ? HeatRule.SnowReach : 0; // NoiseLab.Heat reads a little past the window
+        int pad = System.Math.Max(heatMade ? HeatRule.SnowReach : 0, FarOn ? (FarAcross - across) / 2 : 0); // NoiseLab.Heat reads a little past the window, and NoiseLab.Far is wider
         for (long ty = System.Math.Max(0L, FloorDiv(y0 - pad, WalkN)); ty <= System.Math.Min(WalkTilesHigh - 1L, FloorDiv(y0 + across - 1 + pad, WalkN)); ty++)
             for (long tx = FloorDiv(x0 - pad, WalkN); tx <= FloorDiv(x0 + across - 1 + pad, WalkN); tx++)
             {
@@ -274,6 +275,7 @@ public partial class NoiseLab
         closeY = y0 * WalkCell;
         closePixel = WalkCell;
         bigOrigin = new Vector2((float)(closeX / (double)UnitsPerView), (float)(closeY / (double)UnitsPerView - LatitudeSpan));
+        MakeFar(x0, y0); // NoiseLab.Far
         cellTypes = CutTiles(cellTiles, x0, y0, across, t => t.types);
         cellThings = CutTiles(cellTiles, x0, y0, across, t => t.things);
         cellRoofs = CutTiles(cellTiles, x0, y0, across, t => t.roofs);
@@ -353,7 +355,7 @@ public partial class NoiseLab
                         if (kind == CoverRule.Broadleaf) SeasonLeaf(k, x0, y0, across, ref leaf); // NoiseLab.Season
                         light = Color32.Lerp(leaf, Color.white, 0.45f);
                     }
-                    else if (MixedView && type > CellJob.Shallow && !(rock && !seenThrough)) { sign = 0UL; dark = Color32.Lerp(Color.black, c, MixedGround); } // NoiseLab.Near
+                    else if (MixedView && type > CellJob.Shallow && !(rock && !seenThrough)) { sign = 0UL; dark = Color32.Lerp(Color.black, c, MixedGround); if (SteepAt(k)) { sign = SteepGlyph; light = Color32.Lerp(dark, Color.white, 0.16f); } } // NoiseLab.Near; and where one slips, NoiseLab.Slope
                 }
                 if (walkMode[k] == StepRule.Blocked) // step 5d: what blocks is seen, in colours and with signs
                 {
@@ -473,19 +475,22 @@ public partial class NoiseLab
             TraceSay("blocked", cj * across + ci, "by", KindNames[thing & CoverRule.KindBits]);
             return false;
         }
+        bool slips = SlipsAt(cj * across + ci, to); // NoiseLab.Slope
         ms = SenseRule.Paced(ms, mode, gait); // the way is looked for as if walking
         if (mode == StepRule.Swim && walkFlowX != null && walkCurrent > 0) carried = Carry(ref i, ref j, to, ms / 1000.0);
         else walkDriftX = walkDriftY = 0.0;
+        if (slips) return Slip(cj * across + ci, sx, sy, ms / 1000.0, Laden(BodyRule.Steep));
         long beforeX = ViewX, beforeY = ViewY;
         SetView(ViewX + (long)(i - ci) * WalkCell, ViewY + (long)(j - cj) * WalkCell);
         if (ViewX == beforeX && ViewY == beforeY && carried == 0) return false; // a pole; carried back to where it was, a stroke counts all the same
         double run = WalkMetres * (sx != 0 && sy != 0 ? 1.4142135623730951 : 1.0), rise = bigHeights != null ? ((double)bigHeights[to] - bigHeights[cj * across + ci]) * MetresPerHeight : 0.0;
-        double effort = BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), rise / run, run, ms / 1000.0);
+        double feels = SlopeFeels * rise / run, effort = BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), feels, run, ms / 1000.0); // NoiseLab.Slope
         if (mode == StepRule.Wade && StaffInHand) effort = System.Math.Max(BodyRule.WadeLeast, StaffSaves * effort); // NoiseLab.Equip
         byte how = GoesAs(mode, gait); // NoiseLab.Near
-        if (mode == StepRule.Walk && how != SenseRule.Run && StaffInHand && (rise / run >= StaffSlope || StepRule.Rough(cellTypes[to], cellThings != null ? cellThings[to] : CoverRule.None) >= StaffRough)) effort = System.Math.Max(BodyRule.Still, StaffClimbs * effort);
-        if (how == SenseRule.Run) effort = System.Math.Max(effort, SenseRule.RunEffort(rise / run, run, ms / 1000.0));
+        if (mode == StepRule.Walk && how != SenseRule.Run && StaffInHand && (rise / run >= StaffSlope || StepRule.Rough(cellTypes[to], cellThings != null ? cellThings[to] : CoverRule.None) >= StaffRough)) effort = System.Math.Max(BodyRule.Still, (rise / run >= StaffSlope ? StaffClimbs : StaffEases) * effort);
+        if (how == SenseRule.Run) effort = System.Math.Max(effort, SenseRule.RunEffort(feels, run, ms / 1000.0));
         else if (how == SenseRule.Sneak) effort += SenseRule.SneakEffort;
+        effort = Laden(effort); // NoiseLab.Bag
         faceX = sx;
         faceY = sy;
         lookedRound = gaitTold = false;
@@ -596,7 +601,7 @@ public partial class NoiseLab
                 if (ni < 0 || nj < 0 || ni >= across || nj >= across) continue;
                 int n = nj * across + ni, ms = WalkMs(k, n, out byte mode);
                 if (ms == 0 || n != goal && heatSources.Count > 0 && FireAt(n)) continue; // NoiseLab.Act: round a fire
-                int there = cost + StepRule.PlanMilliseconds(mode, ms, WalkSpeedAt(n));
+                int there = cost + StepRule.PlanMilliseconds(mode, ms, WalkSpeedAt(n)) + (SlipsAt(k, n) ? SlipPlanMs : 0); // NoiseLab.Slope
                 if (there >= planCost[n]) continue;
                 planCost[n] = there;
                 planFrom[n] = k;

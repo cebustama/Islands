@@ -36,13 +36,16 @@ public partial class NoiseLab
         { "no here found: anywhere", "En ese punto no se puede estar de pie: despiertas donde sea." },
         { "you wake near a place with a story", "Despiertas cerca de un lugar con historia. Búscalo." },
         { "no place found: anywhere", "No encontré un lugar con historia: despiertas donde sea." },
-        { "you wake at the foot of a slope", "Despiertas al pie de una cuesta. Con un palo en la mano (Equipo) subirla cansa menos." },
+        { "you wake at the foot of a slope", "Despiertas al pie de una cuesta. Sin un palo en la mano (Equipo) resbalarás donde sea más empinada; también se sube en zigzag." },
         { "no slope found: anywhere", "No encontré una cuesta: despiertas donde sea." },
-        { "nothing at hand", "No hay nada a tu alcance: acércate a una cosa, a un fuego o a un animal." },
+        { "nothing at hand", "Ahí no hay nada que puedas usar. Lo que tienes a tu alcance está marcado." },
+        { SlipNote, "¡Resbalas! Es demasiado empinado. Empuña un palo (Equipo) para apoyarte, o sube en zigzag." },
+        { "too far to tell", "Está demasiado lejos para distinguirlo." },
+        { "it does not fit: too heavy", "No puedes con más peso: suelta o usa algo." },
         { "you are burning: get off the fire", "¡Te quemas! Sal del fuego." },
         { "a lagoon with fireflies", "Un humedal con luciérnagas: se apagan donde algo pasa cerca. Mientras las ranas cantan, no se te oye." },
         { "a lagoon among trees", "Un humedal entre árboles. De noche debe de estar llena de luces." },
-        { "a dead guanaco under condors", "Un guanaco muerto, y las sombras de los cóndores que giran encima. Con Mirar puedes leer de qué murió." },
+        { "a dead guanaco under condors", "Un guanaco muerto, y las sombras de los cóndores que giran encima: con Zoom ×0,5 los ves volar. Con Mirar puedes leer de qué murió." },
         { "a dead guanaco", "Un guanaco muerto. Con Mirar puedes leer de qué murió." },
         { "several dead guanacos", "Varios guanacos muertos, juntos. Con Mirar puedes leer de qué murieron." },
         { "huge bones", "Huesos enormes junto al agua. No son de guanaco." },
@@ -133,7 +136,7 @@ public partial class NoiseLab
         if (to < 0) return null;
         for (int kind = 0; kind < SignKinds.Length; kind++)
             if (note.StartsWith(SignKinds[kind] + ", ")) return $"{SignKindsEs[kind]}, {AgeEs(note.Substring(SignKinds[kind].Length + 2, at - SignKinds[kind].Length - 2))}: iban al {TowardsEs[to]}";
-        if (note.StartsWith(CondorsCircle)) return $"levantas la vista: hay cóndores en círculo al {TowardsEs[to]}, a unos {note.Substring(CondorsCircle.Length, at - CondorsCircle.Length)}. Algo murió ahí";
+        if (note.StartsWith(CondorsCircle)) return $"hay cóndores en círculo al {TowardsEs[to]}, a unos {note.Substring(CondorsCircle.Length, at - CondorsCircle.Length)}. Algo murió ahí. Aleja la vista con Zoom ×0,5 para verlos";
         switch (note.Substring(0, at))
         {
             case "you see a guanaco": return $"ves un guanaco al {TowardsEs[to]}";
@@ -214,11 +217,11 @@ public partial class NoiseLab
         SlopeAt(k, out double east, out double north);
         double slope = System.Math.Sqrt(east * east + north * north);
         return Capital(CellNamesEs[cellTypes[k]]) + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindWithEs.Length ? ", " + KindWithEs[kind] : "")
-            + (slope < 0.14 ? "" : $"; {(slope < 0.4 ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + StaffHelpsEs(k, slope) + (FoundAt(WalkX, WalkY) is Sign s ? "; " + SignEs(s) : "") + (PlaceEs(WalkX, WalkY) is string story && story != "" ? "; " + story : "") + LyingEs(WalkX, WalkY) + "."; // 8 and 22 degrees
+            + (slope < 0.08 ? "" : $"; {(slope < SlipFrom ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + StaffHelpsEs(k, slope) + (FoundAt(WalkX, WalkY) is Sign s ? "; " + SignEs(s) : "") + (PlaceEs(WalkX, WalkY) is string story && story != "" ? "; " + story : "") + LyingEs(WalkX, WalkY) + "."; // felt three times as steep: NoiseLab.Slope
     }
 
     // As WalkOneStep counts it: uphill, whichever way that is.
-    string StaffHelpsEs(int k, double slope) => !StaffInHand || walkMode[k] != StepRule.Walk ? "" : slope >= StaffSlope ? "; el palo te ayuda al subir" : "";
+    string StaffHelpsEs(int k, double slope) => walkMode[k] != StepRule.Walk || slope < 0.08 ? "" : StaffInHand ? "; el palo te sostiene" : slope >= SlipFrom ? ": sin un palo en la mano, de frente resbalas" : "";
 
     // A cell of the window, seen from where one stands.
     string LookSays(int k)
@@ -234,7 +237,7 @@ public partial class NoiseLab
         if (seen != null && Shown(seen)) return where + "un guanaco, " + DoesEs[seen.does] + (seen.does == Grazing && seen.ofYou.sure < SenseRule.Hint ? "; no sabe de ti" : "") + ".";
         if (walkMode[k] == StepRule.Blocked) what = (kind < BlocksEs.Length && BlocksEs[kind] != "" ? BlocksEs[kind] : "algo") + ", que cierra el paso";
         else if (WetAt(k)) what = WaterEs(k) + (walkMode[k] == StepRule.Swim ? ", hay que nadar" : $", se vadea con el agua hasta {UpTo(cellDepths[k])}") + CurrentEs(k);
-        else what = CellNamesEs[cellTypes[k]] + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindIsEs.Length ? ", " + KindIsEs[kind] : "");
+        else what = CellNamesEs[cellTypes[k]] + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindIsEs.Length ? ", " + KindIsEs[kind] : "") + (SteepAt(k) ? ", muy empinado" : "");
         if (FoundAt(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross) is Sign s) what = SignEs(s) + "; " + what;
         if (PlaceEs(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross) is string story && story != "") return where + story + LyingEs(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross) + "."; // NoiseLab.Places
         what += LyingEs(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross); // NoiseLab.Items

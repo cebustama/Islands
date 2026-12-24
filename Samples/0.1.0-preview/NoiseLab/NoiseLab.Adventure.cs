@@ -161,7 +161,9 @@ public partial class NoiseLab
         bool surprise = !startSame && startKind == StartSurprise;
         startSame = false;
         startTiles = startCold = 0;
+        slopeLeast = SlopeSteep;
         bool found = kind != StartAnywhere && FindPlace(number, kind);
+        if (!found && kind == StartSlope) { slopeLeast = SlopeLeast; found = FindPlace(number, kind); } // NoiseLab.Slope
         if (!found && surprise && kind != StartValley) found = FindPlace(number, kind = StartValley); // nearly every tile has one
         adventureKind = found ? kind : StartAnywhere;
         if (!found) FindStart(number);

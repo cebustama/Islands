@@ -154,6 +154,7 @@ public partial class NoiseLab
     // bed of a river, fainter. Not where it is dark.
     void DrawPebbles(Color32[] pixels, int wide)
     {
+        if (FarOn) return; // too small to be told
         int n = shownAcross, block = wide / n, size = Mathf.Max(1, block / 8);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
@@ -176,10 +177,11 @@ public partial class NoiseLab
     {
         if (lying == null || lying.Length != walkAcross * walkAcross) return;
         DrawPebbles(pixels, wide);
-        int n = shownAcross, block = wide / n, unit = Mathf.Max(1, block / 8);
+        int n = shownAcross, block = wide / n, unit = FarOn ? 2 : Mathf.Max(1, block / 8);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
+                if (i + shownI < 0 || j + shownJ < 0 || i + shownI >= walkAcross || j + shownJ >= walkAcross) continue; // NoiseLab.Far
                 int k = (j + shownJ) * walkAcross + i + shownI;
                 long x = closeX / WalkCell + i + shownI, y = closeY / WalkCell + j + shownJ;
                 if (lying[k] == NoItem || k == WalkerCell || !itemsFound.Contains(CellKey(x, y)) || Flying && flight.lands == CellKey(x, y) || AnimalAt(x, y) is Animal over && Shown(over)) continue;
@@ -195,6 +197,8 @@ public partial class NoiseLab
         x = WalkX; y = WalkY; kind = NoItem; endless = false;
         if (!TorchBurns || !WalkWindowReady) return false;
         for (int pass = 0; pass < 2; pass++)
+        {
+            if (pass == 1 && FloaterNear() is Floater w) { x = (long)System.Math.Floor(w.x); y = (long)System.Math.Floor(w.y); kind = Stick; endless = true; return true; } // one that the river brings, before the stones of its bed
             for (int c = 0; c < 9; c++)
             {
                 int at = (c + 4) % 9; // one's own cell first
@@ -202,20 +206,27 @@ public partial class NoiseLab
                 y = WalkY + at / 3 - 1;
                 if (pass == 0) kind = LiesAt(x, y);
                 else kind = FootAt(x, y, out Foot f) && StonyAt(f) ? Stone : NoItem;
-                if (kind == NoItem) continue; // no limit for now (Claudio, 2026-12-24): what the bag holds is to be designed
+                if (kind == NoItem) continue; // what does not fit is told, in red: NoiseLab.Bag
                 endless = pass == 1;
                 return true;
             }
-        if (FloaterNear() is Floater w) { x = (long)System.Math.Floor(w.x); y = (long)System.Math.Floor(w.y); kind = Stick; endless = true; return true; } // one that the river brings
+        }
         kind = NoItem;
         return false;
     }
 
     void Take()
     {
-        if (bigDirty || BodyStops || !Reachable(out long x, out long y, out byte kind, out bool endless)) return;
+        if (Reachable(out long x, out long y, out byte kind, out bool endless)) TakeFrom(x, y, kind, endless);
+    }
+
+    // From a cell beside one, that has it. endless: gravel, or a stick that the river brings.
+    void TakeFrom(long x, long y, byte kind, bool endless)
+    {
+        if (bigDirty || BodyStops) return;
+        if (!FitsBag(kind)) { walkNote = noticeSaid = "it does not fit: too heavy"; noticeAt = Time.unscaledTime; return; } // NoiseLab.Bag
         long key = CellKey(x, y);
-        if (endless && kind == Stick) floaters.Remove(FloaterNear());
+        if (endless && kind == Stick) { if (FloaterNear() is Floater floats) floaters.Remove(floats); else return; }
         else if (!endless)
         {
             if (itemsFell.TryGetValue(key, out var fell)) { if (fell.many > 1) itemsFell[key] = (fell.kind, fell.many - 1); else itemsFell.Remove(key); }

@@ -166,17 +166,6 @@ public partial class NoiseLab
         my *= wide;
         Disc(mx, my, 6.5, MapDark, 0.9f);
         Disc(mx, my, 5.0, new Color32(255, 255, 255, 255), 1f);
-        if (gameZoom == 0) // from so far one sees the birds and not their shadows (Claudio, 2026-12-24)
-            foreach (Place p in System.Linq.Enumerable.Concat(places, condorsFar))
-            {
-                if (!CondorsOver(p) || !p.signalled && !p.found) continue;
-                OnMap(m, scale, p.x, p.y, out double bx, out double by);
-                for (int b = 0; b < 3; b++)
-                {
-                    double turn = 2.0 * System.Math.PI * (b / 3.0 + 0.1), cos = HourRule.Cosine(turn), sin = HourRule.Sine(turn);
-                    Bird(pixels, wide, (bx + 0.022 * cos) * wide, (by + 0.022 * sin) * wide, -sin, cos, 0.03 * wide, false);
-                }
-            }
         if (storyOn && goalSet)
         {
             OnMap(m, scale, goalX, goalY, out double ax, out double ay);
@@ -218,6 +207,7 @@ public partial class NoiseLab
             return;
         }
         GUI.DrawTexture(r, m.picture);
+        DrawMapCondors(r, m); // NoiseLab.Far
         Outline(r, GameLine);
     }
 
