@@ -2,6 +2,12 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-24 · Generated scripts, one per people (link)
+- **Main entry:** [`mundo-islas/ideas/2026-12-24-escrituras-generadas.md`](../../../mundo-islas/ideas/2026-12-24-escrituras-generadas.md), with a prototype that runs in the browser; wrapped (private): https://claude.ai/artifact/BeUgTJLM7YvJkWnj2y8NxN.
+- **What Claudio said:** «Esto está increíble, no perderlo y agregarlo al juego de noislab cuando tengamos NPC humanos o capaces de escritura.»
+- **For NoiseLab:** signs made of common stroke junctions, a tool (carve, brush, wedge) and a seed. **When:** once there are beings able to write. Queued in `../planning/active/NEXT_SESSION.md`. No code.
+- **Status:** accepted, waiting.
+
 ## 2026-12-24 · Level machines: how Brogue makes a random level look thought out (video)
 - **Type and origin:** video, Brian Walker, *Procedural level design in Brogue and beyond*, Roguelike Celebration 2018, 32:47, published 2018-10-10 (https://youtu.be/Uo9-IcHhq_w). Automatic captions read in full; numbers of the tables from the code of BrogueCE.
 - **What Claudio said:** «También creo que sería bueno desde ya incorporar el concepto de level machines a todo lo que sea diseño de *lugares de gameplay*».

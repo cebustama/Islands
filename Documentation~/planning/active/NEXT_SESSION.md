@@ -24,6 +24,7 @@ Proyecto Islands.PCG, NoiseLab: **«Ver de más lejos»** (aceptada por Claudio 
 - **El puma** y otros animales con la receta del guanaco. Antes, que cada `Animal` lleve su especie: `Species.Guanaco` está escrito a mano en unas 19 líneas. Ya hay presas y huellas suyas.
 - **Supervivencia** (aceptada el 22-dic): sed, hambre, refugio, ropa. El fuego que pide madera ya está.
 - **Lugares nuevos:** la lista de reales capturados, con lo que falta a cada uno, está en `reference/places-catalog.md`. **Aceptadas el 24-dic, sin código:** lugares encadenados y recompensas que se compensan (`planning/exploration/Chained_Places_Seed.md`, con D-LINK-1..3 por decidir); los vestíbulos quedan en `mundo-islas/PLAN.md`.
+- **Escrituras generadas** (Claudio, 24-dic: «no perderlo»): cada pueblo con sus signos. **Espera a que haya NPC humanos o capaces de escribir.** Diseño y prototipo en `mundo-islas/ideas/2026-12-24-escrituras-generadas.md`.
 
 ## Lo que hay desde la 0.14.31
 - **`NoiseLab.Places.cs`:** tabla `Machines`. Un lugar nuevo es una entrada más, su nota en castellano (`NotesEs`), su causa en `PlaceEs` y su nombre en la batería. Todo cabe en una baldosa de 305 m y se pone encima de las celdas: nunca se escribe en la baldosa.
