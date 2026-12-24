@@ -300,7 +300,7 @@ public partial class NoiseLab
             driftBase = (Color32[])pixels.Clone();
             DrawDrift(pixels, WalkPixels, walkAcross, driftClock);
         }
-        if (driftBase == null && PlacesMove) driftBase = (Color32[])pixels.Clone(); // no river, but lights or condors
+        if (driftBase == null && (PlacesMove || FiresMove)) driftBase = (Color32[])pixels.Clone(); // no river, but lights, condors or a fire
         DrawGlints(pixels, driftClock);
         WalkSigns(pixels, driftClock);
     }
@@ -390,8 +390,11 @@ public partial class NoiseLab
 
     void WalkSigns(Color32[] pixels, double clock)
     {
+        double fires = Slides ? Time.unscaledTime % DriftJob.Round : clock; // a fire is alive by turns too: NoiseLab.Flames
+        FiresTremble(pixels, fires);
         DrawDark(pixels, WalkPixels); // NoiseLab.Senses
         Nearer(pixels, WalkPixels); // NoiseLab.Near: from here on, by the cells that are shown
+        DrawFlames(pixels, WalkPixels, fires);
         DrawPlaceMarks(pixels, WalkPixels); // NoiseLab.Places
         DrawFloaters(pixels, WalkPixels); // NoiseLab.Wood
         DrawSenses(pixels, WalkPixels);

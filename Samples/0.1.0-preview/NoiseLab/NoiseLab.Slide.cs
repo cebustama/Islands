@@ -68,10 +68,18 @@ public partial class NoiseLab
     (byte kind, double x0, double y0, double x1, double y1, float began, float lasts, long lands) flight;
     bool Flying => flight.lasts > 0f;
 
-    // What falls in water: drops go up and rings go out; how large, by its weight. Then only what floats is there.
+    // What falls in water: a few square drops go out and one small ring; how large, by its weight (smaller since Claudio played it, 2026-12-24). Then only what floats is there.
     (byte kind, long x, long y, float began, double clock) splash = (NoItem, 0L, 0L, 0f, 0.0);
     int flightWood;                               // the floater that is still in the air; 0 = none
-    const float SplashLasts = 1.1f;               // s
+    const float SplashLasts = 0.7f;               // s
+    const int SplashDrops = 8;
+    static void SplashWay(int drop, out float dx, out float dy, out float far) // all round, each a little farther or nearer; far: cells, of what weighs little
+    {
+        double turn = 2.0 * System.Math.PI * (drop + 0.35 * (drop * 5 % 3)) / SplashDrops;
+        dx = (float)HourRule.Cosine(turn);
+        dy = (float)HourRule.Sine(turn);
+        far = 0.7f + 0.2f * (drop * 3 % 4);
+    }
     static readonly Color32 SplashColour = new Color32(0xE8, 0xF6, 0xFF, 255);
 
     void Fly1(byte kind, long x, long y, long lands)
@@ -108,27 +116,6 @@ public partial class NoiseLab
         made.SetPixels32(pixels);
         made.Apply();
         return sprites[key] = made;
-    }
-
-    // A thin circle, white.
-    Texture2D hoop;
-    Texture2D Hoop
-    {
-        get
-        {
-            if (hoop != null) return hoop;
-            const int n = 64;
-            var pixels = new Color32[n * n];
-            for (int i = 0; i < pixels.Length; i++)
-            {
-                float x = i % n + 0.5f - 0.5f * n, y = i / n + 0.5f - 0.5f * n, off = Mathf.Abs(Mathf.Sqrt(x * x + y * y) - 28.5f);
-                pixels[i] = new Color32(255, 255, 255, (byte)(255f * Mathf.Clamp01(2.6f - off)));
-            }
-            hoop = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
-            hoop.SetPixels32(pixels);
-            hoop.Apply();
-            return hoop;
-        }
     }
 
     void DrawSlides(Rect r)
@@ -176,18 +163,15 @@ public partial class NoiseLab
         if (splash.kind != NoItem && since >= 0f && since < SplashLasts)
         {
             Vector2 at = On(splash.x, splash.y);
-            float part = since / SplashLasts, heavy = 0.7f + 0.8f * (float)Items[splash.kind].kilos;
-            for (int ring = 0; ring < 3; ring++)
+            float part = since / SplashLasts, heavy = 0.8f + 0.5f * (float)Items[splash.kind].kilos, ring = heavy * (0.3f + 0.6f * part) * unit;
+            void Square(float x, float y, float a) => DrawRect(new Rect(Mathf.Round((x - at.x) / dot) * dot + at.x - 0.5f * dot, Mathf.Round((y - at.y) / dot) * dot + at.y - 0.5f * dot, dot, dot), new Color(SplashColour.r / 255f, SplashColour.g / 255f, SplashColour.b / 255f, a));
+            for (int s = 0; s < 24; s += 2) // the ring, in dots of the picture
+                Square(at.x + ring * (float)HourRule.Cosine(s * System.Math.PI / 12.0), at.y + 0.8f * ring * (float)HourRule.Sine(s * System.Math.PI / 12.0), 0.45f * (1f - part));
+            for (int drop = 0; drop < SplashDrops && part < 0.7f; drop++) // out, and a little up and down
             {
-                float into = part * 1.5f - 0.25f * ring;
-                if (into <= 0f || into >= 1f) continue;
-                float wide = heavy * (0.6f + 2.6f * into) * unit, fades = (1f - into) * 0.9f;
-                GUI.DrawTexture(new Rect(at.x - wide, at.y - wide, 2f * wide, 2f * wide), Hoop, ScaleMode.StretchToFill, true, 0f, new Color(SplashColour.r / 255f, SplashColour.g / 255f, SplashColour.b / 255f, fades), 0f, 0f);
-            }
-            for (int drop = 0; drop < 7 && part < 0.5f; drop++) // up and out, and down again
-            {
-                float into = 2f * part, turn = 0.9f * drop, out1 = heavy * (0.5f + 0.12f * drop) * into * unit, up = heavy * (1.6f + 0.25f * (drop % 3)) * 4f * into * (1f - into) * unit;
-                DrawRect(new Rect(at.x + out1 * Mathf.Cos(turn * 2f) - dot, at.y - up + 0.4f * out1 * Mathf.Sin(turn * 2f) - dot, 2f * dot, 2f * dot), new Color(SplashColour.r / 255f, SplashColour.g / 255f, SplashColour.b / 255f, 1f - 0.5f * into));
+                float into = part / 0.7f;
+                SplashWay(drop, out float dx, out float dy, out float far);
+                Square(at.x + heavy * far * into * dx * unit, at.y - heavy * (far * into * dy * 0.8f + 2f * into * (1f - into)) * unit, 1f - 0.6f * into);
             }
         }
         if (Near >= 2 && !AdventureOver) // what is in the hands, beside one: NoiseLab.Equip

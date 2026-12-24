@@ -93,7 +93,7 @@ public partial class NoiseLab
     const int PlaceRoom = 17;                    // cells between a middle and the edge of its tile: no part goes farther
     const double PlacesApart = 45.0;             // cells between two middles
     const int PlaceFrom = 10, MarkFrom = 12;     // cells from which a place is found, and one of its marks, by day
-    const double CondorsFrom = 130.0, LightsFrom = 90.0, FrogsFrom = 60.0; // metres to its signal
+    const double CondorsFrom = 300.0, LightsFrom = 90.0, FrogsFrom = 60.0; // metres to its signal
     const double CarrionFrom = 90.0, DungFrom = 70.0; // metres down a good wind from which one smells it (ours: larger than life)
     const int BlindFrom = 32;                    // cells from which stones set by hand stand out by day
     const double FliesHush = 15.0, FrogsHush = 30.0, CondorsGone = 300.0;  // seconds of the animals' clock
@@ -143,6 +143,7 @@ public partial class NoiseLab
         placesDone.Clear();
         placeThings.Clear();
         placeMarks.Clear();
+        ForgetCondors(); // NoiseLab.Condors
         fliesOut = false;
     }
 
@@ -272,7 +273,7 @@ public partial class NoiseLab
             for (long tx = FloorDiv(x0, WalkN); tx <= FloorDiv(x0 + across - 1, WalkN); tx++)
             {
                 if (!cellTiles.TryGetValue(CellTileId(tx, ty), out CellTile t) || !placesDone.Add(CellTileId(tx, ty))) continue;
-                foreach (Place p in MakePlaces(tx, ty, t)) Lay(p);
+                foreach (Place p in MakePlaces(tx, ty, t)) { CondorsNear(p); Lay(p); }
             }
         if (cellThings != null)
             foreach (KeyValuePair<long, byte> at in placeThings)
@@ -364,7 +365,7 @@ public partial class NoiseLab
         int me = WalkWindowReady ? WalkerCell : -1;
         if (!PlacesOn || me < 0 || bigTemp == null) return;
         fliesOut = SunHere.z < -0.02 && Celsius(bigTemp[me]) + walkAir > 6.0;
-        if (places.Count == 0 && placeMarks.Count == 0) return;
+        if (places.Count == 0 && placeMarks.Count == 0 && condorsFar.Count == 0) return;
         byte[] seen = viewShade != null && views.Count > 0 ? views[views.Count - 1].seen : null;
         double sky = SenseRule.Light(SunHere.z, MoonLight);
         long x0 = closeX / WalkCell, y0 = closeY / WalkCell;
@@ -385,7 +386,7 @@ public partial class NoiseLab
             else if (!p.signalled)
             {
                 string at = ": " + ToThe(EastOf(WalkX, p.x), p.y - WalkY);
-                if (CondorsOver(p) && metres < CondorsFrom) note = "condors circle" + at;
+                if (CondorsOver(p) && metres < CondorsFrom) note = CondorsNote(p);
                 else if (p.flies.Count > 0 && fliesOut && metres < LightsFrom) note = "lights blink" + at;
                 else if (p.machine == Blind && Sees(p.x, p.y, BlindFrom)) note = "stones set by hand" + at;
                 else if (OdourOf(p) > 0.0) note = (p.machine == PumaKill ? "a smell of carrion" : "a smell of dung") + at;
@@ -398,6 +399,7 @@ public partial class NoiseLab
             if (TraceBegin(here ? "found place" : "signal", WalkerCell)) { TraceAdd("is", Machines[p.machine].name); TraceAdd("metres", metres); TraceEnd(); }
             if (battery == null) DropGoal("noticed");
         }
+        CondorsSeen();
     }
 
     // ---- What one smells (Claudio, 2026-12-24: a way to tell that it is you who does)
@@ -466,7 +468,7 @@ public partial class NoiseLab
     // Over all of it: the lights and those in the sky. No state but who has been startled; the rest is the clock of what floats, so that by turns they wait too.
     void DrawPlacesOver(Color32[] pixels, int wide, double clock)
     {
-        if (!PlacesOn || heatShown || !WalkWindowReady || places.Count == 0) return;
+        if (!PlacesOn || heatShown || !WalkWindowReady || places.Count == 0 && condorsFar.Count == 0) return;
         double block = wide / (double)shownAcross;
         long x0 = closeX / WalkCell + shownI, y0 = closeY / WalkCell + shownJ;
         foreach (Place p in places)
@@ -486,6 +488,7 @@ public partial class NoiseLab
                 }
             if (cx < 0.0 || cy < 0.0 || cx >= wide || cy >= wide) PointAt(p);
         }
+        foreach (Place p in condorsFar) if (CondorsOver(p)) PointAt(p);
 
         // One that called and has not been found: a point on the edge.
         void PointAt(Place p)

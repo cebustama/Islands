@@ -5,13 +5,16 @@ using UnityEngine;
 //
 // - A hand holds one of the things of the bag, which goes on counting there; if it is thrown or burnt, the hand is empty. A lit torch takes the left.
 // - What it is for today: the right hand is what one throws first; with a stick, a bone or a stone one strikes an animal beside one; a stick is a third
-//   foot in the water. To defend oneself has no use yet: nothing attacks until there is a puma.
+//   foot in the water, uphill and on hard ground. To defend oneself has no use yet: nothing attacks until there is a puma.
 // - Craft: a table of what one knows, with what each asks for. The panels stop the time, as the bag and the map.
 public partial class NoiseLab
 {
     const byte PanelNone = 0, PanelBag = 1, PanelHands = 2, PanelCraft = 3, PanelRest = 4;
     const byte TorchHand = 200;                  // in place of a thing
     const double StaffSaves = 0.85;              // of the effort of wading (ours: no study found, only that river guides ask for one)
+    // Uphill and on hard ground (Claudio, 2026-12-24). On the level poles take more energy and not less; uphill the studies find little saved and much less
+    // felt: this is of what is felt, and larger than life (research/2026-12-24-a-night-by-the-fire.md).
+    const double StaffClimbs = 0.8, StaffSlope = 0.10, StaffRough = 1.3; // of the effort; rise over run; StepRule.Rough
     const double StrikeStuns = 2.5;              // times what the same thing does thrown
 
     byte panel;
@@ -74,7 +77,7 @@ public partial class NoiseLab
     static readonly string[] HandDoes =
     {
         "Para arrojar o golpear.",
-        "Golpea, y es un tercer pie en el río: vadear cansa menos.",
+        "Golpea. En el río, cuesta arriba y en mal terreno, cansa menos.",
         "Para arrojar: espanta.",
         "Para arrojar, o golpear casi como un palo.",
     };
@@ -162,13 +165,14 @@ public partial class NoiseLab
     void DrawCraft(Rect r, bool alive)
     {
         const float row = 58f, gap = 6f;
-        PanelBox(r, 3f * (row + gap) + 2f, "Craft: lo que sabes hacer", out Rect box, out float x, out float y, out float wide);
+        PanelBox(r, 4f * (row + gap) + 2f, "Craft: lo que sabes hacer", out Rect box, out float x, out float y, out float wide);
         int takes = FireCosts;
         Campfire near = FireNear();
         bool dry = FireSpot(out _, out _, out _);
         if (Recipe(TorchMark, "Antorcha", torchOn || torchLeft > 0.0 ? $"Le quedan {System.Math.Ceiling(torchLeft / 60.0):0} min" : $"1 palo (tienes {has[Stick]})", "Alumbra 12 m. No calienta, y de noche te ven.", torchOn ? "Apagar" : torchLeft > 0.0 ? "Encender" : "Hacer", torchOn || torchLeft > 0.0 || has[Stick] > 0)) { ClosePanel(); SetTorch(!torchOn); }
-        if (Recipe(FireMark, "Fogata", $"{takes} palos (tienes {has[Stick]}){(dry ? "" : " y suelo seco")}", takes < FireTakes ? "En este fogón bastan dos, y dura una hora y media." : "Calienta y seca durante una hora.", "Hacer", dry && has[Stick] >= takes)) { ClosePanel(); LightFire(); }
-        if (Recipe(FireMark, "Avivar el fuego", near == null ? "Un fuego al lado, y bosta o un palo" : $"1 bosta (tienes {has[Muck]}) o 1 palo ({has[Stick]})", "Un palo da 20 minutos más; la bosta, 10.", "Avivar", near != null && has[Stick] + has[Muck] > 0)) { ClosePanel(); FeedFire(); }
+        if (Recipe(FireMark, "Fogata", $"{takes} palos (tienes {has[Stick]}){(dry ? "" : " y suelo seco")}", takes < FireTakes ? "En este fogón bastan dos, y arde hora y media." : "Una hora de llama y media de brasas.", "Hacer", dry && has[Stick] >= takes)) { ClosePanel(); LightFire(); }
+        if (Recipe(FireMark, "Avivar el fuego", near == null ? "Un fuego al lado, y bosta o un palo" : $"1 bosta (tienes {has[Muck]}) o 1 palo ({has[Stick]})", near == null ? "Cuanta más leña tiene, más despacio arde." : $"Ahora aguanta {Hours(near.Lasts)}. Con uno más, {Hours(Loaded(near, 1))}.", "Avivar", near != null && has[Stick] + has[Muck] > 0)) { ClosePanel(); FeedFire(); }
+        if (Recipe(FireMark, "Cargar para la noche", near == null ? "Un fuego al lado, y toda tu leña" : $"Toda tu leña: {has[Stick]} palos y {has[Muck]} bostas", near == null ? "Encendido y con cuatro palos más, unas 8 horas." : $"Aguantaría {Hours(Loaded(near, has[Stick] + DungFeeds * has[Muck]))}, contando las brasas.", "Cargar", near != null && has[Stick] + has[Muck] > 0)) { ClosePanel(); FeedFire(true); }
         PanelEnds(r, box);
 
         bool Recipe(string[] mark, string name, string needs, string says, string does, bool can)

@@ -93,14 +93,8 @@ public partial class NoiseLab
         long tx = FloorDiv(storyAskedX, WalkN) + x, ty = FloorDiv(storyAskedY, WalkN) + y;
         if (ty > 0 && ty < WalkTilesHigh - 1)
         {
-            PrepareNear();
-            string key = CellTileKey();
-            if (cellTileKey != key) { cellTiles.Clear(); cellTileKey = key; }
-            cellTileClock++;
             long id = CellTileId(tx, ty);
-            if (!cellTiles.TryGetValue(id, out CellTile t)) cellTiles[id] = t = MakeCellTile(tx, ty);
-            t.used = cellTileClock;
-            foreach (Place p in MakePlaces(tx, ty, t))
+            foreach (Place p in PlacesOfTile(tx, ty))
             {
                 double ex = EastOf(storyAskedX, p.x), ey = p.y - storyAskedY, metres = WalkMetres * System.Math.Sqrt(ex * ex + ey * ey);
                 if (metres >= StoryLeast && metres <= StoryMost && !storyDone.Contains((id, p.machine))) storyCan.Add((id, p.machine, p.x, p.y, metres));
@@ -110,6 +104,19 @@ public partial class NoiseLab
         SetView(keepX, keepY);
         TrimCellTiles();
         storyMs += (float)watch.Elapsed.TotalMilliseconds;
+    }
+
+    // Of a tile that may be far from here. Whoever asks puts the view back after it.
+    List<Place> PlacesOfTile(long tx, long ty)
+    {
+        PrepareNear();
+        string key = CellTileKey();
+        if (cellTileKey != key) { cellTiles.Clear(); cellTileKey = key; }
+        cellTileClock++;
+        long id = CellTileId(tx, ty);
+        if (!cellTiles.TryGetValue(id, out CellTile t)) cellTiles[id] = t = MakeCellTile(tx, ty);
+        t.used = cellTileClock;
+        return MakePlaces(tx, ty, t);
     }
 
     static bool PairsWell(int from, int to) => System.Array.Exists(StoryPairs, p => p.from == from && p.to == to);

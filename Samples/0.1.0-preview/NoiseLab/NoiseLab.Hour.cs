@@ -109,13 +109,28 @@ public partial class NoiseLab
     }
 
     // Where the sun is over this row of cells of the world.
-    double3 SunOver(long cellY)
+    double3 SunOver(long cellY) => SunOver(cellY, walkHour);
+    double3 SunOver(long cellY, double hour)
     {
         double lat = System.Math.Min(System.Math.Max((cellY + 0.5) * WalkCell / UnitsPerView / LatitudeSpan - 1.0, -1.0), 1.0) * System.Math.PI / 2.0;
-        return HourRule.Sun(lat, walkHour, SunTilt);
+        return HourRule.Sun(lat, hour, SunTilt);
     }
 
     double3 SunHere => SunOver(closeY / WalkCell + walkAcross / 2);
+
+    // Hours of the world until the sun comes up; 24 = it does not within a day.
+    double HoursToSunrise()
+    {
+        long row = closeY / WalkCell + walkAcross / 2;
+        bool up = SunOver(row).z >= 0.0;
+        for (int t = 1; t < 240; t++)
+        {
+            bool now = SunOver(row, walkHour + 0.1 * t).z >= 0.0;
+            if (now && !up) return 0.1 * t;
+            up = now;
+        }
+        return 24.0;
+    }
 
     // How much the moon lights this window, 0 to 1: its lit part, once it is 10° up.
     double MoonLight

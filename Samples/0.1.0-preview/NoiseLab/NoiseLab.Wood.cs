@@ -8,7 +8,9 @@ using UnityEngine;
 //   stays in the water, beside it. Then it is one more thing to take. They come in by the edge of the window where the water comes in.
 // - They live by the seconds of who walks, as animals do, and only in the window. The logs and leaves of NoiseLab.Drift are only drawn; these are not.
 // - A campfire: three sticks (two on an old hearth), an hour of the world. It warms and dries by the rules there were (NoiseLab.Heat, BodyRule.Pass), and
-//   at night it shows one from afar. A stick more keeps it for 20 minutes, dry dung for 10. It spreads to nothing: that is another day's work.
+//   at night it shows one from afar. It spreads to nothing: that is another day's work.
+// - The more wood it holds, the slower each stick burns, and at the end there are embers, which warm less and hardly light: lit and loaded with a full
+//   bag, a night (Claudio, 2026-12-24). Research and numbers: Documentation~/research/2026-12-24-a-night-by-the-fire.md.
 public partial class NoiseLab
 {
     sealed class Floater { public double x, y; public int id; public double still; public bool mine, runs; public readonly Slide slide = new Slide(); } // cells, with their part
@@ -21,8 +23,20 @@ public partial class NoiseLab
     double floaterDue;
 
     const int FireTakes = 3, HearthTakes = 2;
-    const double FireLasts = 3600.0, StickFeeds = 1200.0, DungFeeds = 600.0, FireMost = 7200.0, HearthTimes = 1.5; // seconds of the world (ours: 20 minutes for a stick of half a kilo)
-    sealed class Campfire { public long x, y; public double left; }
+    const double FireLasts = 3600.0, HearthTimes = 1.5;             // seconds of the world, of flame, of the sticks it takes
+    const double DungFeeds = 0.5, FireHolds = 10.0;                 // sticks: what a dung is worth; that fit in it
+    const double EmbersShare = 0.5, EmbersMost = 10800.0;           // of the time it has burnt; seconds (all of it ours)
+    sealed class Campfire
+    {
+        public long x, y;
+        public double left, coals;                                  // seconds of flame to come; of embers already made
+        public bool Embers => left <= 0.0;
+        public double Lasts => left + System.Math.Min(EmbersMost, coals + EmbersShare * left);
+        // The flame goes with the square of the wood. On embers a stick catches as on a stick more.
+        public double Wood => System.Math.Max(1.0, FireTakes * System.Math.Sqrt(left / FireLasts));
+        public void Feed(double sticks) => left = FlameOf(System.Math.Min(FireHolds, Wood + sticks));
+        public static double FlameOf(double sticks) => FireLasts * sticks * sticks / (FireTakes * FireTakes);
+    }
     readonly List<Campfire> campfires = new List<Campfire>();
     string fireSays = "";
 
@@ -122,7 +136,14 @@ public partial class NoiseLab
         double block = wide / (double)shownAcross;
         long x0 = closeX / WalkCell + shownI, y0 = closeY / WalkCell + shownJ;
         if (splash.kind != NoItem && System.Math.Abs(driftClock - splash.clock) < 1.5) // NoiseLab.Slide
-            for (int s = 0; s < 3; s++) Ring(pixels, wide, (int)((EastOf(x0, splash.x) + 0.5) * block), (int)((splash.y - y0 + 0.5) * block), (0.5 + 0.6 * s) * block, 0.12 * block, SplashColour, 0.9f - 0.25f * s);
+        {
+            int cx = (int)((EastOf(x0, splash.x) + 0.5) * block), cy = (int)((splash.y - y0 + 0.5) * block), half = Mathf.Max(1, (int)(block / 16));
+            for (int d = 0; d < SplashDrops; d++)
+            {
+                SplashWay(d, out float dx, out float dy, out float far);
+                for (int v = -half; v < half; v++) for (int u = -half; u < half; u++) Dot(pixels, wide, cx + (int)(0.6 * far * dx * block) + u, cy + (int)(0.6 * far * dy * block) + v, SplashColour, 0.9f);
+            }
+        }
         foreach (Floater w in floaters)
         {
             long cell = (long)System.Math.Floor(w.x);
@@ -180,14 +201,22 @@ public partial class NoiseLab
         noticeAt = Time.unscaledTime;
     }
 
-    void FeedFire()
+    // all: whatever fits of what one carries, for the night.
+    void FeedFire(bool all = false)
     {
         Campfire f = FireNear();
         if (f == null || bigDirty || BodyStops || has[Muck] + has[Stick] == 0) return;
-        byte with = has[Muck] > 0 ? Muck : Stick; // dung is good for little else
-        has[with]--;
-        f.left = System.Math.Min(FireMost, f.left + (with == Muck ? DungFeeds : StickFeeds));
-        if (TraceBegin("fire", WalkerCell)) { TraceAdd("is", "fed with " + Items[with].name); TraceAdd("left", f.left); TraceEnd(); }
+        if (f.Wood > FireHolds - DungFeeds) { walkNote = noticeSaid = "the fire holds no more"; noticeAt = Time.unscaledTime; return; }
+        int fed = 0;
+        do
+        {
+            byte with = has[Muck] > 0 ? Muck : Stick; // dung is good for little else
+            has[with]--;
+            f.Feed(with == Muck ? DungFeeds : 1.0);
+            fed++;
+        }
+        while (all && has[Muck] + has[Stick] > 0 && f.Wood <= FireHolds - DungFeeds);
+        if (TraceBegin("fire", WalkerCell)) { TraceAdd("is", "fed"); TraceAdd("with", fed); TraceAdd("left", f.left); TraceAdd("lasts", f.Lasts); TraceEnd(); }
         AtTheFire(2.0);
     }
 
@@ -210,9 +239,20 @@ public partial class NoiseLab
         for (int f = campfires.Count - 1; f >= 0; f--)
         {
             Campfire c = campfires[f];
-            double before = c.left;
-            c.left -= world;
-            if (c.left > 0.0) { if (before > TorchLow && c.left <= TorchLow && MetresTo(c.x, c.y) < 25.0) fireSays = "the fire is about to go out"; continue; }
+            double flame = System.Math.Min(c.left, world), before = c.coals;
+            bool burnt = c.left > 0.0;
+            c.left -= flame;
+            c.coals = System.Math.Min(EmbersMost, c.coals + EmbersShare * flame);
+            if (c.left > 0.0) continue;
+            c.left = 0.0;
+            if (burnt)
+            {
+                before = c.coals;
+                if (MetresTo(c.x, c.y) < 25.0) fireSays = "only embers are left of the fire";
+                if (TraceBegin("fire", WalkerCell)) { TraceAdd("is", "embers"); TraceAdd("left", c.coals); TraceEnd(); }
+            }
+            c.coals -= world - flame;
+            if (c.coals > 0.0) { if (before > TorchLow && c.coals <= TorchLow && MetresTo(c.x, c.y) < 25.0) fireSays = "the fire is about to go out"; continue; }
             campfires.RemoveAt(f);
             heatSources.Remove((c.x, c.y, false));
             if (!placeMarks.ContainsKey(CellKey(c.x, c.y))) placeMarks[CellKey(c.x, c.y)] = (Ash, -1, c.x, c.y);
@@ -222,7 +262,7 @@ public partial class NoiseLab
         }
     }
 
-    string WoodSummary() => $"wood: {floaters.Count} sticks afloat of {floatersBorn} that came; {campfires.Count} fires" + (campfires.Count > 0 ? $", {campfires[0].left / 60.0:0} min left" : "");
+    string WoodSummary() => $"wood: {floaters.Count} sticks afloat of {floatersBorn} that came; {campfires.Count} fires" + (campfires.Count > 0 ? $", {campfires[0].left / 60.0:0} min of flame left and {(campfires[0].Lasts - campfires[0].left) / 60.0:0} of embers" : "");
 
     // Of Run all tests: how long one takes to dry and to be warm again a cell from a fire, soaked at 34 °C on a night of 5 °C; and with no fire.
     string WoodCheck()
@@ -244,6 +284,13 @@ public partial class NoiseLab
             return dry;
         }
         double by = Dries(HeatRule.Source(HeatRule.FireWarms, WalkMetres * WalkMetres), out double warms), without = Dries(0.0, out double never);
-        return $"\nwood: soaked, at 34 °C and in a night of 5 °C, a cell from a fire (+{HeatRule.Source(HeatRule.FireWarms, WalkMetres * WalkMetres):0} °C): dry in {by:0} min and at 36.5 °C in {warms:0}; without it, {(without < 0.0 ? "not dry in ten hours" : $"dry in {without:0}")} and {(never < 0.0 ? "never warm" : $"warm in {never:0}")}";
+        string nights = "";
+        for (int sticks = 0; sticks <= 7; sticks++)
+        {
+            var f = new Campfire { left = FireLasts };
+            for (int s = 0; s < sticks; s++) f.Feed(1.0);
+            nights += $"{(sticks == 0 ? "" : ", ")}{FireTakes + sticks}: {f.left / 3600.0:0.0} + {(f.Lasts - f.left) / 3600.0:0.0}";
+        }
+        return $"\nfire, hours of flame and of embers by its sticks: {nights}\nwood: soaked, at 34 °C and in a night of 5 °C, a cell from a fire (+{HeatRule.Source(HeatRule.FireWarms, WalkMetres * WalkMetres):0} °C): dry in {by:0} min and at 36.5 °C in {warms:0}; without it, {(without < 0.0 ? "not dry in ten hours" : $"dry in {without:0}")} and {(never < 0.0 ? "never warm" : $"warm in {never:0}")}";
     }
 }

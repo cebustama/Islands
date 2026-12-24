@@ -46,7 +46,7 @@ public partial class NoiseLab
             $"Aire {Celsius(bigTemp[k]) + walkAir:0} °C · sientes {BodyRule.Feels(body, FeltAt(k), under, BodyRule.Still):0} °C\n" +
             $"Viento {Num(wind, "0.0")} m/s hacia el {Towards(windX, windY)}\n" +
             $"Cuerpo {Num(body.celsius, "0.0")} °C · {(body.wet < 0.02 ? "seco" : $"mojado al {100.0 * body.wet:0} %")}" +
-            (FireNear(8) is Campfire f ? $"\nFuego: {System.Math.Ceiling(f.left / 60.0):0} min" : "");
+            (FireNear(8) is Campfire f ? $"\nFuego: {(f.Embers ? "" : $"llama {Hours(f.left)}, ")}brasas {Hours(f.Lasts - f.left)}" : "");
         var words = new GUIContent(says);
         Vector2 size = gameSays2.CalcSize(words);
         var at = new Rect(r.x + 4f, r.y + 4f, Mathf.Min(size.x + 10f, r.width - 60f), size.y + 6f);

@@ -47,7 +47,9 @@ public partial class NoiseLab
         { "no dry ground for a fire", "Aquí no hay suelo seco para una fogata." },
         { "not enough sticks for a fire", "Te faltan palos para la fogata." },
         { "a fire: stay beside it to get warm and dry", "Fogata encendida. Descansa al lado para calentarte y secarte." },
-        { "the fire is about to go out", "Al fuego le quedan 10 minutos." },
+        { "only embers are left of the fire", "Del fuego solo quedan brasas: calientan menos y casi no alumbran." },
+        { "the fire holds no more", "En el fuego no cabe más leña." },
+        { "the fire is about to go out", "A las brasas les quedan 10 minutos." },
         { "the fire has gone out", "El fuego se apagó." },
         { "the water put the torch out", "El agua apagó la antorcha." },
         { "you lost sight of it: its senses go", "Lo perdiste de vista: ya no ves sus sentidos." },
@@ -126,11 +128,11 @@ public partial class NoiseLab
         if (to < 0) return null;
         for (int kind = 0; kind < SignKinds.Length; kind++)
             if (note.StartsWith(SignKinds[kind] + ", ")) return $"{SignKindsEs[kind]}, {AgeEs(note.Substring(SignKinds[kind].Length + 2, at - SignKinds[kind].Length - 2))}: iban al {TowardsEs[to]}";
+        if (note.StartsWith(CondorsCircle)) return $"levantas la vista: hay cóndores en círculo al {TowardsEs[to]}, a unos {note.Substring(CondorsCircle.Length, at - CondorsCircle.Length)}. Algo murió ahí";
         switch (note.Substring(0, at))
         {
             case "you see a guanaco": return $"ves un guanaco al {TowardsEs[to]}";
             case "you hear something": return $"oyes algo al {TowardsEs[to]}";
-            case "condors circle": return $"hay cóndores en círculo al {TowardsEs[to]}: algo murió ahí";
             case "lights blink": return $"unas luces parpadean al {TowardsEs[to]}";
             case "the frogs go quiet": return $"las ranas del {TowardsEs[to]} callan: algo pasa por ahí";
             case "a smell of carrion": return $"hueles a carne podrida: viene del {TowardsEs[to]}";

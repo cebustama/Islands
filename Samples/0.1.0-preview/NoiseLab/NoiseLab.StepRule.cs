@@ -37,6 +37,9 @@ public static class StepRule
         return depth >= WadeTop || depth * speed >= SweptFrom ? Swim : Wade;
     }
 
+    // How many times longer than on a pavement: the ground and what stands on it.
+    public static double Rough(byte type, byte thing) => Ground[type] * Thing[thing & CoverRule.KindBits];
+
     // Milliseconds of a step of `run` metres that ends on such a cell, `rise` metres higher. 0 = no step.
     public static int Milliseconds(byte mode, byte type, byte thing, double depth, double speed, double rise, double run)
     {

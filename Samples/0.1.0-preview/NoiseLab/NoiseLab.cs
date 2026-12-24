@@ -318,6 +318,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         GameStep(); // NoiseLab.Game: from its start screen to an adventure
         AdventureStep(); // NoiseLab.Adventure
         StoryStep(); // NoiseLab.Story
+        CondorsStep(); // NoiseLab.Condors
         FlightStep(); // NoiseLab.Slide
         if (!gameMapOpen && !bagOpen && !CrossStep() && !IdleStep() && !BodyStep()) WalkStep(); // NoiseLab.Drift: time on its own; NoiseLab.Body; NoiseLab.Walk: a step towards where a tap asked
 
@@ -330,6 +331,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
             MakeBigPicture(bigWanted);
         }
 
+        FiresStep(); // NoiseLab.Flames
         TrackGame(); // NoiseLab.GameMap: the way walked
         TraceStep(); // NoiseLab.Trace: the log of the game
         BatteryStep(); // NoiseLab.Battery: the next thing a list of tests asks for

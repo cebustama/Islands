@@ -62,19 +62,22 @@ public partial class NoiseLab
         if (restMode == 2) return $"{HourText(walkHour)} · Duermes. Toca Parar para despertar.";
         if (restMode != 1 || waitLeft <= 0.0) return null;
         int minutes = (int)System.Math.Ceiling(waitLeft / 60.0);
-        return $"{HourText(walkHour)} · " + (waitTill == TillSunrise ? "Esperas el amanecer." : waitTill == TillSunset ? "Esperas el anochecer." : $"Esperas: quedan {minutes / 60} h {minutes % 60} min.") + " Toca Parar para dejarlo.";
+        return $"{HourText(walkHour)} · " + (waitTill == TillSunrise ? "Esperas el amanecer." : waitTill == TillSunset ? "Esperas el anochecer." : $"Esperas: quedan {minutes / 60} h {minutes % 60} min.") +
+            (FireNear(3) is Campfire f && f.Lasts < (waitTill == TillSunrise ? HoursToSunrise() * 3600.0 : waitTill == TillSunset ? 0.0 : waitLeft) ? $" El fuego solo aguanta {Hours(f.Lasts)}." : "") + " Toca Parar para dejarlo.";
     }
 
     void DrawRestPanel(Rect r, bool alive)
     {
         const float high = 38f, gap = 6f;
-        PanelBox(r, 3f * (high + gap) + 2f * 34f + 12f, sitting ? "Estás sentado" : "Descansar", out Rect box, out float x, out float y, out float wide);
+        string fire = FireLastsEs();
+        PanelBox(r, 3f * (high + gap) + 2f * 34f + 12f + (fire == null ? 0f : 34f), sitting ? "Estás sentado" : "Descansar", out Rect box, out float x, out float y, out float wide);
         float third = (wide - 2f * gap) / 3f, half = (wide - gap) / 2f;
         if (GameButton(new Rect(x, y, half, high), sitting ? "Levantarse" : "Sentarse", sitting, alive, false, true)) { ClosePanel(); Sit(!sitting); }
         if (GameButton(new Rect(x + half + gap, y, half, high), "Dormir", false, alive && body.awake > 1.0, false, true)) { ClosePanel(); Sit(true); Rest(2, "by hand"); }
         y += high + 2f;
         Tell(new Rect(x, y, wide, 32f), "Sentado recuperas fuerzas el doble de rápido, y el triple junto al fuego. Además, se te ve menos.", gameSays2, new Color(1f, 1f, 1f, 0.6f));
         y += 34f;
+        if (fire != null) { Tell(new Rect(x, y, wide, 32f), fire, gameSays2, GameGold); y += 34f; }
         Tell(new Rect(x, y, wide, 18f), "Esperar sentado", gameSays2, Color.white);
         y += 18f;
         int[] hours = { 1, 3, 6 };

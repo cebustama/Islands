@@ -167,7 +167,7 @@ public partial class NoiseLab
         Disc(mx, my, 6.5, MapDark, 0.9f);
         Disc(mx, my, 5.0, new Color32(255, 255, 255, 255), 1f);
         if (gameZoom == 0) // from so far one sees the birds and not their shadows (Claudio, 2026-12-24)
-            foreach (Place p in places)
+            foreach (Place p in System.Linq.Enumerable.Concat(places, condorsFar))
             {
                 if (!CondorsOver(p) || !p.signalled && !p.found) continue;
                 OnMap(m, scale, p.x, p.y, out double bx, out double by);

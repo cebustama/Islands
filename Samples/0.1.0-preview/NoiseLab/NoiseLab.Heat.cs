@@ -23,6 +23,7 @@ public static class HeatRule
     public const double SnowCools = 3.0, SnowFades = 2.5; // °C on snow; metres in which it falls to a third (e to the −1, by StepRule.Exp: the same bits everywhere)
     public const int SnowReach = 6;           // cells: over them it has faded
     public const double FireWarms = 25.0, LavaWarms = 14.0; // °C at a metre, of a fire (Fire heat) and of each cell of lava; with the square of the distance
+    public const double EmbersWarm = 0.8;     // of a fire (ours: at half, the cold woke one before dawn beside a fire on the snow)
     public const double SourceReach = 20.0;   // metres
     public const double SourceMost = 45.0;    // °C, all the sources together
 
@@ -57,7 +58,7 @@ struct HeatJob : IJobFor
 {
     [ReadOnly] public NativeArray<byte> ground;    // with a margin of SnowReach on each side: bit 0 snow, bit 1 hides a fire, bit 2 a crown over it, bit 3 a roof
     [ReadOnly] public NativeArray<float> height;   // the same
-    [ReadOnly] public NativeArray<int3> sources;   // cells from the window's first one, and 1 = lava, 2 = a torch, which only lights
+    [ReadOnly] public NativeArray<int3> sources;   // cells from the window's first one, and 1 = lava, 2 = a torch, which only lights, 3 = embers
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> adds; // °C over the air of the place
     [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<float> lit;  // light of the sources, 0 to 1 (HourRule)
     public int n, wide, margin;
@@ -111,10 +112,10 @@ struct HeatJob : IJobFor
                 if (torch > light && Sees(x, y, at.x, at.y)) light = torch;
                 continue;
             }
-            double w = HeatRule.Source(at.z != 0 ? HeatRule.LavaWarms : fireWarms, dx * dx + dy * dy);
+            double w = HeatRule.Source(at.z == 1 ? HeatRule.LavaWarms : at.z == 3 ? HeatRule.EmbersWarm * fireWarms : fireWarms, dx * dx + dy * dy);
             if (w <= 0.0 || !Sees(x, y, at.x, at.y)) continue; // the light ends nearer than the heat
             warm += w;
-            light = math.max(light, HourRule.Lit(at.z != 0, dx * dx + dy * dy));
+            light = math.max(light, at.z == 3 ? 0.6 * HourRule.Lit(false, 16.0 * (dx * dx + dy * dy)) : HourRule.Lit(at.z == 1, dx * dx + dy * dy)); // embers: three metres, and faint
         }
         warm = math.min(warm, HeatRule.SourceMost);
     }
@@ -215,7 +216,7 @@ public partial class NoiseLab
         {
             long dx = ((s.x - x0) % round + round) % round, dy = s.y - y0;
             if (dx > round / 2) dx -= round;
-            if (dx > -reach && dy > -reach && dx < across + reach && dy < across + reach) near.Add(new int3((int)dx, (int)dy, s.lava ? 1 : 0));
+            if (dx > -reach && dy > -reach && dx < across + reach && dy < across + reach) near.Add(new int3((int)dx, (int)dy, s.lava ? 1 : EmbersAt(s.x, s.y) ? 3 : 0));
         }
         if (torchOn) // NoiseLab.Hunt
         {
@@ -299,7 +300,7 @@ public partial class NoiseLab
         return new Color32(g, g, g, 255);
     }
 
-    // Fires and lava over the window: what each cell carries (0 = nothing, 1 = a fire, 2 = lava); null = none here.
+    // Fires and lava over the window: what each cell carries (0 = nothing, 1 = a fire, 2 = lava, 3 = embers); null = none here.
     byte[] SourcesHere(long x0, long y0, int across)
     {
         byte[] here = null;
@@ -309,7 +310,7 @@ public partial class NoiseLab
             long dx = ((s.x - x0) % round + round) % round, dy = s.y - y0;
             if (dx >= across || dy < 0 || dy >= across) continue;
             here ??= new byte[across * across];
-            here[dy * across + dx] = (byte)(s.lava ? 2 : 1);
+            here[dy * across + dx] = (byte)(s.lava ? 2 : EmbersAt(s.x, s.y) ? 3 : 1);
         }
         return here;
     }

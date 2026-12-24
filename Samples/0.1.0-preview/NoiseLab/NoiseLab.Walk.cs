@@ -363,9 +363,9 @@ public partial class NoiseLab
                 }
                 if (sources != null && sources[k] != 0)
                 {
-                    sign = sources[k] == 2 ? LavaGlyph : FireGlyph;
+                    sign = sources[k] == 2 ? LavaGlyph : sources[k] == 3 ? EmbersGlyph : FireGlyph;
                     dark = sources[k] == 2 ? LavaDark : new Color32(0x38, 0x14, 0x08, 255);
-                    light = LavaLight;
+                    light = sources[k] == 3 ? EmbersColour : LavaLight;
                 }
                 else if (heat) HeatColours(FeltAt(k), ref dark, ref light);
                 if (heights) HeightColours(k, walker, ref dark, ref light); // NoiseLab.Height
@@ -482,6 +482,7 @@ public partial class NoiseLab
         double effort = BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), rise / run, run, ms / 1000.0);
         if (mode == StepRule.Wade && StaffInHand) effort = System.Math.Max(BodyRule.WadeLeast, StaffSaves * effort); // NoiseLab.Equip
         byte how = GoesAs(mode, gait); // NoiseLab.Near
+        if (mode == StepRule.Walk && how != SenseRule.Run && StaffInHand && (rise / run >= StaffSlope || StepRule.Rough(cellTypes[to], cellThings != null ? cellThings[to] : CoverRule.None) >= StaffRough)) effort = System.Math.Max(BodyRule.Still, StaffClimbs * effort);
         if (how == SenseRule.Run) effort = System.Math.Max(effort, SenseRule.RunEffort(rise / run, run, ms / 1000.0));
         else if (how == SenseRule.Sneak) effort += SenseRule.SneakEffort;
         faceX = sx;

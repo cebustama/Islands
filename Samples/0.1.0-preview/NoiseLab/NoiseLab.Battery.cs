@@ -256,6 +256,8 @@ public partial class NoiseLab
         if (leg == "to stone" || leg == "to stick" || leg == "to gravel") { if (does) GoToItem(leg.Substring(3)); return true; }
         if (leg == "fire") { if (does) LightFire(); return true; } // NoiseLab.Wood
         if (leg == "feed") { if (does) FeedFire(); return true; }
+        if (leg == "load") { if (does) FeedFire(true); return true; }
+        if (leg == "condors") { if (does) { for (int far = 0; far < 30; far++) { while (CondorLook()) { } if (condorsFar.Exists(p => MetresTo(p.x, p.y) < CondorsFrom)) break; StandOn(WalkX + 4 * WalkN, WalkY); } viewStale = bigDirty = true; batteryWait = 60; } return true; } // NoiseLab.Condors: to where some can be seen from afar
         if (leg == "sit") { if (does) { Sit(!sitting); if (rec != null) { playValue = walkSteps; recordWant = true; } } return true; } // NoiseLab.Rest
         if (leg == "strike") { if (does) Strike(); return true; } // NoiseLab.Equip
         if (leg.StartsWith("right ") || leg.StartsWith("left ")) { int kind = System.Array.FindIndex(Items, i => i.name == leg.Substring(leg.IndexOf(' ') + 1).Trim()); if (kind >= 0 && does) Hold(leg[0] == 'l' ? 0 : 1, (byte)kind); return kind >= 0; }
