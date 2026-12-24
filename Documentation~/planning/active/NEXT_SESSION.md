@@ -10,7 +10,7 @@ Proyecto Islands.PCG, NoiseLab: **«Ver de más lejos»** (aceptada por Claudio 
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. Leer lo que Claudio contestó: `db_list` de `respuestas` en «Lugares con historia» (https://claude.ai/artifact/NwERp38YxXD9HX19v5eAgS) y «Máquinas de lugar» (https://claude.ai/artifact/1LyvfveHqjjjkkBqRXmwk8, slug `02ca368f-d349-4f01-a635-f2f8bf90131d`), y la ficha `islands-lugares-con-historia` de «Pendientes por probar».
+2. Leer lo que Claudio contestó: `db_list` de `respuestas` en «Lugares con historia» (https://claude.ai/artifact/NwERp38YxXD9HX19v5eAgS) («Máquinas de lugar» ya está contestada: las cuatro, aceptadas), y la ficha `islands-lugares-con-historia` de «Pendientes por probar».
 3. Sacar sus partidas y su informe del S22 por adb, si está al alcance. Nuevo en el registro: `place`, `found place`, `signal`, `fire`.
 4. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 
@@ -23,7 +23,7 @@ Proyecto Islands.PCG, NoiseLab: **«Ver de más lejos»** (aceptada por Claudio 
 - **Fuego que se propaga** (idea de Claudio, 24-dic): antorcha encendida a un matorral seco; se extiende según material, temperatura, humedad y viento; asusta a los animales. Él pide sesión propia con investigación. Primer caso: la máquina del pasto seco de *Brogue*.
 - **El puma** y otros animales con la receta del guanaco. Antes, que cada `Animal` lleve su especie: `Species.Guanaco` está escrito a mano en unas 19 líneas. Ya hay presas y huellas suyas.
 - **Supervivencia** (aceptada el 22-dic): sed, hambre, refugio, ropa. El fuego que pide madera ya está.
-- **Lugares nuevos:** la lista de reales capturados, con lo que falta a cada uno, está en `reference/places-catalog.md`. Propuestas sin aceptar: lugares encadenados, recompensas que se compensan, vestíbulos.
+- **Lugares nuevos:** la lista de reales capturados, con lo que falta a cada uno, está en `reference/places-catalog.md`. **Aceptadas el 24-dic, sin código:** lugares encadenados y recompensas que se compensan (`planning/exploration/Chained_Places_Seed.md`, con D-LINK-1..3 por decidir); los vestíbulos quedan en `mundo-islas/PLAN.md`.
 
 ## Lo que hay desde la 0.14.31
 - **`NoiseLab.Places.cs`:** tabla `Machines`. Un lugar nuevo es una entrada más, su nota en castellano (`NotesEs`), su causa en `PlaceEs` y su nombre en la batería. Todo cabe en una baldosa de 305 m y se pone encima de las celdas: nunca se escribe en la baldosa.
