@@ -93,7 +93,7 @@ public partial class NoiseLab
             a.ofYou.doubt = 1.0;
             a.ofYou.by = SenseRule.Hears;
         }
-        Falls(held, x, y);
+        Fly1(held, x, y, Falls(held, x, y));
         Rest(0, "a stone");
         SpendTime(WalkerCell, 1.0, BodyRule.Still + 1.0);
         stillSince = Time.unscaledTime;

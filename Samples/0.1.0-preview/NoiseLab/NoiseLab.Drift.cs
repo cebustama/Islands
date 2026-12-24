@@ -300,8 +300,9 @@ public partial class NoiseLab
             driftBase = (Color32[])pixels.Clone();
             DrawDrift(pixels, WalkPixels, walkAcross, driftClock);
         }
+        if (driftBase == null && PlacesMove) driftBase = (Color32[])pixels.Clone(); // no river, but lights or condors
         DrawGlints(pixels, driftClock);
-        WalkSigns(pixels);
+        WalkSigns(pixels, driftClock);
     }
 
     // Sparks of the moon on the river (Claudio, 2026-12-23: «más místico, como con destellos»). No state: each cell has a rhythm of its own, 2 to 4 s,
@@ -387,12 +388,16 @@ public partial class NoiseLab
         }
     }
 
-    void WalkSigns(Color32[] pixels)
+    void WalkSigns(Color32[] pixels, double clock)
     {
         DrawDark(pixels, WalkPixels); // NoiseLab.Senses
         Nearer(pixels, WalkPixels); // NoiseLab.Near: from here on, by the cells that are shown
+        DrawPlaceMarks(pixels, WalkPixels); // NoiseLab.Places
+        DrawFloaters(pixels, WalkPixels); // NoiseLab.Wood
         DrawSenses(pixels, WalkPixels);
-        DrawBreeze(pixels, WalkPixels);
+        DrawPlacesOver(pixels, WalkPixels, clock);
+        if (GameOn || battery != null && hunting) DrawWind(pixels, WalkPixels); // NoiseLab.Bag
+        else DrawBreeze(pixels, WalkPixels);
         DrawGoal(pixels, WalkPixels); // NoiseLab.Goal
         DrawAdventure(pixels, WalkPixels); // NoiseLab.Adventure
         DrawBody(pixels, WalkPixels); // NoiseLab.Body
@@ -420,7 +425,7 @@ public partial class NoiseLab
         if (driftPixels == null || driftPixels.Length != driftBase.Length) driftPixels = new Color32[driftBase.Length];
         System.Array.Copy(driftBase, driftPixels, driftBase.Length);
         DrawDrift(driftPixels, bigPicture.width, WalkOn ? walkAcross : bigW, driftClock + ahead);
-        if (WalkOn) { DrawGlints(driftPixels, driftClock + ahead); WalkSigns(driftPixels); }
+        if (WalkOn) { DrawGlints(driftPixels, driftClock + ahead); WalkSigns(driftPixels, driftClock + ahead); }
         bigPicture.SetPixels32(driftPixels);
         bigPicture.Apply();
     }

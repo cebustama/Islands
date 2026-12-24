@@ -32,6 +32,7 @@ public partial class NoiseLab
         public byte gait, does;
         public double wait, stunned, drinksAt; // when it is thirsty again, of walkWorld: NoiseLab.Tracks
         public bool warned, touched, saw;
+        public readonly Slide slide = new Slide(); // as it is seen going: NoiseLab.Slide
         public readonly Belief ofYou = new Belief(), yours = new Belief(); // what it knows of who walks; what who walks knows of it
     }
 
@@ -66,7 +67,7 @@ public partial class NoiseLab
     float[] riverLoud;                     // of the window
     float animalMs;
     string senseNote = "";                 // what one has just noticed, or has been noticed by
-    readonly double[] saidAt = new double[4];
+    readonly double[] saidAt = new double[5];
     string noticeSaid = "";               // the last one told, and when: the game keeps it for some seconds
     float noticeAt = -100f;
     int herdsAgain;                        // of a hunt: herds that came by after the first
@@ -88,6 +89,7 @@ public partial class NoiseLab
         herdAgainAt = HerdAgain;
         noticeSaid = "";
         looked = pinned = null;
+        bagOpen = false;
         ForgetSigns(); // NoiseLab.Tracks
         ownNoise = ownSmell = -1.0;
         ForgetViews();
@@ -188,7 +190,12 @@ public partial class NoiseLab
         int n = walkAcross;
         if (riverLoud == null || riverLoud.Length != n * n) riverLoud = new float[n * n];
         System.Array.Clear(riverLoud, 0, riverLoud.Length);
-        if (walkFlowX == null) return;
+        if (walkFlowX != null) LoudOfRiver(n);
+        FrogsLoud(); // NoiseLab.Places
+    }
+
+    void LoudOfRiver(int n)
+    {
         var from = new int[n * n];
         double metres2 = WalkMetres * WalkMetres;
         for (int k = 0; k < from.Length; k++)
@@ -252,11 +259,14 @@ public partial class NoiseLab
             for (long tx = FloorDiv(x0, WalkN); tx <= FloorDiv(x0 + walkAcross - 1, WalkN); tx++)
             {
                 long id = CellTileId(tx, ty);
-                if (!herdsDone.Add(id) || HerdDraw(id, 0) % HerdOf >= HerdIn) continue;
+                if (!herdsDone.Add(id)) continue;
+                Place heap = places.Find(p => p.tile == id && p.machine == DungHeap); // where there is one, its herd is near: NoiseLab.Places
+                if (heap == null && HerdDraw(id, 0) % HerdOf >= HerdIn) continue;
                 for (int t = 0; t < 24; t++)
                 {
                     uint d = HerdDraw(id, 1 + t);
                     long x = tx * WalkN + (d & 0xFFu), y = ty * WalkN + (d >> 8 & 0xFFu);
+                    if (heap != null && t < 16) { x = heap.x + (d >> 16 & 63u) - 32; y = heap.y + (d >> 22 & 63u) - 32; }
                     int before = animals.Count;
                     if (!Herd(id, x, y, HerdEats, !hunting)) continue;
                     Water water = MakeWater(x, y); // it came from there, if there is some
@@ -533,6 +543,7 @@ public partial class NoiseLab
         long x = a.x, y = a.y;
         a.x += dx;
         a.y += dy;
+        a.slide.Add(a.x, a.y);
         LeavePrint(a, x, y); // NoiseLab.Tracks
         a.faceX = dx;
         a.faceY = dy;
@@ -602,6 +613,6 @@ public partial class NoiseLab
         if (!animalsOn) return "animals: off";
         int here = 0;
         foreach (Animal a in animals) if (OnGround(a.x, a.y)) here++;
-        return $"animals: {animals.Count} born, {here} on this ground; {animalClock:0.0} s of theirs, the last ones in {animalMs:0.00} ms; wind {System.Math.Sqrt(windX * windX + windY * windY):0.0} m/s to the {ToThe(windX, windY)}; {SenseSummary()}; {SignSummary()}; {ItemSummary()}";
+        return $"animals: {animals.Count} born, {here} on this ground; {animalClock:0.0} s of theirs, the last ones in {animalMs:0.00} ms; wind {System.Math.Sqrt(windX * windX + windY * windY):0.0} m/s to the {ToThe(windX, windY)}; {SenseSummary()}; {SignSummary()}; {ItemSummary()}; {PlaceSummary()}; {WoodSummary()}";
     }
 }

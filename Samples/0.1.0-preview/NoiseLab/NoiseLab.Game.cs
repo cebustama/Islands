@@ -20,7 +20,7 @@ public partial class NoiseLab
     bool GameOn => screenNow == Screens.Game;
 
     const string GameKey = "NoiseLab.game", GameLastKey = "NoiseLab.gameLast";
-    static readonly int[] GameStarts = { StartSurprise, StartCoast, StartSummit, StartShelter, StartValley, StartRapid, StartAnywhere, StartHere };
+    static readonly int[] GameStarts = { StartSurprise, StartCoast, StartSummit, StartShelter, StartValley, StartRapid, StartAnywhere, StartStory, StartHere };
     static readonly int[] GameGoals = { 150, 300, 500, 0, GoalHunt };
     const int GoalHunt = -1;       // no place: a guanaco (NoiseLab.Hunt)
     static readonly string[] HardNames = { "gentle", "normal", "hard" };
@@ -172,7 +172,7 @@ public partial class NoiseLab
         if (adventureAsked == 0 || !adventureSaid) return;
         KeepTools();
         screenNow = Screens.Game;
-        gameMapOpen = gameLooks = lookSet = false;
+        gameMapOpen = gameLooks = lookSet = bagOpen = false;
         gameLeaveAt = -10f;
         if (gameAgain) { startSame = true; adventureKind = gameLast[3]; }
         startKind = gameAgain ? gameLast[2] : gameStart;
@@ -202,7 +202,7 @@ public partial class NoiseLab
         heatShown = heightLines = heightTint = heightShade = false;
         heightLevels = true;
         bigColour = BigColour.Ground;
-        cellGlyphs = plainView ? 0 : 1; // NoiseLab.Near
+        cellGlyphs = GameGlyphs; // NoiseLab.Near
         walking = true;
         bigScale = bigWanted = WalkScale;
     }
@@ -213,7 +213,7 @@ public partial class NoiseLab
     void GameBegan()
     {
         if (!GameOn) return;
-        cellGlyphs = plainView ? 0 : 1; // WalkFromHere puts signs
+        cellGlyphs = GameGlyphs; // WalkFromHere puts signs
         gameLast = new[] { seed, adventureNo, startKind, adventureKind, hunting ? GoalHunt : (int)goalMetres, gamePlays, playHour, playSeason, playMoon };
         gameLooks = lookSet = false;
         DropGameMaps();
@@ -418,7 +418,9 @@ public partial class NoiseLab
         if (!gameMapOpen)
         {
             DrawWalker(r); // NoiseLab.Walk
+            DrawSlides(r); // NoiseLab.Slide
             DrawLook(r);
+            DrawData(r); // NoiseLab.Bag
             AdventurePanel(r); // NoiseLab.Adventure
         }
 
@@ -429,7 +431,8 @@ public partial class NoiseLab
             float each = (r.width - (buttons - 1) * gap) / buttons;
             return new Rect(r.x + i * (each + gap), r.yMax + strip + 1.5f * margin, each, high);
         }
-        bool busy = adventureAsked != 0, alive = !AdventureOver && !busy;
+        if (AdventureOver) bagOpen = false;
+        bool busy = adventureAsked != 0, alive = !AdventureOver && !busy && !bagOpen;
         if (GameButton(Place(0), "Esperar", idleOn, alive && !gameMapOpen, false, true))
         {
             SetIdle(!idleOn, "by hand"); // NoiseLab.Drift
@@ -437,7 +440,7 @@ public partial class NoiseLab
         }
         if (GameButton(Place(1), "Descansar", restMode != 0, alive && !gameMapOpen && !BodyRule.Out(body), false, true)) Rest(restMode != 0 ? 0 : 1, "by hand"); // NoiseLab.Body
         if (GameButton(Place(2), "Mirar", gameLooks, alive && !gameMapOpen, false, true)) { gameLooks = !gameLooks; lookSet = throwing = false; looked = null; bigDirty = true; }
-        if (GameButton(Place(3), "Mapa", gameMapOpen, !busy, false, true)) OpenGameMap(!gameMapOpen);
+        if (GameButton(Place(3), "Mapa", gameMapOpen, !busy && !bagOpen, false, true)) OpenGameMap(!gameMapOpen);
         bool asks = Time.unscaledTime - gameLeaveAt < LeaveAsks, leaves = GameButton(Place(4), asks ? "¿Seguro?" : "Salir", asks, !busy, false, true);
 
         // How one goes, the torch, the stone, the closer view and the cross: smaller, under the others, or to the left of the picture. With the
@@ -448,14 +451,19 @@ public partial class NoiseLab
             float each = (r.width - 4f * gap) / 5f;
             return new Rect(r.x + i * (each + gap), r.yMax + strip + 1.5f * margin + high + gap, each, low);
         }
-        // The cross under them, in the middle, or in the corner; and the three senses to its left, or in a row where it would be.
+        // The cross under them, in the middle, or in the corner; the three senses to its left; to its right how the ground is drawn, the bag and the
+        // data. Without it, the six in a row where it would be.
         float crossLeft = tall ? r.center.x - 0.5f * CrossAcross : Mathf.Max(margin, 0.5f * (r.x - CrossAcross)), crossTop = tall ? r.yMax + strip + 1.5f * margin + high + low + 2f * gap : r.yMax - CrossTall;
         Rect Sense(int i)
         {
             if (!tall) { Rect by = Lower(i); float wide = Mathf.Min(96f, by.x - gap - margin); return new Rect(by.x - gap - wide, by.y, wide, low); }
-            if (crossOn) return new Rect(r.x, crossTop + i * (CrossHigh + CrossGap) + 0.5f * (CrossHigh - low), Mathf.Min(80f, crossLeft - r.x - gap), low);
-            float third = (r.width - 3f * gap) / 4f;
-            return new Rect(r.x + i * (third + gap), crossTop, third, low);
+            if (crossOn)
+            {
+                float across = Mathf.Min(80f, crossLeft - r.x - gap);
+                return new Rect(i < 3 ? r.x : r.xMax - across, crossTop + i % 3 * (CrossHigh + CrossGap) + 0.5f * (CrossHigh - low), across, low);
+            }
+            float sixth = (r.width - 5f * gap) / 6f;
+            return new Rect(r.x + i * (sixth + gap), crossTop, sixth, low);
         }
         if (gameMapOpen)
         {
@@ -467,16 +475,18 @@ public partial class NoiseLab
             StunSays(); // whether one has to run: NoiseLab.Near
             if (GameButton(Lower(0), GaitNamesEs[gait], gait != SenseRule.Walk, alive, stunRun, true)) NextGait();
             if (GameButton(Lower(1), torchLeft > 0.0 ? $"Antorcha {System.Math.Ceiling(torchLeft / 60.0):0} min" : "Antorcha", torchOn, alive && (torchLeft > 0.0 || has[Stick] > 0), false, true)) SetTorch(!torchOn);
-            if (GameButton(Lower(2), $"{Items[held].es} {has[held]}", throwing, alive && (throwing || !HandsEmpty), false, true)) { Arm(!throwing); gameLooks = lookSet = gaitTold = false; looked = null; bigDirty = true; }
+            if (GameButton(Lower(2), "Arrojar", throwing, alive && (throwing || !HandsEmpty), false, true)) { Arm(!throwing); gameLooks = lookSet = gaitTold = false; looked = null; bigDirty = true; }
             if (GameButton(Lower(3), $"Zoom ×{walkNear}", walkNear > 1, !busy, false, true)) { walkNear = walkNear == 4 ? 1 : 2 * walkNear; WriteHands(); }
             if (GameButton(Lower(4), "Cruceta", crossOn, !busy, false, true)) { crossOn = !crossOn; WriteHands(); }
             if (GameButton(Sense(0), "Vista", sensesOn, !busy, false, true)) { sensesOn = !sensesOn; WriteHands(); }
             if (GameButton(Sense(1), "Oído", showNoise, !busy, false, true)) { showNoise = !showNoise; WriteHands(); }
             if (GameButton(Sense(2), "Olfato", showSmell, !busy, false, true)) { showSmell = !showSmell; WriteHands(); }
-            Rect draws = !tall ? Sense(3) : crossOn ? new Rect(r.xMax - Sense(0).width, Sense(0).y, Sense(0).width, low) : Sense(3);
-            if (GameButton(draws, "Signos", !plainView, !busy, false, true)) { plainView = !plainView; WriteHands(); }
+            if (GameButton(Sense(3), ViewNamesEs[groundView], groundView != ViewSigns, !busy, false, true)) { groundView = (groundView + 1) % ViewNamesEs.Length; WriteHands(); }
+            if (GameButton(Sense(4), "Bolsa", bagOpen, !AdventureOver && !busy, false, true)) OpenBag(!bagOpen); // NoiseLab.Bag
+            if (GameButton(Sense(5), "Datos", dataOn, !busy, false, true)) { dataOn = !dataOn; WriteHands(); }
             if (crossOn) DrawCross(crossLeft, crossTop, alive);
             if (alive) DrawChips(r);
+            if (bagOpen) DrawBag(r, !AdventureOver && !busy);
         }
 
         // Under the picture, or at the top of its right: the zooms of the map, or what happens and what one stands on or looks at.
@@ -492,7 +502,7 @@ public partial class NoiseLab
         }
         else if (!busy && !AdventureOver && Event.current.type == EventType.Repaint)
         {
-            string stun = StunSays(), note = stun != "" ? stun : walkNote != "" ? Said(walkNote) : Time.unscaledTime - noticeAt < NoticeStays ? Said(noticeSaid) : gameLooks || throwing ? "" : pinnedSays, ground = throwing ? ThrowSays() : gaitTold && !gameLooks ? NoiseSays() : gameLooks ? lookSet ? looked != null && lookedSays != "" ? lookedSays : LookSays(LookCell) : "Toca una celda para saber qué es, o un guanaco para saber si te ve." : TreadSays(); // NoiseLab.Spanish
+            string stun = StunSays(), note = Flying ? "" : stun != "" ? stun : walkNote != "" ? Said(walkNote) : Time.unscaledTime - noticeAt < NoticeStays ? Said(noticeSaid) : gameLooks || throwing ? "" : pinnedSays, ground = throwing ? ThrowSays() : gaitTold && !gameLooks ? NoiseSays() : gameLooks ? lookSet ? looked != null && lookedSays != "" ? lookedSays : LookSays(LookCell) : "Toca una celda para saber qué es, o un guanaco para saber si te ve." : TreadSays(); // NoiseLab.Spanish
             if (gameLooks && looked != null && stun == "") note = ""; // its three senses need the room
             float tallNote = note == "" ? 0f : gameSays2.CalcHeight(new GUIContent(note), words.width);
             if (note != "") Tell(new Rect(words.x, words.y, words.width, tallNote), note, gameSays2, GameGold);
@@ -503,7 +513,7 @@ public partial class NoiseLab
         if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) // on the phone, also its Back
         {
             e.Use();
-            if (gameMapOpen) OpenGameMap(false); else if (gameLooks || throwing) { gameLooks = lookSet = throwing = false; bigDirty = true; } else leaves = !busy;
+            if (gameMapOpen) OpenGameMap(false); else if (bagOpen) OpenBag(false); else if (gameLooks || throwing) { gameLooks = lookSet = throwing = false; bigDirty = true; } else leaves = !busy;
         }
         if (leaves)
         {
@@ -523,8 +533,12 @@ public partial class NoiseLab
             return;
         }
         if (busy) return;
+        if (e.type == EventType.MouseDown) pressedGround = r.Contains(e.mousePosition); // one that a button took does not come here
         if (e.type == EventType.MouseUp && r.Contains(e.mousePosition))
         {
+            bool chips = chipsAt.Contains(e.mousePosition) && Time.unscaledTime - chipsSeen < ChipHolds, ground = pressedGround && !chips;
+            pressedGround = false;
+            if (!ground) { e.Use(); return; }
             float fx = (e.mousePosition.x - r.x) / r.width, fy = (r.yMax - e.mousePosition.y) / r.width;
             if (gameLooks) LookAt(fx, fy); else WalkTap(fx, fy);
             e.Use();
@@ -533,7 +547,13 @@ public partial class NoiseLab
         else if (MoveByKey(e, bigScale)) viewStale = bigDirty = true;
     }
 
-    // At the foot of the picture, only when there is something to choose: what to throw, whose senses to keep, or what to take.
+    // A tap meant for a chip that has just gone (the second of two on «Recoger») is not one on the ground under it (Claudio, 2026-12-24).
+    const float ChipHolds = 0.9f; // s
+    Rect chipsAt;
+    float chipsSeen = -10f;
+    bool pressedGround;
+
+    // At the foot of the picture, only when there is something to choose: what to throw, whose senses to see, or what to take.
     void DrawChips(Rect r)
     {
         const float high = 32f, gap = 6f;
@@ -541,6 +561,9 @@ public partial class NoiseLab
         bool Chip(float x, string text, bool lit)
         {
             var at = new Rect(x, y, wide, high);
+            if (Time.unscaledTime != chipsSeen) chipsAt = at; // all those of this frame
+            else chipsAt = Rect.MinMaxRect(Mathf.Min(chipsAt.xMin, at.xMin), at.yMin, Mathf.Max(chipsAt.xMax, at.xMax), at.yMax);
+            chipsSeen = Time.unscaledTime;
             DrawRect(at, new Color(GameInk.r, GameInk.g, GameInk.b, 0.8f));
             return GameButton(at, text, lit, true, false, true);
         }
@@ -548,7 +571,8 @@ public partial class NoiseLab
         {
             int many = 0, i = 0;
             foreach (int h in has) if (h > 0) many++;
-            if (many < 2) return;
+            if (many == 0) return;
+            wide = Mathf.Min(120f, (r.width - (many + 1) * gap) / many);
             float x = r.center.x - 0.5f * (many * (wide + gap) - gap);
             for (byte kind = 0; kind < has.Length; kind++)
                 if (has[kind] > 0 && Chip(x + i++ * (wide + gap), $"{Items[kind].es} {has[kind]}", kind == held)) { held = kind; bigDirty = true; }
@@ -556,12 +580,21 @@ public partial class NoiseLab
         else if (gameLooks)
         {
             bool same = looked == null || looked == pinned;
-            if (looked == null && pinned == null || !Chip(r.center.x - 0.5f * wide, same ? "Soltar sentidos" : "Fijar sentidos", same)) return;
+            if (looked == null && pinned == null || !Chip(r.center.x - 0.5f * wide, same ? "Soltar sentidos" : "Ver sentidos", same)) return;
             pinned = same ? null : looked;
+            pinnedAt = animalClock;
             TraceSay("pin", WalkerCell, "is", pinned == null ? "off" : "on");
             bigDirty = true;
         }
-        else if (Reachable(out _, out _, out byte kind, out _) && Chip(r.center.x - 0.5f * wide, $"Recoger {Items[kind].es.ToLowerInvariant()}", false)) Take(); // NoiseLab.Items
+        else
+        {
+            bool cold = bodyOn && (body.celsius < 36.5 || body.wet > 0.2), takes = Reachable(out _, out _, out byte kind, out _), feeds = FireNear() is Campfire f && f.left < 1200.0 && has[Stick] + has[Muck] > 0, lights = !feeds && cold && FireNear(4) == null && has[Stick] >= FireCosts;
+            float x = r.center.x - (takes && (feeds || lights) ? wide + 0.5f * gap : 0.5f * wide);
+            if (takes && Chip(x, $"Recoger {Items[kind].es.ToLowerInvariant()}", false)) { Take(); return; } // NoiseLab.Items
+            if (takes) x += wide + gap;
+            if (feeds && Chip(x, "Avivar el fuego", false)) FeedFire(); // NoiseLab.Wood
+            else if (lights && Chip(x, "Hacer fogata", false)) LightFire();
+        }
     }
 
     const float NoticeStays = 4f; // s: a notice is not lost with the next step

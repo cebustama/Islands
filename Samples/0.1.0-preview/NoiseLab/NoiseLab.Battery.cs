@@ -45,7 +45,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
-    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth, start, flecks, driftwood, moonfoam, glints, stops, animals, gait, dark, remembers, near, hard; public bool hunt, torch, traces, foot, heat, body, hand; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth, start, flecks, driftwood, moonfoam, glints, stops, animals, gait, dark, remembers, near, hard, place; public bool hunt, torch, traces, foot, heat, body, hand; public BatteryPlay[] play; }
     [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
 
     BatteryFile battery;              // the one running, null = none
@@ -253,6 +253,10 @@ public partial class NoiseLab
         if (leg == "take") { if (does) Take(); return true; } // NoiseLab.Items
         if (leg.StartsWith("hold ")) { int kind = System.Array.FindIndex(Items, i => i.name == leg.Substring(5).Trim()); if (kind >= 0 && does) held = (byte)kind; return kind >= 0; }
         if (leg == "to stone" || leg == "to stick" || leg == "to gravel") { if (does) GoToItem(leg.Substring(3)); return true; }
+        if (leg == "fire") { if (does) LightFire(); return true; } // NoiseLab.Wood
+        if (leg == "feed") { if (does) FeedFire(); return true; }
+        if (leg == "to place") { if (does) GoToPlace(); return true; } // NoiseLab.Places
+        if (leg.StartsWith("give ")) { int kind = System.Array.FindIndex(Items, i => i.name == leg.Substring(5).Trim()); if (kind >= 0 && does) has[kind] = Items[kind].most; return kind >= 0; }
         if (leg == "aim") { if (does) { throwing = !throwing; bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } } return true; } // the reach of the stone, on or off
         if (leg.StartsWith("gait "))
         {
@@ -342,6 +346,17 @@ public partial class NoiseLab
                 if (bigPicture == null) { Skip("the picture could not be opened"); return; }
                 if (WalkOn && int.TryParse(test.adventure, out int number)) { StartAdventure(number); MakeBigPicture(scale); bigDirty = false; }
                 if (WalkOn && BatterySources(test)) MakeBigPicture(scale);
+                if (WalkOn && !string.IsNullOrEmpty(test.place)) // NoiseLab.Places
+                {
+                    if (test.place == "survey") { batteryLines.Add($"{head}: {PlaceSurvey()}"); batteryTest++; batteryPlay = batteryPhase = 0; return; }
+                    int machine = System.Array.FindIndex(Machines, m => m.name == test.place.Trim());
+                    if (machine < 0) { Skip($"no place called {test.place}"); return; }
+                    ForgetPlaces();
+                    animalsHeld = false;
+                    bool near = StandNearPlace(machine, true, 0, 9, FloorDiv(WalkX, WalkN), FloorDiv(WalkY, WalkN)) || StandNearAny(machine);
+                    MakeBigPicture(scale);
+                    batteryLines.Add($"  place: {(near ? "found" : "NOT found")}, {placeLooked} tiles looked at; {PlaceSummary()}");
+                }
                 batteryLines.Add($"{head}: {BigColourNames[(int)bigColour]} {ScaleName(bigScale)}" + (bigScale != scale ? $" (asked for {ScaleName(scale)}: not available with this map)" : ""));
                 batteryLines.Add("  code: " + BuildCode());
                 batteryPlay = 0;

@@ -285,6 +285,7 @@ public partial class NoiseLab
         walkFlowX = CutTiles(cellTiles, x0, y0, across, t => t.flowX);
         walkFlowY = CutTiles(cellTiles, x0, y0, across, t => t.flowY);
         Color32[] colours = CutTiles(cellTiles, x0, y0, across, t => t.colours);
+        PlacesHere(x0, y0, across, colours); // NoiseLab.Places
         MakeSeason(); // NoiseLab.Season
         SeasonColours(colours, x0, y0, across);
         SeasonSnows(cellTypes, bigTemp, bigMoist, cellRoofs, colours, x0, y0, across);
@@ -310,6 +311,7 @@ public partial class NoiseLab
         if (animalsOn) MakeRiverLoud();
         HerdsHere();
         MakeView(useBurst); // NoiseLab.Senses
+        PlacesSeen(); // NoiseLab.Places
         FindSigns(); // NoiseLab.Tracks
         ItemsHere(); // NoiseLab.Items
         heatMs = (float)heatWatch.Elapsed.TotalMilliseconds;
@@ -339,18 +341,21 @@ public partial class NoiseLab
                 ulong sign = 0UL;
                 if (cellGlyphs > 0)
                 {
-                    dark = Color32.Lerp(Color.black, c, 0.55f);
+                    bool mixed = MixedView, says = false; // NoiseLab.Near
+                    dark = Color32.Lerp(Color.black, c, mixed ? 0.82f : 0.55f);
                     light = Color32.Lerp(c, Color.white, 0.45f);
                     byte type = cellTypes[k], thing = cellThings != null ? cellThings[k] : CoverRule.None;
                     int kind = thing & CoverRule.KindBits;
                     sign = rock && !seenThrough ? CellGlyphs[CellJob.Rock] : CellGlyphs[type];
                     if (kind != 0 && !seenThrough && !rock && ThingSays(kind, thing >> CoverRule.LevelShift & 3, type)) // under a crown, the sign of the ground
                     {
+                        says = true;
                         sign = KindGlyphs[kind];
                         Color32 leaf = KindColours[kind];
                         if (kind == CoverRule.Broadleaf) SeasonLeaf(k, x0, y0, across, ref leaf); // NoiseLab.Season
                         light = Color32.Lerp(leaf, Color.white, 0.45f);
                     }
+                    if (mixed && !says) { sign = 0UL; dark = c; } // the ground in its colour
                 }
                 if (walkMode[k] == StepRule.Blocked) // step 5d: what blocks is seen, in colours and with signs
                 {

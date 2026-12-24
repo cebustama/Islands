@@ -12,7 +12,7 @@ using UnityEngine;
 // - A torch is a stick that burns for 40 minutes of the world, the mean of the replicas of Isuntza; put out, what is left of it stays. Only in an adventure: the tools' torch is free.
 public partial class NoiseLab
 {
-    const byte Stone = 0, Stick = 1, Muck = 2, NoItem = 255;
+    const byte Stone = 0, Stick = 1, Muck = 2, Bone = 3, NoItem = 255;
 
     readonly struct Item
     {
@@ -34,13 +34,14 @@ public partial class NoiseLab
         new Item("stone", "Piedra", "una piedra suelta", 0.3, StoneSure, StoneReach, StoneFar, StoneLoud, 1.0, 6, StonesEach),
         new Item("stick", "Palo", "un palo", 0.5, 4.0, 7.0, 14.0, 500.0, 0.6, 4, 1),
         new Item("dung", "Bosta", "bosta de guanaco", 0.1, 3.0, 5.0, 10.0, 150.0, 0.0, 4, 0),
+        new Item("bone", "Hueso", "un hueso", 0.4, 5.0, 8.0, 16.0, 1400.0, 0.9, 3, 0), // of the places: NoiseLab.Places
     };
 
     const int ItemUse = 9000;                    // draws (AdventureRule.Draw)
     const int ItemFrom = 8;                      // cells from which one on the ground is seen by day; at night, half
     const double TorchLasts = 2400.0, TorchLow = 600.0; // seconds of the world
 
-    readonly int[] has = { StonesEach, 1, 0 };
+    readonly int[] has = { StonesEach, 1, 0, 0 };
     int stones { get => has[Stone]; set => has[Stone] = value; }
     byte held;                                   // what the next tap would throw
     double torchLeft;                            // of the stick that is lit or was
@@ -64,6 +65,9 @@ public partial class NoiseLab
         itemsFell.Clear();
         warnedOf = (-1, 0, 0);
         lying = null;
+        flight = default;
+        ForgetPlaces();
+        ForgetWood();
     }
 
     // ---- What there is
@@ -77,6 +81,7 @@ public partial class NoiseLab
         return beside ? 2000 : type == CellJob.Rock ? 300 : type == CellJob.Bare ? 100 : 20;
     }
 
+    const int ShoreSticks = 500, RockSticks = 1500; // of ten thousand cells: on the bank of a river, and in it beside a boulder
     static int SticksIn(byte thing, bool beside) => beside ? 800 : IsTree(thing) ? 100 : 0;
 
     // A draw by the cell: the same from any window. The cells around are only asked where the draw could need them.
@@ -85,14 +90,18 @@ public partial class NoiseLab
         long key = CellKey(x, y);
         uint draw = AdventureRule.Draw(seed ^ (int)(key ^ key >> 32), adventure ? adventureNo : 0, ItemUse);
         int stone = (int)(draw % 10000u), stick = (int)(draw / 10000u % 10000u);
-        if (stone >= 2000 && stick >= 800 || itemsTaken.Contains(key) || !FootAt(x, y, out Foot f) || f.type <= CellJob.Shallow || f.type == CellJob.Gravel || ModeOf(f) != StepRule.Walk) return NoItem;
-        if (stone < StonesIn(f.type, false)) return Stone;
-        if (stick < SticksIn(f.thing, false)) return Stick;
+        if (stone >= 2000 && stick >= RockSticks || itemsTaken.Contains(key) || !FootAt(x, y, out Foot f)) return NoItem;
+        bool river = f.type <= CellJob.Shallow, stony = f.type == CellJob.Gravel; // where there are stones without end none is loose; wood there is what the river left
+        if (river ? stick >= RockSticks || f.sea || f.speed <= 0.0 || ModeOf(f) != StepRule.Wade : ModeOf(f) != StepRule.Walk) return NoItem;
+        if (!river && !stony && stone < StonesIn(f.type, false)) return Stone;
+        if (!river && stick < SticksIn(f.thing, false)) return Stick;
         for (int c = 0; c < 9; c++)
         {
-            if (c == 4 || !FootAt(x + c % 3 - 1, y + c / 3 - 1, out Foot by) || ModeOf(by) != StepRule.Blocked) continue;
-            if ((by.thing & CoverRule.KindBits) == CoverRule.Boulder) { if (stone < StonesIn(f.type, true)) return Stone; }
-            else if (IsTree(by.thing) && stick < SticksIn(f.thing, true)) return Stick;
+            if (c == 4 || !FootAt(x + c % 3 - 1, y + c / 3 - 1, out Foot by)) continue;
+            if (!river && by.type <= CellJob.Shallow && !by.sea && by.speed > 0.0 && stick < ShoreSticks) return Stick; // what the river left on its bank
+            if (ModeOf(by) != StepRule.Blocked) continue;
+            if ((by.thing & CoverRule.KindBits) == CoverRule.Boulder) { if (river ? stick < RockSticks : !stony && stone < StonesIn(f.type, true)) return river ? Stick : Stone; } // or caught on a rock of it
+            else if (!river && !stony && IsTree(by.thing) && stick < SticksIn(f.thing, true)) return Stick;
         }
         return NoItem;
     }
@@ -123,6 +132,7 @@ public partial class NoiseLab
             long far = System.Math.Max(System.Math.Abs(EastOf(WalkX, x)), System.Math.Abs(y - WalkY));
             if (far <= 1 || far <= ItemFrom && (seen == null || seen[k] != 0) && (far <= ItemFrom / 2 || LightAt(x, y, sky) >= 0.3)) itemsFound.Add(key);
         }
+        if (torchSays == "") { torchSays = fireSays; fireSays = ""; }
         if (torchSays != "")
         {
             walkNote = noticeSaid = torchSays;
@@ -134,18 +144,45 @@ public partial class NoiseLab
 
     static readonly string[] StoneMark = { "...", ".#.", "###", "###", "..." }, StickMark = { "..#", "..#", ".#.", "#..", "#.." };
     static readonly Color32 StoneColour = new Color32(0xE4, 0xE6, 0xEA, 255), StickColour = new Color32(0xE8, 0xB4, 0x6C, 255);
+    static string[][] itemMarks; // made when first asked for: they are of several files, and the order in which those begin is not one to count on
+    static Color32[] itemColours;
+    static string[][] ItemMarks => itemMarks ??= new[] { StoneMark, StickMark, DungMark, BoneMark };
+    static Color32[] ItemColours => itemColours ??= new[] { StoneColour, StickColour, SignDung, BoneColour };
+
+    // Pebbles on the cells with stones without end (Claudio, 2026-12-24: there was no way to tell them): four small dots, each cell its own; in the
+    // bed of a river, fainter. Not where it is dark.
+    void DrawPebbles(Color32[] pixels, int wide)
+    {
+        int n = shownAcross, block = wide / n, size = Mathf.Max(1, block / 8);
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                int k = (j + shownJ) * walkAcross + i + shownI;
+                if (k == WalkerCell || cellTypes[k] != CellJob.Gravel && cellTypes[k] != CellJob.Shallow || viewShade != null && viewShade[k] > 0.35f * darkness) continue;
+                long x = closeX / WalkCell + i + shownI, y = closeY / WalkCell + j + shownJ;
+                if (!FootAt(x, y, out Foot f) || !StonyAt(f)) continue;
+                uint d = AdventureRule.Draw((int)x, (int)y, ItemUse + 1);
+                float a = f.type == CellJob.Gravel ? 0.95f : 0.6f;
+                for (int p = 0; p < 4; p++) // one in each quarter
+                {
+                    int px = i * block + (p & 1) * block / 2 + (int)(d >> 6 * p & 7u) * (block / 2 - size) / 7, py = j * block + (p >> 1) * block / 2 + (int)(d >> 6 * p + 3 & 7u) * (block / 2 - size) / 7;
+                    for (int v = 0; v <= size; v++) for (int u = 0; u <= size; u++) Dot(pixels, wide, px + u, py + v, v == 0 || u == size ? SignDark : StoneColour, v == 0 || u == size ? 0.5f * a : a);
+                }
+            }
+    }
 
     void DrawItems(Color32[] pixels, int wide)
     {
         if (lying == null || lying.Length != walkAcross * walkAcross) return;
+        DrawPebbles(pixels, wide);
         int n = shownAcross, block = wide / n, unit = Mathf.Max(1, block / 8);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
                 int k = (j + shownJ) * walkAcross + i + shownI;
                 long x = closeX / WalkCell + i + shownI, y = closeY / WalkCell + j + shownJ;
-                if (lying[k] == NoItem || k == WalkerCell || !itemsFound.Contains(CellKey(x, y)) || AnimalAt(x, y) is Animal over && Shown(over)) continue;
-                Mark(pixels, wide, i * block + block / 2, j * block + block / 2 - 2 * unit, lying[k] == Stick ? StickMark : StoneMark, unit, lying[k] == Stick ? StickColour : StoneColour);
+                if (lying[k] == NoItem || k == WalkerCell || !itemsFound.Contains(CellKey(x, y)) || Flying && flight.lands == CellKey(x, y) || AnimalAt(x, y) is Animal over && Shown(over)) continue;
+                Mark(pixels, wide, i * block + block / 2, j * block + block / 2 - 2 * unit, ItemMarks[lying[k]], unit, ItemColours[lying[k]]);
             }
     }
 
@@ -168,6 +205,7 @@ public partial class NoiseLab
                 endless = pass == 1;
                 return true;
             }
+        if (FloaterNear() is Floater w && has[Stick] < Items[Stick].most) { x = (long)System.Math.Floor(w.x); y = (long)System.Math.Floor(w.y); kind = Stick; endless = true; return true; } // one that the river brings
         kind = NoItem;
         return false;
     }
@@ -176,7 +214,8 @@ public partial class NoiseLab
     {
         if (bigDirty || BodyStops || !Reachable(out long x, out long y, out byte kind, out bool endless)) return;
         long key = CellKey(x, y);
-        if (!endless)
+        if (endless && kind == Stick) floaters.Remove(FloaterNear());
+        else if (!endless)
         {
             if (itemsFell.TryGetValue(key, out var fell)) { if (fell.many > 1) itemsFell[key] = (fell.kind, fell.many - 1); else itemsFell.Remove(key); }
             else if (kind == Muck) signs.Remove(key);
@@ -197,20 +236,27 @@ public partial class NoiseLab
     }
 
     // What was thrown stays where it fell, or beside it if there is something else; in water it is lost. Dung breaks.
-    void Falls(byte kind, long x, long y)
+    // Gives the cell where it stays, 0 = nowhere. A stick in a river goes with it.
+    long Falls(byte kind, long x, long y)
     {
-        if (kind == Muck) return;
+        if (kind == Muck) return 0L;
         for (int c = 0; c < 9; c++)
         {
             int at = (c + 4) % 9;
             long fx = x + at % 3 - 1, fy = y + at / 3 - 1, key = CellKey(fx, fy);
-            if (!FootAt(fx, fy, out Foot f) || ModeOf(f) != StepRule.Walk) { if (c == 0 && f.type <= CellJob.Shallow) return; continue; }
+            if (!FootAt(fx, fy, out Foot f) || ModeOf(f) != StepRule.Walk) 
+            {
+                if (c > 0 || f.type > CellJob.Shallow) continue;
+                if (kind == Stick && !f.sea && f.speed > 0.0 && WindowCell(fx, fy) >= 0) floaters.Add(new Floater { id = ++floatersBorn, x = fx + 0.5, y = fy + 0.5 });
+                return 0L;
+            }
             bool there = itemsFell.TryGetValue(key, out var fell);
             if (there ? fell.kind != kind : LooseAt(fx, fy) != NoItem) continue;
             itemsFell[key] = (kind, there ? fell.many + 1 : 1);
             itemsFound.Add(key);
-            return;
+            return key;
         }
+        return 0L;
     }
 
     // ---- To throw: which
@@ -222,7 +268,7 @@ public partial class NoiseLab
         bigDirty = true;
     }
 
-    bool HandsEmpty => has[Stone] + has[Stick] + has[Muck] == 0;
+    bool HandsEmpty { get { foreach (int h in has) if (h > 0) return false; return true; } }
 
     // ---- The torch
 
@@ -240,9 +286,19 @@ public partial class NoiseLab
     }
 
     // world: seconds. From SpendTime, whatever one does.
+    int torchCell = -1;                          // where the time goes by
     void BurnTorch(double world)
     {
         if (!torchOn || !TorchBurns) return;
+        int k = WalkWindowReady ? torchCell : -1;
+        if (k >= 0 && k < walkMode.Length && walkMode[k] == StepRule.Swim) // Claudio, 2026-12-24
+        {
+            torchOn = false;
+            torchLeft = 0.0;
+            torchSays = "the water put the torch out";
+            if (TraceBegin("torch", WalkerCell)) { TraceAdd("is", "put out by the water"); TraceAdd("sticks", has[Stick]); TraceEnd(); }
+            return;
+        }
         double before = torchLeft;
         torchLeft = System.Math.Max(0.0, torchLeft - world);
         if (torchLeft <= 0.0)
@@ -301,7 +357,7 @@ public partial class NoiseLab
         int s = 0, w = 0, g = 0;
         if (lying != null) foreach (byte b in lying) { if (b == Stone) s++; else if (b == Stick) w++; }
         if (cellTypes != null) foreach (byte t in cellTypes) if (t == CellJob.Gravel) g++;
-        return $"things: carried {has[Stone]} stones, {has[Stick]} sticks, {has[Muck]} dung; in the window {s} loose stones, {w} sticks, {g} cells of gravel; {itemsFound.Count} found, {itemsFell.Count} fallen; torch {(torchOn ? "lit" : "out")}, {torchLeft / 60.0:0} min of the world left; {itemsMs:0.00} ms";
+        return $"things: carried {has[Stone]} stones, {has[Stick]} sticks, {has[Muck]} dung, {has[Bone]} bones; in the window {s} loose stones, {w} sticks, {g} cells of gravel; {itemsFound.Count} found, {itemsFell.Count} fallen; torch {(torchOn ? "lit" : "out")}, {torchLeft / 60.0:0} min of the world left; {itemsMs:0.00} ms";
     }
 
     // Of Run all tests: the draw from this window and from one ten cells away, in the cells of both; and what is taken, thrown and found again.
@@ -320,7 +376,12 @@ public partial class NoiseLab
         for (int j = 1; j < across - 1; j++)
             for (int i = 11; i < across - 1; i++) { both++; if (LooseAt(x0 + i, y0 + j) != here[j * across + i]) differ++; }
         long fx = WalkX, fy = WalkY;
-        for (int i = 0; i < 20 && !(FootAt(fx, fy, out Foot f) && f.type != CellJob.Shallow && ModeOf(f) == StepRule.Walk); i++) fx++;
+        for (int k = 0; k < here.Length; k++) // the first dry cell of the window: 20 to the east there may be none, as on the S22 on 2026-12-24
+        {
+            fx = x0 + 10 + k % walkAcross;
+            fy = y0 + k / walkAcross;
+            if (FootAt(fx, fy, out Foot f) && f.type > CellJob.Shallow && ModeOf(f) == StepRule.Walk) break;
+        }
         itemsTaken.Add(CellKey(fx, fy));
         Falls(Stone, fx, fy);
         Falls(Stone, fx, fy);
@@ -329,6 +390,6 @@ public partial class NoiseLab
         foreach (Item it in Items) odds += $" {it.name} {100.0 * it.Chance(it.reach):0}/{100.0 * it.Chance(0.5 * (it.reach + it.far)):0}/{100.0 * it.Chance(it.far):0} % at {it.reach:0}/{0.5 * (it.reach + it.far):0.0}/{it.far:0} m;";
         SetView(ViewX - 10L * WalkCell, ViewY);
         ForgetItems();
-        return $"\nthings: {s} loose stones and {w} sticks in {here.Length} cells, {ms:0.00} ms; from a window ten cells away {differ} of {both} cells differ; two stones thrown to a cell are there: {two};{odds}";
+        return $"\nthings: {s} loose stones and {w} sticks in {here.Length} cells, {ms:0.00} ms; from a window ten cells away {differ} of {both} cells differ; two stones thrown to a cell are there: {two};{odds}" + WoodCheck() + PlaceCheck();
     }
 }

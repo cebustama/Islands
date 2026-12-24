@@ -138,13 +138,12 @@ public partial class NoiseLab
         if (!WalkOn || !WalkWindowReady) return;
         int n = shownAcross, block = wide / n; // NoiseLab.Near
         if (!animalsOn || heatShown || AdventureOver && !hunting) return;
-        bool looks = GameOn && gameLooks;
         DrawSigns(pixels, wide); // NoiseLab.Tracks
         DrawItems(pixels, wide); // NoiseLab.Items
-        if (!AdventureOver && !((looks || pinned != null || battery != null) && DrawInsight(pixels, wide))) // NoiseLab.Insight: those of one animal instead
+        if (!AdventureOver && !((looked != null || pinned != null || battery != null) && DrawInsight(pixels, wide))) // NoiseLab.Insight: those of one animal instead
         {
-            if (looks || showNoise || gaitTold || animalClock < ownNoise) DrawNoise(pixels, wide);
-            if (looks || showSmell || animalClock < ownSmell) DrawSmell(pixels, wide);
+            if (showNoise || gaitTold || animalClock < ownNoise) DrawNoise(pixels, wide);
+            if (showSmell || animalClock < ownSmell) DrawSmell(pixels, wide);
         }
         if (throwing && !AdventureOver) DrawStoneReach(pixels, wide);
         long x0 = closeX / WalkCell + shownI, y0 = closeY / WalkCell + shownJ;
@@ -154,10 +153,10 @@ public partial class NoiseLab
             if (Shown(a))
             {
                 long i = EastOf(x0, a.x), j = a.y - y0;
-                if (i < 0 || j < 0 || i >= n || j >= n) continue;
+                if (i < 0 || j < 0 || i >= n || j >= n || Slides) continue; // in a game they are drawn over it: NoiseLab.Slide
                 int cx = (int)i * block + block / 2, cy = (int)j * block + block / 2, dot = Mathf.Max(Mathf.Max(1, wide / 256), block / GlyphSize);
                 Glyph(pixels, wide, cx, cy, GuanacoGlyph, a.faceX < 0, dot, GuanacoColour);
-                string[] mark = a.does == Stunned ? StunMark : a.ofYou.sure >= SenseRule.Sure ? KnowMark : a.ofYou.sure >= SenseRule.Hint ? AskMark : null;
+                string[] mark = MarkOf(a);
                 if (mark != null) Mark(pixels, wide, cx, cy + 9 * dot, mark, dot, a.does == Stunned ? HearBlue : SeeYellow);
                 if (mark == KnowMark || mark == AskMark)
                     for (int s = 0, at = cx - 4 * dot; s < 3; s++, at += 4 * dot)
@@ -175,6 +174,7 @@ public partial class NoiseLab
         DrawOutside(pixels, wide); // NoiseLab.Near
     }
 
+    static string[] MarkOf(Animal a) => a.does == Stunned ? StunMark : a.ofYou.sure >= SenseRule.Sure ? KnowMark : a.ofYou.sure >= SenseRule.Hint ? AskMark : null;
     bool Shown(Animal a) => a.yours.looks && a.yours.sure >= SenseRule.Sure;
 
     // Where a guanaco would hear one from: each cell with its wind and its river. Its edge. Of the last steps, or standing, of the next one; and
@@ -242,7 +242,7 @@ public partial class NoiseLab
                 }
     }
 
-    static void Mark(Color32[] pixels, int wide, int cx, int low, string[] mark, int dot, Color32 colour)
+    static void Mark(Color32[] pixels, int wide, int cx, int low, string[] mark, int dot, Color32 colour, float a = 1f)
     {
         for (int pass = 0; pass < 2; pass++)
             for (int r = 0; r < mark.Length; r++)
@@ -250,7 +250,7 @@ public partial class NoiseLab
                 {
                     if (mark[r][b] != '#') continue;
                     int x = cx + (b - 1) * dot - dot / 2, y = low + (mark.Length - 1 - r) * dot, rim = pass == 0 ? Mathf.Max(1, dot / 2) : 0;
-                    for (int v = -rim; v < dot + rim; v++) for (int u = -rim; u < dot + rim; u++) Dot(pixels, wide, x + u, y + v, pass == 0 ? SignDark : colour, 1f);
+                    for (int v = -rim; v < dot + rim; v++) for (int u = -rim; u < dot + rim; u++) Dot(pixels, wide, x + u, y + v, pass == 0 ? SignDark : colour, a);
                 }
     }
 

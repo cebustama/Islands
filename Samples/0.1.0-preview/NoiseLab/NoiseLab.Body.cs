@@ -180,8 +180,14 @@ public partial class NoiseLab
         if (bodyOn && heatAdds != null && bigTemp != null && k >= 0 && k < heatAdds.Length)
             BodyRule.Pass(ref body, seconds, world, effort, FeltAt(k), UnderAt(k), System.Math.Abs(walkBreeze), asleep, coldBites);
         if (walkTime > 0f) MoveClock(seconds * fast);
+        torchCell = k;
         BurnTorch(world); // NoiseLab.Items
+        BurnFires(world); // NoiseLab.Wood
+        WoodGoesBy(seconds);
+        SlidesBegin(); // NoiseLab.Slide
         AnimalsGoBy(seconds, going, asleep); // NoiseLab.Animals
+        SlidesGo();
+        PlacesGoBy(going); // NoiseLab.Places
     }
 
     void MoveClock(double worldSeconds)

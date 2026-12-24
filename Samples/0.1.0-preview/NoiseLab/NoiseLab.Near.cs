@@ -22,9 +22,13 @@ public partial class NoiseLab
     Color32[] nearPixels;
     int FingerCells => 2 / Near;              // a finger is no finer
 
-    // How the game draws the ground: with signs, or in plain colours. Only the picture: the grid is the same. The first of the ways to draw it
-    // (planning/exploration/NoiseLab_Views_Catalog.md).
-    bool plainView;
+    // How the game draws the ground: with signs, in plain colours, or mixed: the ground in its colour, and a sign only on what stands on it (Claudio,
+    // 2026-12-24). Only the picture: the grid is the same. The first of the ways to draw it (planning/exploration/NoiseLab_Views_Catalog.md).
+    const int ViewSigns = 0, ViewPlain = 1, ViewMixed = 2;
+    static readonly string[] ViewNamesEs = { "Signos", "Colores", "Mixta" };
+    int groundView;
+    bool MixedView => GameOn && groundView == ViewMixed;
+    int GameGlyphs => groundView == ViewPlain ? 0 : 1;
 
     bool crossOn, crossAsked, crossHeld;
     float crossDue;                           // when the next step of a held one is
@@ -38,20 +42,21 @@ public partial class NoiseLab
     void ReadHands()
     {
         string[] by = PlayerPrefs.GetString(HandsKey, "").Split(';');
-        bool kept = by.Length == 5 || by.Length == 6; // the sixth, since 0.14.30: without signs
+        bool kept = by.Length >= 5 && by.Length <= 7; // the sixth, since 0.14.30: how the ground is drawn; the seventh, since 0.14.31: the data
         walkNear = kept && by[0] == "2" ? 2 : kept && by[0] == "4" ? 4 : 1;
         crossOn = kept ? by[1] == "1" : Application.isMobilePlatform;
         sensesOn = !kept || by[2] == "1";
         showNoise = kept && by[3] == "1";
         showSmell = kept && by[4] == "1";
-        plainView = by.Length == 6 && by[5] == "1";
+        groundView = by.Length < 6 ? ViewSigns : by[5] == "1" ? ViewPlain : by[5] == "2" ? ViewMixed : ViewSigns;
+        dataOn = by.Length == 7 && by[6] == "1";
     }
 
     void WriteHands()
     {
         string One(bool on) => on ? "1" : "0";
-        string text = string.Join(";", walkNear.ToString(Inv), One(crossOn), One(sensesOn), One(showNoise), One(showSmell), One(plainView));
-        if (GameOn) cellGlyphs = plainView ? 0 : 1;
+        string text = string.Join(";", walkNear.ToString(Inv), One(crossOn), One(sensesOn), One(showNoise), One(showSmell), groundView.ToString(Inv), One(dataOn));
+        if (GameOn) cellGlyphs = GameGlyphs;
         PlayerPrefs.SetString(HandsKey, text);
         PlayerPrefs.Save();
         TraceSay("hands", WalkerCell, "are", text);
@@ -120,7 +125,7 @@ public partial class NoiseLab
     }
 
     // A point with a notch behind it, towards (dx, dy), of length 1.
-    static void Chevron(Color32[] pixels, int wide, double cx, double cy, double dx, double dy, double size, Color32 colour, Color32 dark)
+    static void Chevron(Color32[] pixels, int wide, double cx, double cy, double dx, double dy, double size, Color32 colour, Color32 dark, float a = 1f)
     {
         int reach = (int)(1.5 * size) + 2;
         for (int y = -reach; y <= reach; y++)
@@ -128,8 +133,8 @@ public partial class NoiseLab
             {
                 double along = x * dx + y * dy, off = System.Math.Abs(-x * dy + y * dx);
                 bool In(double more) => along <= size + more && off <= 0.62 * (size - along) + more && along >= -0.8 * size + 0.55 * (size - off) - more;
-                if (In(0.0)) Dot(pixels, wide, (int)cx + x, (int)cy + y, colour, 1f);
-                else if (In(1.5)) Dot(pixels, wide, (int)cx + x, (int)cy + y, dark, 0.6f);
+                if (In(0.0)) Dot(pixels, wide, (int)cx + x, (int)cy + y, colour, a);
+                else if (In(1.5)) Dot(pixels, wide, (int)cx + x, (int)cy + y, dark, 0.6f * a);
             }
     }
 

@@ -3,13 +3,16 @@ using UnityEngine;
 // PL-14: one animal looked at: what it gets of you now, by each sense. Asked for by Claudio on 2026-12-24: «seleccionar una entidad y analizar en
 // ese punto del tiempo sus sentidos, y así saber si te ve o no».
 //
-// - With Mirar, a tap on a guanaco that is seen. No time goes by. It is followed while it is seen.
+// - With Mirar, a tap on a guanaco that is seen says it in words. No time goes by. Its areas are drawn only if one asks for them with «Ver sentidos», and
+//   stay after Mirar; until 0.14.30 Mirar drew them by itself (Claudio, 2026-12-24: it did not convince). Out of sight for some seconds, they go.
 // - Yellow: the cells where it would see you, going as you go. Blue: from where it would hear you. Orange: from where it would smell you. All by the
 //   same rule that decides (SensesOf), so what is drawn is what happens.
 // - Not one's own senses, but the rule told aloud: a help one asks for, as the reach of the stone.
 public partial class NoiseLab
 {
     Animal looked, pinned;     // pinned: its areas stay while one moves, as long as it is seen (Claudio, 2026-12-24)
+    const double PinnedLost = 5.0; // seconds of the animals' clock without seeing it
+    double pinnedAt;               // when it was last seen
     string pinnedSays = "";
     string lookedSays = "";
 
@@ -32,7 +35,13 @@ public partial class NoiseLab
     bool DrawInsight(Color32[] pixels, int wide)
     {
         lookedSays = pinnedSays = "";
-        if (pinned != null && !animals.Contains(pinned)) pinned = null;
+        if (pinned != null && animals.Contains(pinned) && Shown(pinned)) pinnedAt = animalClock;
+        else if (pinned != null && battery == null && (!animals.Contains(pinned) || animalClock - pinnedAt > PinnedLost)) // it went off, or one lost it
+        {
+            pinned = null;
+            TraceSay("pin", WalkerCell, "is", "lost");
+            if (walkNote == "") { walkNote = noticeSaid = "you lost sight of it: its senses go"; noticeAt = Time.unscaledTime; }
+        }
         Animal a = looked ?? pinned;
         if (a == null) return false;
         if (!animals.Contains(a) || !Shown(a) && battery == null || !FootAt(a.x, a.y, out Foot it) || !FootAt(WalkX, WalkY, out Foot mine))
@@ -42,13 +51,14 @@ public partial class NoiseLab
             return false;
         }
         if (looked != null) { lookX = a.x; lookY = a.y; }
+        bool draws = a == pinned || battery != null;
         byte how = GoingNow(mine);
         double sky = SenseRule.Light(SunHere.z, MoonLight), calm = SenseRule.Calm(System.Math.Sqrt(windX * windX + windY * windY)), itsEye = it.height + Species.Guanaco.eye;
         int n = shownAcross, block = wide / n;
         long x0 = closeX / WalkCell + shownI, y0 = closeY / WalkCell + shownJ;
         var hears = new bool[n * n];
         var smells = new bool[n * n];
-        for (int k = 0; k < hears.Length; k++)
+        for (int k = 0; draws && k < hears.Length; k++)
         {
             long x = x0 + k % n, y = y0 + k / n;
             if (!FootAt(x, y, out Foot me)) continue;
@@ -61,8 +71,8 @@ public partial class NoiseLab
                 for (int b = 0, p = (k / n * block + r) * wide + k % n * block; b < block; b++, p++) pixels[p] = Color32.Lerp(pixels[p], SeeYellow, 0.3f);
         }
         int wi = (int)(WalkX - closeX / WalkCell) - shownI, wj = (int)(WalkY - closeY / WalkCell) - shownJ;
-        Border(pixels, wide, HearBlue, 0.9f, (dx, dy, k) => hears[(wj + dy) * n + wi + dx]);
-        Border(pixels, wide, SmellOrange, 0.9f, (dx, dy, k) => smells[(wj + dy) * n + wi + dx]);
+        if (draws) Border(pixels, wide, HearBlue, 0.9f, (dx, dy, k) => hears[(wj + dy) * n + wi + dx]);
+        if (draws) Border(pixels, wide, SmellOrange, 0.9f, (dx, dy, k) => smells[(wj + dy) * n + wi + dx]);
 
         double mx = EastOf(WalkX, a.x) * WalkMetres, my = (a.y - WalkY) * WalkMetres, metres = System.Math.Max(WalkMetres, System.Math.Sqrt(mx * mx + my * my));
         SensesOf(a, it, mine, WalkX, WalkY, mx, my, how, sky, calm, out double sees, out double heard, out double smelt);
@@ -73,7 +83,7 @@ public partial class NoiseLab
         string look = sees <= 0.0 ? "no, mira a otro lado" : sees > metres && sees * line <= metres ? "no, algo te tapa" : Reach(sees * System.Math.Max(line, 0.05));
         string knows = a.does == Stunned ? "está aturdido" : a.ofYou.sure >= SenseRule.Sure ? "sabe de ti" + (a.ofYou.by == SenseRule.Told ? ": lo avisaron" : WithEs(a.ofYou.with) is string by && by != "" ? $": {by}" : "") : a.ofYou.sure >= SenseRule.Hint ? $"sospecha ({a.ofYou.sure:0} de 75)" : "no sabe de ti";
         lookedSays = $"Guanaco a {metres:0} m, {DoesEs[a.does]}; {knows}. {(how == SenseRule.Sneak ? "En sigilo" : how == SenseRule.Run ? "Corriendo" : "Andando")}: ¿te ve? {Capital(look)}. ¿Te oye? {Capital(Reach(heard))}. ¿Te huele? {Capital(Reach(smelt))}.";
-        return true;
+        return draws;
     }
 
     // What it has known one by: «te vio y te oyó».

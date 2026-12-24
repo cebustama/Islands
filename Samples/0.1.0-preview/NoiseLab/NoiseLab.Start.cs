@@ -13,9 +13,9 @@ using UnityEngine;
 // - The last word is still the window's (NoiseLab.Adventure): dry, and where the body holds its own heat.
 public partial class NoiseLab
 {
-    const int StartSurprise = 0, StartAnywhere = 1, StartCoast = 2, StartSummit = 3, StartShelter = 4, StartValley = 5, StartRapid = 6, StartHere = 7;
-    static readonly string[] StartNames = { "surprise", "anywhere", "coast", "summit", "shelter", "valley", "rapid", "here" };
-    static readonly string[] StartSays = { "", "", "you wake on a coast", "you wake on a summit", "you wake under a rock shelter", "you wake in a valley", "you wake by a rapid", "you wake where you chose" };
+    const int StartSurprise = 0, StartAnywhere = 1, StartCoast = 2, StartSummit = 3, StartShelter = 4, StartValley = 5, StartRapid = 6, StartHere = 7, StartStory = 8;
+    static readonly string[] StartNames = { "surprise", "anywhere", "coast", "summit", "shelter", "valley", "rapid", "here", "place" };
+    static readonly string[] StartSays = { "", "", "you wake on a coast", "you wake on a summit", "you wake under a rock shelter", "you wake in a valley", "you wake by a rapid", "you wake where you chose", "you wake near a place with a story" };
     const int StartKindUse = 4999, StartSpotUse = 4900;   // draws (AdventureRule.Draw) that neither the places nor the goals use
     const double StartRelief = 250.0;                     // metres between cells of the planet's grid, to look there for a summit, a shelter or a valley (ours)
     const double SummitRises = 30.0, ValleySinks = 12.0;  // metres: over the mean of its tile; under both its sides 380 m away (ours: the land is gentle)
@@ -118,6 +118,7 @@ public partial class NoiseLab
     bool FindPlace(int number, int kind)
     {
         if (kind == StartHere) return FindHere(number);
+        if (kind == StartStory) return FindStory(number);
         if (kind == StartRapid && (narrows <= 0f || rapids <= 0f)) return false;
         EnsureSeaDistance();
         adventureTried = startTiles = startCold = 0;
@@ -138,6 +139,19 @@ public partial class NoiseLab
             return true;
         }
         return false;
+    }
+
+    // Beside a place with a story (NoiseLab.Places), in the tiles around where an adventure would begin anywhere.
+    bool FindStory(int number)
+    {
+        int wanted = (int)(AdventureRule.Draw(seed, number, PlaceUse - 1) % (uint)Machines.Length); // looked for on the ground it asks for; if it is not there, another
+        int ground = wanted == Hearth ? StartShelter : wanted == Thirst || wanted == DungHeap || wanted == PumaKill ? StartAnywhere : StartValley;
+        if (ground == StartAnywhere || !FindPlace(number, ground)) FindStart(number);
+        if (!StandNearPlace(wanted, false, number, 16, FloorDiv(WalkX, WalkN), FloorDiv(WalkY, WalkN))) return false;
+        MakeBigPicture(WalkScale);
+        if (!WalkWindowReady || heatAdds == null || !StartCell(false, out _)) return false;
+        startTiles = placeLooked;
+        return true;
     }
 
     // On the bank beside the white water of one of the gorges near there, on one side or the other.

@@ -8,7 +8,7 @@ using UnityEngine;
 // - TreadSays and LookSays: what one stands on and what one looks at, in plain words and without the numbers of the rules.
 public partial class NoiseLab
 {
-    static readonly string[] StartNamesEs = { "sorpresa", "donde sea", "costa", "cumbre", "alero", "valle", "rápido", "mi punto" };
+    static readonly string[] StartNamesEs = { "sorpresa", "donde sea", "costa", "cumbre", "alero", "valle", "rápido", "mi punto", "historia" };
     static readonly string[] GameGoalNames = { "150 m", "300 m", "500 m", "ninguno", "guanaco" };
     static readonly string[] GaitNamesEs = { "", "Sigilo", "Andar", "Correr" };
     static readonly string[] HardNamesEs = { "suave", "normal", "difícil" };
@@ -35,6 +35,25 @@ public partial class NoiseLab
         { "no rapid found: anywhere", "No encontré un rápido: despiertas donde sea." },
         { "you wake where you chose", "Despiertas en el punto que elegiste." },
         { "no here found: anywhere", "En ese punto no se puede estar de pie: despiertas donde sea." },
+        { "you wake near a place with a story", "Despiertas cerca de un lugar con historia. Búscalo." },
+        { "no place found: anywhere", "No encontré un lugar con historia: despiertas donde sea." },
+        { "a lagoon with fireflies", "Un humedal con luciérnagas: se apagan donde algo pasa cerca. Mientras las ranas cantan, no se te oye." },
+        { "a lagoon among trees", "Un humedal entre árboles. De noche debe de estar llena de luces." },
+        { "a dead guanaco", "Un guanaco muerto. Con Mirar puedes leer de qué murió." },
+        { "several dead guanacos", "Varios guanacos muertos, juntos. Con Mirar puedes leer de qué murieron." },
+        { "huge bones", "Huesos enormes junto al agua. No son de guanaco." },
+        { "a dung heap of guanacos", "Un bosteadero: las manadas vuelven siempre al mismo. Andan cerca." },
+        { "a hunter's blind", "Un parapeto de cazadores: medio círculo de piedras. En sigilo entre ellas, apenas se te ve." },
+        { "an old hearth", "Un fogón viejo: aquí bastan dos palos, y el fuego dura más." },
+        { "no dry ground for a fire", "Aquí no hay suelo seco para una fogata." },
+        { "not enough sticks for a fire", "Te faltan palos para la fogata." },
+        { "a fire: stay beside it to get warm and dry", "Fogata encendida. Descansa al lado para calentarte y secarte." },
+        { "the fire is about to go out", "Al fuego le quedan 10 minutos." },
+        { "the fire has gone out", "El fuego se apagó." },
+        { "the water put the torch out", "El agua apagó la antorcha." },
+        { "you lost sight of it: its senses go", "Lo perdiste de vista: ya no ves sus sentidos." },
+        { "too far for a bone: 16 m at most", "Está muy lejos: el hueso llega a 16 m." },
+        { "the bone falls", "El hueso cae, y suena. Quien lo oiga mirará hacia ahí." },
         { "deep water ahead", "Agua honda: pulsa otra vez para nadar." },
         { "you missed: from so far it is not sure", "Fallaste: de tan lejos no siempre se acierta." },
         { "no way on from here: live as long as you can", "Desde aquí no hay más camino: aguanta cuanto puedas." },
@@ -102,6 +121,9 @@ public partial class NoiseLab
         {
             case "you see a guanaco": return $"ves un guanaco al {TowardsEs[to]}";
             case "you hear something": return $"oyes algo al {TowardsEs[to]}";
+            case "condors circle": return $"hay cóndores en círculo al {TowardsEs[to]}: algo murió ahí";
+            case "lights blink": return $"unas luces parpadean al {TowardsEs[to]}";
+            case "the frogs go quiet": return $"las ranas del {TowardsEs[to]} callan: algo pasa por ahí";
             case "a guanaco calls": return $"un guanaco relincha al {TowardsEs[to]}: avisó a los demás";
             case "there are guanacos": return $"hay guanacos al {TowardsEs[to]}. Busca sus huellas, dale a uno con la piedra y tócalo";
         }
@@ -109,7 +131,7 @@ public partial class NoiseLab
     }
 
     static readonly string[] DoesEs = { "que pasta", "que mira hacia donde sospecha algo", "que te vigila", "que da la alarma", "que huye", "aturdido", "que va a beber" };
-    static readonly string[] SignKindsEs = { "huellas de guanaco", "ramas que mordió un guanaco", "bosta de guanaco", "un revolcadero de guanacos" };
+    static readonly string[] SignKindsEs = { "huellas de guanaco", "ramas que mordió un guanaco", "bosta de guanaco", "un revolcadero de guanacos", "huellas de puma" };
 
     // Of SignAge.
     static string AgeEs(string age) => age == "just now" ? "de ahora mismo" : "de hace " + age.Replace(" ago", "");
@@ -171,7 +193,7 @@ public partial class NoiseLab
         SlopeAt(k, out double east, out double north);
         double slope = System.Math.Sqrt(east * east + north * north);
         return Capital(CellNamesEs[cellTypes[k]]) + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindWithEs.Length ? ", " + KindWithEs[kind] : "")
-            + (slope < 0.14 ? "" : $"; {(slope < 0.4 ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + (FoundAt(WalkX, WalkY) is Sign s ? "; " + SignEs(s) : "") + LyingEs(WalkX, WalkY) + "."; // 8 and 22 degrees
+            + (slope < 0.14 ? "" : $"; {(slope < 0.4 ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + (FoundAt(WalkX, WalkY) is Sign s ? "; " + SignEs(s) : "") + (PlaceEs(WalkX, WalkY) is string story && story != "" ? "; " + story : "") + LyingEs(WalkX, WalkY) + "."; // 8 and 22 degrees
     }
 
     // A cell of the window, seen from where one stands.
@@ -190,6 +212,7 @@ public partial class NoiseLab
         else if (WetAt(k)) what = WaterEs(k) + (walkMode[k] == StepRule.Swim ? ", hay que nadar" : $", se vadea con el agua hasta {UpTo(cellDepths[k])}") + CurrentEs(k);
         else what = CellNamesEs[cellTypes[k]] + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindIsEs.Length ? ", " + KindIsEs[kind] : "");
         if (FoundAt(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross) is Sign s) what = SignEs(s) + "; " + what;
+        if (PlaceEs(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross) is string story && story != "") return where + story + LyingEs(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross) + "."; // NoiseLab.Places
         what += LyingEs(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross); // NoiseLab.Items
         return where + what + (System.Math.Abs(higher) < 2.0 ? "" : $"; {System.Math.Abs(higher):0} m más {(higher > 0.0 ? "arriba" : "abajo")}") + ".";
     }
