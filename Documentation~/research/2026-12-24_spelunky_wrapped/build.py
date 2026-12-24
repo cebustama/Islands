@@ -18,9 +18,11 @@ h1{font-size:clamp(34px,6.4vw,54px)}h2{font-size:clamp(25px,4.6vw,36px)}
 .cueva .roca{fill:#5b3b17;cursor:pointer}.cueva .roca:hover{fill:#7a5122}.cueva .sala{fill:#e59a2b}.cueva .rota{fill:#c0392b}
 .cueva .paso{stroke:#0f1528;stroke-width:9;stroke-linecap:round;pointer-events:none}.cueva text{font:700 14px var(--body);fill:#1f1302;text-anchor:middle;pointer-events:none}
 '''+rd(K+'respuestas.css')
+I={'2132': 'i 3605', '2915': 'i 3606', '3304': 'i 3607', '3316': 'i 3608', '3748': 'i 3609', '4432': 'i 3610', '4602': 'i 3611', '4652': 'i 3612', '4926': 'i 3613', '4332': 'i 392', '4747': 'i 393'}  # destino final (24-dic)
+dest=lambda m,d: d if m not in I else ('general, PCG' if d=='general' else d)+' · '+I[m]
 G=[('2132','Classic: araña gigante y telarañas','general'),('2818','El mono de la selva','fuera'),('2910','Los apodos de los fantasmas','fuera'),('2915','Tres persiguen, uno va a lo suyo','general'),('3156','Cargar con la damisela','fuera'),('3304','El tótem saca los pinchos','general'),('3316','Lago con pirañas','general'),('3648','Dentro del castillo encantado','fuera'),('3748','Tienda junto a un nido de arañas','general'),('3800','El altar de Kali','fuera'),('3905','Classic: la damisela','fuera'),('4320','Yetis en la cueva de hielo','fuera'),('4332','La planta roja','ALWTTT'),('4422','La rana de fuego, de cerca','fuera'),('4432','El caballero del escudo','general'),('4522','Entrada a la selva','fuera'),('4602','Vacío y ovnis','general'),('4652','Dentro del gusano','general'),('4747','El aviso del nivel especial','ALWTTT'),('4926','La bomba abre camino','general')]
 img=lambda p:'data:image/jpeg;base64,'+base64.b64encode(open(W+p,'rb').read()).decode()
-cards=rd('tarjetas.html').replace('@@GAL@@',''.join(f'<figure><img src="g/{m}.jpg" alt="{t}" loading="lazy"><figcaption><b>{m[:2]}:{m[2:]}</b> {t} · <em>{"general, PCG" if d=="general" else d}</em></figcaption></figure>' for m,t,d in G))
+cards=rd('tarjetas.html').replace('@@GAL@@',''.join(f'<figure><img src="g/{m}.jpg" alt="{t}" loading="lazy"><figcaption><b>{m[:2]}:{m[2:]}</b> {t} · <em>{dest(m,d)}</em></figcaption></figure>' for m,t,d in G))
 cards=re.sub(r'src="((?:g|img)/\d+\.jpg)"',lambda x:f'src="{img(x[1])}"',cards)
 n=cards.count('<section class="card"')
 page=f'''<!DOCTYPE html>
