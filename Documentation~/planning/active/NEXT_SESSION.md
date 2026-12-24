@@ -2,7 +2,7 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-24, por la tarde, con la 0.14.34 hecha y sin jugar.
+Escrito: 2026-12-24, por la noche, con la 0.14.35 hecha y sin jugar.
 
 ---
 
@@ -10,9 +10,9 @@ Proyecto Islands.PCG, NoiseLab: **que se note que es una historia**, y después 
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. Leer las respuestas de «A tu alcance» (https://claude.ai/artifact/JP7PFQGGGr6Ti4PyectU6d, slug `8cc1a778-d8b6-4986-978e-3a93067d355a`, colección `respuestas`: bolsa, araucarias y heridas se deciden ahí) y la ficha `islands-a-tu-alcance` de «Pendientes por probar». La 0.14.33 ya está contestada: `research/2026-12-24-feedback-0.14.33.md`.
-3. Sacar del S22 las partidas de la 0.14.34 (`burns`, `fire`, `found place`).
-4. Preguntarle por lo que quede sin decidir de `research/2026-12-24-araucaria-bag-and-wounds.md`: araucarias (gastan el último número libre de la vegetación), bolsa por peso, primeras heridas.
+2. Leer las respuestas del wrapped de la 0.14.35 (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, colección `respuestas`) y la ficha `islands-elige-y-toca` de «Pendientes por probar».
+3. Si el S22 sigue con la 0.14.34, instalar `Builds/NoiseLab-claude.apk` (0.14.35, código 34) por adb: el 24-dic no estaba conectado. Después, sacar del S22 las partidas de la 0.14.35 (`slip`, `leave`, `near` 0,5, `found place`).
+4. Si la cuesta sigue sin notarse: la salida que queda es cambiar el terreno (escarpes de verdad), en sesión propia. Medidas en `research/2026-12-24-feedback-0.14.34.md`.
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 6. Mirar qué proyecto tiene abierto Unity: si no es el anfitrión de Islands, el puente no contesta. Se puede abrir en un editor aparte; el de ALWTTT no se toca.
 
@@ -28,10 +28,13 @@ Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una histori
 - **Ballena varada, huellas humanas (no tienen por qué ser tres) y tronco gigante:** `reference/places-catalog.md`.
 
 ## En cola
-- **Araucarias y sus piñas, bolsa por peso, ampollas y quemaduras, cocina** (Claudio, 24-dic): investigado y propuesto en `research/2026-12-24-araucaria-bag-and-wounds.md`; espera su decisión.
+- **Araucarias, piñas y setas** (aceptado el 24-dic): por temperatura; setas al pie de algunos árboles, para tener comida. `research/2026-12-24-araucaria-bag-and-wounds.md` y, para las setas (changle al pie, digüeñe en la rama), `research/2026-12-24-feedback-0.14.34.md`. **Falta leer** la temporada y cuáles son venenosas.
+- **Heridas** (aceptado el 24-dic, «me gusta muchísimo»): ampollas y quemaduras primero. Inspiración, *Metal Gear Solid 3*: la herida baja el máximo hasta que sana o se cura; el hambre se oye. Falta leer una fuente buena sobre sus curas, animales y comida: lo que hay son resúmenes.
+- **Cocina:** cuando haya comida; entra en la caja del fuego.
 - **Lo que cae también cuenta** (aceptado el 24-dic, tanda corta): un palo o bosta que cae en una fogata la alimenta, una piedra calla ranas y apaga luciérnagas, y un tronco en medio para el tiro. `Falls` (`NoiseLab.Items.cs`) no mira nada de eso; `Feed` (`Wood.cs`) y `Startles` (`Places.cs`) ya existen. Un caso de batería por cruce, y ver si Claudio lo descubre sin que se lo digan. Origen: *Spelunky*, `research/2026-12-capturas.md`.
 - **Sombras que se mueven con el fuego:** investigar y medir en el S22; hay que rehacer la luz en cada latido.
-- **Ver de más lejos** (aceptada dos veces): zoom :2, :4 y :8 (152, 305 y 610 m de lado); la ventana de reglas sigue en 64 celdas. A :4 y :8 un signo vale por un bloque. A :8, hasta 9 baldosas, justo `WalkTilesKept`. Ahí se ven los cóndores en el aire. Otros dibujos por `groundView` (`NoiseLab_Views_Catalog.md`, PL-13).
+- **Ver de más lejos:** el ×0,5 (152 m) está hecho en la 0.14.35 (`NoiseLab.Far.cs`). Quedan :4 y :8 (305 y 610 m), donde un signo vale por un bloque; a :8, hasta 9 baldosas, justo `WalkTilesKept`.
+- **Seguir con la vista Mixta** (la de fábrica desde la 0.14.35; «vamos mejorándola siguiendo esa línea»).
 - **Empujar cosas grandes y balsa** (Claudio, 24-dic): sesión propia, después del tronco. El agua ya lleva palos (`NoiseLab.Wood.cs`).
 - **Piedra y palo** (Claudio, 24-dic): lasca, cuerda y luego hacha o boleadoras. Investigar con las fuentes abiertas.
 - **El cielo nocturno** («importantísimo», Claudio, 24-dic): `mundo-islas/ideas/2026-12-24-cielo-nocturno.md`. Sesión de investigación propia.
@@ -45,7 +48,10 @@ Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una histori
 ## Lo que hay que saber
 - **Un lugar solo existe para el juego cuando su baldosa entra en la ventana** (unos 40 m). Lo que deba llamar desde más lejos se busca aparte, como `NoiseLab.Condors.cs` (`condorsFar`, sin poner nada en el suelo).
 - **`PlacesOfTile`** (`NoiseLab.Story.cs`) da los lugares de una baldosa lejana; quien lo llama devuelve la vista a su sitio (`SetView`) y recorta la caché.
-- **Interactuar** (`NoiseLab.Act.cs`): lo que haya a mano es una fila de `ActsHere`; el fuego tiene su parte propia en `DrawAct`. Cocinar irá ahí cuando haya comida.
+- **Interactuar** (`NoiseLab.Act.cs`): modo, como Mirar. `ActsHere` da los objetivos (`Target`: celda, dibujo, qué se puede hacer); lo nuevo que se pueda usar es un `Add` ahí. La caja sale junto a la cosa. Regla de interfaz en `project_instructions.md`, «Interface».
+- **El peso** (`NoiseLab.Bag.cs`): `CarryMost` 8 kg, `FitsBag`, `Laden` multiplica el esfuerzo. Lo que se recoja pasa por `TakeFrom`.
+- **Resbalar** (`NoiseLab.Slope.cs`): el cuerpo siente la cuesta ×3 y resbala desde 0,18 sin palo; el terreno no se tocó (su máximo medido es 0,26).
+- **Lejos** (`walkNear` = 0): el dibujo es más ancho que la ventana de reglas; `shownI/shownJ` son negativos, así que quien indexe capas de la ventana tiene que comprobar los límites.
 - **El fuego:** `Campfire` (`NoiseLab.Wood.cs`), llama = (palos / 3)² horas y luego brasas. `heatSources` guarda los dos; `EmbersAt` los distingue. La llama (`NoiseLab.Flames.cs`) es solo dibujo.
 - **`NoiseLab.Story.cs`:** mira una baldosa cada 0,35 s, en espiral. `storyX/storyY` es el lugar; `goalX/goalY`, el centro de la zona, desplazado.
 - **`NoiseLab.Places.cs`:** un lugar nuevo es una entrada en `Machines`, su nota en `NotesEs`, su causa en `PlaceEs`, su nombre en la batería y, si encadena, su pareja en `StoryPairs` y su frase en `StoryEs`.
@@ -56,16 +62,16 @@ Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una histori
 
 **Hecho cuando** (cada tanda): suite en verde, *Run all tests* con 0 distintas, `screens.trigger` todo True, batería sin excepciones, build en el S22, ficha en «Pendientes por probar» y wrapped.
 
-## Estado comprobado (24-dic, editor, código final de la 0.14.34)
-- Suite EditMode: 415 pasan, 0 fallan. Pantallas: todo True; 127 notas, ninguna sin castellano.
-- *Run all tests* (`noiselab-tests-20261224-190530.txt`): sentidos, cosas, lugares y calor, 0 distintos; la historia, igual dos veces.
-- Batería `interactuar`: doce casos; cuatro cuestas de cuatro.
-**Sin verificar:** la 0.14.34 jugada con el dedo; quemarse hasta el final de una partida.
+## Estado comprobado (24-dic, editor, código final de la 0.14.35)
+- Suite EditMode: 415 pasan, 0 fallan. Pantallas: 130 notas, ninguna sin castellano.
+- *Run all tests* (`noiselab-tests-20261224-203859.txt`): sentidos, cosas, lugares y calor, 0 distintos; la historia, igual dos veces. Se pasó antes del último retoque de dos textos.
+- Batería `ladera`: sin palo, diez resbalones de diez intentos; con palo, diez pasos de diez. Misma cuesta: 55–57 % de fuerza sin palo y 83–100 % con él.
+**Sin verificar:** la 0.14.35 jugada con el dedo; los milisegundos de la vista ×0,5 en el S22 (en el PC, unos 25 por paso).
 
 ## Fuera de la próxima sesión
 `Runtime/`; la balsa, el hacha y el cielo.
 
 ## Material
 - `CURRENT_STATE.md`, `changelog-ssot.md`, `ARRANQUE_animales.md`.
-- `research/2026-12-24-a-night-by-the-fire.md`; `research/2026-12-24-feedback-0.14.32.md`; `reference/places-catalog.md`; `planning/exploration/Chained_Places_Seed.md`.
+- `research/2026-12-24-a-night-by-the-fire.md`; `research/2026-12-24-feedback-0.14.34.md`; `reference/places-catalog.md`; `planning/exploration/Chained_Places_Seed.md`.
 - «Sigamos con los ríos»: `ARRANQUE_rios.md`.

@@ -9,6 +9,20 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: choose, and then touch (sample only)
+Date: 2026-12-24 (0.14.35). No runtime code changed. PL-14. Claudio's answers after playing 0.14.34 on the S22, the measures and the sources: `research/2026-12-24-feedback-0.14.34.md`.
+- **Interactuar is a mode, as Mirar** (`NoiseLab.Act.cs`, rewritten): what is within reach is marked, a tap chooses, and a small box beside the thing has its options; the picture is not darkened. *Mirar* → *Interactuar* → neither. Stones of the gravel only so. A fire has its box: fuel, *Avivar*, *Descansar*. Chips by context: a fire that goes out, an old hearth, a thing lying there.
+- **The bag has a limit:** 8 kg; over 4 every step and stroke costs up to half as much again. The chip says what the thing weighs and what fits; if it does not fit, red and shut. *Soltar* in the bag.
+- **Slopes that count** (`NoiseLab.Slope.cs`): felt twice as steep, for the strength only. From 0.18 straight up one slips two cells without a staff, and is told why; those cells have a faint hatch; a planned way goes round them, and slantwise one gets up. The staff halves the effort uphill. The start *cuesta* asks for 17 % before it takes 10 %.
+- **Zoom ×0,5** (`NoiseLab.Far.cs`): 152 m across, with shaded hills. Condors are seen flying there; their call says so and the button lights up. On the map of 1.2 km they fly too.
+- **By default the view *Mixta*.** The hours of a fire in the colour of fire.
+- **Design rule** of the interface, asked for by him: `project_instructions.md`, «Interface».
+- **Battery:** legs `to steep`, `straight`, `slopes`, `near 0.5`. Log: `slips`, `leave`.
+- **Verified (editor):** ten tries straight up without a staff, ten slips of two cells; with it, ten steps of ten. The same climbs leave the strength at 55–57 % without and 83–100 % with it (two slopes). A step in the far view, some 25 ms on the PC against 18–20.
+- **Checks (editor, final code):** EditMode suite 415 passed, 0 failed; screens: 130 notes, none without Spanish; batteries `peso-y-cuesta` (16 cases), `resbalar` (6), `ladera` (4) and `videos` (4). *Run all tests* (`noiselab-tests-20261224-203859.txt`): senses, things, places and heat 0 different, the story the same twice; run before the last change, which only touched two texts and what *Mirar* says too far off.
+- **S22:** build 0.14.35 (code 34), 0 errors; **not installed yet**, the phone was not connected. Not played.
+- **Known limits:** the far view and slipping, not tried by hand; the far view not measured on the S22. *Mirar* does not reach beyond the window of 76 m.
+
 ## NoiseLab: what is at hand (sample only)
 Date: 2026-12-24 (0.14.34). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.33 on the S22 (`research/2026-12-24-feedback-0.14.33.md`: «bien», without stutter; «La historia, primero» accepted and still to do).
 - **Interactuar** (`NoiseLab.Act.cs`): *Mirar* pressed again opens a panel with what is within reach: a fire (how much of each fuel, how long it would last, rest), a thing to take, an old hearth, an animal to strike, a place to read. A fire with under 20 min of flame offers *Avivar* by itself, first.
