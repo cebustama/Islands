@@ -94,6 +94,8 @@ public partial class NoiseLab
     const double PlacesApart = 45.0;             // cells between two middles
     const int PlaceFrom = 10, MarkFrom = 12;     // cells from which a place is found, and one of its marks, by day
     const double CondorsFrom = 130.0, LightsFrom = 90.0, FrogsFrom = 60.0; // metres to its signal
+    const double CarrionFrom = 90.0, DungFrom = 70.0; // metres down a good wind from which one smells it (ours: larger than life)
+    const int BlindFrom = 32;                    // cells from which stones set by hand stand out by day
     const double FliesHush = 15.0, FrogsHush = 30.0, CondorsGone = 300.0;  // seconds of the animals' clock
     const double FrogLoud = 1e5;                 // at a metre: 50 dB each, as a river at 1 m/s (ours: they are louder)
 
@@ -385,16 +387,59 @@ public partial class NoiseLab
                 string at = ": " + ToThe(EastOf(WalkX, p.x), p.y - WalkY);
                 if (CondorsOver(p) && metres < CondorsFrom) note = "condors circle" + at;
                 else if (p.flies.Count > 0 && fliesOut && metres < LightsFrom) note = "lights blink" + at;
+                else if (p.machine == Blind && Sees(p.x, p.y, BlindFrom)) note = "stones set by hand" + at;
+                else if (OdourOf(p) > 0.0) note = (p.machine == PumaKill ? "a smell of carrion" : "a smell of dung") + at;
             }
             if (note == null || walkNote != "") continue; // something else is being told: the next time
             bool here = !note.Contains(": ");
-            if (here) p.found = true; else p.signalled = true;
+            if (here) { p.found = true; StoryFinds(p); } else p.signalled = true; // NoiseLab.Story
             walkNote = noticeSaid = note;
             noticeAt = Time.unscaledTime;
             if (TraceBegin(here ? "found place" : "signal", WalkerCell)) { TraceAdd("is", Machines[p.machine].name); TraceAdd("metres", metres); TraceEnd(); }
             if (battery == null) DropGoal("noticed");
         }
     }
+
+    // ---- What one smells (Claudio, 2026-12-24: a way to tell that it is you who does)
+
+    // 0 = nothing; 1 = strong. As a guanaco smells one: down the wind of it (SenseRule.Smell).
+    double OdourOf(Place p)
+    {
+        double from = p.machine == PumaKill ? CarrionFrom : p.machine == DungHeap ? DungFrom : 0.0;
+        if (from <= 0.0) return 0.0;
+        double dx = EastOf(p.x, WalkX) * WalkMetres, dy = (WalkY - p.y) * WalkMetres, far = System.Math.Sqrt(dx * dx + dy * dy);
+        if (far > from) return 0.0;
+        double reach = SenseRule.Smell(new Species { nose = from }, dx, dy, windX, windY);
+        return reach <= far ? 0.0 : 0.4 + 0.6 * (1.0 - far / reach);
+    }
+
+    // Three threads that the wind brings from its side to one, waving, and that never quite arrive. They go away once the place is found.
+    void DrawOdours(Color32[] pixels, int wide, double clock)
+    {
+        if (!PlacesOn || heatShown || !WalkWindowReady || AdventureOver) return;
+        double block = wide / (double)shownAcross, unit = System.Math.Max(1.0, wide / 400.0);
+        foreach (Place p in places)
+        {
+            double odour = p.found ? 0.0 : OdourOf(p);
+            if (odour <= 0.0) continue;
+            double u = System.Math.Sqrt(windX * windX + windY * windY), tx = u < 0.5 ? EastOf(WalkX, p.x) : -windX, ty = u < 0.5 ? p.y - WalkY : -windY, length = System.Math.Sqrt(tx * tx + ty * ty);
+            if (length <= 0.0) continue;
+            tx /= length;
+            ty /= length;
+            double wx = (EastOf(closeX / WalkCell + shownI, WalkX) + 0.5) * block, wy = (WalkY - closeY / WalkCell - shownJ + 0.5) * block, from = wide / 25.0, runs = 0.30 * wide, flows = clock / DriftJob.Round * 150.0;
+            Color32 colour = p.machine == PumaKill ? CarrionColour : SignDung;
+            for (int t = 0; t < 3; t++)
+                for (double s = 0.0; s < 1.0; s += 0.006)
+                {
+                    double along = from + s * runs, off = ((t - 1) * (0.35 + 0.8 * s) + 0.45 * HourRule.Sine(2.0 * math.PI_DBL * (1.4 * s + flows + t / 3.0))) * from, pulse = 0.55 + 0.45 * HourRule.Sine(2.0 * math.PI_DBL * (2.0 * s + 2.0 * flows + 0.37 * t));
+                    float a = (float)(0.75 * odour * pulse * math.min(1.0, 5.0 * s) * math.min(1.0, 2.0 * (1.0 - s)));
+                    int px = (int)(wx + along * tx - off * ty), py = (int)(wy + along * ty + off * tx), dot = (int)unit;
+                    for (int b = -dot; b <= dot; b++) for (int c = -dot; c <= dot; c++) Dot(pixels, wide, px + c, py + b, colour, a);
+                }
+        }
+    }
+
+    static readonly Color32 CarrionColour = new Color32(0xC8, 0xD8, 0x5A, 255);
 
     // ---- On the picture
 
@@ -436,9 +481,8 @@ public partial class NoiseLab
             if (CondorsOver(p))
                 for (int b = 0; b < 3; b++)
                 {
-                    double turn = 2.0 * math.PI_DBL * (clock / DriftJob.Round * (15 + b) + b / 3.0), radius = (6.0 + 1.5 * b) * block, cos = HourRule.Cosine(turn), sin = HourRule.Sine(turn), high = (4.0 + b) * block;
-                    Bird(pixels, wide, cx + radius * cos, cy + radius * sin, -sin, cos, 3.4 * block, true);
-                    Bird(pixels, wide, cx + radius * cos + 0.5 * high, cy + radius * sin + high, -sin, cos, 4.8 * block, false); // nearer to the eye, so larger; its shadow says where
+                    double turn = 2.0 * math.PI_DBL * (clock / DriftJob.Round * (15 + b) + b / 3.0), radius = (6.0 + 1.5 * b) * block, cos = HourRule.Cosine(turn), sin = HourRule.Sine(turn);
+                    Bird(pixels, wide, cx + radius * cos, cy + radius * sin, -sin, cos, 2.5 * block, true); // only the shadow, 3 m across as the bird: they fly higher than the eye here, and are seen on the map (Claudio, 2026-12-24)
                 }
             if (cx < 0.0 || cy < 0.0 || cx >= wide || cy >= wide) PointAt(p);
         }
@@ -452,7 +496,7 @@ public partial class NoiseLab
             dx /= far;
             dy /= far;
             double run = System.Math.Min(dx > 0.0 ? (wide - side - wx) / dx : dx < 0.0 ? (side - wx) / dx : 1e9, dy > 0.0 ? (wide - side - wy) / dy : dy < 0.0 ? (side - wy) / dy : 1e9);
-            Chevron(pixels, wide, wx + run * dx, wy + run * dy, dx, dy, size, p.machine == PumaKill ? BoneColour : FlyColour, SignDark, 0.8f);
+            Chevron(pixels, wide, wx + run * dx, wy + run * dy, dx, dy, size, p.machine == PumaKill ? BoneColour : p.machine == Blind ? StoneColour : p.machine == DungHeap ? SignDung : FlyColour, SignDark, 0.8f);
         }
 
         void Light(Fly f)
@@ -501,7 +545,7 @@ public partial class NoiseLab
         get
         {
             if (!PlacesOn) return false;
-            foreach (Place p in places) if ((CondorsOver(p) || p.flies.Count > 0 && fliesOut) && MetresTo(p.x, p.y) < 80.0) return true;
+            foreach (Place p in places) if ((CondorsOver(p) || p.flies.Count > 0 && fliesOut) && MetresTo(p.x, p.y) < 80.0 || !p.found && OdourOf(p) > 0.0) return true;
             return false;
         }
     }

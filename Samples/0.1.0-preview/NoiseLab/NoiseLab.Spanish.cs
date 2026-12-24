@@ -8,8 +8,7 @@ using UnityEngine;
 // - TreadSays and LookSays: what one stands on and what one looks at, in plain words and without the numbers of the rules.
 public partial class NoiseLab
 {
-    static readonly string[] StartNamesEs = { "sorpresa", "donde sea", "costa", "cumbre", "alero", "valle", "rápido", "mi punto", "historia" };
-    static readonly string[] GameGoalNames = { "150 m", "300 m", "500 m", "ninguno", "guanaco" };
+    static readonly string[] StartNamesEs = { "sorpresa", "donde sea", "costa", "cumbre", "alero", "valle", "rápido", "mi punto", "un lugar" };
     static readonly string[] GaitNamesEs = { "", "Sigilo", "Andar", "Correr" };
     static readonly string[] HardNamesEs = { "suave", "normal", "difícil" };
     static readonly string[] HardSays = { "Frío como en la Tierra; guanacos confiados.", "Frío ×2; guanacos atentos.", "Frío ×3, ríos ×2; guanacos ariscos." };
@@ -66,6 +65,16 @@ public partial class NoiseLab
         { "nothing to throw", "No tienes nada que lanzar." },
         { "too far for a stick: 14 m at most", "Está muy lejos: el palo llega a 14 m." },
         { "too far for dung: 10 m at most", "Está muy lejos: la bosta llega a 10 m." },
+        { "the stone falls in the water", "La piedra se hunde. Quien la oiga mirará hacia ahí." },
+        { "the bone falls in the water", "El hueso se hunde. Quien lo oiga mirará hacia ahí." },
+        { "the dung falls in the water", "La bosta se deshace en el agua." },
+        { "the stick falls in the water", "El palo flota. En agua quieta, el viento lo lleva a la orilla." },
+        { "nowhere dry to sit", "Aquí no hay dónde sentarse en seco." },
+        { "you sit down", "Te sientas: recuperas fuerzas el doble de rápido." },
+        { "you sit by the fire", "Te sientas junto al fuego: recuperas fuerzas el triple de rápido." },
+        { "the wait is over", "Pasó el tiempo que querías esperar." },
+        { "you waited till sunrise", "Amanece." },
+        { "you waited till sunset", "Anochece." },
         { "the stick falls", "El palo cae. Quien lo oiga mirará hacia ahí." },
         { "the dung falls", "La bosta cae. Casi no suena." },
         { "you hit it, and it runs", "¡Le diste con la bosta! No le duele, pero huye." },
@@ -124,6 +133,9 @@ public partial class NoiseLab
             case "condors circle": return $"hay cóndores en círculo al {TowardsEs[to]}: algo murió ahí";
             case "lights blink": return $"unas luces parpadean al {TowardsEs[to]}";
             case "the frogs go quiet": return $"las ranas del {TowardsEs[to]} callan: algo pasa por ahí";
+            case "a smell of carrion": return $"hueles a carne podrida: viene del {TowardsEs[to]}";
+            case "a smell of dung": return $"hueles a bosta: viene del {TowardsEs[to]}";
+            case "stones set by hand": return $"al {TowardsEs[to]} hay piedras puestas a mano, en medio círculo";
             case "a guanaco calls": return $"un guanaco relincha al {TowardsEs[to]}: avisó a los demás";
             case "there are guanacos": return $"hay guanacos al {TowardsEs[to]}. Busca sus huellas, dale a uno con la piedra y tócalo";
         }
@@ -150,6 +162,8 @@ public partial class NoiseLab
             int kind = System.Array.IndexOf(KindNames, note.Substring(blocked.Length));
             return kind > 0 && kind < BlocksEs.Length && BlocksEs[kind] != "" ? $"Te cierra el paso {BlocksEs[kind]}." : "Algo te cierra el paso.";
         }
+        if (StoryEs(note) is string story) return story; // NoiseLab.Story
+        if (note.StartsWith(StrikeNote)) return $"¡Le diste! Queda aturdido {Comma(note.Substring(StrikeNote.Length))}.";
         if (note.StartsWith(HitNote)) return $"¡Le diste! Corre a tocarlo: despierta en {Comma(note.Substring(HitNote.Length))}.";
         if (note.StartsWith(under)) return "tu cuerpo bajó de " + Comma(note.Substring(under.Length));
         if (note.StartsWith(over)) return "tu cuerpo pasó de " + Comma(note.Substring(over.Length));
@@ -205,7 +219,7 @@ public partial class NoiseLab
         double metres = WalkMetres * System.Math.Sqrt(dx * dx + dy * dy), higher = HeightAt(k) - HeightAt(me);
         string where = k == me ? "Donde estás: " : $"A {System.Math.Max(1.0, metres):0} m al {Towards(dx, dy)}: ", what;
         int kind = cellThings != null ? cellThings[k] & CoverRule.KindBits : 0;
-        if (goalSet && System.Math.Abs(EastOf(closeX / WalkCell + k % walkAcross, goalX)) <= GoalNear && System.Math.Abs(goalY - closeY / WalkCell - k / walkAcross) <= GoalNear) where += "tu destino; ";
+        if (!storyOn && goalSet && System.Math.Abs(EastOf(closeX / WalkCell + k % walkAcross, goalX)) <= GoalNear && System.Math.Abs(goalY - closeY / WalkCell - k / walkAcross) <= GoalNear) where += "tu destino; ";
         Animal seen = AnimalAt(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross);
         if (seen != null && Shown(seen)) return where + "un guanaco, " + DoesEs[seen.does] + (seen.does == Grazing && seen.ofYou.sure < SenseRule.Hint ? "; no sabe de ti" : "") + ".";
         if (walkMode[k] == StepRule.Blocked) what = (kind < BlocksEs.Length && BlocksEs[kind] != "" ? BlocksEs[kind] : "algo") + ", que cierra el paso";
@@ -258,6 +272,7 @@ public partial class NoiseLab
             adventureSays.Add($"Sentías {feels:0} °C, y lo que más calor te dio fue {(worst == "fire" ? "el fuego" : worst == "sun" ? "el sol" : worst == "effort" ? "el esfuerzo" : "el aire")}.");
             adventureSays.Add(worst == "fire" ? "Bastan dos o tres pasos de distancia para calentarse con un fuego." : worst == "sun" ? "Busca sombra al mediodía, o agua." : worst == "effort" ? "Descansa a la sombra antes de seguir subiendo." : "El agua refresca a cualquier hora.");
         }
+        if (storyOn) adventureSays.Add(storyFound == 0 ? "No llegaste a encontrar ningún lugar." : storyFound == 1 ? "Encontraste un lugar con historia." : $"Encontraste {storyFound} lugares con historia.");
         int minutes = (int)(walkWorld / 60.0), days = minutes / 1440;
         adventureSays.Add($"Viviste {(days > 0 ? $"{days} d " : "")}{minutes / 60 % 24} h {minutes % 60} min y anduviste {walkMetresGone:0} m en {walkSteps} pasos. Aventura {adventureNo}.");
     }

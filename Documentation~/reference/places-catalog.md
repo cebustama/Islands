@@ -47,6 +47,32 @@ A place with no signal is not found; one with no reaction or synergy is a pictur
 | Glacier caves with fossils | November, day not checked | roof of ice, bones, cold | glaciers one walks on |
 | Island that hides under the ground | 2-Nov, 55 | flavour, underground | a level below |
 
+## From his own collections (proposed 2026-12-24, waiting for Claudio)
+
+He asked which places his captures, references and notebooks suggest. The source of each was opened; nothing was checked on the web. 💡 The parts and numbers are the agent's proposal. ⚠ = remains of real people or sacred things: see and hear, never dig or take.
+
+| # | Place | Source | Parts and signal | Joins | Effort |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Stranded whale** | kawésqar camps, `cuaderno-civilizaciones/conocimiento/pueblos/kawesqar.md`; reference i 1162 | 6–10 vertebrae and bones on sand, ash of a camp; birds circling, smell from afar | its smell covers one's own | small to medium |
+| 2 | **Three footprints** | Monte Verde II, `cuaderno-civilizaciones/notas/2026-11-02-nunez-et-al-primeros-poblamientos-cap-ii.md` | exactly three human prints in mud by a hearth, near a stream | tracks; the first sign of people | small |
+| 3 | **Giant trunk on the beach** | reference i 789 | a long trunk, seen from far; sticks | shelter from the wind, a place to sit | small |
+| 4 | **Heap of shells** ⚠ | `chonos.md` | white mound; it crunches | noise of the ground | small to medium |
+| 5 | **Geoglyphs that lead to water** ⚠ | reference i 916 (Azapa); `changos.md` | a row of figures on a slope that points to fresh water | thirst; a sign one can read | medium |
+| 6 | **Oasis of fog** | Alto Patache, Paposo: `changos.md` | green on a dry coast, over a height | water where there is none | medium |
+| 7 | **Fish trap of stones** | `chonos.md` | a crescent of stones that only low tide shows | waiting for the hour | medium |
+| 8 | **Tent of ribs** | `changos.md` | half a ring of ribs against the wind | shelter; sitting | medium |
+| 9 | **Spiral well** | reference i 1866 (perhaps a Nasca *puquio*: not checked) | a spiral down to water, in the dry | thirst | medium |
+| 10 | **Desert in flower** | references i 265, 2926 | colour from afar, a herd grazing; only some seasons | season, hunt | small to medium |
+| 11 | **Shelter of the pine-nut people** | `centro-sur-lagos-y-costa.md` | a roof of rock among araucarias, ash | hearth; food later | medium |
+| 12 | **Whale on the hill** ⚠ | Tentén, told by Rosales: `cuaderno-civilizaciones/notas/2026-10-23-caicai-y-trentren.md` | vertebrae on a bare summit | the flood, told without a word | small |
+
+- **First batch proposed: 1, 2 and 3.** They use parts there are, and each one has a system it joins.
+- **Pairs:** whale → tent of ribs; geoglyphs → spiral well or oasis; three footprints → old hearth (the cheapest).
+- **Vestibules:** a bar of sand that only low tide opens, to an islet; a shelter on the other bank of a river, with dry sticks, for one who arrives wet.
+- **Before him, himself:** a note of 2019 in `banco-ideas-juego/loose-concepts.md`: an egg in a cave, later a hen, later a broken fence. Chained places told by what one finds.
+- **Limits:** the tiles keep the sea at its highest, so what the tide covers (7 and the bar of sand) costs more. Fog is not drawn on foot.
+- **Left out:** sanctuaries and burial caves of real peoples.
+
 ## Synergies to look for first
 
 A recipe is worth more when it joins two systems that did not touch. Those there are: light, noise, smell, wind, temperature and wet, tide and current, tracks, thirst of the herds, things to throw, fire.

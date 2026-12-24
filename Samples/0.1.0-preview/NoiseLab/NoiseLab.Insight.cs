@@ -21,7 +21,7 @@ public partial class NoiseLab
     void SensesOf(Animal a, in Foot it, in Foot me, long x, long y, double dx, double dy, byte how, double sky, double calm, out double sees, out double hears, out double smells)
     {
         double steps = SenseRule.Loud(me.type, me.thing) * SenseRule.Sounds(how) * Species.Person.treads, own = SenseRule.Loud(it.type, it.thing) * SenseRule.Sounds(a.gait) * Species.Guanaco.treads;
-        sees = SenseRule.Faces(Species.Guanaco.field, a.gait == SenseRule.Still, a.faceX, a.faceY, -dx, -dy) ? SenseRule.Sight(Species.Guanaco, Species.Person, how, SenseRule.Cover(me.type, me.thing, how == SenseRule.Sneak), LightAt(x, y, sky)) : 0.0;
+        sees = SenseRule.Faces(Species.Guanaco.field, a.gait == SenseRule.Still, a.faceX, a.faceY, -dx, -dy) ? SenseRule.Sight(Species.Guanaco, Species.Person, how, SenseRule.Cover(me.type, me.thing, sitting || how == SenseRule.Sneak), LightAt(x, y, sky)) : 0.0;
         hears = SenseRule.Hearing(Species.Guanaco, steps, calm, RiverAt(a.x, a.y), own);
         smells = SenseRule.Smell(Species.Guanaco, dx, dy, windX, windY);
     }

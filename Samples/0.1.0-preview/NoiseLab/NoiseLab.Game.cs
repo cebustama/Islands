@@ -21,13 +21,13 @@ public partial class NoiseLab
 
     const string GameKey = "NoiseLab.game", GameLastKey = "NoiseLab.gameLast";
     static readonly int[] GameStarts = { StartSurprise, StartCoast, StartSummit, StartShelter, StartValley, StartRapid, StartAnywhere, StartStory, StartHere };
-    static readonly int[] GameGoals = { 150, 300, 500, 0, GoalHunt };
+    static readonly int[] GameGoals = { GoalStory }; // the only one to choose since 0.14.32 (NoiseLab.Story); the last game may be of the others
     const int GoalHunt = -1;       // no place: a guanaco (NoiseLab.Hunt)
     static readonly string[] HardNames = { "gentle", "normal", "hard" };
     static readonly float[] HardCold = { 1f, 2f, 3f };
     static readonly int[] HardCurrent = { 1, 1, 2 };
 
-    int gameStart = StartSurprise, gameGoal = 500, gameHard = 1; // chosen on Home
+    int gameStart = StartSurprise, gameGoal = GoalStory, gameHard = 1; // chosen on Home
     bool gameRead, gameAgain;      // the choices of this device are read; the one asked for is the last one again
     bool gameMapOpen;
     float gameLeaveAt = -10f;      // when Leave was pressed once: a second time, within some seconds, leaves
@@ -116,7 +116,7 @@ public partial class NoiseLab
             return old;
         }
         bool When(int hour, int season, int moon) => hour >= 0 && hour < HourNamesEs.Length && season >= 0 && season < SeasonNamesEs.Length && moon >= 0 && moon < MoonNamesEs.Length;
-        if (With(GameKey, 3) is int[] c && Fits(c[0], c[2]) && System.Array.IndexOf(GameGoals, c[1]) >= 0) { gameStart = c[0]; gameGoal = c[1]; gameHard = c[2]; gameHour = c[3]; gameSeason = c[4]; gameMoon = c[5]; }
+        if (With(GameKey, 3) is int[] c && Fits(c[0], c[2])) { gameStart = c[0]; gameGoal = GoalStory; gameHard = c[2]; gameHour = c[3]; gameSeason = c[4]; gameMoon = c[5]; }
         hereChosen = ReadHere(HereKey) is var here && here.Item1 == 0 && here.Item2 == 0 ? hereChosen : here;
         gameLast = With(GameLastKey, 6);
         if (gameLast != null && (!Fits(gameLast[2], gameLast[5]) || !Fits(gameLast[3], 0) || gameLast[1] <= 0)) gameLast = null;
@@ -172,13 +172,15 @@ public partial class NoiseLab
         if (adventureAsked == 0 || !adventureSaid) return;
         KeepTools();
         screenNow = Screens.Game;
-        gameMapOpen = gameLooks = lookSet = bagOpen = false;
+        gameMapOpen = gameLooks = lookSet = sensesOpen = false;
+        ClosePanel();
         gameLeaveAt = -10f;
         if (gameAgain) { startSame = true; adventureKind = gameLast[3]; }
         startKind = gameAgain ? gameLast[2] : gameStart;
         herePlays = gameAgain ? ReadHere(HereLastKey) : hereChosen; // NoiseLab.Start
         int goal = gameAgain ? gameLast[4] : gameGoal;
         hunting = goal == GoalHunt;
+        storyOn = goal == GoalStory;
         goalMetres = Mathf.Max(0, goal);
         animalsOn = true;
         ReadHands(); // NoiseLab.Near: also which senses are drawn
@@ -214,7 +216,7 @@ public partial class NoiseLab
     {
         if (!GameOn) return;
         cellGlyphs = GameGlyphs; // WalkFromHere puts signs
-        gameLast = new[] { seed, adventureNo, startKind, adventureKind, hunting ? GoalHunt : (int)goalMetres, gamePlays, playHour, playSeason, playMoon };
+        gameLast = new[] { seed, adventureNo, startKind, adventureKind, storyOn ? GoalStory : hunting ? GoalHunt : (int)goalMetres, gamePlays, playHour, playSeason, playMoon };
         gameLooks = lookSet = false;
         DropGameMaps();
         WriteGame(GameLastKey, gameLast);
@@ -228,6 +230,8 @@ public partial class NoiseLab
         if (!GameOn) return;
         idleOn = false;
         if (adventure) LeaveAdventure();
+        storyOn = storyLooking = sitting = false;
+        ClosePanel();
         TraceClose("left the game");
         WalkReset();
         body = Body.Fresh;
@@ -374,7 +378,6 @@ public partial class NoiseLab
         GUI.enabled = enabled && !looking;
         int start = GameChoice(ref y, x, column, "Comienzo", System.Array.ConvertAll(GameStarts, s => StartNamesEs[s]), System.Array.IndexOf(GameStarts, gameStart), 4);
         gameStart = GameStarts[start];
-        gameGoal = GameGoals[GameChoice(ref y, x, column, "Destino, en línea recta, o cazar un guanaco", GameGoalNames, System.Array.IndexOf(GameGoals, gameGoal), 5)];
         gameHard = GameChoice(ref y, x, column, "Dificultad", HardNamesEs, gameHard, 3);
         Tell(new Rect(x, y - 6f, column, 18f), HardSays[gameHard], gameSmall, new Color(1f, 1f, 1f, 0.6f));
         y += 20f;
@@ -394,7 +397,7 @@ public partial class NoiseLab
         y += 60f;
         if (GameLastHere)
         {
-            string goal = gameLast[4] > 0 ? $"{gameLast[4]} m" : gameLast[4] == GoalHunt ? "guanaco" : "sin destino";
+            string goal = gameLast[4] == GoalStory ? "historia" : gameLast[4] > 0 ? $"{gameLast[4]} m" : gameLast[4] == GoalHunt ? "guanaco" : "sin destino";
             if (GameButton(new Rect(x, y, column, 36f), $"La misma: {StartNamesEs[gameLast[3]]} · {goal} · {HardNamesEs[gameLast[5]]} · {HourNamesEs[gameLast[6]]}", false, RiversAvailable && !looking)) AskGame(true);
             y += 44f;
         }
@@ -431,14 +434,14 @@ public partial class NoiseLab
             float each = (r.width - (buttons - 1) * gap) / buttons;
             return new Rect(r.x + i * (each + gap), r.yMax + strip + 1.5f * margin, each, high);
         }
-        if (AdventureOver) bagOpen = false;
+        if (AdventureOver) { ClosePanel(); sensesOpen = false; }
         bool busy = adventureAsked != 0, alive = !AdventureOver && !busy && !bagOpen;
         if (GameButton(Place(0), "Esperar", idleOn, alive && !gameMapOpen, false, true))
         {
             SetIdle(!idleOn, "by hand"); // NoiseLab.Drift
             if (idleWhy != "") walkNote = idleWhy;
         }
-        if (GameButton(Place(1), "Descansar", restMode != 0, alive && !gameMapOpen && !BodyRule.Out(body), false, true)) Rest(restMode != 0 ? 0 : 1, "by hand"); // NoiseLab.Body
+        if (GameButton(Place(1), restMode != 0 ? "Parar" : sitting ? "Sentado" : "Descansar", restMode != 0 || sitting, alive && !gameMapOpen && !BodyRule.Out(body), false, true)) { if (restMode != 0) Rest(0, "by hand"); else OpenPanel(PanelRest); } // NoiseLab.Rest
         if (GameButton(Place(2), "Mirar", gameLooks, alive && !gameMapOpen, false, true)) { gameLooks = !gameLooks; lookSet = throwing = false; looked = null; bigDirty = true; }
         if (GameButton(Place(3), "Mapa", gameMapOpen, !busy && !bagOpen, false, true)) OpenGameMap(!gameMapOpen);
         bool asks = Time.unscaledTime - gameLeaveAt < LeaveAsks, leaves = GameButton(Place(4), asks ? "¿Seguro?" : "Salir", asks, !busy, false, true);
@@ -451,8 +454,8 @@ public partial class NoiseLab
             float each = (r.width - 4f * gap) / 5f;
             return new Rect(r.x + i * (each + gap), r.yMax + strip + 1.5f * margin + high + gap, each, low);
         }
-        // The cross under them, in the middle, or in the corner; the three senses to its left; to its right how the ground is drawn, the bag and the
-        // data. Without it, the six in a row where it would be.
+        // The cross under them, in the middle, or in the corner; to its left the senses, the hands and the bag; to its right how the ground is drawn and
+        // the data. Without it, the five in a row where it would be.
         float crossLeft = tall ? r.center.x - 0.5f * CrossAcross : Mathf.Max(margin, 0.5f * (r.x - CrossAcross)), crossTop = tall ? r.yMax + strip + 1.5f * margin + high + low + 2f * gap : r.yMax - CrossTall;
         Rect Sense(int i)
         {
@@ -462,8 +465,8 @@ public partial class NoiseLab
                 float across = Mathf.Min(80f, crossLeft - r.x - gap);
                 return new Rect(i < 3 ? r.x : r.xMax - across, crossTop + i % 3 * (CrossHigh + CrossGap) + 0.5f * (CrossHigh - low), across, low);
             }
-            float sixth = (r.width - 5f * gap) / 6f;
-            return new Rect(r.x + i * (sixth + gap), crossTop, sixth, low);
+            float fifth = (r.width - 4f * gap) / 5f;
+            return new Rect(r.x + i * (fifth + gap), crossTop, fifth, low);
         }
         if (gameMapOpen)
         {
@@ -474,19 +477,23 @@ public partial class NoiseLab
         {
             StunSays(); // whether one has to run: NoiseLab.Near
             if (GameButton(Lower(0), GaitNamesEs[gait], gait != SenseRule.Walk, alive, stunRun, true)) NextGait();
-            if (GameButton(Lower(1), torchLeft > 0.0 ? $"Antorcha {System.Math.Ceiling(torchLeft / 60.0):0} min" : "Antorcha", torchOn, alive && (torchLeft > 0.0 || has[Stick] > 0), false, true)) SetTorch(!torchOn);
+            if (GameButton(Lower(1), torchOn ? $"Craft · {System.Math.Ceiling(torchLeft / 60.0):0} min" : "Craft", torchOn || panel == PanelCraft, alive || panel == PanelCraft, false, true)) OpenPanel(panel == PanelCraft ? PanelNone : PanelCraft); // NoiseLab.Equip
             if (GameButton(Lower(2), "Arrojar", throwing, alive && (throwing || !HandsEmpty), false, true)) { Arm(!throwing); gameLooks = lookSet = gaitTold = false; looked = null; bigDirty = true; }
             if (GameButton(Lower(3), $"Zoom ×{walkNear}", walkNear > 1, !busy, false, true)) { walkNear = walkNear == 4 ? 1 : 2 * walkNear; WriteHands(); }
             if (GameButton(Lower(4), "Cruceta", crossOn, !busy, false, true)) { crossOn = !crossOn; WriteHands(); }
-            if (GameButton(Sense(0), "Vista", sensesOn, !busy, false, true)) { sensesOn = !sensesOn; WriteHands(); }
-            if (GameButton(Sense(1), "Oído", showNoise, !busy, false, true)) { showNoise = !showNoise; WriteHands(); }
-            if (GameButton(Sense(2), "Olfato", showSmell, !busy, false, true)) { showSmell = !showSmell; WriteHands(); }
+            if (GameButton(Sense(0), sensesOpen ? "Sentidos −" : "Sentidos +", sensesOpen, alive || sensesOpen, false, true)) { sensesOpen = !sensesOpen; ClosePanel(); }
+            if (GameButton(Sense(1), "Equipo", panel == PanelHands, !AdventureOver && !busy, false, true)) OpenPanel(panel == PanelHands ? PanelNone : PanelHands);
+            if (GameButton(Sense(2), "Bolsa", panel == PanelBag, !AdventureOver && !busy, false, true)) OpenBag(panel != PanelBag); // NoiseLab.Bag
             if (GameButton(Sense(3), ViewNamesEs[groundView], groundView != ViewSigns, !busy, false, true)) { groundView = (groundView + 1) % ViewNamesEs.Length; WriteHands(); }
-            if (GameButton(Sense(4), "Bolsa", bagOpen, !AdventureOver && !busy, false, true)) OpenBag(!bagOpen); // NoiseLab.Bag
-            if (GameButton(Sense(5), "Datos", dataOn, !busy, false, true)) { dataOn = !dataOn; WriteHands(); }
+            if (GameButton(Sense(4), "Datos", dataOn, !busy, false, true)) { dataOn = !dataOn; WriteHands(); }
             if (crossOn) DrawCross(crossLeft, crossTop, alive);
-            if (alive) DrawChips(r);
-            if (bagOpen) DrawBag(r, !AdventureOver && !busy);
+            if (sensesOpen) DrawSensesPanel(r, !busy);
+            if (alive) DrawChips(sensesOpen ? new Rect(r.x, r.y, r.width, sensesAt.y - r.y) : r);
+            bool can = !AdventureOver && !busy;
+            if (panel == PanelBag) DrawBag(r, can);
+            else if (panel == PanelHands) DrawHands(r, can);
+            else if (panel == PanelCraft) DrawCraft(r, can);
+            else if (panel == PanelRest) DrawRestPanel(r, can);
         }
 
         // Under the picture, or at the top of its right: the zooms of the map, or what happens and what one stands on or looks at.
@@ -502,7 +509,7 @@ public partial class NoiseLab
         }
         else if (!busy && !AdventureOver && Event.current.type == EventType.Repaint)
         {
-            string stun = StunSays(), note = Flying ? "" : stun != "" ? stun : walkNote != "" ? Said(walkNote) : Time.unscaledTime - noticeAt < NoticeStays ? Said(noticeSaid) : gameLooks || throwing ? "" : pinnedSays, ground = throwing ? ThrowSays() : gaitTold && !gameLooks ? NoiseSays() : gameLooks ? lookSet ? looked != null && lookedSays != "" ? lookedSays : LookSays(LookCell) : "Toca una celda para saber qué es, o un guanaco para saber si te ve." : TreadSays(); // NoiseLab.Spanish
+            string stun = StunSays(), note = Flying ? "" : stun != "" ? stun : walkNote != "" ? Said(walkNote) : Time.unscaledTime - noticeAt < NoticeStays ? Said(noticeSaid) : gameLooks || throwing ? "" : pinnedSays, ground = WaitSays() is string waits ? waits : throwing ? ThrowSays() : gaitTold && !gameLooks ? NoiseSays() : gameLooks ? lookSet ? looked != null && lookedSays != "" ? lookedSays : LookSays(LookCell) : "Toca una celda para saber qué es, o un guanaco para saber si te ve." : StorySays() + TreadSays(); // NoiseLab.Spanish
             if (gameLooks && looked != null && stun == "") note = ""; // its three senses need the room
             float tallNote = note == "" ? 0f : gameSays2.CalcHeight(new GUIContent(note), words.width);
             if (note != "") Tell(new Rect(words.x, words.y, words.width, tallNote), note, gameSays2, GameGold);
@@ -513,7 +520,7 @@ public partial class NoiseLab
         if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) // on the phone, also its Back
         {
             e.Use();
-            if (gameMapOpen) OpenGameMap(false); else if (bagOpen) OpenBag(false); else if (gameLooks || throwing) { gameLooks = lookSet = throwing = false; bigDirty = true; } else leaves = !busy;
+            if (gameMapOpen) OpenGameMap(false); else if (bagOpen) ClosePanel(); else if (sensesOpen) sensesOpen = false; else if (gameLooks || throwing) { gameLooks = lookSet = throwing = false; bigDirty = true; } else leaves = !busy;
         }
         if (leaves)
         {
@@ -533,6 +540,7 @@ public partial class NoiseLab
             return;
         }
         if (busy) return;
+        if (sensesOpen && sensesAt.Contains(e.mousePosition) && (e.type == EventType.MouseUp || e.type == EventType.MouseDown)) { pressedGround = false; e.Use(); return; }
         if (e.type == EventType.MouseDown) pressedGround = r.Contains(e.mousePosition); // one that a button took does not come here
         if (e.type == EventType.MouseUp && r.Contains(e.mousePosition))
         {
@@ -589,7 +597,11 @@ public partial class NoiseLab
         else
         {
             bool cold = bodyOn && (body.celsius < 36.5 || body.wet > 0.2), takes = Reachable(out _, out _, out byte kind, out _), feeds = FireNear() is Campfire f && f.left < 1200.0 && has[Stick] + has[Muck] > 0, lights = !feeds && cold && FireNear(4) == null && has[Stick] >= FireCosts;
-            float x = r.center.x - (takes && (feeds || lights) ? wide + 0.5f * gap : 0.5f * wide);
+            Animal near = StrikeHere(); // NoiseLab.Equip
+            int chips = (takes ? 1 : 0) + (feeds || lights ? 1 : 0) + (near != null ? 1 : 0);
+            float x = r.center.x - 0.5f * (chips * (wide + gap) - gap);
+            if (near != null && Chip(x, $"Golpear ({Items[StrikesWith].es.ToLowerInvariant()})", true)) { Strike(); return; }
+            if (near != null) x += wide + gap;
             if (takes && Chip(x, $"Recoger {Items[kind].es.ToLowerInvariant()}", false)) { Take(); return; } // NoiseLab.Items
             if (takes) x += wide + gap;
             if (feeds && Chip(x, "Avivar el fuego", false)) FeedFire(); // NoiseLab.Wood

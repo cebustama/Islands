@@ -15,12 +15,12 @@ pre{margin:0;overflow-x:auto;background:var(--surface-2);border-radius:8px;paddi
 '''+open(K+'respuestas.css',encoding='utf-8').read()
 cards=open('tarjetas.html',encoding='utf-8').read()
 G=[('0248','Añadir una sala a lo que ya hay','fuera'),('0312','Maneras de hacer una sala','fuera'),('0500','Nivel de salas con rodeos','general'),('0602','Un lago que no corta el paso','general'),('0635','Terreno añadido: puentes, hierba','fuera'),('0725','Máquina del pasto seco','general'),('0812','Estatuas que despiertan','general'),('0835','Isla en la lava','general'),('0920','Máquinas encadenadas','general'),('1055','Guarida de duendes','fuera'),('1205','La máquina, en componentes','general'),('1320','Caminos orgánicos','fuera'),('1410','Tipos por función','fuera'),('1515','Vestíbulos','fuera'),('1600','Áreas','fuera'),('1740','Sitios candidatos','general'),('2035','El tiempo corre si te mueves','fuera'),('2325','Enredaderas','fuera'),('2435','Terreno que se cae','fuera')]
-cards=cards.replace('@@GAL@@',''.join(f'<figure><img src="g/{m}.jpg" alt="{t}" loading="lazy"><figcaption><b>{m[:2]}:{m[2:]}</b> {t} · <em>{"general, PCG" if d=="general" else d}</em></figcaption></figure>' for m,t,d in G))
+cards=cards.replace('@@GAL@@',''.join(f'<figure><img src="g/{m}.jpg" alt="{t}" loading="lazy"><figcaption><b>{m[:2]}:{m[2:]}</b> {t} · <em>{("general, PCG · i "+str(3597+[g for g,_,x in G if x=="general"].index(m))) if d=="general" else d}</em></figcaption></figure>' for m,t,d in G))
 if 'con-imagenes' not in sys.argv: # without permission on _bandeja: links to the minute in place of the pictures
     link=lambda m,t,d='':f'<a href="https://youtu.be/Uo9-IcHhq_w?t={int(m[:2])*60+int(m[2:])}">{m[:2]}:{m[2:]}</a> {t}{d}'
     cards=re.sub(r'<figure><img src="g/(\d+)\.jpg".*?</b> (.*?)</figcaption></figure>',lambda x:'<p>'+link(x[1],x[2])+'</p>',cards)
     cards=re.sub(r'<figure><img src="img/(\d+)\.jpg".*?<figcaption>.*? · (.*?)</figcaption></figure>',lambda x:'<p class="note">'+link(x[1],x[2])+'</p>',cards)
-    cards=cards.replace('Hoy todos siguen en la bandeja.','Hoy todos siguen en la bandeja. Aquí van como enlaces al minuto del video; las imágenes se añaden cuando la sesión tenga permiso sobre esa carpeta.')
+    cards=cards.replace('Los demás siguen en la bandeja.','Aquí van como enlaces al minuto del video; las imágenes se añadirán cuando la sesión tenga permiso sobre esa carpeta.')
 n=cards.count('<section class="card"')
 rs=open('respuestas.json',encoding='utf-8').read()
 head=T[:T.index('<style>')].replace('El sitio al que vuelves','Máquinas de lugar')

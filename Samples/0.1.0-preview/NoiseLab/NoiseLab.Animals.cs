@@ -89,7 +89,10 @@ public partial class NoiseLab
         herdAgainAt = HerdAgain;
         noticeSaid = "";
         looked = pinned = null;
-        bagOpen = false;
+        ClosePanel(); // NoiseLab.Equip
+        rightHand = leftHand = NoItem;
+        sitting = false;
+        splash.kind = NoItem;
         ForgetSigns(); // NoiseLab.Tracks
         ownNoise = ownSmell = -1.0;
         ForgetViews();
@@ -358,7 +361,7 @@ public partial class NoiseLab
     {
         FootAt(a.x, a.y, out Foot it);
         double dx = EastOf(WalkX, a.x) * WalkMetres, dy = (a.y - WalkY) * WalkMetres, far = System.Math.Max(WalkMetres, System.Math.Sqrt(dx * dx + dy * dy));
-        double myEye = me.height + (gaitNow == SenseRule.Sneak ? 0.9 : Species.Person.eye), itsEye = it.height + Species.Guanaco.eye;
+        double myEye = me.height + (sitting || gaitNow == SenseRule.Sneak ? 0.9 : Species.Person.eye), itsEye = it.height + Species.Guanaco.eye;
         double mySteps = SenseRule.Loud(me.type, me.thing) * SenseRule.Sounds(gaitNow) * Species.Person.treads, itsSteps = SenseRule.Loud(it.type, it.thing) * SenseRule.Sounds(a.gait) * Species.Guanaco.treads;
         SensesOf(a, it, me, WalkX, WalkY, dx, dy, gaitNow, sky, calm, out double seesMe, out double hearsMe, out double smellsMe); // NoiseLab.Insight
         double seesIt = !asleep && SenseRule.Faces(Species.Person.field, gaitNow == SenseRule.Still, faceX, faceY, dx, dy) ? SenseRule.Sight(Species.Person, Species.Guanaco, a.gait, SenseRule.Cover(it.type, it.thing, false), LightAt(a.x, a.y, sky)) : 0.0;

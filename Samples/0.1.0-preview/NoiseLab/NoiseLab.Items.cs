@@ -21,10 +21,11 @@ public partial class NoiseLab
         public readonly double sure, reach, far; // metres: also at one that knows; at one that does not; sometimes
         public readonly double loud, stuns;      // at a metre, as SenseRule.Loud; of KeenStuns
         public readonly int most, given;         // carried, and at the start
-        public Item(string name, string es, string some, double kilos, double sure, double reach, double far, double loud, double stuns, int most, int given)
+        public readonly bool floats;
+        public Item(string name, string es, string some, double kilos, double sure, double reach, double far, double loud, double stuns, int most, int given, bool floats = false)
         {
             this.name = name; this.es = es; this.some = some; this.kilos = kilos; this.sure = sure; this.reach = reach; this.far = far;
-            this.loud = loud; this.stuns = stuns; this.most = most; this.given = given;
+            this.loud = loud; this.stuns = stuns; this.most = most; this.given = given; this.floats = floats;
         }
         public double Chance(double metres) => metres <= reach ? 1.0 : metres > far ? 0.0 : 0.7 - 0.4 * (metres - reach) / (far - reach);
     }
@@ -32,7 +33,7 @@ public partial class NoiseLab
     static readonly Item[] Items = // the numbers, ours
     {
         new Item("stone", "Piedra", "una piedra suelta", 0.3, StoneSure, StoneReach, StoneFar, StoneLoud, 1.0, 6, StonesEach),
-        new Item("stick", "Palo", "un palo", 0.5, 4.0, 7.0, 14.0, 500.0, 0.6, 4, 1),
+        new Item("stick", "Palo", "un palo", 0.5, 4.0, 7.0, 14.0, 500.0, 0.6, 4, 1, true),
         new Item("dung", "Bosta", "bosta de guanaco", 0.1, 3.0, 5.0, 10.0, 150.0, 0.0, 4, 0),
         new Item("bone", "Hueso", "un hueso", 0.4, 5.0, 8.0, 16.0, 1400.0, 0.9, 3, 0), // of the places: NoiseLab.Places
     };
@@ -235,21 +236,24 @@ public partial class NoiseLab
         if (rec != null) { playValue = walkSteps; recordWant = true; }
     }
 
-    // What was thrown stays where it fell, or beside it if there is something else; in water it is lost. Dung breaks.
-    // Gives the cell where it stays, 0 = nowhere. A stick in a river goes with it.
+    // What was thrown stays where it fell, or beside it if there is something else. Dung breaks. In water, what floats goes on (NoiseLab.Wood) and the
+    // rest is lost. Gives the cell where it stays, 0 = nowhere.
+    bool fellWet;                                // the last one, in water
     long Falls(byte kind, long x, long y)
     {
+        fellWet = FootAt(x, y, out Foot into) && into.type <= CellJob.Shallow;
+        if (fellWet)
+        {
+            if (Items[kind].floats) floaters.Add(new Floater { id = -++floatersMine, mine = true, x = x + 0.5, y = y + 0.5 });
+            return 0L;
+        }
         if (kind == Muck) return 0L;
         for (int c = 0; c < 9; c++)
         {
             int at = (c + 4) % 9;
             long fx = x + at % 3 - 1, fy = y + at / 3 - 1, key = CellKey(fx, fy);
             if (!FootAt(fx, fy, out Foot f) || ModeOf(f) != StepRule.Walk) 
-            {
-                if (c > 0 || f.type > CellJob.Shallow) continue;
-                if (kind == Stick && !f.sea && f.speed > 0.0 && WindowCell(fx, fy) >= 0) floaters.Add(new Floater { id = ++floatersBorn, x = fx + 0.5, y = fy + 0.5 });
-                return 0L;
-            }
+                continue;
             bool there = itemsFell.TryGetValue(key, out var fell);
             if (there ? fell.kind != kind : LooseAt(fx, fy) != NoItem) continue;
             itemsFell[key] = (kind, there ? fell.many + 1 : 1);
@@ -264,6 +268,7 @@ public partial class NoiseLab
     void Arm(bool on)
     {
         throwing = on;
+        if (on && Right != NoItem) held = Right; // NoiseLab.Equip
         if (on && has[held] == 0) for (byte i = 0; i < has.Length; i++) if (has[i] > 0) { held = i; break; }
         bigDirty = true;
     }
@@ -390,6 +395,6 @@ public partial class NoiseLab
         foreach (Item it in Items) odds += $" {it.name} {100.0 * it.Chance(it.reach):0}/{100.0 * it.Chance(0.5 * (it.reach + it.far)):0}/{100.0 * it.Chance(it.far):0} % at {it.reach:0}/{0.5 * (it.reach + it.far):0.0}/{it.far:0} m;";
         SetView(ViewX - 10L * WalkCell, ViewY);
         ForgetItems();
-        return $"\nthings: {s} loose stones and {w} sticks in {here.Length} cells, {ms:0.00} ms; from a window ten cells away {differ} of {both} cells differ; two stones thrown to a cell are there: {two};{odds}" + WoodCheck() + PlaceCheck();
+        return StoryCheck() + $"\nthings: {s} loose stones and {w} sticks in {here.Length} cells, {ms:0.00} ms; from a window ten cells away {differ} of {both} cells differ; two stones thrown to a cell are there: {two};{odds}" + WoodCheck() + PlaceCheck();
     }
 }

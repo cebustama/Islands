@@ -3,59 +3,36 @@ using UnityEngine;
 // PL-14: what one carries, and what one can know of the place. Asked for by Claudio on 2026-12-24, after playing 0.14.30: a button to see the things
 // one has, one to throw that lets one choose, a small mark for the wind, and the temperature and the rest with a switch.
 //
-// - The bag stops the time, as the map does. From it one throws, lights the torch, makes a fire or feeds it.
+// - The bag stops the time, as the map does. From it one throws; what one makes is in Craft, and what one holds in Equipo (NoiseLab.Equip).
 // - Data: four short lines in a corner of the picture; what is written there is what the rules read.
 // - The wind: a small arrow in the corner, longer the stronger. It says where one's smell goes, so it is always there; it is thin and lets the ground show.
 public partial class NoiseLab
 {
-    bool bagOpen, dataOn;
+    bool dataOn;
 
     static readonly string[] ItemSays =
     {
         "Aturde. Llega a 20 m. Donde hay grava no se acaban.",
-        "Antorcha o fogata. Llega a 14 m. Bajo árboles y en orillas.",
+        "Antorcha o fogata. Llega a 14 m. En el agua flota.",
         "Espanta sin herir. Seca, aviva el fuego 10 min.",
         "Aturde casi como una piedra y suena más. Llega a 16 m.",
     };
 
-    void OpenBag(bool open)
-    {
-        bagOpen = open;
-        if (!open) return;
-        gameLooks = lookSet = throwing = false;
-        SetIdle(false, "the bag");
-        DropGoal("the bag");
-        bigDirty = true;
-    }
+    void OpenBag(bool open) => OpenPanel(open ? PanelBag : PanelNone); // NoiseLab.Equip
 
-    // Over the picture. All that is pressed inside its square stays here.
     void DrawBag(Rect r, bool alive)
     {
-        const float pad = 10f, row = 46f, gap = 6f, high = 36f;
-        float tall = 2f * pad + 24f + has.Length * (row + gap) + high;
-        var box = new Rect(r.x + 8f, r.center.y - 0.5f * tall, r.width - 16f, tall);
-        DrawRect(r, new Color(GameInk.r, GameInk.g, GameInk.b, 0.45f));
-        DrawRect(box, new Color(GameInk.r, GameInk.g, GameInk.b, 0.94f));
-        Outline(box, GameLine);
-        float y = box.y + pad, wide = box.width - 2f * pad;
-        Tell(new Rect(box.x + pad, y, wide, 20f), HandsEmpty ? "No llevas nada" : "Lo que llevas", gameText, Color.white);
-        y += 24f;
+        const float row = 46f, gap = 6f;
+        PanelBox(r, has.Length * (row + gap) - gap, HandsEmpty ? "No llevas nada" : "Lo que llevas", out Rect box, out float x, out float y, out float wide);
         for (byte kind = 0; kind < has.Length; kind++, y += row + gap)
         {
             float a = has[kind] > 0 ? 1f : 0.4f;
-            if (Event.current.type == EventType.Repaint) GUI.DrawTexture(new Rect(box.x + pad, y + 4f, 36f, 36f), Sprite(0UL, false, ItemMarks[kind], ItemColours[kind]), ScaleMode.StretchToFill, true, 0f, new Color(1f, 1f, 1f, a), 0f, 0f);
-            Tell(new Rect(box.x + pad + 42f, y, wide - 42f - 84f, 16f), $"{Items[kind].es}: {has[kind]} de {Items[kind].most}", gameSays2, new Color(1f, 1f, 1f, a));
-            Tell(new Rect(box.x + pad + 42f, y + 15f, wide - 42f - 84f, row - 15f), ItemSays[kind], gameSays2, new Color(1f, 1f, 1f, 0.6f * a));
-            if (GameButton(new Rect(box.xMax - pad - 78f, y + 6f, 78f, 32f), "Arrojar", false, alive && has[kind] > 0, false, true)) { held = kind; bagOpen = false; Arm(true); }
+            Icon(new Rect(x, y + 4f, 36f, 36f), kind, a);
+            Tell(new Rect(x + 42f, y, wide - 42f - 84f, 16f), $"{Items[kind].es}: {has[kind]} de {Items[kind].most}", gameSays2, new Color(1f, 1f, 1f, a));
+            Tell(new Rect(x + 42f, y + 15f, wide - 42f - 84f, row - 15f), ItemSays[kind], gameSays2, new Color(1f, 1f, 1f, 0.6f * a));
+            if (GameButton(new Rect(box.xMax - 10f - 78f, y + 6f, 78f, 32f), "Arrojar", false, alive && has[kind] > 0, false, true)) { ClosePanel(); Arm(true); held = kind; }
         }
-        float third = (wide - 2f * gap) / 3f;
-        Rect Does(int i) => new Rect(box.x + pad + i * (third + gap), y, third, high);
-        if (GameButton(Does(0), torchOn ? "Apagar antorcha" : torchLeft > 0.0 ? "Encender antorcha" : "Antorcha (1 palo)", torchOn, alive && (torchLeft > 0.0 || has[Stick] > 0), false, true)) { SetTorch(!torchOn); bagOpen = false; }
-        int takes = FireCosts;
-        if (GameButton(Does(1), $"Fogata ({takes} palos)", false, alive && has[Stick] >= takes, false, true)) { bagOpen = false; LightFire(); }
-        if (GameButton(Does(2), "Avivar el fuego", false, alive && FireNear() != null && has[Stick] + has[Muck] > 0, false, true)) { bagOpen = false; FeedFire(); }
-        Event e = Event.current;
-        if (e.type == EventType.MouseUp && r.Contains(e.mousePosition)) { if (!box.Contains(e.mousePosition)) OpenBag(false); e.Use(); }
+        PanelEnds(r, box);
     }
 
     // ---- The place in numbers

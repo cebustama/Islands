@@ -99,7 +99,7 @@ public partial class NoiseLab
         stillSince = Time.unscaledTime;
         senseNote = "";
         noticeSaid = "";
-        walkNote = hits ? what.stuns <= 0.0 ? "you hit it, and it runs" : $"{HitNote}{(what.stuns * KeenStuns[animalKeen]).ToString("0.#", Inv)} s" : at == null ? $"the {what.name} falls" : shut ? "you missed: there is something in between" : runs ? "you missed: it was running" : wide ? "you missed: from so far it is not sure" : "you missed: it saw it coming";
+        walkNote = hits ? what.stuns <= 0.0 ? "you hit it, and it runs" : $"{HitNote}{(what.stuns * KeenStuns[animalKeen]).ToString("0.#", Inv)} s" : at == null ? $"the {what.name} falls{(fellWet ? " in the water" : "")}" : shut ? "you missed: there is something in between" : runs ? "you missed: it was running" : wide ? "you missed: from so far it is not sure" : "you missed: it saw it coming";
         AdventureCheck(WalkerCell);
         viewStale = bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; }

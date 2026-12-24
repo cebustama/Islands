@@ -28,7 +28,7 @@ public partial class NoiseLab
 
     static readonly Color32 HearBlue = new Color32(0x5A, 0xB4, 0xFF, 255), SmellOrange = new Color32(0xFF, 0x9A, 0x3C, 255), SeeYellow = new Color32(0xFF, 0xE0, 0x6A, 255), SignDark = new Color32(14, 12, 10, 255);
     static readonly Color32 GuanacoColour = new Color32(0xE2, 0x9A, 0x54, 255);
-    const ulong GuanacoGlyph = 0x0203027EFE444444UL, SneakGlyph = 0x000000183C7E2400UL; // facing east; who walks, bent down
+    const ulong GuanacoGlyph = 0x0203027EFE444444UL, SneakGlyph = 0x000000183C7E2400UL, SitGlyph = 0x00181830383E7E00UL; // facing east; who walks, bent down, and sitting
     static readonly string[] AskMark = { "###", "..#", ".#.", "...", ".#." }, KnowMark = { ".#.", ".#.", ".#.", "...", ".#." }, StunMark = { "#.#", ".#.", "#.#", "...", "..." };
 
     void ForgetViews()
@@ -107,7 +107,7 @@ public partial class NoiseLab
         Rows(new ViewJob
         {
             lets = l, height = h, lit = f, seen = seen, n = n, x = (int)(WalkX - closeX / WalkCell), y = (int)(WalkY - closeY / WalkCell), metres = WalkMetres,
-            eye = gait == SenseRule.Sneak ? 0.9 : Species.Person.eye, sight = Species.Person.sight, field = Species.Person.field, light = SenseRule.Light(SunHere.z, MoonLight),
+            eye = sitting || gait == SenseRule.Sneak ? 0.9 : Species.Person.eye, sight = Species.Person.sight, field = Species.Person.field, light = SenseRule.Light(SunHere.z, MoonLight),
             faceX = faceX, faceY = faceY, still = gaitNow == SenseRule.Still || lookedRound
         }, n, burst);
         return seen.ToArray();

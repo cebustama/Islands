@@ -341,21 +341,18 @@ public partial class NoiseLab
                 ulong sign = 0UL;
                 if (cellGlyphs > 0)
                 {
-                    bool mixed = MixedView, says = false; // NoiseLab.Near
-                    dark = Color32.Lerp(Color.black, c, mixed ? 0.82f : 0.55f);
+                    dark = Color32.Lerp(Color.black, c, 0.55f);
                     light = Color32.Lerp(c, Color.white, 0.45f);
                     byte type = cellTypes[k], thing = cellThings != null ? cellThings[k] : CoverRule.None;
                     int kind = thing & CoverRule.KindBits;
                     sign = rock && !seenThrough ? CellGlyphs[CellJob.Rock] : CellGlyphs[type];
                     if (kind != 0 && !seenThrough && !rock && ThingSays(kind, thing >> CoverRule.LevelShift & 3, type)) // under a crown, the sign of the ground
                     {
-                        says = true;
                         sign = KindGlyphs[kind];
                         Color32 leaf = KindColours[kind];
                         if (kind == CoverRule.Broadleaf) SeasonLeaf(k, x0, y0, across, ref leaf); // NoiseLab.Season
                         light = Color32.Lerp(leaf, Color.white, 0.45f);
                     }
-                    if (mixed && !says) { sign = 0UL; dark = c; } // the ground in its colour
                 }
                 if (walkMode[k] == StepRule.Blocked) // step 5d: what blocks is seen, in colours and with signs
                 {
@@ -374,7 +371,7 @@ public partial class NoiseLab
                 if (heights) HeightColours(k, walker, ref dark, ref light); // NoiseLab.Height
                 if (k == walker)
                 {
-                    sign = walkMode[k] == StepRule.Swim ? SwimmerGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph;
+                    sign = walkMode[k] == StepRule.Swim ? SwimmerGlyph : sitting ? SitGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph;
                     dark = new Color32(0, 0, 0, 255);
                     light = new Color32(255, 255, 255, 255);
                 }
@@ -464,6 +461,7 @@ public partial class NoiseLab
         stillSince = Time.unscaledTime;
         if (BodyStops) { walkNote = body.spent && !AdventureOver ? SpentNote : walkNote; return false; } // NoiseLab.Body
         Rest(0, "walking");
+        sitting = false; // NoiseLab.Rest
         int across = walkAcross, ci = (int)(WalkX - closeX / WalkCell), cj = (int)(WalkY - closeY / WalkCell), i = ci + sx, j = cj + sy;
         if (ci < 0 || cj < 0 || ci >= across || cj >= across || i < 0 || j < 0 || i >= across || j >= across) return false;
         int to = j * across + i, ms = WalkMs(cj * across + ci, to, out byte mode), carried = 0;
@@ -482,6 +480,7 @@ public partial class NoiseLab
         if (ViewX == beforeX && ViewY == beforeY && carried == 0) return false; // a pole; carried back to where it was, a stroke counts all the same
         double run = WalkMetres * (sx != 0 && sy != 0 ? 1.4142135623730951 : 1.0), rise = bigHeights != null ? ((double)bigHeights[to] - bigHeights[cj * across + ci]) * MetresPerHeight : 0.0;
         double effort = BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), rise / run, run, ms / 1000.0);
+        if (mode == StepRule.Wade && StaffInHand) effort = System.Math.Max(BodyRule.WadeLeast, StaffSaves * effort); // NoiseLab.Equip
         byte how = GoesAs(mode, gait); // NoiseLab.Near
         if (how == SenseRule.Run) effort = System.Math.Max(effort, SenseRule.RunEffort(rise / run, run, ms / 1000.0));
         else if (how == SenseRule.Sneak) effort += SenseRule.SneakEffort;

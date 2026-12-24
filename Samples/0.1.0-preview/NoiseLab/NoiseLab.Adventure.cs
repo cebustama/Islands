@@ -146,7 +146,8 @@ public partial class NoiseLab
         walkEffort = BodyRule.Still;
         if (number == 0) // a battery's: the rules of an adventure in the place and at the hour of the test, and a goal if it asks for one
         {
-            if (!hunting) FindGoal(number);
+            if (storyOn) StoryStart(); // NoiseLab.Story
+            else if (!hunting) FindGoal(number);
             viewStale = bigDirty = true;
             return;
         }
@@ -166,7 +167,8 @@ public partial class NoiseLab
         if (!found) FindStart(number);
         walkNote = found ? StartSays[kind] : kind != StartAnywhere ? $"no {StartNames[kind]} found: anywhere" : "";
         if (bigPicture == null) MakeBigPicture(WalkScale);
-        if (!hunting) FindGoal(number); // NoiseLab.Goal
+        if (storyOn) StoryStart(); // NoiseLab.Story
+        else if (!hunting) FindGoal(number); // NoiseLab.Goal
         animalsHeld = false;
         ClearAnimals();
         viewStale = true;
@@ -378,7 +380,7 @@ public partial class NoiseLab
         if (GUI.Button(new Rect(box.x + 22f + 2f * third, y, third, 30f), GameOn ? "Salir" : "Leave")) { if (GameOn) LeaveGame(); else LeaveAdventure(); }
     }
 
-    string AdventureSummary() => !adventure ? "adventure: no" : $"adventure {adventureNo}: {(adventureCause ?? "alive")}; start: {StartNames[adventureKind]}, goals reached before this one: {goalsReached}; {walkMetresGone:0} m walked; the start found in {adventureTried} windows, {startTiles} tiles of the ground and {startCold} too cold or too hot, {adventureMs:0} ms with its goal; {GoalSummary()}";
+    string AdventureSummary() => !adventure ? "adventure: no" : $"adventure {adventureNo}: {(adventureCause ?? "alive")}; start: {StartNames[adventureKind]}, goals reached before this one: {goalsReached}; {StorySummary()}; {walkMetresGone:0} m walked; the start found in {adventureTried} windows, {startTiles} tiles of the ground and {startCold} too cold or too hot, {adventureMs:0} ms with its goal; {GoalSummary()}";
 
     // Part of the heat check: the starts of the first adventures, on the planet's grid only: how many places it takes, and that they differ.
     string AdventureCheck()

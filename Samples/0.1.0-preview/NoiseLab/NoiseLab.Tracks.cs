@@ -306,7 +306,7 @@ public partial class NoiseLab
                 if (!(FoundAt(x0 + i, y0 + j) is Sign s) || AnimalAt(s.x, s.y) is Animal over && Shown(over)) continue;
                 int cx = i * block + block / 2, cy = j * block + block / 2;
                 double age = walkWorld - s.when, lasts = FootAt(s.x, s.y, out Foot under) ? SignLasts(s.kind, under.type) : 12.0 * 3600.0;
-                float fresh = Mathf.Clamp01(1f - (float)(age / (6.0 * 3600.0))), left = Mathf.Clamp01(1f - (float)(age / System.Math.Max(1.0, lasts))), a = s.kind == Print ? 0.12f + 0.6f * left * left : 0.35f + 0.5f * left;
+                float fresh = Mathf.Clamp01(1f - (float)(age / (6.0 * 3600.0))), left = Mathf.Clamp01(1f - (float)(age / System.Math.Max(1.0, lasts))), a = s.kind == Print ? 0.08f + 0.34f * left * left : 0.24f + 0.34f * left;
                 if (s.kind != Print) { Mark(pixels, wide, cx, cy - 2 * unit, SignMarks[s.kind], unit, Color32.Lerp(new Color32(0x90, 0x88, 0x78, 255), SignColours[s.kind], 0.35f + 0.65f * fresh), a); continue; }
                 double length = math.sqrt((double)(s.dx * s.dx + s.dy * s.dy));
                 if (length > 0.0) Chevron(pixels, wide, cx, cy, s.dx / length, s.dy / length, 0.36 * block, Color32.Lerp(new Color32(0x90, 0x88, 0x78, 255), SignSand, fresh), SignDark, a);

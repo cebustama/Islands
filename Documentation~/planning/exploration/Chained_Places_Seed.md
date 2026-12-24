@@ -40,3 +40,6 @@ The place belongs to the world, not to the game, so nothing may be counted as on
 | D-LINK-1 | Which pair first? | 1 kill and hearth · 2 dung heap and blind · 3 thirst and lagoon | **1** |
 | D-LINK-2 | How clear is the trace? | A) followed at a glance · B) with gaps, one has to look · C) by difficulty | **C**, with B in the middle |
 | D-LINK-3 | How often? | A) rare, one in some 30 tiles · B) usual, one in 8 | **A**: a story met every day is a rule |
+
+## What 0.14.32 already does
+The story (`NoiseLab.Story.cs`) leads from one place to the next, by these pairs when they are near, and tells the link in a line of text. **Still missing:** the trace on the ground, the pair placed on purpose, and the bag for each region. So D-LINK-1..3 are still open.

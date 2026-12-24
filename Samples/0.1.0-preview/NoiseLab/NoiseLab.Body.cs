@@ -73,8 +73,8 @@ public static class BodyRule
         now > 37.0 + RestLeaves && now > before ? "it is too hot to stay here" : now < 37.0 - RestLeaves && now < before ? "it is too cold to stay here" : null;
 
     // `seconds` of strength; `worldSeconds` of heat, wet and sleep (the same, unless a day is made shorter). `cold`: how fast the cold takes
-    // the heat of the body, 1 = as measured, 0 = it does nothing.
-    public static void Pass(ref Body b, double seconds, double worldSeconds, double effort, double felt, double under, double wind, bool asleep = false, double cold = 1.0)
+    // the heat of the body, 1 = as measured, 0 = it does nothing. `rests`: times what comes back of the strength, and what sleepiness is slowed by.
+    public static void Pass(ref Body b, double seconds, double worldSeconds, double effort, double felt, double under, double wind, bool asleep = false, double cold = 1.0, double rests = 1.0)
     {
         double cools = cold * (CoolsAir + (Cools - CoolsAir) * under);
         while (worldSeconds > 0.0 || seconds > 0.0)
@@ -91,9 +91,9 @@ public static class BodyRule
             else if (b.celsius < 37.0 && b.celsius > 32.0) b.celsius = math.min(37.0, b.celsius + 0.3 * hours); // shivering makes a little up
             else if (b.celsius > 37.0) b.celsius = math.max(37.0, b.celsius - hours);
             b.celsius = math.clamp(b.celsius, 20.0, 43.0);
-            b.awake = asleep ? math.max(0.0, b.awake - SleepPays * hours) : b.awake + hours;
+            b.awake = asleep ? math.max(0.0, b.awake - SleepPays * hours) : b.awake + hours / rests;
             double most = Most(b), work = effort + (low > 0.0 && !asleep ? Shiver * math.min(1.0, cold) * math.min(1.0, low / ShiverHolds) : 0.0);
-            b.strength = math.clamp(b.strength + (Sustained - work) * now / Capacity, 0.0, most);
+            b.strength = math.clamp(b.strength + (Sustained - work) * (work < Sustained ? rests : 1.0) * now / Capacity, 0.0, most);
             if (b.strength <= 0.0) b.spent = true;
             else if (b.strength >= BackFrom * most) b.spent = false;
         }
@@ -155,6 +155,7 @@ public partial class NoiseLab
         if (mode == restMode) return;
         if (restMode != 0) TraceSay(restMode == 2 ? "sleep ends" : "rest ends", WalkerCell, "why", why);
         restMode = mode;
+        waitLeft = 0.0; // NoiseLab.Rest
         if (mode != 0) TraceSay(mode == 2 ? "sleep" : "rest", WalkerCell, "why", why);
     }
 
@@ -178,7 +179,7 @@ public partial class NoiseLab
         walkWorld += world;
         DriftGoesBy(seconds); // NoiseLab.Drift: what floats goes on with who swims
         if (bodyOn && heatAdds != null && bigTemp != null && k >= 0 && k < heatAdds.Length)
-            BodyRule.Pass(ref body, seconds, world, effort, FeltAt(k), UnderAt(k), System.Math.Abs(walkBreeze), asleep, coldBites);
+            BodyRule.Pass(ref body, seconds, world, effort, FeltAt(k), UnderAt(k), System.Math.Abs(walkBreeze), asleep, coldBites, asleep ? FireGains : effort <= BodyRule.Still ? RestGain : 1.0); // NoiseLab.Rest
         if (walkTime > 0f) MoveClock(seconds * fast);
         torchCell = k;
         BurnTorch(world); // NoiseLab.Items
@@ -228,14 +229,14 @@ public partial class NoiseLab
         bool swims = walkMode[k] == StepRule.Swim;
         bool drowns = adventure && spent && swims; // NoiseLab.Adventure: with nothing left one does not float
         if (!drowns) drownTicks = 0;
-        double tick = drowns ? AdventureRule.DrownTick : swims ? SwimTick : restMode == 2 ? SleepTick : restMode == 1 || restLeft > 0.0 ? LongTick : RestTick;
+        double tick = drowns ? AdventureRule.DrownTick : swims ? SwimTick : restMode == 2 ? SleepTick : waitLeft > 7200.0 ? WaitTick : restMode == 1 || restLeft > 0.0 ? LongTick : RestTick;
         if (battery != null && spent && restLeft <= 0.0) tick = SwimTick;
         // With the time made faster a long tick is as long for the world, not longer: resting is for the world's sake.
         double seconds = restMode != 0 || restLeft > 0.0 ? tick / System.Math.Max(1.0, walkTime) : tick;
         if (swims && restMode == 2) Rest(1, "afloat");
         if (drowns) { Rest(0, "drowning"); seconds = tick; }
         double before = body.celsius;
-        bool rests = restMode != 0 || restLeft > 0.0;
+        bool up = SunHere.z >= 0.0, rests = restMode != 0 || restLeft > 0.0;
         double fast = WorldFast;
         SpendTime(k, seconds, drowns ? BodyRule.SwimEffort : swims ? BodyRule.Float : BodyRule.Still, restMode == 2);
         if (drowns) drownTicks++;
@@ -258,7 +259,8 @@ public partial class NoiseLab
         else if (body.spent) walkNote = SpentNote;
         else if (restMode == 2) walkNote = "asleep";
         else if (rests || walkNote == SpentNote || walkNote.StartsWith("drowning")) walkNote = "";
-        if (senseNote != "" && restMode == 1 && byHand) Rest(0, senseNote); // one stops resting to look
+        WaitGoesBy(seconds * System.Math.Max(1.0, fast), up); // NoiseLab.Rest
+        if (senseNote != "" && restMode == 1 && byHand && waitLeft <= 0.0) Rest(0, senseNote); // one stops resting to look
         TellNotice();
         int i = k % walkAcross, j = k / walkAcross;
         if (swims && walkFlowX != null && walkCurrent > 0)

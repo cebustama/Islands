@@ -11,12 +11,13 @@ using UnityEngine;
 //   at night it shows one from afar. A stick more keeps it for 20 minutes, dry dung for 10. It spreads to nothing: that is another day's work.
 public partial class NoiseLab
 {
-    sealed class Floater { public double x, y; public int id; public double still; public readonly Slide slide = new Slide(); } // cells, with their part
+    sealed class Floater { public double x, y; public int id; public double still; public bool mine, runs; public readonly Slide slide = new Slide(); } // cells, with their part
 
     const int FloatersMost = 6, FloaterUse = 9100;   // draws (AdventureRule.Draw)
     const double FloaterEach = 24.0;                 // seconds of who walks between two that come in, with Driftwood at 0.5
     readonly List<Floater> floaters = new List<Floater>();
-    int floatersBorn;
+    int floatersBorn, floatersMine; // those of the river; those one has thrown, that do not strand but on the bank and wait while one is away
+    const double WindDrags = 0.03;   // of the speed of the wind, on still water: from 0.02 to 0.04 for what floats (Wagner and others, 2022, its abstract)
     double floaterDue;
 
     const int FireTakes = 3, HearthTakes = 2;
@@ -28,7 +29,7 @@ public partial class NoiseLab
     void ForgetWood()
     {
         floaters.Clear();
-        floatersBorn = 0;
+        floatersBorn = floatersMine = 0;
         floaterDue = 0.0;
         foreach (Campfire f in campfires) heatSources.Remove((f.x, f.y, false));
         campfires.Clear();
@@ -66,13 +67,18 @@ public partial class NoiseLab
     // From SpendTime.
     void WoodGoesBy(double seconds)
     {
-        if (!TorchBurns || !WalkWindowReady || walkFlowX == null || walkCurrent == 0 || driftwood <= 0f || WalkerCell < 0) { floaters.Clear(); return; }
-        if (floatersBorn == 0) for (int f = 0; f < 3; f++) FloaterComes(false);
-        floaterDue -= seconds;
-        if (floaterDue <= 0.0)
+        if (!TorchBurns || !WalkWindowReady || WalkerCell < 0) { floaters.Clear(); return; }
+        bool river = walkFlowX != null && walkCurrent != 0;
+        if (!river || driftwood <= 0f) floaters.RemoveAll(w => !w.mine);
+        else
         {
-            floaterDue = FloaterEach * 0.5 / driftwood;
-            if (floaters.Count < FloatersMost) FloaterComes(true);
+            if (floatersBorn == 0) for (int f = 0; f < 3; f++) FloaterComes(false);
+            floaterDue -= seconds;
+            if (floaterDue <= 0.0)
+            {
+                floaterDue = FloaterEach * 0.5 / driftwood;
+                if (floaters.FindAll(w => !w.mine).Count < FloatersMost) FloaterComes(true);
+            }
         }
         for (int f = floaters.Count - 1; f >= 0; f--)
         {
@@ -81,13 +87,15 @@ public partial class NoiseLab
             for (double left = System.Math.Min(seconds, 180.0); left > 0.0; left -= 0.5)
             {
                 int k = WindowCell(w.x, w.y);
-                if (k < 0) { floaters.RemoveAt(f); break; }
-                double dt = System.Math.Min(0.5, left) / WalkMetres, vx = walkCurrent * walkFlowX[k], vy = walkCurrent * walkFlowY[k];
+                if (k < 0) { if (!w.mine || w.runs) floaters.RemoveAt(f); break; }
+                double dt = System.Math.Min(0.5, left) / WalkMetres, vx = river ? walkCurrent * walkFlowX[k] : 0.0, vy = river ? walkCurrent * walkFlowY[k] : 0.0;
+                w.runs = WalkSpeedAt(k) >= 0.05;
+                if (w.mine && !w.runs) { vx += WindDrags * windX; vy += WindDrags * windY; }
                 double side = 0.25 * ((AdventureRule.Draw(w.id, (int)(driftClock / 6.0), FloaterUse + 1) & 0xFFFFu) / 32768.0 - 1.0);
                 double nx = w.x + dt * (vx - side * vy), ny = w.y + dt * (vy + side * vx);
                 int to = WindowCell(nx, ny);
-                if (to < 0) { floaters.RemoveAt(f); break; }
-                w.still = WalkSpeedAt(k) < 0.05 ? w.still + 0.5 : 0.0;
+                if (to < 0) { if (!w.mine || w.runs) floaters.RemoveAt(f); break; }
+                w.still = !w.mine && WalkSpeedAt(k) < 0.05 ? w.still + 0.5 : 0.0;
                 bool bank = cellTypes[to] > CellJob.Shallow, rock = !bank && walkMode[to] == StepRule.Blocked;
                 if (!bank && !rock && w.still < 20.0) { w.x = nx; w.y = ny; continue; }
                 Strand(w, bank && walkMode[to] == StepRule.Walk ? to : k);
@@ -110,9 +118,11 @@ public partial class NoiseLab
     // In the picture itself, for recordings; in a game they are drawn over it, moving (NoiseLab.Slide).
     void DrawFloaters(Color32[] pixels, int wide)
     {
-        if (Slides || heatShown || !WalkWindowReady || floaters.Count == 0) return;
+        if (Slides || heatShown || !WalkWindowReady || floaters.Count == 0 && splash.kind == NoItem) return;
         double block = wide / (double)shownAcross;
         long x0 = closeX / WalkCell + shownI, y0 = closeY / WalkCell + shownJ;
+        if (splash.kind != NoItem && System.Math.Abs(driftClock - splash.clock) < 1.5) // NoiseLab.Slide
+            for (int s = 0; s < 3; s++) Ring(pixels, wide, (int)((EastOf(x0, splash.x) + 0.5) * block), (int)((splash.y - y0 + 0.5) * block), (0.5 + 0.6 * s) * block, 0.12 * block, SplashColour, 0.9f - 0.25f * s);
         foreach (Floater w in floaters)
         {
             long cell = (long)System.Math.Floor(w.x);

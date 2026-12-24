@@ -45,7 +45,7 @@ using UnityEngine;
 public partial class NoiseLab
 {
     [System.Serializable] sealed class BatteryFile { public string name, code; public BatteryTest[] tests; }
-    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth, start, flecks, driftwood, moonfoam, glints, stops, animals, gait, dark, remembers, near, hard, place; public bool hunt, torch, traces, foot, heat, body, hand; public BatteryPlay[] play; }
+    [System.Serializable] sealed class BatteryTest { public string name, code, set, colour, scale, signs, walk, current, hour, moon, tides, swing, breeze, water, fires, lava, height, time, date, seasons, adventure, fireheat, log, goal, cold, warmth, start, flecks, driftwood, moonfoam, glints, stops, animals, gait, dark, remembers, near, hard, place; public bool hunt, story, torch, traces, foot, heat, body, hand; public BatteryPlay[] play; }
     [System.Serializable] sealed class BatteryPlay { public string slider; public float from, to; public int steps; }
 
     BatteryFile battery;              // the one running, null = none
@@ -189,7 +189,8 @@ public partial class NoiseLab
         batteryHand = test.hand || !string.IsNullOrWhiteSpace(test.adventure);
         adventure = false;
         hunting = test.hunt; // NoiseLab.Hunt
-        animalsOn = hunting || (test.animals ?? "").Trim() == "on";
+        storyOn = test.story; // NoiseLab.Story
+        animalsOn = hunting || storyOn || (test.animals ?? "").Trim() == "on";
         darkness = Mathf.Clamp01(Of(test.dark, 0.5f, "dark"));
         sensesOn = animalsOn || !string.IsNullOrWhiteSpace(test.dark);
         remembers = Mathf.Clamp(Of(test.remembers, 4f, "remembers"), 0f, 12f);
@@ -255,6 +256,38 @@ public partial class NoiseLab
         if (leg == "to stone" || leg == "to stick" || leg == "to gravel") { if (does) GoToItem(leg.Substring(3)); return true; }
         if (leg == "fire") { if (does) LightFire(); return true; } // NoiseLab.Wood
         if (leg == "feed") { if (does) FeedFire(); return true; }
+        if (leg == "sit") { if (does) { Sit(!sitting); if (rec != null) { playValue = walkSteps; recordWant = true; } } return true; } // NoiseLab.Rest
+        if (leg == "strike") { if (does) Strike(); return true; } // NoiseLab.Equip
+        if (leg.StartsWith("right ") || leg.StartsWith("left ")) { int kind = System.Array.FindIndex(Items, i => i.name == leg.Substring(leg.IndexOf(' ') + 1).Trim()); if (kind >= 0 && does) Hold(leg[0] == 'l' ? 0 : 1, (byte)kind); return kind >= 0; }
+        if (leg.StartsWith("wet ")) // into the nearest water within reach
+        {
+            int kind = System.Array.FindIndex(Items, i => i.name == leg.Substring(4).Trim());
+            if (kind < 0 || !does) return kind >= 0;
+            has[kind] = System.Math.Max(has[kind], 1);
+            held = (byte)kind;
+            long bx = 0, by = 0, best = 122;
+            for (int j = -11; j <= 11; j++) for (int i = -11; i <= 11; i++)
+            {
+                long d = i * i + j * j;
+                if (d < 4 || d >= best || !FootAt(WalkX + i, WalkY + j, out Foot f) || f.type > CellJob.Shallow) continue;
+                best = d;
+                bx = WalkX + i;
+                by = WalkY + j;
+            }
+            if (best < 122) Throw(bx, by);
+            return true;
+        }
+        if (leg == "meet") { if (does && Nearest(a => true) is Animal met) { met.x = WalkX + 1; met.y = WalkY; } return true; } // the nearest one, put beside: only for a battery
+        if (leg == "downwind") // of the nearest place, some 40 m
+        {
+            if (!does || places.Count == 0) return true;
+            Place near = places[0];
+            foreach (Place p in places) if (MetresTo(p.x, p.y) < MetresTo(near.x, near.y)) near = p;
+            double u = System.Math.Max(0.1, System.Math.Sqrt(windX * windX + windY * windY));
+            StandOn(near.x + (long)System.Math.Round(34.0 * windX / u), near.y + (long)System.Math.Round(34.0 * windY / u));
+            batteryWait = 60; // its window
+            return true;
+        }
         if (leg == "to place") { if (does) GoToPlace(); return true; } // NoiseLab.Places
         if (leg.StartsWith("give ")) { int kind = System.Array.FindIndex(Items, i => i.name == leg.Substring(5).Trim()); if (kind >= 0 && does) has[kind] = Items[kind].most; return kind >= 0; }
         if (leg == "aim") { if (does) { throwing = !throwing; bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } } return true; } // the reach of the stone, on or off
@@ -374,7 +407,7 @@ public partial class NoiseLab
                     if (batteryPlay > 0) { batteryPhase = 4; return; }
                     batteryPlay = 1;
                     bool read = WalkOn;
-                    foreach (string leg in test.walk.Split(';')) { read &= leg.Trim() == "goal" || leg.Trim() == "next" ? goalSet || hunting : SenseLeg(leg, false) || IdleLeg(leg, out _) || WalkLeg(leg, out _, out _, out double rests) && (rests <= 0.0 || bodyOn); batteryLegs.Enqueue(leg); }
+                    foreach (string leg in test.walk.Split(';')) { read &= leg.Trim() == "goal" || leg.Trim() == "next" ? goalSet || storyOn || hunting : SenseLeg(leg, false) || IdleLeg(leg, out _) || WalkLeg(leg, out _, out _, out double rests) && (rests <= 0.0 || bodyOn); batteryLegs.Enqueue(leg); }
                     if (!read)
                     {
                         batteryLegs.Clear();
@@ -429,7 +462,7 @@ public partial class NoiseLab
             }
             case 5: // the walk
             {
-                if (walkGoing || restLeft > 0.0 || BatteryWaits || bigDirty || recordWant) return;
+                if (walkGoing || storyLooking || restLeft > 0.0 || BatteryWaits || bigDirty || recordWant) return;
                 if (goalLegs.Count > 0 && bigPicture != null)
                 {
                     (long x, long y) to = goalLegs.Dequeue();

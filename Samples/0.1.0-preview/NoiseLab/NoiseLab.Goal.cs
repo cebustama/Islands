@@ -39,7 +39,7 @@ public partial class NoiseLab
     }
 
     double GoalDistance => WalkMetres * System.Math.Sqrt((double)EastOf(WalkX, goalX) * EastOf(WalkX, goalX) + (double)(goalY - WalkY) * (goalY - WalkY));
-    bool GoalHere => goalSet && System.Math.Abs(EastOf(WalkX, goalX)) <= GoalNear && System.Math.Abs(goalY - WalkY) <= GoalNear;
+    bool GoalHere => !storyOn && goalSet && System.Math.Abs(EastOf(WalkX, goalX)) <= GoalNear && System.Math.Abs(goalY - WalkY) <= GoalNear;
 
     void DropTheGoal()
     {
@@ -236,7 +236,13 @@ public partial class NoiseLab
         long gi = EastOf(x0, goalX), gj = goalY - y0;
         void Put(int x, int y, Color32 c, float a) { if (x >= 0 && y >= 0 && x < wide && y < wide) pixels[y * wide + x] = Color32.Lerp(pixels[y * wide + x], c, a); }
         var dark = new Color32(20, 16, 8, 255);
-        if (gi >= 0 && gj >= 0 && gi < across && gj < across)
+        if (storyOn) // an area and not a cell: NoiseLab.Story
+        {
+            bool inside = InStoryArea;
+            DrawStoryArea(pixels, wide, (gi + 0.5) * block, (gj + 0.5) * block, (StoryRadius + 0.5) * block, inside ? 0.35f : 0.7f);
+            if (inside || gi >= 0 && gj >= 0 && gi < across && gj < across) return;
+        }
+        else if (gi >= 0 && gj >= 0 && gi < across && gj < across)
         {
             int left = (int)gi * block, low = (int)gj * block, thick = Mathf.Max(2, wide / 256);
             for (int y = -thick - 1; y < block + thick + 1; y++)

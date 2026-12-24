@@ -396,6 +396,7 @@ public partial class NoiseLab
         DrawFloaters(pixels, WalkPixels); // NoiseLab.Wood
         DrawSenses(pixels, WalkPixels);
         DrawPlacesOver(pixels, WalkPixels, clock);
+        DrawOdours(pixels, WalkPixels, clock);
         if (GameOn || battery != null && hunting) DrawWind(pixels, WalkPixels); // NoiseLab.Bag
         else DrawBreeze(pixels, WalkPixels);
         DrawGoal(pixels, WalkPixels); // NoiseLab.Goal
