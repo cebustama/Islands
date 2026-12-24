@@ -14,6 +14,25 @@ Proyecto Islands.PCG, NoiseLab: **supervivencia, para que cazar sirva** (aceptad
 3. Sacar sus partidas y su informe del S22 por adb, si está al alcance. Ahora el registro dice `herd` (dónde nace cada manada), `sign` (qué señal encontró) y `drank`.
 4. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 
+## Ideas de Claudio tras jugar la 0.14.29 (24-dic) y reparto propuesto, SIN CONFIRMAR
+**En sus términos:**
+1. Botón central en la cruceta para esperar un turno en el lugar.
+2. Fijar («pinear») los sentidos de una entidad y seguir moviéndose mientras se muestran.
+3. Objetos: recogerlos y lanzarlos. Piedras, también cuando se acaban; bosta de guanaco. ¿Cómo saber dónde hay piedras? Sueltas, suelo rocoso infinito (orillas y fondo de ríos) o ambos. Ramas bajo las copas y junto a los troncos, para palos y antorchas que se gastan y se apagan. Todo se lanza, con los tres rangos según el objeto, su peso y, más adelante, la fuerza.
+4. Zoom de 0,5, 0,25 y 0,125, manteniendo la vista de signos.
+5. Un botón para quitar los signos y ver con la vista normal, solo visual. Primer paso para otros dibujos: wireframe, Roller Coaster Tycoon, isométrico táctico, bloques (PL-13, `planning/exploration/NoiseLab_Views_Catalog.md`).
+6. Mapas más interesantes: lugares «a mano» según las características de la celda. Luciérnagas de noche, una laguna entre árboles con luciérnagas y reflejos pixelados; guanacos muertos, frescos o antiguos, con su causa (hambre, sed, depredador); otros animales fáciles con la receta del guanaco.
+
+**Reparto propuesto:** A, «Recoger y lanzar» (1, 2, 3 y el botón de 5; es la primera rebanada de supervivencia, porque trae los objetos). B, «Lugares con historia» (6). C, «Ver de más lejos y de otras maneras» (4 y el resto de 5).
+**Apuntes de diseño del agente:**
+- La grava ya es un suelo (`CellJob.Gravel`) y hay rocas (`CoverRule.Boulder`): grava = piedras sin fin. Sueltas y palos: un sorteo por celda (`AdventureRule.Draw`), y solo se guarda lo recogido o caído.
+- Zoom: 152, 305 y 610 m de lado. La ventana de reglas sigue en 64 celdas (76 m). Un signo tiene 8 puntos: a :4 y :8 no cabe uno por celda, tendría que valer por un bloque. A :8 hacen falta hasta 9 baldosas de 305 m, justo `WalkTilesKept`; cada una nueva, unos 100 ms en el PC.
+- Vista sin signos: `cellGlyphs = 0` ya existe en las herramientas; `GameStep` la fija en 1.
+- Otros animales: `Species.Guanaco` está escrito a mano en 19 líneas; el primer paso es que cada animal lleve su especie.
+
+**Sus partidas del S22 (0.14.29):** en suave, desde un alero, **tocó su primer guanaco**: 182 pasos, piedra a 9,8 m, 235 s reales. Siguió con la misma vida: otras tres piedras, a 16–20 m, a uno que ya corría (0 %); se quedó sin piedras y siguió 6 min más. 87 de 340 pasos de cruceta, con la flecha mantenida. 79 veces descubierto. Usó «mi punto». No hay *Run all tests* de la 0.14.29 en el móvil.
+**Por corregir, visto ahí:** se puede gastar una piedra en un tiro del 0 %. Propuesta: que el primer toque avise y no la gaste.
+
 ## Decisiones que esperan en el wrapped
 Quitar «analizar un guanaco» en difícil; abrir en zoom ×2 (`walkNear`, `HandsKey`); empezar supervivencia por carne, piel y hambre. Sin respuesta, no se dan por aceptadas.
 
