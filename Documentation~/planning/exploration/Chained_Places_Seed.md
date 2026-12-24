@@ -34,6 +34,9 @@ Places are at least 45 cells apart (54 m) and a middle at least 17 from the edge
 ## Rewards that even out (accepted the same day)
 The place belongs to the world, not to the game, so nothing may be counted as one plays. A **bag for each region**: in a square of tiles, the seed deals out which ones try a reward, in place of a draw for each tile alone. The tile still depends only on the seed and its position. It evens out the tries, not what fits on the ground: the thousand games of the check say whether that is enough.
 
+## Where it goes (Claudio, 2026-12-24, after playing 0.14.32)
+The trace on the ground is **accepted**: «me parece importante. Después la idea es que el jugador no necesite los marcadores guías y pueda guiarse solo con la información en el mundo del juego». So the arrow and the circle are a crutch: each sign of the world that works (trace, condors, smell, smoke, stars) lets one of them go. **Check by hand:** the same chapter with the markers off.
+
 ## To decide
 | # | Question | Options | Proposal |
 | --- | --- | --- | --- |

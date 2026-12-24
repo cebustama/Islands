@@ -2,32 +2,40 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-24, de madrugada, tras la 0.14.32.
+Escrito: 2026-12-24, por la tarde, con la 0.14.32 jugada y contestada por Claudio.
 
 ---
 
-Proyecto Islands.PCG, NoiseLab: **«Ver de más lejos»** (aceptada por Claudio dos veces, el 24-dic). Lo que falle al jugar la 0.14.32 va antes.
+Proyecto Islands.PCG, NoiseLab: **«Una noche junto al fuego»**. Primero lo que falló o quedó corto al jugar la 0.14.32; después, los tres lugares y el rastro, ya aceptados. El orden es propuesta del agente.
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. Leer lo que Claudio contestó: `db_list` de `respuestas` en «El siguiente lugar» (https://claude.ai/artifact/4qhxsoAuQumBpAtPHwH278) y la ficha `islands-modo-historia` de «Pendientes por probar».
-3. Sacar sus partidas del S22 por adb, si está al alcance. Nuevo en el registro: `chapter`, `sits`, `stands`, `hand`, `strike`.
-4. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
+2. Leer `research/2026-12-24-feedback-0.14.32.md`: sus palabras y lo que dice el código.
+3. **Preguntarle qué quiso decir con «NO SE NOTA» en el modo historia:** no dejó comentario. ¿No vio la zona, la frase, el cambio de lugar? No tocarlo antes de saberlo.
+4. Preguntarle si la imagen daba tirones al encontrar un lugar, y sacar sus partidas del S22 por adb, si está al alcance (`chapter`, `sits`, `stands`, `hand`, `strike`).
+5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 
-## Ver de más lejos
-- Zoom :2, :4 y :8 (152, 305 y 610 m de lado). La ventana de reglas sigue en 64 celdas. A :4 y :8 un signo vale por un bloque. A :8, hasta 9 baldosas, justo `WalkTilesKept`.
-- Aquí se ven **los cóndores en el aire** (Claudio, 24-dic: que solo se vean si te alejas). Hoy están en el mapa de 1,2 km, y de cerca solo su sombra.
-- Otros dibujos, por `groundView`: relieve apilado primero, luego isométrico (`planning/exploration/NoiseLab_Views_Catalog.md`, PL-13).
+## Tanda 1 · Una noche junto al fuego (corta)
+1. **Fogata que dura una noche.** Hoy: 1 h al encenderla, 20 min por palo y tope de 2 h (`NoiseLab.Wood.cs`), así que no llega a la mañana de ninguna forma. «Sobrecargar»: echar varios palos de una vez y ver hasta qué hora aguanta. **Por decidir (D-FIRE-1):** A) solo subir el tope: ocho horas son unos 24 palos; **B) (recomendada)** además, un fuego cargado arde más despacio y al final queda en brasas, que calientan menos y casi no alumbran. Mirar antes cuántos palos caben en la bolsa y buscar cifras reales. Al esperar, avisar de que el fuego no llega.
+2. **Fuego vivo.** Animación sutil de la llama y luz que tiembla. `fireLit` se hace con el calor y no se mueve: el temblor va al pintar, sin rehacer el calor. Las sombras que se mueven piden investigación y medir en el S22; pueden ir aparte.
+3. **Salpicadura pequeña:** gotas de un píxel cuadrado que se esparcen y una sola onda pequeña (`NoiseLab.Slide.cs`).
+4. **Cóndores:** que avise al jugador, porque el personaje puede mirar hacia arriba. Hoy solo se dice a menos de 130 m, de día y una vez. Propuesta: avisar desde más lejos, con la dirección, y marcar el borde de la vista mientras estén en el aire.
+5. **Bastón:** con un palo en la mano, cansa menos en cuesta y en terreno difícil. Hoy solo ayuda en el agua. Antes, buscar cifras reales de los bastones de marcha.
+
+## Tanda 2 · Lugares y rastro (aceptados)
+- **Ballena varada, huellas humanas (no tienen por qué ser tres) y tronco gigante:** `reference/places-catalog.md`.
+- **El rastro en el suelo entre dos lugares:** `planning/exploration/Chained_Places_Seed.md`; D-LINK-1..3 por decidir. Meta de Claudio: **que un día no hagan falta la flecha ni el círculo.**
 
 ## En cola
-- **Lugares nuevos:** doce propuestos de sus colecciones en `reference/places-catalog.md`; la primera tanda (ballena varada, tres huellas, tronco gigante) espera su respuesta.
-- **Lugares encadenados:** el modo historia ya usa las parejas; faltan el rastro en el suelo y las recompensas por región (`planning/exploration/Chained_Places_Seed.md`, D-LINK-1..3 por decidir).
-- **Fuego que se propaga** (aceptado): sesión propia con investigación. Primer caso: la máquina del pasto seco de *Brogue*.
-- **El puma** (aceptado) y otros animales con la receta del guanaco. Antes, que cada `Animal` lleve su especie: `Species.Guanaco` está escrito a mano en unas 19 líneas. Con él tendrá sentido defenderse con el palo.
+- **Ver de más lejos** (aceptada dos veces): zoom :2, :4 y :8 (152, 305 y 610 m de lado); la ventana de reglas sigue en 64 celdas. A :4 y :8 un signo vale por un bloque. A :8, hasta 9 baldosas, justo `WalkTilesKept`. Ahí se ven los cóndores en el aire. Otros dibujos por `groundView` (`NoiseLab_Views_Catalog.md`, PL-13).
+- **Empujar cosas grandes y balsa** (Claudio, 24-dic): el tronco se empuja al agua, flota y uno se monta. Sesión propia, después del tronco. El agua ya lleva palos (`NoiseLab.Wood.cs`).
+- **Piedra y palo** (Claudio, 24-dic): lasca, cuerda y luego hacha o boleadoras. Investigar con las fuentes abiertas.
+- **El cielo nocturno** («importantísimo», Claudio, 24-dic): `mundo-islas/ideas/2026-12-24-cielo-nocturno.md`. Sesión de investigación propia.
+- **Recompensas por región** (aceptadas), en la semilla de lugares encadenados.
+- **Fuego que se propaga** (aceptado): sesión propia con investigación.
+- **El puma** (aceptado) y otros animales. Antes, que cada `Animal` lleve su especie: `Species.Guanaco` está escrito a mano en unas 19 líneas.
 - **Supervivencia** (aceptada el 22-dic): sed, hambre, refugio, ropa.
-- **Vestíbulos:** en `mundo-islas/PLAN.md`.
-- **Escrituras generadas** (Claudio, 24-dic: «no perderlo»): **espera a que haya NPC humanos o capaces de escribir.** `mundo-islas/ideas/2026-12-24-escrituras-generadas.md`.
-- La ventana rectangular (aceptada, en tanda propia).
+- **Vestíbulos:** en `mundo-islas/PLAN.md`. **Escrituras generadas:** esperan a que haya NPC que escriban. La ventana rectangular (aceptada).
 
 ## Lo que hay que saber
 - **`NoiseLab.Story.cs`:** mira una baldosa cada 0,35 s, en espiral, y se queda con el mejor lugar que se alcance a pie. `storyX/storyY` es el lugar; `goalX/goalY`, el centro de la zona, desplazado.
@@ -35,21 +43,19 @@ Proyecto Islands.PCG, NoiseLab: **«Ver de más lejos»** (aceptada por Claudio 
 - **`NoiseLab.Places.cs`:** un lugar nuevo es una entrada en `Machines`, su nota en `NotesEs`, su causa en `PlaceEs`, su nombre en la batería y, si encadena, su pareja en `StoryPairs` y su frase en `StoryEs`.
 - **Trampa:** los campos estáticos de `NoiseLab` se inicializan por archivos, en un orden que no está fijado. Una tabla que use campos de otro archivo se crea al pedirla.
 - **La batería no ve las excepciones:** hay que mirar `Editor.log` en cada pasada.
-- **En la batería,** `StandOn` cambia el sitio, pero la ventana tarda en estar lista: hace falta `batteryWait`.
+- **En la batería,** `StandOn` cambia el sitio, pero la ventana tarda en estar lista: hace falta `batteryWait`. El paso `downwind` falla en el caso `olor-bosta`; por qué, sin averiguar.
 - **Toda nota nueva de una partida** pide su línea en `NotesEs`, `SenseSaid` o `Said`, y en `Notes()` de `ClaudeScreensBridge.cs`. Todo mando que afecte a una partida se fija en `GameStep` y va en `ToolsKept`.
 
-**Hecho cuando** (cada tanda): suite en verde, *Run all tests* con 0 distintas, `screens.trigger` todo True, batería sin excepciones, build en el S22, ficha en «Pendientes por probar» y wrapped.
+**Hecho cuando** (cada tanda): suite en verde, *Run all tests* con 0 distintas, `screens.trigger` todo True, batería sin excepciones, build en el S22, ficha en «Pendientes por probar» y wrapped. En la tanda 1, además: una noche entera sentado junto a un fuego cargado, en la batería, sin que se apague antes del amanecer.
 
-## Estado comprobado (24-dic, editor, código final)
-Suite 415/415 (04:40); batería `historia`, 9 casos y 0 excepciones; *Run all tests*, sentidos 0 de 4.096, objetos 0 de 3.224, lugares 0 distintos e historia igual las dos veces; pantallas, todo True, 120 notas en castellano.
-El caso `olor-bosta` se repitió aparte con otro recorrido (04:54): el paso `downwind` de la batería falla en ese sitio; por qué, sin averiguar.
-Build de Android 0.14.32 (código 31), sin errores, instalada en el S22 a las 04:53; abre sin excepciones.
-**Sin verificar:** nada de la 0.14.32 se ha jugado con el dedo; cuánto se para la imagen en el S22 al buscar el siguiente lugar.
+## Estado comprobado (24-dic, editor, código final de la 0.14.32)
+Suite 415/415; batería `historia`, 9 casos y 0 excepciones; *Run all tests*, sentidos 0 de 4.096, objetos 0 de 3.224, lugares 0 distintos e historia igual las dos veces; pantallas, todo True, 120 notas en castellano. Build de Android 0.14.32 (código 31) en el S22, jugada por Claudio.
+**Sin verificar:** cuánto se para la imagen en el S22 al buscar el siguiente lugar; él no lo mencionó.
 
-## Fuera de la próxima tanda
-`Runtime/`.
+## Fuera de la próxima sesión
+`Runtime/`; la balsa, el hacha y el cielo.
 
 ## Material
 - `CURRENT_STATE.md`, `changelog-ssot.md`, `ARRANQUE_animales.md`.
-- `research/2026-12-24-story-hands-and-rest.md`; `research/2026-12-24-machines-in-other-games.md`; `reference/places-catalog.md`.
+- `research/2026-12-24-feedback-0.14.32.md`; `research/2026-12-24-story-hands-and-rest.md`; `reference/places-catalog.md`; `planning/exploration/Chained_Places_Seed.md`.
 - «Sigamos con los ríos»: `ARRANQUE_rios.md`.

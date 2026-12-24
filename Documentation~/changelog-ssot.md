@@ -20,8 +20,9 @@ Date: 2026-12-24 (0.14.32). No runtime code changed. PL-14. Asked for by Claudio
 - Tracks fainter from the start. The mixed view is gone.
 - Log: `chapter`, `sits`, `stands`, `hand`, `strike`. Battery: field `story`; legs `sit`, `strike`, `right|left <thing>`, `wet <thing>`, `meet`, `downwind`.
 - In the editor: suite 415/415 (04:40); battery `historia`, 9 tests, 0 exceptions (04:43): the case `olor-bosta` recorded one picture, so it was run again by itself with another walk (04:54), and its smell was seen; *Run all tests* (04:44), senses 0 of 4096 cells differ, things 0 of 3224, places made twice 0 differ, five chapters of the story lived twice the same, none out of its area; screens, everything True, 120 notes in Spanish (04:46).
-- Android build made by the agent (348 s, 0 errors), installed on the S22 (04:53), opened without exceptions; not played yet. Wrapped: https://claude.ai/artifact/4qhxsoAuQumBpAtPHwH278.
-- **Known limits:** nobody has played it with a finger; looking for the next place stops the picture some 40 ms at a time on the PC, up to nine times, not measured on the S22; the trace on the ground between two places is not built; to defend oneself has no use until there is a puma.
+- Android build made by the agent (348 s, 0 errors), installed on the S22 (04:53), opened without exceptions. Wrapped: https://claude.ai/artifact/4qhxsoAuQumBpAtPHwH278.
+- **Played by Claudio the same day** (`research/2026-12-24-feedback-0.14.32.md`): seven things liked, the story «no se nota». A fire never lasts a night (cap of two hours), the splash is too big, the condors were not found. Accepted: whale, prints and trunk; the trace between places.
+- **Known limits:** looking for the next place stops the picture some 40 ms at a time on the PC, up to nine times, not measured on the S22; the trace on the ground between two places is not built; to defend oneself has no use until there is a puma.
 
 ## NoiseLab: places with a story, campfire and the bag (sample only)
 Date: 2026-12-24 (0.14.31). No runtime code changed. PL-14. Asked for by Claudio after playing 0.14.30. Research: `research/2026-12-24-places-and-machines.md`; card and catalogue: `reference/places-catalog.md`.
