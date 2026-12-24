@@ -21,17 +21,19 @@ Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una histori
 1. **El rastro en el suelo entre dos lugares** (aceptado): `planning/exploration/Chained_Places_Seed.md`; D-LINK-1..3 por decidir. Meta de Claudio: **que un día no hagan falta la flecha ni el círculo.**
 2. **Solo parejas con sentido, o buscar más lejos.** En sus cuatro partidas de la 0.14.32 hubo seis pasos: **tres llevaron a otro lugar igual**, dos a uno suelto y solo uno (fogón → presa del puma) a una pareja con sentido. `StoryScore` prefiere las parejas, pero solo entre lo que ya encontró cerca.
 3. **Una línea discreta al encontrar cada lugar:** número, nombre y qué lo une al anterior.
+4. **Respiro tras lo duro** (aceptado el 24-dic; esperaba a saber qué era «NO SE NOTA», y ya se sabe): si el último tramo tuvo mucha subida o vado, `StoryScore` favorece fogón o laguna. `goalClimb` y `goalWade` ya se calculan (`NoiseLab.Goal.cs`), pero se borran al buscar: hay que guardarlos. Usar el tramo y no el cuerpo, para que se repita. No debe pesar más que las parejas con sentido (punto 2). Origen: *Spelunky*, `research/2026-12-capturas.md`.
 
 ## Tanda 3 · Lugares (aceptados)
 - **Ballena varada, huellas humanas (no tienen por qué ser tres) y tronco gigante:** `reference/places-catalog.md`.
 
 ## En cola
+- **Lo que cae también cuenta** (aceptado el 24-dic, tanda corta): un palo o bosta que cae en una fogata la alimenta, una piedra calla ranas y apaga luciérnagas, y un tronco en medio para el tiro. `Falls` (`NoiseLab.Items.cs`) no mira nada de eso; `Feed` (`Wood.cs`) y `Startles` (`Places.cs`) ya existen. Un caso de batería por cruce, y ver si Claudio lo descubre sin que se lo digan. Origen: *Spelunky*, `research/2026-12-capturas.md`.
 - **Sombras que se mueven con el fuego:** investigar y medir en el S22; hay que rehacer la luz en cada latido.
 - **Ver de más lejos** (aceptada dos veces): zoom :2, :4 y :8 (152, 305 y 610 m de lado); la ventana de reglas sigue en 64 celdas. A :4 y :8 un signo vale por un bloque. A :8, hasta 9 baldosas, justo `WalkTilesKept`. Ahí se ven los cóndores en el aire. Otros dibujos por `groundView` (`NoiseLab_Views_Catalog.md`, PL-13).
 - **Empujar cosas grandes y balsa** (Claudio, 24-dic): sesión propia, después del tronco. El agua ya lleva palos (`NoiseLab.Wood.cs`).
 - **Piedra y palo** (Claudio, 24-dic): lasca, cuerda y luego hacha o boleadoras. Investigar con las fuentes abiertas.
 - **El cielo nocturno** («importantísimo», Claudio, 24-dic): `mundo-islas/ideas/2026-12-24-cielo-nocturno.md`. Sesión de investigación propia.
-- **Recompensas por región** (aceptadas), en la semilla de lugares encadenados.
+- **Recompensas por región** y **comarcas con carácter** (aceptadas), en la semilla de lugares encadenados.
 - **Fuego que se propaga** (aceptado): sesión propia con investigación.
 - **El puma** (aceptado) y otros animales. Antes, que cada `Animal` lleve su especie: `Species.Guanaco` está escrito a mano en unas 19 líneas.
 - **Supervivencia** (aceptada el 22-dic): sed, hambre, refugio, ropa.
