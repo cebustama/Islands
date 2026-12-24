@@ -9,7 +9,8 @@ using UnityEngine;
 // - Not one's own senses, but the rule told aloud: a help one asks for, as the reach of the stone.
 public partial class NoiseLab
 {
-    Animal looked;
+    Animal looked, pinned;     // pinned: its areas stay while one moves, as long as it is seen (Claudio, 2026-12-24)
+    string pinnedSays = "";
     string lookedSays = "";
 
     // What an animal gets of one who goes so, standing (dx, dy) metres from it (from who walks to the animal): three reaches, in metres. The look, before
@@ -30,17 +31,17 @@ public partial class NoiseLab
     // False: there is none looked at, or it is not seen any more.
     bool DrawInsight(Color32[] pixels, int wide)
     {
-        lookedSays = "";
-        if (looked == null) return false;
-        Animal a = looked;
+        lookedSays = pinnedSays = "";
+        if (pinned != null && !animals.Contains(pinned)) pinned = null;
+        Animal a = looked ?? pinned;
+        if (a == null) return false;
         if (!animals.Contains(a) || !Shown(a) && battery == null || !FootAt(a.x, a.y, out Foot it) || !FootAt(WalkX, WalkY, out Foot mine))
         {
-            looked = null;
-            lookSet = false;
+            if (looked != null) lookSet = false;
+            looked = null; // one pinned waits till it is seen again
             return false;
         }
-        lookX = a.x;
-        lookY = a.y;
+        if (looked != null) { lookX = a.x; lookY = a.y; }
         byte how = GoingNow(mine);
         double sky = SenseRule.Light(SunHere.z, MoonLight), calm = SenseRule.Calm(System.Math.Sqrt(windX * windX + windY * windY)), itsEye = it.height + Species.Guanaco.eye;
         int n = shownAcross, block = wide / n;
@@ -66,6 +67,8 @@ public partial class NoiseLab
         double mx = EastOf(WalkX, a.x) * WalkMetres, my = (a.y - WalkY) * WalkMetres, metres = System.Math.Max(WalkMetres, System.Math.Sqrt(mx * mx + my * my));
         SensesOf(a, it, mine, WalkX, WalkY, mx, my, how, sky, calm, out double sees, out double heard, out double smelt);
         double line = LineBetween(WalkX, WalkY, mine.height + EyeOf(how), a.x, a.y, itsEye);
+        string One(bool yes, string does) => (yes ? "" : "no ") + does;
+        if (a == pinned) pinnedSays = $"Guanaco a {metres:0} m: {One(sees * line > metres, "te ve")}, {One(heard > metres, "te oye")}, {One(smelt > metres, "te huele")}.";
         string Reach(double reach) => reach > metres ? "sí" : $"no, a menos de {System.Math.Max(1.0, System.Math.Floor(reach)):0} m";
         string look = sees <= 0.0 ? "no, mira a otro lado" : sees > metres && sees * line <= metres ? "no, algo te tapa" : Reach(sees * System.Math.Max(line, 0.05));
         string knows = a.does == Stunned ? "está aturdido" : a.ofYou.sure >= SenseRule.Sure ? "sabe de ti" + (a.ofYou.by == SenseRule.Told ? ": lo avisaron" : WithEs(a.ofYou.with) is string by && by != "" ? $": {by}" : "") : a.ofYou.sure >= SenseRule.Hint ? $"sospecha ({a.ofYou.sure:0} de 75)" : "no sabe de ti";

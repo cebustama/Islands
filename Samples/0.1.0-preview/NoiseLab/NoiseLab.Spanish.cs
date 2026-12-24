@@ -42,8 +42,20 @@ public partial class NoiseLab
         { SpentNote, "Sin fuerzas: recuperas el aliento." },
         { "drowning: no strength left", "Te ahogas: no te quedan fuerzas." },
         { "no guanacos found near here", "No hay guanacos cerca: camina y búscalos." },
-        { "no stones left", "No te quedan piedras." },
+        { "no stones left", "No te quedan piedras: en la grava siempre hay." },
         { "too far for a stone: 20 m at most", "Está muy lejos: la piedra llega a 20 m." },
+        { "nothing to throw", "No tienes nada que lanzar." },
+        { "too far for a stick: 14 m at most", "Está muy lejos: el palo llega a 14 m." },
+        { "too far for dung: 10 m at most", "Está muy lejos: la bosta llega a 10 m." },
+        { "the stick falls", "El palo cae. Quien lo oiga mirará hacia ahí." },
+        { "the dung falls", "La bosta cae. Casi no suena." },
+        { "you hit it, and it runs", "¡Le diste con la bosta! No le duele, pero huye." },
+        { "it would miss: something in between", "Fallaría: hay algo en medio. Toca otra vez para lanzar igual." },
+        { "it would miss: it runs", "Fallaría: está corriendo. Toca otra vez para lanzar igual." },
+        { "it would miss: it knows of you", "Fallaría: sabe de ti. Toca otra vez para lanzar igual." },
+        { "no stick for a torch", "No tienes un palo para la antorcha: búscalo junto a los troncos." },
+        { "the torch is about to burn out", "A la antorcha le quedan 10 minutos." },
+        { "the torch has burnt out", "La antorcha se consumió." },
         { "the stone falls", "La piedra cae. Quien la oiga mirará hacia ahí." },
         { "you missed: there is something in between", "Fallaste: hay algo en medio." },
         { "you missed: it was running", "Fallaste: iba corriendo." },
@@ -159,7 +171,7 @@ public partial class NoiseLab
         SlopeAt(k, out double east, out double north);
         double slope = System.Math.Sqrt(east * east + north * north);
         return Capital(CellNamesEs[cellTypes[k]]) + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindWithEs.Length ? ", " + KindWithEs[kind] : "")
-            + (slope < 0.14 ? "" : $"; {(slope < 0.4 ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + (FoundAt(WalkX, WalkY) is Sign s ? "; " + SignEs(s) : "") + "."; // 8 and 22 degrees
+            + (slope < 0.14 ? "" : $"; {(slope < 0.4 ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + (FoundAt(WalkX, WalkY) is Sign s ? "; " + SignEs(s) : "") + LyingEs(WalkX, WalkY) + "."; // 8 and 22 degrees
     }
 
     // A cell of the window, seen from where one stands.
@@ -178,6 +190,7 @@ public partial class NoiseLab
         else if (WetAt(k)) what = WaterEs(k) + (walkMode[k] == StepRule.Swim ? ", hay que nadar" : $", se vadea con el agua hasta {UpTo(cellDepths[k])}") + CurrentEs(k);
         else what = CellNamesEs[cellTypes[k]] + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindIsEs.Length ? ", " + KindIsEs[kind] : "");
         if (FoundAt(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross) is Sign s) what = SignEs(s) + "; " + what;
+        what += LyingEs(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross); // NoiseLab.Items
         return where + what + (System.Math.Abs(higher) < 2.0 ? "" : $"; {System.Math.Abs(higher):0} m más {(higher > 0.0 ? "arriba" : "abajo")}") + ".";
     }
 

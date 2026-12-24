@@ -140,12 +140,13 @@ public partial class NoiseLab
         if (!animalsOn || heatShown || AdventureOver && !hunting) return;
         bool looks = GameOn && gameLooks;
         DrawSigns(pixels, wide); // NoiseLab.Tracks
-        if (!AdventureOver && !((looks || battery != null) && DrawInsight(pixels, wide))) // NoiseLab.Insight: those of one animal instead
+        DrawItems(pixels, wide); // NoiseLab.Items
+        if (!AdventureOver && !((looks || pinned != null || battery != null) && DrawInsight(pixels, wide))) // NoiseLab.Insight: those of one animal instead
         {
             if (looks || showNoise || gaitTold || animalClock < ownNoise) DrawNoise(pixels, wide);
             if (looks || showSmell || animalClock < ownSmell) DrawSmell(pixels, wide);
-            if (throwing) DrawStoneReach(pixels, wide);
         }
+        if (throwing && !AdventureOver) DrawStoneReach(pixels, wide);
         long x0 = closeX / WalkCell + shownI, y0 = closeY / WalkCell + shownJ;
         foreach (Animal a in animals)
         {
@@ -288,7 +289,7 @@ public partial class NoiseLab
         GUILayout.EndHorizontal();
         GUILayout.BeginHorizontal();
         if (GUILayout.Button(new GUIContent("Gait: " + SenseRule.GaitNames[gait], "Sneaking takes twice as long, is a third as loud and hides you among bushes. Running is twice as fast, three times as loud, and nobody runs for long."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) NextGait();
-        on = HeightButton(torchOn, "Torch", "Lights 12 m around you. At night it lets you see, and be seen as if by day. It gives no heat and does not burn out yet.");
+        on = HeightButton(torchOn, "Torch", "Lights 12 m around you. At night it lets you see, and be seen as if by day. It gives no heat. In an adventure each takes a stick and burns for 40 minutes of the world.");
         if (on != torchOn) SetTorch(on);
         if (GUILayout.Button(new GUIContent(throwing ? "Throw: tap it" : $"Stone: {stones}", "Throw a stone at an animal: the next tap on the picture says where. It stuns if the animal does not know of you, or from under 6 m; from 10 to 20 m it may miss; never one that runs."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(130f), GUILayout.Height(30f))) { throwing = !throwing && stones > 0; bigDirty = true; }
         if (GUILayout.Button(new GUIContent(hunting ? "Hunt: on" : "Hunt: off", "The next adventure has no goal but a herd near you: hit a guanaco with a stone, and touch it."), GUILayout.MinWidth(70f), GUILayout.MaxWidth(100f), GUILayout.Height(30f))) hunting = !hunting;
@@ -311,19 +312,12 @@ public partial class NoiseLab
         bigDirty = true;
     }
 
-    void SetTorch(bool on)
-    {
-        torchOn = on;
-        TraceSay("torch", WalkerCell, "is", on ? "lit" : "out");
-        bigDirty = true;
-    }
-
     // At the foot of the window, with the tools: how one goes, and the nearest one that is known of.
     string SenseLine()
     {
         if (!animalsOn || !heightText) return null;
         Animal near = Nearest(a => a.yours.sure >= SenseRule.Hint || battery != null);
-        string you = SenseRule.GaitNames[gait] + (torchOn ? ", torch" : "") + $", {stones} stones";
+        string you = SenseRule.GaitNames[gait] + (torchOn ? TorchBurns ? $", torch {torchLeft / 60.0:0} min" : ", torch" : "") + $", {stones} stones" + (has[Stick] > 0 ? $", {has[Stick]} sticks" : "") + (has[Muck] > 0 ? $", {has[Muck]} dung" : "");
         if (near == null) return animals.Count == 0 && !torchOn && gait == SenseRule.Walk ? null : you;
         return $"{you} · guanaco {MetresTo(near.x, near.y):0} m {ToThe(EastOf(WalkX, near.x), near.y - WalkY)}, {DoesNames[near.does]}, knows of you {near.ofYou.sure:0}" + (near.ofYou.sure > 0.0 && near.ofYou.by != 0 ? $" by {SenseNames[near.ofYou.by]}" : "") + $", you of it {near.yours.sure:0}";
     }

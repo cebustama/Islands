@@ -250,6 +250,9 @@ public partial class NoiseLab
     {
         leg = leg.Trim();
         if (leg == "torch") { if (does) SetTorch(!torchOn); return true; }
+        if (leg == "take") { if (does) Take(); return true; } // NoiseLab.Items
+        if (leg.StartsWith("hold ")) { int kind = System.Array.FindIndex(Items, i => i.name == leg.Substring(5).Trim()); if (kind >= 0 && does) held = (byte)kind; return kind >= 0; }
+        if (leg == "to stone" || leg == "to stick" || leg == "to gravel") { if (does) GoToItem(leg.Substring(3)); return true; }
         if (leg == "aim") { if (does) { throwing = !throwing; bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } } return true; } // the reach of the stone, on or off
         if (leg.StartsWith("gait "))
         {

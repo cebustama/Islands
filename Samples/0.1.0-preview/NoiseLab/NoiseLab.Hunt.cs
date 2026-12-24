@@ -16,25 +16,26 @@ public partial class NoiseLab
     const double StoneLoud = 1000.0;                                 // at a metre: 60 dB
 
     bool torchOn, throwing;      // the next tap throws
-    int stones = StonesEach;
     bool hunting, huntPlaced, huntHit;
     int huntsDone;               // herds touched with the same body
     int hunterSteps;             // of a battery: those its program may still take
     bool hunterCreeps;           // it goes on sneaking after a hit, as Claudio did
     string hunterSaid = "";
 
-    static double StoneChance(double metres) => metres <= StoneReach ? 1.0 : metres > StoneFar ? 0.0 : 0.7 - 0.4 * (metres - StoneReach) / (StoneFar - StoneReach);
+    static double StoneChance(double metres) => Items[Stone].Chance(metres);
 
     // Of hitting this one now, with nothing in between.
-    double StoneOdds(Animal a)
+    double Odds(in Item it, Animal a)
     {
         double far = MetresTo(a.x, a.y);
-        return a.gait == SenseRule.Run || a.ofYou.sure >= SenseRule.Sure && far >= StoneSure && a.stunned <= 0.0 ? 0.0 : StoneChance(far);
+        return a.gait == SenseRule.Run || a.ofYou.sure >= SenseRule.Sure && far >= it.sure ? 0.0 : it.Chance(far);
     }
 
     // At a cell of the world: the animal seen there, or one or two cells away, as a finger is no finer.
+    // What one holds (NoiseLab.Items). By hand, at one it cannot hit: the first tap only says so.
     void Throw(long x, long y)
     {
+        Item what = Items[held];
         bool byHand = throwing;
         throwing = false;
         if (!WalkWindowReady || bigDirty || BodyStops) return;
@@ -49,42 +50,56 @@ public partial class NoiseLab
         if (at != null) { x = at.x; y = at.y; }
         bigDirty = true; // its reach goes from the picture
         double far = MetresTo(x, y);
-        if (stones <= 0) { walkNote = "no stones left"; return; }
-        if (far > StoneFar) { walkNote = "too far for a stone: 20 m at most"; throwing = byHand; return; }
+        if (has[held] <= 0) { walkNote = held == Stone ? "no stones left" : "nothing to throw"; return; }
+        if (far > what.far) { walkNote = $"too far for {(held == Muck ? "" : "a ")}{what.name}: {what.far:0} m at most"; throwing = byHand; return; }
         if (x == WalkX && y == WalkY) return;
-        stones--;
         FootAt(WalkX, WalkY, out Foot me);
         bool shut = !FootAt(x, y, out Foot it) || LineBetween(WalkX, WalkY, me.height + Species.Person.eye, x, y, it.height + 1.0) < 0.05;
-        bool runs = at != null && at.gait == SenseRule.Run, ready = at != null && at.ofYou.sure >= SenseRule.Sure && far >= StoneSure, could = at != null && !shut && !runs && !ready;
-        bool hits = could && (far <= StoneReach || AdventureRule.Draw(seed ^ adventureNo * 7919, walkSteps * 4 + stones, AnimalUse - 3) % 1000u < 1000.0 * StoneChance(far)), wide = could && !hits;
+        bool runs = at != null && at.gait == SenseRule.Run, ready = at != null && at.ofYou.sure >= SenseRule.Sure && far >= what.sure, could = at != null && !shut && !runs && !ready;
+        if (byHand && battery == null && at != null && !could && warnedOf != (at.id, walkSteps, held))
+        {
+            warnedOf = (at.id, walkSteps, held);
+            throwing = true;
+            walkNote = shut ? "it would miss: something in between" : runs ? "it would miss: it runs" : "it would miss: it knows of you";
+            return;
+        }
+        has[held]--;
+        bool hits = could && (far <= what.reach || AdventureRule.Draw(seed ^ adventureNo * 7919, walkSteps * 4 + has[held] + 7919 * held, AnimalUse - 3) % 1000u < 1000.0 * what.Chance(far)), wide = could && !hits;
         faceX = System.Math.Sign(EastOf(WalkX, x));
         faceY = System.Math.Sign(y - WalkY);
-        if (hits)
+        if (hits && what.stuns <= 0.0) // it does not hurt: it runs
         {
-            at.stunned = KeenStuns[animalKeen] + 1.0; // the throw itself takes one
+            at.ofYou.sure = 100.0;
+            at.ofYou.x = WalkX;
+            at.ofYou.y = WalkY;
+        }
+        else if (hits)
+        {
+            at.stunned = what.stuns * KeenStuns[animalKeen] + 1.0; // the throw itself takes one
             at.does = Stunned;
             at.gait = SenseRule.Still;
             huntHit = true;
         }
-        if (TraceBegin("stone", WalkerCell)) { TraceAdd("metres", far); TraceAdd("animal", at?.id ?? 0); TraceAdd("result", hits ? "hit" : at == null ? "ground" : shut ? "something between" : runs ? "it runs" : wide ? "wide" : "it saw it coming"); TraceAdd("chance", at == null ? 0.0 : StoneChance(far)); TraceAdd("left", stones); TraceEnd(); }
+        if (TraceBegin("stone", WalkerCell)) { TraceAdd("is", what.name); TraceAdd("metres", far); TraceAdd("animal", at?.id ?? 0); TraceAdd("result", hits ? "hit" : at == null ? "ground" : shut ? "something between" : runs ? "it runs" : wide ? "wide" : "it saw it coming"); TraceAdd("chance", at == null ? 0.0 : what.Chance(far)); TraceAdd("left", has[held]); TraceEnd(); }
         double calm = SenseRule.Calm(System.Math.Sqrt(windX * windX + windY * windY));
         foreach (Animal a in animals)
         {
             if (a.stunned > 0.0 || !OnGround(a.x, a.y) || a.ofYou.sure >= SenseRule.Sure) continue;
             double dx = EastOf(x, a.x), dy = a.y - y, off = System.Math.Max(WalkMetres, WalkMetres * System.Math.Sqrt(dx * dx + dy * dy));
-            if (SenseRule.Hearing(Species.Guanaco, StoneLoud, calm, RiverAt(a.x, a.y), 0.0) <= off) continue;
+            if (SenseRule.Hearing(Species.Guanaco, what.loud, calm, RiverAt(a.x, a.y), 0.0) <= off) continue;
             a.ofYou.sure = System.Math.Max(a.ofYou.sure, 50.0);
             a.ofYou.x = x;
             a.ofYou.y = y;
             a.ofYou.doubt = 1.0;
             a.ofYou.by = SenseRule.Hears;
         }
+        Falls(held, x, y);
         Rest(0, "a stone");
         SpendTime(WalkerCell, 1.0, BodyRule.Still + 1.0);
         stillSince = Time.unscaledTime;
         senseNote = "";
         noticeSaid = "";
-        walkNote = hits ? $"{HitNote}{KeenStuns[animalKeen].ToString("0.#", Inv)} s" : at == null ? "the stone falls" : shut ? "you missed: there is something in between" : runs ? "you missed: it was running" : wide ? "you missed: from so far it is not sure" : "you missed: it saw it coming";
+        walkNote = hits ? what.stuns <= 0.0 ? "you hit it, and it runs" : $"{HitNote}{(what.stuns * KeenStuns[animalKeen]).ToString("0.#", Inv)} s" : at == null ? $"the {what.name} falls" : shut ? "you missed: there is something in between" : runs ? "you missed: it was running" : wide ? "you missed: from so far it is not sure" : "you missed: it saw it coming";
         AdventureCheck(WalkerCell);
         viewStale = bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; }
@@ -120,7 +135,6 @@ public partial class NoiseLab
         }
         huntsDone++;
         huntPlaced = huntHit = false;
-        stones = StonesEach;
         viewStale = bigDirty = true;
     }
 
@@ -135,7 +149,8 @@ public partial class NoiseLab
         bool knows = a.ofYou.sure >= SenseRule.Sure;
         FootAt(WalkX, WalkY, out Foot me);
         FootAt(a.x, a.y, out Foot it);
-        if (stones > 0 && far <= StoneReach && a.stunned <= 0.0 && a.gait != SenseRule.Run && (!knows || far < StoneSure) && LineBetween(WalkX, WalkY, me.height + Species.Person.eye, a.x, a.y, it.height + 1.0) >= 0.05) { Throw(a.x, a.y); return; }
+        if (has[held] == 0) held = Stone;
+        if (has[held] > 0 && far <= Items[held].reach && a.stunned <= 0.0 && a.gait != SenseRule.Run && (!knows || far < Items[held].sure) && LineBetween(WalkX, WalkY, me.height + Species.Person.eye, a.x, a.y, it.height + 1.0) >= 0.05) { Throw(a.x, a.y); return; }
         gait = a.stunned > 0.0 && !hunterCreeps ? SenseRule.Run : SenseRule.Sneak;
         walkToX = a.x;
         walkToY = a.y;
@@ -224,7 +239,7 @@ public partial class NoiseLab
             string Heard(byte type, byte thing, double river) => $"{SenseRule.Hearing(Species.Guanaco, SenseRule.Loud(type, thing), SenseRule.Calm(3.0), river, 0.0):0}";
             string Odds(double metres) { int hit = 0; for (int n = 0; n < 2000; n++) if (AdventureRule.Draw(seed ^ 7919, n * 4 + 3, AnimalUse - 3) % 1000u < 1000.0 * StoneChance(metres)) hit++; return $"{metres:0} m {100.0 * StoneChance(metres):0} % ({hit / 20.0:0.0} % of 2000 draws)"; }
             double quiet = SenseRule.RiverLoud / 4.0; // two metres from a river of 1 m/s
-            return $"\nsenses: the view from here: plain C# against Burst {differ} of {plain.Length} cells differ, {seen} seen, {by[4]:0.00} ms (median of 9, with its copies); of {pairs} lines, {oneWay} are not the same back; the same two minutes lived twice {(once == twice ? "are the same" : "DIFFER")}: {lived}{keen}" +
+            return ItemCheck() + $"\nsenses: the view from here: plain C# against Burst {differ} of {plain.Length} cells differ, {seen} seen, {by[4]:0.00} ms (median of 9, with its copies); of {pairs} lines, {oneWay} are not the same back; the same two minutes lived twice {(once == twice ? "are the same" : "DIFFER")}: {lived}{keen}" +
                    $"\nsenses, metres from which a guanaco hears a person walking, wind of 3 m/s (and two metres from a river): grass {Heard(CellJob.Grass, 0, 0)} ({Heard(CellJob.Grass, 0, quiet)}), scrub {Heard(CellJob.Scrub, CoverRule.Shrub, 0)} ({Heard(CellJob.Scrub, CoverRule.Shrub, quiet)}), forest {Heard(CellJob.Forest, 0, 0)} ({Heard(CellJob.Forest, 0, quiet)}), bamboo {Heard(CellJob.Forest, CoverRule.Bamboo, 0)} ({Heard(CellJob.Forest, CoverRule.Bamboo, quiet)}); " +
                    $"sees one on grass by day running, walking, sneaking, still: {SenseRule.Sight(Species.Guanaco, Species.Person, SenseRule.Run, 1.0, 1.0):0}, {SenseRule.Sight(Species.Guanaco, Species.Person, SenseRule.Walk, 1.0, 1.0):0}, {SenseRule.Sight(Species.Guanaco, Species.Person, SenseRule.Sneak, 0.75, 1.0):0}, {SenseRule.Sight(Species.Guanaco, Species.Person, SenseRule.Still, 1.0, 1.0):0}, and walking under a full moon {SenseRule.Sight(Species.Guanaco, Species.Person, SenseRule.Walk, 1.0, 0.12):0}; " +
                    $"smells one 30 m up the wind: {(SenseRule.Smell(Species.Guanaco, 30, 0, 3, 0) > 30 ? "yes" : "no")}, down the wind: {(SenseRule.Smell(Species.Guanaco, -30, 0, 3, 0) > 30 ? "yes" : "no")}; a stone at one that does not know: {Odds(9.0)}, {Odds(11.0)}, {Odds(15.0)}, {Odds(20.0)}, {Odds(21.0)}; running on the level {SenseRule.RunEffort(0, 1, 0.536):0.0} METs";

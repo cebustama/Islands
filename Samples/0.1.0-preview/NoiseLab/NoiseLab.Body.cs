@@ -180,6 +180,7 @@ public partial class NoiseLab
         if (bodyOn && heatAdds != null && bigTemp != null && k >= 0 && k < heatAdds.Length)
             BodyRule.Pass(ref body, seconds, world, effort, FeltAt(k), UnderAt(k), System.Math.Abs(walkBreeze), asleep, coldBites);
         if (walkTime > 0f) MoveClock(seconds * fast);
+        BurnTorch(world); // NoiseLab.Items
         AnimalsGoBy(seconds, going, asleep); // NoiseLab.Animals
     }
 

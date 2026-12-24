@@ -311,6 +311,7 @@ public partial class NoiseLab
         HerdsHere();
         MakeView(useBurst); // NoiseLab.Senses
         FindSigns(); // NoiseLab.Tracks
+        ItemsHere(); // NoiseLab.Items
         heatMs = (float)heatWatch.Elapsed.TotalMilliseconds;
         int walker = (int)(wy - y0) * across + (int)(wx - x0);
         bool heat = heatShown && heatAdds != null;

@@ -22,6 +22,10 @@ public partial class NoiseLab
     Color32[] nearPixels;
     int FingerCells => 2 / Near;              // a finger is no finer
 
+    // How the game draws the ground: with signs, or in plain colours. Only the picture: the grid is the same. The first of the ways to draw it
+    // (planning/exploration/NoiseLab_Views_Catalog.md).
+    bool plainView;
+
     bool crossOn, crossAsked, crossHeld;
     float crossDue;                           // when the next step of a held one is
     double crossDanger;                       // of the body, at the last step of it
@@ -34,18 +38,20 @@ public partial class NoiseLab
     void ReadHands()
     {
         string[] by = PlayerPrefs.GetString(HandsKey, "").Split(';');
-        bool kept = by.Length == 5;
+        bool kept = by.Length == 5 || by.Length == 6; // the sixth, since 0.14.30: without signs
         walkNear = kept && by[0] == "2" ? 2 : kept && by[0] == "4" ? 4 : 1;
         crossOn = kept ? by[1] == "1" : Application.isMobilePlatform;
         sensesOn = !kept || by[2] == "1";
         showNoise = kept && by[3] == "1";
         showSmell = kept && by[4] == "1";
+        plainView = by.Length == 6 && by[5] == "1";
     }
 
     void WriteHands()
     {
         string One(bool on) => on ? "1" : "0";
-        string text = string.Join(";", walkNear.ToString(Inv), One(crossOn), One(sensesOn), One(showNoise), One(showSmell));
+        string text = string.Join(";", walkNear.ToString(Inv), One(crossOn), One(sensesOn), One(showNoise), One(showSmell), One(plainView));
+        if (GameOn) cellGlyphs = plainView ? 0 : 1;
         PlayerPrefs.SetString(HandsKey, text);
         PlayerPrefs.Save();
         TraceSay("hands", WalkerCell, "are", text);
@@ -131,9 +137,9 @@ public partial class NoiseLab
 
     void DrawStoneReach(Color32[] pixels, int wide)
     {
-        Border(pixels, wide, Color.white, 0.4f, (dx, dy, k) => WalkMetres * System.Math.Sqrt(dx * dx + dy * dy) <= StoneFar);
-        Border(pixels, wide, Color.white, 0.85f, (dx, dy, k) => WalkMetres * System.Math.Sqrt(dx * dx + dy * dy) <= StoneReach);
-        Border(pixels, wide, GoalGold, 0.9f, (dx, dy, k) => WalkMetres * System.Math.Sqrt(dx * dx + dy * dy) < StoneSure);
+        Border(pixels, wide, Color.white, 0.4f, (dx, dy, k) => WalkMetres * System.Math.Sqrt(dx * dx + dy * dy) <= Items[held].far);
+        Border(pixels, wide, Color.white, 0.85f, (dx, dy, k) => WalkMetres * System.Math.Sqrt(dx * dx + dy * dy) <= Items[held].reach);
+        Border(pixels, wide, GoalGold, 0.9f, (dx, dy, k) => WalkMetres * System.Math.Sqrt(dx * dx + dy * dy) < Items[held].sure);
     }
 
     // In water nobody runs, and swimming there is one way.
@@ -147,13 +153,6 @@ public partial class NoiseLab
     }
 
     string NoiseSays() => $"Aquí un guanaco te oye a {HeardFrom(SenseRule.Sneak):0} m en sigilo, a {HeardFrom(SenseRule.Walk):0} andando y a {HeardFrom(SenseRule.Run):0} corriendo.";
-
-    string ThrowSays()
-    {
-        Animal near = Nearest(Shown);
-        string odds = near == null ? "" : $" Al más cercano, a {MetresTo(near.x, near.y):0} m: {(near.gait == SenseRule.Run ? "0 %, corre" : StoneOdds(near) <= 0.0 && MetresTo(near.x, near.y) <= StoneFar ? "0 %, sabe de ti" : $"{100.0 * StoneOdds(near):0} %")}.";
-        return $"Dorado, {StoneSure:0} m: le das aunque te vea. Blanco, {StoneReach:0} m: si no sabe de ti. Tenue, {StoneFar:0} m: a veces.{odds}";
-    }
 
     // ---- The one that is stunned
 
@@ -224,12 +223,22 @@ public partial class NoiseLab
         DropGoal("the cross");
         if (goesOn && DeepAhead()) { crossHeld = false; walkNote = noticeSaid = "deep water ahead"; noticeAt = Time.unscaledTime; return true; }
         if (TraceBegin("cross", WalkerCell)) { TraceAdd("to", ToThe(crossX, crossY)); TraceAdd("held", goesOn ? 1 : 0); TraceEnd(); }
-        bool stepped = WalkOneStep(crossX, crossY);
+        bool waits = crossX == 0 && crossY == 0, stepped = waits ? WaitTurn() : WalkOneStep(crossX, crossY);
         crossDue = Time.unscaledTime + (goesOn ? 1f / (gait == SenseRule.Sneak ? 6f : gait == SenseRule.Run ? 12f : 9f) : CrossWaits);
         BodyFeeling(WalkerCell, out double danger);
         if (!stepped || walkNote != "" || BodyStops || goesOn && danger >= 0.3 && crossDanger < 0.3) crossHeld = false;
         crossDanger = danger;
         return stepped;
+    }
+
+    // A second in the same place, as Esperar gives them.
+    bool WaitTurn()
+    {
+        if (BodyStops || !WalkWindowReady) return false;
+        stillSince = Time.unscaledTime;
+        Rest(0, "waiting");
+        IdleTick(WalkerCell, 1.0); // NoiseLab.Drift
+        return true;
     }
 
     // From where one stands to where one would have to swim.
@@ -242,7 +251,7 @@ public partial class NoiseLab
     const float CrossWide = 48f, CrossHigh = 44f, CrossGap = 4f;
     const float CrossTall = 3f * CrossHigh + 2f * CrossGap, CrossAcross = 3f * CrossWide + 2f * CrossGap;
 
-    // Eight ways, and nothing in the middle.
+    // Eight ways, and in the middle a turn without going.
     void DrawCross(float x, float y, bool can)
     {
         Event e = Event.current;
@@ -250,7 +259,6 @@ public partial class NoiseLab
         for (int c = 0; c < 9; c++)
         {
             int dx = c % 3 - 1, dy = 1 - c / 3;
-            if (dx == 0 && dy == 0) continue;
             var at = new Rect(x + c % 3 * (CrossWide + CrossGap), y + c / 3 * (CrossHigh + CrossGap), CrossWide, CrossHigh);
             bool on = crossHeld && crossX == dx && crossY == dy;
             if (can && at.Contains(e.mousePosition) && (e.type == EventType.MouseDown || e.type == EventType.MouseDrag && crossHeld && !on))
@@ -272,12 +280,13 @@ public partial class NoiseLab
         const int n = 64;
         var pixels = new Color32[n * n];
         for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, 0);
-        double length = System.Math.Sqrt(dx * dx + dy * dy), ux = dx / length, uy = dy / length, size = 0.42 * n;
+        double length = System.Math.Max(1.0, System.Math.Sqrt(dx * dx + dy * dy)), ux = dx / length, uy = dy / length, size = 0.42 * n;
         for (int y = 0; y < n; y++)
             for (int x = 0; x < n; x++)
             {
                 double px = x + 0.5 - 0.5 * n, py = y + 0.5 - 0.5 * n, along = px * ux + py * uy, off = System.Math.Abs(-px * uy + py * ux);
                 double inside = System.Math.Min(0.62 * (size - along) - off, along + 0.8 * size - 0.55 * (size - off)); // as Chevron, with a soft edge
+                if (dx == 0 && dy == 0) inside = 0.16 * n - System.Math.Sqrt(px * px + py * py); // a dot
                 pixels[y * n + x].a = (byte)(255.0 * System.Math.Min(1.0, System.Math.Max(0.0, inside + 0.5)));
             }
         var arrow = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };

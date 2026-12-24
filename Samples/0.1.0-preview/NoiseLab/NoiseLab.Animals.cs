@@ -82,12 +82,12 @@ public partial class NoiseLab
         gaitNow = SenseRule.Still;
         senseNote = "";
         for (int s = 0; s < saidAt.Length; s++) saidAt[s] = -1e9;
-        stones = StonesEach;
+        ForgetItems(); // NoiseLab.Items
         huntPlaced = huntHit = throwing = gaitTold = false;
         huntsDone = herdsAgain = 0;
         herdAgainAt = HerdAgain;
         noticeSaid = "";
-        looked = null;
+        looked = pinned = null;
         ForgetSigns(); // NoiseLab.Tracks
         ownNoise = ownSmell = -1.0;
         ForgetViews();
@@ -602,6 +602,6 @@ public partial class NoiseLab
         if (!animalsOn) return "animals: off";
         int here = 0;
         foreach (Animal a in animals) if (OnGround(a.x, a.y)) here++;
-        return $"animals: {animals.Count} born, {here} on this ground; {animalClock:0.0} s of theirs, the last ones in {animalMs:0.00} ms; wind {System.Math.Sqrt(windX * windX + windY * windY):0.0} m/s to the {ToThe(windX, windY)}; {SenseSummary()}; {SignSummary()}";
+        return $"animals: {animals.Count} born, {here} on this ground; {animalClock:0.0} s of theirs, the last ones in {animalMs:0.00} ms; wind {System.Math.Sqrt(windX * windX + windY * windY):0.0} m/s to the {ToThe(windX, windY)}; {SenseSummary()}; {SignSummary()}; {ItemSummary()}";
     }
 }
