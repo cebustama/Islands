@@ -20,7 +20,7 @@ Date: 2026-12-24 (0.14.35). No runtime code changed. PL-14. Claudio's answers af
 - **Battery:** legs `to steep`, `straight`, `slopes`, `near 0.5`. Log: `slips`, `leave`.
 - **Verified (editor):** ten tries straight up without a staff, ten slips of two cells; with it, ten steps of ten. The same climbs leave the strength at 55–57 % without and 83–100 % with it (two slopes). A step in the far view, some 25 ms on the PC against 18–20.
 - **Checks (editor, final code):** EditMode suite 415 passed, 0 failed; screens: 130 notes, none without Spanish; batteries `peso-y-cuesta` (16 cases), `resbalar` (6), `ladera` (4) and `videos` (4). *Run all tests* (`noiselab-tests-20261224-203859.txt`): senses, things, places and heat 0 different, the story the same twice; run before the last change, which only touched two texts and what *Mirar* says too far off.
-- **S22:** build 0.14.35 (code 34), 0 errors; **not installed yet**, the phone was not connected. Not played.
+- **S22:** build 0.14.35 (code 34), 0 errors; installed over Wi-Fi on 2026-12-25, it opens with no errors in the log. Not played.
 - **Known limits:** the far view and slipping, not tried by hand; the far view not measured on the S22. *Mirar* does not reach beyond the window of 76 m.
 
 ## NoiseLab: what is at hand (sample only)
