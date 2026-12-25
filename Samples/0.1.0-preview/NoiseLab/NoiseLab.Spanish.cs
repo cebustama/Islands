@@ -38,6 +38,7 @@ public partial class NoiseLab
         { "no place found: anywhere", "No encontré un lugar con historia: despiertas donde sea." },
         { "you wake at the foot of a slope", "Despiertas al pie de una cuesta. Sin un palo en la mano (Equipo) resbalarás donde sea más empinada; también se sube en zigzag." },
         { "no slope found: anywhere", "No encontré una cuesta: despiertas donde sea." },
+        { "no mild place in this world: the least harsh", "En este mundo no hay ningún sitio templado: despiertas en el menos duro que encontré." },
         { "nothing at hand", "Ahí no hay nada que puedas usar. Lo que tienes a tu alcance está marcado." },
         { SlipNote, "¡Resbalas! Es demasiado empinado. Empuña un palo (Equipo) para apoyarte, o sube en zigzag." },
         { "too far to tell", "Está demasiado lejos para distinguirlo." },

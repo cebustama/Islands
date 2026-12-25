@@ -119,6 +119,7 @@ public partial class NoiseLab
         if (With(GameKey, 3) is int[] c && Fits(c[0], c[2])) { gameStart = c[0]; gameGoal = GoalStory; gameHard = c[2]; gameHour = c[3]; gameSeason = c[4]; gameMoon = c[5]; }
         hereChosen = ReadHere(HereKey) is var here && here.Item1 == 0 && here.Item2 == 0 ? hereChosen : here;
         gameLast = With(GameLastKey, 6);
+        gameLastWorld = PlayerPrefs.GetString(GameLastWorldKey, "");
         if (gameLast != null && (!Fits(gameLast[2], gameLast[5]) || !Fits(gameLast[3], 0) || gameLast[1] <= 0)) gameLast = null;
     }
 
@@ -128,7 +129,7 @@ public partial class NoiseLab
         PlayerPrefs.Save();
     }
 
-    bool GameLastHere => gameLast != null && gameLast[0] == seed; // of this planet
+    bool GameLastHere => gameLast != null && gameLast[0] == seed && (gameLastWorld == "" ? WorldIsFirst() : gameLastWorld == WorldText()); // of this planet, as it was
 
     void GoHome()
     {
@@ -167,8 +168,9 @@ public partial class NoiseLab
     {
         if (GameOn && gameMapOpen) GameMapStep(); // NoiseLab.GameMap
         if (screenNow != Screens.Home || dirty) return;
-        if (!homeSeen) return;
+        if (!homeSeen || WorldStep()) return; // NoiseLab.World
         MakePlanetMap();
+        if (worldStep == 3) WorldDone();
         if (adventureAsked == 0 || !adventureSaid) return;
         KeepTools();
         screenNow = Screens.Game;
@@ -220,6 +222,7 @@ public partial class NoiseLab
         gameLooks = lookSet = acting = false;
         DropGameMaps();
         WriteGame(GameLastKey, gameLast);
+        PlayerPrefs.SetString(GameLastWorldKey, gameLastWorld = WorldText());
         if (startKind == StartHere) WriteHere(HereLastKey, herePlays);
         noticeSaid = "";
         looked = null;
@@ -274,6 +277,7 @@ public partial class NoiseLab
         planetMap.SetPixels32(pixels);
         planetMap.Apply();
         planetMapLeft = bigOrigin.x;
+        WorldMade(); // NoiseLab.World
         planetMapKey = key;
         bigPicture = null;
         bigColour = colour;
@@ -358,7 +362,7 @@ public partial class NoiseLab
         if (planetMap != null) GUI.DrawTexture(map, planetMap);
         else if (RiversAvailable) Tell(map, "…", gameTitle, new Color(1f, 1f, 1f, 0.4f));
         Outline(map, GameLine);
-        if (planetMap != null && adventureAsked == 0 && Event.current.type == EventType.MouseUp && map.Contains(Event.current.mousePosition)) // a place chosen by a tap
+        if (planetMap != null && adventureAsked == 0 && worldStep == 0 && worldHeld < 0 && Event.current.type == EventType.MouseUp && map.Contains(Event.current.mousePosition)) // a place chosen by a tap
         {
             Vector2 at = Event.current.mousePosition;
             double span = (double)WalkTilesAround * WalkN, vx = planetMapLeft + (at.x - map.x) / map.width * PlanetScale, vy = (map.yMax - at.y) / map.height * 2.0 * LatitudeSpan, cx = vx * UnitsPerView / WalkCell;
@@ -374,8 +378,33 @@ public partial class NoiseLab
         }
         if (tall) y += map.height + 16f;
 
-        bool looking = adventureAsked != 0, enabled = GUI.enabled;
-        GUI.enabled = enabled && !looking;
+        WorldStyles();
+        WorldVeil(map);
+        bool looking = adventureAsked != 0, enabled = GUI.enabled, busy = looking || worldStep != 0;
+        GUI.enabled = enabled && !busy;
+        WorldTab(map);
+        padPanel = new Rect(x, y, column, height - y - margin);
+        if (worldOpen && RiversAvailable) { y += tall ? 18f : 0f; DrawWorld(ref y, x, column); } else HomeChoices(ref y, x, column);
+        if (GameButton(new Rect(x, y, column, 52f), looking ? "Buscando un lugar…" : "Jugar", false, RiversAvailable && !busy, true)) AskGame(false);
+        y += 60f;
+        if (GameLastHere)
+        {
+            string goal = gameLast[4] == GoalStory ? "historia" : gameLast[4] > 0 ? $"{gameLast[4]} m" : gameLast[4] == GoalHunt ? "guanaco" : "sin destino";
+            if (GameButton(new Rect(x, y, column, 36f), $"La misma: {StartNamesEs[gameLast[3]]} · {goal} · {HardNamesEs[gameLast[5]]} · {HourNamesEs[gameLast[6]]}", false, RiversAvailable && !busy)) AskGame(true);
+            y += 44f;
+        }
+        string says = !RiversAvailable ? "Este mapa no tiene planeta donde caminar. En Herramientas: Code, Test map." : gameSays;
+        if (says != "") Tell(new Rect(x, y, column, 34f), says, gameSmall, GameGold);
+        if (GameButton(new Rect(width - margin - 110f, height - margin - 32f, 110f, 32f), "Herramientas", false)) GoToTools();
+        GUI.enabled = enabled;
+        DrawPad(); // the keys of the seed
+        if (looking && Event.current.type == EventType.Repaint) adventureSaid = true;
+    }
+
+    // How the game begins.
+    void HomeChoices(ref float down, float x, float column)
+    {
+        float y = down;
         int start = GameChoice(ref y, x, column, "Comienzo", System.Array.ConvertAll(GameStarts, s => StartNamesEs[s]), System.Array.IndexOf(GameStarts, gameStart), 4);
         gameStart = GameStarts[start];
         gameHard = GameChoice(ref y, x, column, "Dificultad", HardNamesEs, gameHard, 3);
@@ -392,20 +421,7 @@ public partial class NoiseLab
         gameHour = Turn(0, "Hora", HourNamesEs, gameHour);
         gameSeason = Turn(1, "Estación", SeasonNamesEs, gameSeason);
         gameMoon = Turn(2, "Luna", MoonNamesEs, gameMoon);
-        y += 65f;
-        if (GameButton(new Rect(x, y, column, 52f), looking ? "Buscando un lugar…" : "Jugar", false, RiversAvailable && !looking, true)) AskGame(false);
-        y += 60f;
-        if (GameLastHere)
-        {
-            string goal = gameLast[4] == GoalStory ? "historia" : gameLast[4] > 0 ? $"{gameLast[4]} m" : gameLast[4] == GoalHunt ? "guanaco" : "sin destino";
-            if (GameButton(new Rect(x, y, column, 36f), $"La misma: {StartNamesEs[gameLast[3]]} · {goal} · {HardNamesEs[gameLast[5]]} · {HourNamesEs[gameLast[6]]}", false, RiversAvailable && !looking)) AskGame(true);
-            y += 44f;
-        }
-        string says = !RiversAvailable ? "Este mapa no tiene planeta donde caminar. En Herramientas: Code, Test map." : gameSays;
-        if (says != "") Tell(new Rect(x, y, column, 34f), says, gameSmall, GameGold);
-        if (GameButton(new Rect(width - margin - 110f, height - margin - 32f, 110f, 32f), "Herramientas", false)) GoToTools();
-        GUI.enabled = enabled;
-        if (looking && Event.current.type == EventType.Repaint) adventureSaid = true;
+        down = y + 65f;
     }
 
     void DrawGame(float width, float height)

@@ -9,6 +9,15 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: the world, made on Home (sample only)
+Date: 2026-12-25 (0.14.36). No runtime code changed. PL-14. Asked for by Claudio after showing the app to someone. Measures and decisions: `research/2026-12-25-world-on-home.md`.
+- **A tab «Mundo» under the planet** (`NoiseLab.World.cs`): seed (written, or *Al azar*), size of the continents, sea level, temperature, time; and behind «Más clima», moisture and poles. In the order of how much each one changes the planet, measured. Open, it takes the place of the choices of the game; *Jugar* stays.
+- **The same fields as the tools.** Made again when the finger lifts. The device keeps the world until a build brings another test map; *Original* goes back.
+- **A game in a world without a mild place** began in the sea: now it begins in the least harsh one and says so (`FindHarsh`, only where the search found nothing). With no dry land it does not begin, and Home says why.
+- **«La misma»** only in the world of the last game (`NoiseLab.gameLastWorld`); it looked at the seed alone.
+- **Checks (editor, final code):** EditMode suite 415 passed, 0 failed; screens: 131 notes, none without Spanish, and what the tools had is given back; *Run all tests* (`noiselab-tests-20261225-135946.txt`): the same numbers as those of 0.14.35 but for the times. New bridge of the host, `ClaudeWorldLab.cs` (`world.trigger`): the tab, a knob, the keys of the seed and *Original* by simulated touches, and games in eight worlds, six of them at the ends.
+- **Known limits:** the main thread waits while the world is made: 0.7 to 4.8 s on the PC; not measured on the S22 (it logs `World made in … ms`).
+
 ## NoiseLab: choose, and then touch (sample only)
 Date: 2026-12-24 (0.14.35). No runtime code changed. PL-14. Claudio's answers after playing 0.14.34 on the S22, the measures and the sources: `research/2026-12-24-feedback-0.14.34.md`.
 - **Interactuar is a mode, as Mirar** (`NoiseLab.Act.cs`, rewritten): what is within reach is marked, a tap chooses, and a small box beside the thing has its options; the picture is not darkened. *Mirar* → *Interactuar* → neither. Stones of the gravel only so. A fire has its box: fuel, *Avivar*, *Descansar*. Chips by context: a fire that goes out, an old hearth, a thing lying there.

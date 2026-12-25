@@ -275,6 +275,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
     {
         Application.targetFrameRate = 60;
         OpenFirstMap(); // this device's default, or the test map of this version (NoiseLab.TestMap)
+        WorldBegins(); // NoiseLab.World: the one made on Home
         var cam = Camera.main;
         if (cam != null)
         {

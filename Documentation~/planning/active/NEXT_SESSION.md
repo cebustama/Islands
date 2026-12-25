@@ -12,6 +12,7 @@ Proyecto Islands.PCG, NoiseLab: **que se note que es una historia**, y después 
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
 2. Leer las respuestas del wrapped de la 0.14.35 (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, colección `respuestas`) y la ficha `islands-elige-y-toca` de «Pendientes por probar».
 3. La 0.14.35 está instalada en el S22 desde el 25-dic (por wifi, con adb). Sacar del S22 las partidas de la 0.14.35 (`slip`, `leave`, `near` 0,5, `found place`).
+   Desde el 25-dic hay una versión más nueva, la 0.14.36, con «Mundo» en el inicio (`research/2026-12-25-world-on-home.md`). Preguntar cómo le fue al enseñarla y cuánto tarda en rehacer el mundo en el S22 (registro: `World made in`). Si pesa: enseñar primero el planeta sin erosión.
 4. Si la cuesta sigue sin notarse: la salida que queda es cambiar el terreno (escarpes de verdad), en sesión propia. Medidas en `research/2026-12-24-feedback-0.14.34.md`.
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 6. Mirar qué proyecto tiene abierto Unity: si no es el anfitrión de Islands, el puente no contesta. Se puede abrir en un editor aparte; el de ALWTTT no se toca.

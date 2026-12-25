@@ -166,8 +166,15 @@ public partial class NoiseLab
         if (!found && kind == StartSlope) { slopeLeast = SlopeLeast; found = FindPlace(number, kind); } // NoiseLab.Slope
         if (!found && surprise && kind != StartValley) found = FindPlace(number, kind = StartValley); // nearly every tile has one
         adventureKind = found ? kind : StartAnywhere;
-        if (!found) FindStart(number);
-        walkNote = found ? StartSays[kind] : kind != StartAnywhere ? $"no {StartNames[kind]} found: anywhere" : "";
+        startHarsh = false;
+        if (!found && !FindStart(number) && GameOn) // a world of water: back to Home, which says so
+        {
+            animalsHeld = adventure = false;
+            LeaveGame();
+            gameSays = "En este mundo no encuentro tierra firme donde empezar. Baja el nivel del mar o prueba otra semilla.";
+            return;
+        }
+        walkNote = startHarsh ? "no mild place in this world: the least harsh" : found ? StartSays[kind] : kind != StartAnywhere ? $"no {StartNames[kind]} found: anywhere" : "";
         if (bigPicture == null) MakeBigPicture(WalkScale);
         if (storyOn) StoryStart(); // NoiseLab.Story
         else if (!hunting) FindGoal(number); // NoiseLab.Goal
@@ -195,7 +202,7 @@ public partial class NoiseLab
 
     // Takes the view to the first place where one can stand and the body holds its heat. The middle of a tile, so that one tile is enough
     // for each window looked at. If none of them does, the last one with dry ground.
-    void FindStart(int number)
+    bool FindStart(int number)
     {
         EnsureSeaDistance();
         adventureTried = 0;
@@ -215,8 +222,41 @@ public partial class NoiseLab
             if (!WalkWindowReady || heatAdds == null) continue;
             if (!StartCell(true, out int k) && (adventureTried < AdventureWindows || !StartCell(false, out k))) continue;
             StandOn(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross);
-            return;
+            return true;
         }
+        return FindHarsh(number);
+    }
+
+    // No mild place on the whole planet (a world made on Home may be frozen, or nearly all sea): the dry ground nearest to mild, whatever
+    // the body says. Only where the search above ends with nothing, so the adventures there were begin where they did.
+    bool startHarsh;
+
+    bool FindHarsh(int number)
+    {
+        const long cell = UnitsPerView / RiverPerView;
+        var places = new System.Collections.Generic.List<(double off, int look, int at)>();
+        for (int look = 0; look < AdventureLooks; look++)
+        {
+            int at = (int)(AdventureRule.Draw(seed, number, 2 + look) % (uint)(RiverW * RiverH)), gy = at / RiverW;
+            if (seaFar[at] < 0.5f || gy < 2 || gy >= RiverH - 2) continue;
+            double latitude = ((gy + 0.5) / RiverPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan;
+            WhenAt(number, latitude);
+            double day = Celsius(riverTemp[at]) + seasons * SeasonRule.Air(latitude, seaFar[at] * KmPerView / RiverPerView, yearDay);
+            places.Add((System.Math.Max(AdventureRule.Coolest - day, day - AdventureRule.Warmest), look, at));
+        }
+        places.Sort();
+        for (int p = 0; p < places.Count && p < AdventureWindows; p++)
+        {
+            int gx = places[p].at % RiverW, gy = places[p].at / RiverW;
+            adventureTried++;
+            WhenAt(number, ((gy + 0.5) / RiverPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan);
+            StandOn(FloorDiv((gx * cell + cell / 2) / WalkCell, WalkN) * WalkN + WalkN / 2, FloorDiv((gy * cell + cell / 2) / WalkCell, WalkN) * WalkN + WalkN / 2);
+            MakeBigPicture(WalkScale);
+            if (!WalkWindowReady || heatAdds == null || !StartCell(false, out int k)) continue;
+            StandOn(closeX / WalkCell + k % walkAcross, closeY / WalkCell + k / walkAcross);
+            return startHarsh = true;
+        }
+        return false;
     }
 
     void StandOn(long x, long y) => SetView(x * WalkCell + WalkCell / 2 - UnitsPerView / 2, y * WalkCell + WalkCell / 2 - UnitsPerView / 2);

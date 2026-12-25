@@ -100,7 +100,7 @@ public partial class NoiseLab
         padText.alignment = TextAnchor.MiddleLeft;
         GUI.Label(new Rect(pad.x + 8f, pad.y + 3f, third, PadHead - 8f), padLabel, padText);
         padText.alignment = TextAnchor.MiddleRight;
-        GUI.Label(new Rect(pad.x + 8f + 2f * third, pad.y + 3f, third, PadHead - 8f), $"{padMin.ToString("0.##", Inv)} to {padMax.ToString("0.##", Inv)}", padText);
+        GUI.Label(new Rect(pad.x + 8f + 2f * third, pad.y + 3f, third, PadHead - 8f), $"{padMin.ToString("0.##", Inv)} {(screenNow == Screens.Home ? "a" : "to")} {padMax.ToString("0.##", Inv)}", padText);
         var box = new Rect(pad.x + 8f + third + 4f, pad.y + 3f, third - 8f, PadHead - 8f);
         GUI.skin.textField.Draw(box, GUIContent.none, false, false, false, false);
         padText.alignment = TextAnchor.MiddleCenter;
@@ -114,7 +114,7 @@ public partial class NoiseLab
         for (int k = 0; k < PadKeys.Length; k++)
         {
             GUI.color = PadKeyOn(k) ? PadKeys[k] == "OK" ? new Color(0.6f, 0.85f, 1f) : Color.white : new Color(1f, 1f, 1f, 0.3f);
-            GUI.skin.button.Draw(PadKeyRect(pad, k), new GUIContent(PadKeys[k]), false, padPressed == k, false, false);
+            GUI.skin.button.Draw(PadKeyRect(pad, k), new GUIContent(screenNow != Screens.Home ? PadKeys[k] : PadKeys[k] == "Del" ? "Borrar" : PadKeys[k] == "Cancel" ? "Cerrar" : PadKeys[k]), false, padPressed == k, false, false);
         }
         GUI.color = colour;
     }
