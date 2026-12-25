@@ -54,6 +54,8 @@ In order of cost; only the first two enter now.
 3. **Threads that cross:** the end of one is a stop of another, told by who saw it. «Aquí había un fuego pequeño, de alguien que no cazaba.»
 4. **The thread is you:** a game later, one of the places is where you slept or fell.
 
+**Each new place brings its four sentences** (whale, footprints, trunk: tanda 3). The footprints can be those of the one of the thread.
+
 ## On the ground
 A sentence alone may go unnoticed, as before. The thread **leans the trace** between two places when it is built: cold keeps to the lee and to the trees; thirst, to low ground and water; the puma, to open ground, with a second line of tracks behind; the herd, beside its tracks.
 

@@ -5,7 +5,7 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
 ## 2026-12-24 · First the event, then the cause: the histories of Caves of Qud (video)
 - **Type and origin:** video, Jason Grinblat, *Procedural History in Caves of Qud*, Roguelike Celebration 2017, 31:48, uploaded 2017-12-23 (https://youtu.be/ClGAApZYIvI). Automatic captions read in full, and the paper: Grinblat and Bucklew, *Subverting Historical Cause & Effect*, FDG 2017 (https://pcgworkshop.com/archive/grinblat2017subverting.pdf). It was already among his bookmarks (no. 214), with three lines in `../../../mundo-islas/ideas/2026-10-27-hallazgos-marcadores-chrome.md` §2.
 - **What Claudio said:** nothing beyond `/capturar -full`.
-- **Wrapped (in Spanish, private, to be answered on the page):** https://claude.ai/artifact/9AsMwYZY7ZtHbAEHMjK292 · source `2026-12-24_historia-al-reves_wrapped/` (`build.py` joins it) · 18 frames in `D:/Projects/_bandeja/capturas/2026-12-24-qud-historia/`.
+- **Wrapped (in Spanish, private, to be answered on the page):** https://claude.ai/artifact/9AsMwYZY7ZtHbAEHMjK292 · source `2026-12-24_historia-al-reves_wrapped/` (`build.py` joins it) · 18 frames in `D:/Projects/_bandeja/capturas/2026-12-24-qud-historia/`; nine of them copied on 2026-12-25 to the general references, i 3624–3632 (`referencias-visuales/lotes/2026-12-25.md`).
 - **In plain words:**
   - 3:16–6:01: five sultans in each game; their lives are found in pieces (shrines, painted and engraved things) and a journal puts them in order. The journal came later: players got lost (29:05).
   - 18:05–19:21: **the event is drawn at random and the cause is made up afterwards**, from what is known of the sultan. If nothing fits, the event writes a new fact that explains it (paper, §4.3).

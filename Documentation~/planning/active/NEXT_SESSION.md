@@ -2,7 +2,7 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-24, por la noche, con la 0.14.35 hecha y sin jugar.
+Escrito: 2026-12-24, por la noche, con la 0.14.35 hecha y sin jugar. **Ruta reordenada el 25-dic** (Claudio: «ajusta la planificación del juego Islands para tomar en cuenta las historias y ecosistema en las próximas sesiones»).
 
 ---
 
@@ -16,7 +16,26 @@ Proyecto Islands.PCG, NoiseLab: **que se note que es una historia**, y después 
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 6. Mirar qué proyecto tiene abierto Unity: si no es el anfitrión de Islands, el puente no contesta. Se puede abrir en un editor aparte; el de ALWTTT no se toca.
 
+## La ruta: dos líneas que se cruzan
+**Historias** (`../../research/2026-12-24-story-threads.md`) y **ecosistema** (`../../research/2026-12-24-one-ecosystem.md`). Una tanda por sesión, como mínimo. Cada paso del ecosistema hace verdad en el suelo algo que un hilo ya cuenta.
+
+| Tanda | Qué | Qué gana la historia | Qué gana el ecosistema |
+| --- | --- | --- | --- |
+| **2** (la próxima) | Que se note que es una historia | los cuatro hilos y el primer rastro | los hilos ya hablan de manada, agua y puma |
+| **3** | Ballena, huellas y tronco | las huellas son de **quien pasó antes**; cada lugar trae sus cuatro frases | la costa: carroña y leña |
+| **4** | La manada que recuerda | el final de «La manada» puede cumplirse | especie por animal y memoria por manada |
+| **5** | Plantas con nombre | paradas donde alguien recogió | calafate, lenga y pan de indio; después, araucaria y setas |
+| **6** | Hambre, sed y el invierno | «La sed» y «El frío» también te pasan a ti | comer sin cazar, secar comida al fuego |
+| **7** | El puma | el giro de «El puma»: sigue, no ataca | se cierra la red: planta, guanaco, puma, cóndor |
+
+El orden aceptado no cambia: la historia, los lugares, supervivencia y el puma. Lo nuevo es que las tandas 4 y 5 van **antes** de supervivencia: preparan lo que se come. Las tandas cortas de «En cola» caben entre dos.
+
+**Decisiones:** si Claudio no dice otra cosa, valen las propuestas de cada documento (D-LINK-1..3, D-THREAD-1..3, D-ECO-1..3). No se le vuelven a preguntar todas: solo la que una tanda necesite y no se pueda deshacer.
+
 ## Tanda 2 · Que se note que es una historia (aceptada)
+**Orden dentro de la sesión:** hilos y línea al encontrar (5 y 3), parejas (2), rastro (1) y respiro (4). El hilo es una tabla y un estado, barato; pero **la sesión no se cierra sin rastro**: solo en una frase puede volver a no notarse. Si no cabe todo, cae el respiro. El rastro empieza por la pareja presa del puma → fogón (D-LINK-1) y se inclina según el hilo (el frío busca abrigo; la sed, el agua).
+**Hecho cuando, además de lo de siempre:** diez mil historias en batería sin frase repetida, todas con giro y final, e iguales dos veces; y Claudio juega una y dice, sin mirar, quién pasó y qué quería.
+
 Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una historia**. La zona, la flecha y la frase sí las vio.
 1. **El rastro en el suelo entre dos lugares** (aceptado): `planning/exploration/Chained_Places_Seed.md`; D-LINK-1..3 por decidir. Meta de Claudio: **que un día no hagan falta la flecha ni el círculo.**
 2. **Solo parejas con sentido, o buscar más lejos.** En sus cuatro partidas de la 0.14.32 hubo seis pasos: **tres llevaron a otro lugar igual**, dos a uno suelto y solo uno (fogón → presa del puma) a una pareja con sentido. `StoryScore` prefiere las parejas, pero solo entre lo que ya encontró cerca.
@@ -26,11 +45,38 @@ Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una histori
 
 ## Tanda 3 · Lugares (aceptados)
 - **Ballena varada, huellas humanas (no tienen por qué ser tres) y tronco gigante:** `reference/places-catalog.md`.
+- **Con los hilos:** cada lugar nuevo trae una frase por hilo (doce en total), que pasan antes por «Textos pendientes». Un lugar sin frase cae en su nombre a secas.
+- **Las huellas**, primero: son la señal más barata de que alguien pasó, y sirven también de rastro humano entre dos lugares.
+- La comida de la ballena espera a la tanda 6; mientras, no se ofrece.
+
+## Tanda 4 · La manada que recuerda (aceptada; números propuestos)
+1. **Cada `Animal`, su especie:** `Species.Guanaco` está escrito a mano en 19 líneas de seis archivos. Sin cambio de conducta: 0 distintas antes de seguir. Sirve también para el puma.
+2. **Un número de miedo por manada**, guardado con la partida; hoy un guanaco olvida en 40 s y la manada renace de la semilla.
+3. **Estirar `KeenFlees` y no solo `fears`:** tabla en §4 (36 m si te vieron matar, 24 m como hoy, sin huir si confían). Está calculada con la fórmula, no jugada.
+4. **Qué lo mueve:** ver matar, un golpe, el olor junto a un herido; a favor, estar cerca sin hacer nada. Ofrecer hojas espera a la tanda 5.
+**Hecho cuando:** la batería mide la distancia de huida con cada valor, y a mano se nota sin número en pantalla.
+
+## Tanda 5 · Plantas con nombre (aceptada; ecosistema, el este de Torres del Paine)
+1. **Medir primero:** cuántas baldosas de NoiseLab tienen el clima del Paine (5–8 °C y 170–270 mm; parte de la cifra es de memoria). Si casi no sale, se ajusta el rango antes de poner plantas.
+2. **Calafate y lenga con pan de indio**, con sus meses (§3). Se recoge con *Interactuar*, y pesa en la bolsa. Regla del tercio: el arbusto da dos de tres.
+3. **Ofrecer hojas** a la manada: lenga y ñirre en verano, murtilla.
+4. Con la misma pieza, en su propio clima: **araucaria con piñas y setas** (aceptadas; ver «En cola»).
+**Hecho cuando:** mil baldosas por fecha, con lo que hay para recoger en cada mes.
+
+## Tanda 6 · Hambre, sed y el invierno (Supervivencia, aceptada)
+1. **Hambre y sed** en el cuerpo, con mando y 0 = apagado; refugio y ropa, en la siguiente.
+2. **Junio, julio y agosto no dan fruto en la lista:** se seca comida al fuego en verano. Es el papel que hoy le falta al fogón.
+3. **Siempre otra forma:** desde cada comienzo, algo de comer sin matar a menos de 480 m, según la fecha. En invierno, algo seco en un fogón viejo o la orilla.
+4. **Falta leer antes:** cuánto alimenta cada cosa y en qué meses se marisca.
+**Hecho cuando:** mil comienzos por fecha, ninguno sin comida al alcance; y tres días jugados sin matar, tan interesantes como cazando.
+
+## Tanda 7 · El puma (aceptado)
+Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranquila lo delata. Diseño de partida: `ARRANQUE_investigacion_combate.md` y «El puma». Pide su propio arranque al cerrar la 6.
 
 ## En cola
-- **Araucarias, piñas y setas** (aceptado el 24-dic): por temperatura; setas al pie de algunos árboles, para tener comida. `research/2026-12-24-araucaria-bag-and-wounds.md` y, para las setas (changle al pie, digüeñe en la rama), `research/2026-12-24-feedback-0.14.34.md`. **Falta leer** la temporada y cuáles son venenosas.
+- **Araucarias, piñas y setas** (aceptado el 24-dic; **van con la tanda 5**): por temperatura; setas al pie de algunos árboles, para tener comida. `research/2026-12-24-araucaria-bag-and-wounds.md` y, para las setas (changle al pie, digüeñe en la rama), `research/2026-12-24-feedback-0.14.34.md`. **Falta leer** la temporada y cuáles son venenosas.
 - **Heridas** (aceptado el 24-dic, «me gusta muchísimo»): ampollas y quemaduras primero. Inspiración, *Metal Gear Solid 3*: la herida baja el máximo hasta que sana o se cura; el hambre se oye. Falta leer una fuente buena sobre sus curas, animales y comida: lo que hay son resúmenes.
-- **Cocina:** cuando haya comida; entra en la caja del fuego.
+- **Cocina:** cuando haya comida (tanda 6); entra en la caja del fuego.
 - **Lo que cae también cuenta** (aceptado el 24-dic, tanda corta): un palo o bosta que cae en una fogata la alimenta, una piedra calla ranas y apaga luciérnagas, y un tronco en medio para el tiro. `Falls` (`NoiseLab.Items.cs`) no mira nada de eso; `Feed` (`Wood.cs`) y `Startles` (`Places.cs`) ya existen. Un caso de batería por cruce, y ver si Claudio lo descubre sin que se lo digan. Origen: *Spelunky*, `research/2026-12-capturas.md`.
 - **Sombras que se mueven con el fuego:** investigar y medir en el S22; hay que rehacer la luz en cada latido.
 - **Ver de más lejos:** el ×0,5 (152 m) está hecho en la 0.14.35 (`NoiseLab.Far.cs`). Quedan :4 y :8 (305 y 610 m), donde un signo vale por un bloque; a :8, hasta 9 baldosas, justo `WalkTilesKept`.
@@ -40,9 +86,9 @@ Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una histori
 - **El cielo nocturno** («importantísimo», Claudio, 24-dic): `mundo-islas/ideas/2026-12-24-cielo-nocturno.md`. Sesión de investigación propia.
 - **Recompensas por región** y **comarcas con carácter** (aceptadas), en la semilla de lugares encadenados.
 - **Fuego que se propaga** (aceptado): sesión propia con investigación.
-- **El puma** (aceptado) y otros animales. Antes, que cada `Animal` lleve su especie: `Species.Guanaco` está escrito a mano en unas 19 líneas.
-- **Supervivencia** (aceptada el 22-dic): sed, hambre, refugio, ropa.
-- **Un ecosistema completo** (aceptado el 24-dic; idea de Claudio): comer sin cazar, la manada que recuerda y, después, el puma. Propuesta, el este de Torres del Paine. Reglas, meses de cada fruto y números en `../../research/2026-12-24-one-ecosystem.md`; D-ECO-1..3 por decidir. Va con Supervivencia.
+- **Otros animales**, después del puma y solo si cambian a otra pieza: ñandú, caiquén, zorros, mariscos. **Liebres no**, hasta que haya afuerinos (D-ECO-3).
+- **Refugio y ropa** (Supervivencia, aceptada el 22-dic): detrás de la tanda 6.
+- **Hilos que se cruzan** y **el hilo eres tú** (`../../research/2026-12-24-story-threads.md`): cuando los cuatro primeros estén jugados.
 - **Vestíbulos:** en `mundo-islas/PLAN.md`. **Escrituras generadas:** esperan a que haya NPC que escriban. La ventana rectangular (aceptada).
 
 ## Lo que hay que saber

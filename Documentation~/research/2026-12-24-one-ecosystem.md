@@ -89,6 +89,8 @@ Months in which each is gathered in Tierra del Fuego, from the official guide of
 - **What is real and what is not:** that they tolerate more where they are not harassed, yes [sum, Wildlife Research WR11174]. That they know one person, or are won with leaves, was not found: licence of the game.
 
 ## 5. In what order
+In the plan since 2026-12-25 as tandas 4 to 7 of `../planning/active/NEXT_SESSION.md`; step 5 waits.
+
 1. **Species for each `Animal`** (asked for already, before the puma) and the number of the herd. The cheapest that is felt.
 2. **Two plants with a name:** calafate and lenga with its pan de indio. One bears fruit, one feeds both you and the herd.
 3. **Hunger and drying food at the fire.**
