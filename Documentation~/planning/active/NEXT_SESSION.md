@@ -23,11 +23,12 @@ Proyecto Islands.PCG, NoiseLab: **sesión 3, las placas hacen el mundo**. Diseñ
 | **2** (hecha, 0.14.41; sin jugar) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la tanda 3) y herramienta en el fogón viejo |
 | **3** (la próxima; pedida el 26-dic) | Las placas hacen el mundo | la altura (`CombineHeight`) | corteza, continentes y cordilleras a partir de las placas (`ARRANQUE_placas.md`) |
 | **4** (+ dirigir la caída, pedida el 26-dic) | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
-| **5** (+ fauna de cuestas, pedida el 26-dic) | La manada y las plantas | recoger y ofrecer | tandas 4 y 5, hojas para tocar al guanaco y fruta de temporada |
-| **6** | Madera, costa y herramientas | cosas de varias celdas | ballena y tronco gigante (de la tanda 3), troncos anchos, lasca y hacha, araucarias y setas |
+| **5** (+ fauna de cuestas, pedida el 26-dic) | La manada que recuerda | cada animal: especie y creencia | tanda 4 |
+| **6** (separada de la 5 el 26-dic) | Rasgos y plantas | la tabla de cosas; recoger y ofrecer | tanda 5, hojas para tocar al guanaco y fruta de temporada |
+| **7** | Madera, costa y herramientas | cosas de varias celdas | ballena y tronco gigante (de la tanda 3), troncos anchos, lasca y hacha, araucarias y setas |
 
-Después: **7**, el cuerpo (tanda 6, heridas y cocina), y **8**, el puma. Las placas entran delante y todo lo demás se corre un puesto. Los números de las **tandas** de abajo no cambian.
-**Si una sesión se llena:** cae lo marcado «si cabe», nunca las pruebas. La 4 y la 5 son las más cargadas; se parten antes que hacerse a medias.
+Después: **8**, el cuerpo (tanda 6, heridas y cocina), y **9**, el puma. El 26-dic las placas entraron delante y la 5 se partió en dos (aceptado por Claudio). Los números de las **tandas** de abajo no cambian.
+**Si una sesión se llena:** cae lo marcado «si cabe», nunca las pruebas. La 4 es la más cargada; se parte antes que hacerse a medias.
 **Historias** (`../../research/2026-12-24-story-threads.md`) y **ecosistema** (`../../research/2026-12-24-one-ecosystem.md`) siguen siendo las dos líneas de fondo.
 
 **Decisiones:** si Claudio no dice otra cosa, valen las propuestas de cada documento (D-LINK-1..3, D-THREAD-1..3, D-ECO-1..3). No se le vuelven a preguntar todas: solo la que una tanda necesite y no se pueda deshacer.

@@ -2,7 +2,7 @@
 
 Escrito el 2026-12-26 a petición de Claudio («¿convendría catalogar los pendientes y replanificar?»). Reúne lo pedido y lo aceptado, agrupado por **la pieza del código que comparten**: dos ideas que usan la misma pieza se hacen juntas. El orden de las sesiones está en `NEXT_SESSION.md`. Es planificación, no autoridad.
 
-**Estado:** `pedida` (idea de Claudio), `aceptada` (dijo que sí a un diseño), `propuesta` (del agente, sin contestar). **S** = sesión en la que cae; «—» = después de la sexta. Renumerado el 26-dic por la tarde: las placas son la sesión 3 y lo demás se corre un puesto.
+**Estado:** `pedida` (idea de Claudio), `aceptada` (dijo que sí a un diseño), `propuesta` (del agente, sin contestar). **S** = sesión en la que cae; «—» = sin sesión asignada. Renumerado el 26-dic por la tarde: las placas son la sesión 3 y lo demás se corre un puesto; después, la 5 se parte en manada (5) y rasgos y plantas (6), y lo que sigue se corre otro.
 
 ## 0. El mundo a partir de las placas (`CombineHeight`, `EnsurePlates`, `HomeMap`)
 | Idea | Estado | S | Nota de diseño |
@@ -47,8 +47,8 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
 | Hilos, línea al encontrar, parejas, rastro y respiro | hecha, 0.14.41 (sin jugar) | 2 | frases ✦ IA hasta el «listo» de Claudio |
-| Huellas humanas | hechas como rastro, 0.14.41; como lugar propio, aceptadas | 2 / 6 | en roca y grava, piedras apiladas |
-| Un fogón viejo o un rastro da una herramienta (hacha, cuchillo de piedra) | hecha una primera, 0.14.41: piedra con filo | 2 y 6 | al final de cada historia; ya corta ramas. El hacha, en la 6 |
+| Huellas humanas | hechas como rastro, 0.14.41; como lugar propio, aceptadas | 2 / 7 | en roca y grava, piedras apiladas |
+| Un fogón viejo o un rastro da una herramienta (hacha, cuchillo de piedra) | hecha una primera, 0.14.41: piedra con filo | 2 y 7 | al final de cada historia; ya corta ramas. El hacha, en la 7 |
 | Recompensas por región, comarcas con carácter, hilos que se cruzan | aceptadas | — | cuando los cuatro hilos estén jugados |
 
 ## 5. La manada y las plantas (`Animals`, `Cover`, `Act`)
@@ -57,24 +57,24 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 | La manada que recuerda | aceptada | 5 | tanda 4 |
 | La creencia dice sobre quién es | aceptada 26-dic | 5 | con la especie de cada animal, sin cambiar la conducta; abre la puerta al puma |
 | Fauna pequeña de las cuestas (lagartija, vizcacha, minero) | pedida 26-dic | 5 (propuesta) | `../../research/2026-12-26-slope-fauna.md` |
-| Sacar hojas y ofrecerlas para tocar al guanaco en paz | pedida 26-dic | 5 | une las tandas 4 y 5 en un solo gesto |
-| Plantas con nombre: calafate, lenga con pan de indio | aceptada | 5 | tanda 5 |
-| Fruta de temporada, que se recoge o cae al suelo | pedida 26-dic | 5 | la que cae rueda con la pieza de la 2 |
-| Rasgos en la tabla de cosas (arde, rueda, se rompe, dos manos) | aceptada 26-dic | 5 | primer paso, antes de hojas y fruta; `reference/systems-matrix.md`, «Traits, not names» |
-| Araucarias con piñas, y setas | aceptada | 6 | falta leer temporada y venenosas |
+| Sacar hojas y ofrecerlas para tocar al guanaco en paz | pedida 26-dic | 6 | une las tandas 4 y 5 en un solo gesto |
+| Plantas con nombre: calafate, lenga con pan de indio | aceptada | 6 | tanda 5 |
+| Fruta de temporada, que se recoge o cae al suelo | pedida 26-dic | 6 | la que cae rueda con la pieza de la 2 |
+| Rasgos en la tabla de cosas (arde, rueda, se rompe, dos manos) | aceptada 26-dic | 6 | primer paso, antes de hojas y fruta; `reference/systems-matrix.md`, «Traits, not names» |
+| Araucarias con piñas, y setas | aceptada | 7 | falta leer temporada y venenosas |
 
 ## 6. Madera, costa y herramientas (`Places`, `Wood`, `Items`)
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
-| Ballena varada | aceptada | 6 | tanda 3 |
-| Tronco gigante, y troncos de varias celdas | aceptada / pedida 26-dic | 6 | misma pieza |
-| Piedra y palo: lasca, cuerda, hacha | pedida 24-dic | 6 | el hacha saca leña del tronco |
+| Ballena varada | aceptada | 7 | tanda 3 |
+| Tronco gigante, y troncos de varias celdas | aceptada / pedida 26-dic | 7 | misma pieza |
+| Piedra y palo: lasca, cuerda, hacha | pedida 24-dic | 7 | el hacha saca leña del tronco |
 
 ## 7. El cuerpo (`Body`, `Rest`)
-Hambre, sed e invierno (tanda 6), heridas (aceptada; una caída larga es la primera causa natural), cocina, refugio y ropa. **Sesión 7.**
+Hambre, sed e invierno (tanda 6), heridas (aceptada; una caída larga es la primera causa natural), cocina, refugio y ropa. **Sesión 8.**
 
 ## 8. El puma
-Tanda 7. **Sesión 8.** Lo temerá el guanaco por la creencia de la 5; que los animales rodeen el fuego (propuesta) va aquí. **Techo de guanacos por comarca y terreno donde caza mal:** aceptado el 26-dic, `../../research/2026-12-24-one-ecosystem.md`, §4b.
+Tanda 7. **Sesión 9.** Lo temerá el guanaco por la creencia de la 5; que los animales rodeen el fuego (propuesta) va aquí. **Techo de guanacos por comarca y terreno donde caza mal:** aceptado el 26-dic, `../../research/2026-12-24-one-ecosystem.md`, §4b.
 
 ## 8 bis. Lo que arde (`Wood`, `Items`, `Heat`)
 | Idea | Estado | S | Nota de diseño |
