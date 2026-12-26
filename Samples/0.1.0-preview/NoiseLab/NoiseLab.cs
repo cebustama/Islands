@@ -321,7 +321,7 @@ public partial class NoiseLab : MonoBehaviour // H1a: the rivers are in NoiseLab
         StoryStep(); // NoiseLab.Story
         CondorsStep(); // NoiseLab.Condors
         FlightStep(); // NoiseLab.Slide
-        if (!gameMapOpen && !bagOpen && !CrossStep() && !IdleStep() && !BodyStep()) WalkStep(); // NoiseLab.Drift: time on its own; NoiseLab.Body; NoiseLab.Walk: a step towards where a tap asked
+        if (!gameMapOpen && !bagOpen && !TumbleStep() && !CrossStep() && !IdleStep() && !BodyStep()) WalkStep(); // NoiseLab.Drift: time on its own; NoiseLab.Body; NoiseLab.Walk: a step towards where a tap asked
 
         if (!gameMapOpen) LookRound(); // NoiseLab.Senses
 

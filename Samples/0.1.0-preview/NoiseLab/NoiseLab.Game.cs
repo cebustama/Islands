@@ -171,6 +171,7 @@ public partial class NoiseLab
         if (!homeSeen || WorldStep()) return; // NoiseLab.World
         MakePlanetMap();
         if (worldStep == 3) WorldDone();
+        HomeMapStep(); // NoiseLab.HomeMap
         if (adventureAsked == 0 || !adventureSaid) return;
         KeepTools();
         screenNow = Screens.Game;
@@ -226,6 +227,40 @@ public partial class NoiseLab
         if (startKind == StartHere) WriteHere(HereLastKey, herePlays);
         noticeSaid = "";
         looked = null;
+        opening = walkNote; // it stays till one does something (Claudio, 2026-12-26: it went too soon to be read)
+        openingWorld = walkWorld;
+    }
+
+    string opening = "";
+    double openingWorld;
+
+    static float StaysFor(string text) => Mathf.Max(NoticeStays, 1.5f + text.Length / 16f); // s, for who reads calmly
+
+    // Of the story, all in its gold (Claudio, 2026-12-26), as its area and its point: nothing else is told in it.
+    static readonly string StoryInk = ColorUtility.ToHtmlStringRGB(new Color(1f, 0.82f, 0.19f)); // GameGold
+    static string StoryGold(string text) => text == "" ? "" : $"<color=#{StoryInk}>{text}</color>";
+    static bool IsStory(string note)
+    {
+        if (note == "") return false;
+        if (note.StartsWith("you wake") || note.StartsWith(CondorsCircle) || note.StartsWith("lights blink") || note.StartsWith("stones set by hand") || note.EndsWith(" found: anywhere") || note == "a lagoon among trees" || note == "a dead guanaco under condors") return true;
+        foreach (Machine m in Machines) if (m.note == note) return true;
+        return StoryEs(note) != null;
+    }
+
+    // What happens, and under it what one stands on or looks at: all of it, in smaller letters if there is much (Claudio, 2026-12-26: it was cut by the buttons).
+    GUIStyle[] gameFits;
+    void DrawWords(Rect words, string note, Color ink, string ground)
+    {
+        gameFits ??= System.Array.ConvertAll(new[] { 12, 11, 10, 9 }, size => new GUIStyle(gameSays2) { fontSize = size });
+        ground = ground == "" ? "" : $"<color=#FFFFFFC0>{ground}</color>";
+        foreach (GUIStyle style in gameFits)
+        {
+            float tallNote = note == "" ? 0f : style.CalcHeight(new GUIContent(note), words.width), tallGround = ground == "" ? 0f : style.CalcHeight(new GUIContent(ground), words.width);
+            if (tallNote + tallGround > words.height && style != gameFits[gameFits.Length - 1]) continue;
+            if (note != "") Tell(new Rect(words.x, words.y, words.width, tallNote), note, style, ink);
+            if (ground != "") Tell(new Rect(words.x, words.y + tallNote, words.width, tallGround), ground, style, Color.white);
+            return;
+        }
     }
 
     void LeaveGame()
@@ -359,26 +394,10 @@ public partial class NoiseLab
         y += 46f;
         float mapWide = tall ? column : Mathf.Min(x - 5f * margin, 2f * (height - 4f * margin));
         var map = tall ? new Rect(x, y, mapWide, 0.5f * mapWide) : new Rect(0.5f * (x - mapWide), 0.5f * height - 0.25f * mapWide, mapWide, 0.5f * mapWide);
-        if (planetMap != null) GUI.DrawTexture(map, planetMap);
-        else if (RiversAvailable) Tell(map, "…", gameTitle, new Color(1f, 1f, 1f, 0.4f));
-        Outline(map, GameLine);
-        if (planetMap != null && adventureAsked == 0 && worldStep == 0 && worldHeld < 0 && Event.current.type == EventType.MouseUp && map.Contains(Event.current.mousePosition)) // a place chosen by a tap
-        {
-            Vector2 at = Event.current.mousePosition;
-            double span = (double)WalkTilesAround * WalkN, vx = planetMapLeft + (at.x - map.x) / map.width * PlanetScale, vy = (map.yMax - at.y) / map.height * 2.0 * LatitudeSpan, cx = vx * UnitsPerView / WalkCell;
-            ChooseHere((long)System.Math.Floor(cx - span * System.Math.Floor(cx / span + 0.5)), (long)System.Math.Floor(vy * UnitsPerView / WalkCell));
-            gameSays = "";
-            Event.current.Use();
-        }
-        if (planetMap != null && gameStart == StartHere && HereSet && Event.current.type == EventType.Repaint)
-        {
-            Vector2 at = OnPlanet(map, hereChosen.x, hereChosen.y);
-            Outline(new Rect(at.x - 6f, at.y - 6f, 12f, 12f), new Color(0f, 0f, 0f, 0.8f));
-            Outline(new Rect(at.x - 5f, at.y - 5f, 10f, 10f), GameGold);
-        }
+        WorldStyles();
+        DrawHomeMap(map, adventureAsked == 0 && worldStep == 0 && worldHeld < 0); // NoiseLab.HomeMap
         if (tall) y += map.height + 16f;
 
-        WorldStyles();
         WorldVeil(map);
         bool looking = adventureAsked != 0, enabled = GUI.enabled, busy = looking || worldStep != 0;
         GUI.enabled = enabled && !busy;
@@ -427,20 +446,21 @@ public partial class NoiseLab
     void DrawGame(float width, float height)
     {
         if (bigPicture == null) return;
-        const float margin = 12f, high = 44f, gap = 8f, strip = 50f, low = 32f;
+        const float margin = 12f, high = 44f, gap = 8f, strip = 62f, low = 32f;
         const int buttons = 5;
         bool tall = width < height * 0.9f;
         float below = strip + 1.5f * margin + high + gap + low + gap + (crossOn ? CrossTall : low); // what goes under the picture
         float side = tall ? Mathf.Min(width - 2f * margin, height - below - 2f * margin) : height - 2f * margin;
-        var r = tall ? new Rect(0.5f * (width - side), Mathf.Max(margin, 0.42f * (height - side - below)), side, side) : new Rect(0.5f * (width - side), margin, side, side);
+        var r = tall ? new Rect(0.5f * (width - side), Mathf.Max(margin, 0.42f * (height - side - below)), side, side) : new Rect(0.5f * (width - side), margin, side, side); // over it, where it fits, the tab of the data
         GUI.DrawTexture(r, bigPicture);
+        bool busyNow = adventureAsked != 0;
         if (!gameMapOpen)
         {
             DrawWalker(r); // NoiseLab.Walk
             DrawSlides(r); // NoiseLab.Slide
             DrawLook(r);
             DrawTargets(r); // NoiseLab.Act
-            DrawData(r); // NoiseLab.Bag
+            DrawData(r, !busyNow); // NoiseLab.Bag
             AdventurePanel(r); // NoiseLab.Adventure
         }
 
@@ -480,8 +500,8 @@ public partial class NoiseLab
             float each = (r.width - 4f * gap) / 5f;
             return new Rect(r.x + i * (each + gap), r.yMax + strip + 1.5f * margin + high + gap, each, low);
         }
-        // The cross under them, in the middle, or in the corner; to its left the senses, the hands and the bag; to its right how the ground is drawn and
-        // the data. Without it, the five in a row where it would be.
+        // The cross under them, in the middle, or in the corner; to its left the senses, the hands and the bag; to its right how the ground is
+        // drawn. Without it, the five in a row where it would be.
         float crossLeft = tall ? r.center.x - 0.5f * CrossAcross : Mathf.Max(margin, 0.5f * (r.x - CrossAcross)), crossTop = tall ? r.yMax + strip + 1.5f * margin + high + low + 2f * gap : r.yMax - CrossTall;
         Rect Sense(int i)
         {
@@ -511,7 +531,6 @@ public partial class NoiseLab
             if (GameButton(Sense(1), "Equipo", panel == PanelHands, !AdventureOver && !busy, false, true)) OpenPanel(panel == PanelHands ? PanelNone : PanelHands);
             if (GameButton(Sense(2), "Bolsa", panel == PanelBag, !AdventureOver && !busy, false, true)) OpenBag(panel != PanelBag); // NoiseLab.Bag
             if (GameButton(Sense(3), ViewNamesEs[groundView], groundView != ViewMixed, !busy, false, true)) { groundView = (groundView + 1) % ViewNamesEs.Length; WriteHands(); }
-            if (GameButton(Sense(4), "Datos", dataOn, !busy, false, true)) { dataOn = !dataOn; WriteHands(); }
             if (crossOn) DrawCross(crossLeft, crossTop, alive);
             if (sensesOpen) DrawSensesPanel(r, !busy);
             if (alive) DrawChips(sensesOpen ? new Rect(r.x, r.y, r.width, sensesAt.y - r.y) : r);
@@ -536,11 +555,11 @@ public partial class NoiseLab
         }
         else if (!busy && !AdventureOver && Event.current.type == EventType.Repaint)
         {
-            string stun = StunSays(), note = Flying ? "" : stun != "" ? stun : walkNote != "" ? Said(walkNote) : Time.unscaledTime - noticeAt < NoticeStays ? Said(noticeSaid) : gameLooks || throwing ? "" : pinnedSays, ground = WaitSays() is string waits ? waits : throwing ? ThrowSays() : gaitTold && !gameLooks ? NoiseSays() : gameLooks ? lookSet ? looked != null && lookedSays != "" ? lookedSays : LookSays(LookCell) : "Toca una celda para saber qué es, o un guanaco para saber si te ve. Pulsa Mirar otra vez para interactuar." : acting ? ActsHere().Count > 0 ? "Toca lo que quieras usar: está marcado." : "No tienes nada a tu alcance: acércate a una cosa, a un fuego o a un animal." : (FireSays() is string burns && burns != "" ? burns : StorySays()) + TreadSays(); // NoiseLab.Spanish
+            if (opening != "" && walkWorld != openingWorld) { opening = ""; storyTellAt = Mathf.Max(storyTellAt, Time.unscaledTime + 1f); } // what one did first has passed
+            string raw = walkNote != "" ? walkNote : opening != "" && !gameLooks && !acting && !throwing ? opening : noticeSaid != "" && Time.unscaledTime - noticeAt < StaysFor(Said(noticeSaid)) ? noticeSaid : "";
+            string stun = StunSays(), note = Flying ? "" : stun != "" ? stun : raw != "" ? Said(raw) : gameLooks || throwing ? "" : pinnedSays, ground = WaitSays() is string waits ? waits : throwing ? ThrowSays() : gaitTold && !gameLooks ? NoiseSays() : gameLooks ? lookSet ? looked != null && lookedSays != "" ? lookedSays : LookSays(LookCell) : "Toca una celda para saber qué es, o un guanaco para saber si te ve. Pulsa Mirar otra vez para interactuar." : acting ? ActsHere().Count > 0 ? "Toca lo que quieras usar: está marcado." : "No tienes nada a tu alcance: acércate a una cosa, a un fuego o a un animal." : (FireSays() is string burns && burns != "" ? burns : StorySays()) + TreadSays(); // NoiseLab.Spanish
             if (gameLooks && looked != null && stun == "") note = ""; // its three senses need the room
-            float tallNote = note == "" ? 0f : gameSays2.CalcHeight(new GUIContent(note), words.width);
-            if (note != "") Tell(new Rect(words.x, words.y, words.width, tallNote), note, gameSays2, GameGold);
-            Tell(new Rect(words.x, words.y + tallNote, words.width, tall && note != "" ? Mathf.Max(16f, strip - tallNote) : words.height), ground, gameSays2, new Color(1f, 1f, 1f, 0.8f));
+            if (panel != PanelAct) DrawWords(words, note, stun == "" && IsStory(raw) ? GameGold : Color.white, ground);
         }
 
         Event e = Event.current;

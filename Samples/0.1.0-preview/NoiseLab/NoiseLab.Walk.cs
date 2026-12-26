@@ -22,7 +22,6 @@ public partial class NoiseLab
     const int WalkTilesKept = 9;                               // about 1.9 MB each (5.5 with what Tap: reads keeps)
     const long WalkTilesAround = (long)PlanetPeriod * UnitsPerView / (WalkN * WalkCell);
     const float WalkStepsPerSecond = 12f;                      // after a tap, by hand; a battery walks a step per picture
-    const ulong SteepGlyph = 0x0002040810204000UL;            // a slope where one slips: NoiseLab.Slope
     const ulong WalkerGlyph = 0x18183C5A18242400UL;
     const ulong SwimmerGlyph = 0x0000185A3C00A55AUL;           // head and arms over two waves
     const ulong BlockGlyph = 0x003C7E7E7E7E3C00UL;             // step 5d: a cell that blocks the way: a trunk seen from above, a stone
@@ -355,12 +354,14 @@ public partial class NoiseLab
                         if (kind == CoverRule.Broadleaf) SeasonLeaf(k, x0, y0, across, ref leaf); // NoiseLab.Season
                         light = Color32.Lerp(leaf, Color.white, 0.45f);
                     }
-                    else if (MixedView && type > CellJob.Shallow && !(rock && !seenThrough)) { sign = 0UL; dark = Color32.Lerp(Color.black, c, MixedGround); if (SteepAt(k)) { sign = SteepGlyph; light = Color32.Lerp(dark, Color.white, 0.16f); } } // NoiseLab.Near; and where one slips, NoiseLab.Slope
+                    else if (MixedView && type > CellJob.Shallow && !(rock && !seenThrough)) { sign = 0UL; dark = Color32.Lerp(Color.black, c, MixedGround); SlopeColours(k, true, c, ref sign, ref dark, ref light); } // NoiseLab.Near; and which way it falls, NoiseLab.Relief
+                    if (ReliefView && kind != 0 && type > CellJob.Shallow) { ulong own = 0UL; SlopeColours(k, false, c, ref own, ref dark, ref light); }
+                    if (kind != 0 && !rock && TrunkHere(thing)) { sign = ThinTrunk; light = TrunkLight; } // of a tree that lets one by: NoiseLab.Trunks
                 }
                 if (walkMode[k] == StepRule.Blocked) // step 5d: what blocks is seen, in colours and with signs
                 {
                     bool stone = cellThings != null && (cellThings[k] & CoverRule.KindBits) == CoverRule.Boulder;
-                    sign = BlockGlyph;
+                    sign = stone ? BlockGlyph : TrunkGlyph(x0 + i, y0 + j); // the wider its crown, the thicker
                     light = stone ? new Color32(0xD8, 0xD8, 0xD0, 255) : new Color32(0x6E, 0x44, 0x22, 255);
                     dark = stone ? new Color32(0x50, 0x50, 0x4C, 255) : new Color32(0x1C, 0x12, 0x08, 255);
                 }
@@ -372,7 +373,7 @@ public partial class NoiseLab
                 }
                 else if (heat) HeatColours(FeltAt(k), ref dark, ref light);
                 if (heights) HeightColours(k, walker, ref dark, ref light); // NoiseLab.Height
-                if (k == walker)
+                if (k == walker && !Tumbling) // who slips is drawn over the picture
                 {
                     sign = walkMode[k] == StepRule.Swim ? SwimmerGlyph : sitting ? SitGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph;
                     dark = new Color32(0, 0, 0, 255);
@@ -400,10 +401,11 @@ public partial class NoiseLab
                 }
             }
         if (heights) HeightEdges(pixels, across, block, dot);
+        PaintSlipMarks(pixels, x0, y0, across, block, walker); // NoiseLab.Relief
         if (dim && fireLit != null) // NoiseLab.Hour
         {
             var lightWatch = System.Diagnostics.Stopwatch.StartNew();
-            LightWindow(pixels, fireLit, HourRule.Light(SunHere.z, MoonLight), across, walker, useBurst);
+            LightWindow(pixels, fireLit, HourRule.Light(SunHere.z, MoonLight), across, Tumbling ? -1 : walker, useBurst);
             lightMs = (float)lightWatch.Elapsed.TotalMilliseconds;
         }
         if (bigPicture != null && (bigPicture.width != WalkPixels || bigPicture.height != WalkPixels)) { Destroy(bigPicture); bigPicture = null; }
@@ -610,6 +612,7 @@ public partial class NoiseLab
         }
         int end = reached ? goal : best;
         walkPath.Clear();
+        walkZigzags = false;
         walkPlanMs = (float)watch.Elapsed.TotalMilliseconds;
         if (end == start)
         {
@@ -621,6 +624,7 @@ public partial class NoiseLab
         {
             walkPath.Add(x0 + k % across);
             walkPath.Add(y0 + k / across);
+            if (!StaffInHand && bigHeights[end] > bigHeights[start] && SteepAt(k)) walkZigzags = true;
             first = k;
         }
         sx = first % across - si;
@@ -630,6 +634,8 @@ public partial class NoiseLab
     }
 
     // Over the window: the cell one stands on, outlined, no smaller than 9 units (a sign of 8 pixels is hard to find among 4,096).
+    bool walkZigzags; // the way planned climbs where, straight on, one would slip
+
     void DrawWalker(Rect r)
     {
         if (!WalkOn || Event.current.type != EventType.Repaint) return;
@@ -645,10 +651,12 @@ public partial class NoiseLab
                 DrawRect(new Rect(px - 0.5f * dot, py - 0.5f * dot, dot, dot), new Color(1f, 1f, 1f, 0.85f));
             }
         }
-        float cx = r.x + (WalkX - left + 0.5f) * unit, cy = r.yMax - (WalkY - low + 0.5f) * unit;
+        Vector2 off = TumbleOff(); // NoiseLab.Relief
+        float cx = r.x + (WalkX - left + 0.5f + off.x) * unit, cy = r.yMax - (WalkY - low + 0.5f + off.y) * unit;
         var mark = new Rect(cx - 0.5f * w, cy - 0.5f * w, w, w);
         Outline(new Rect(mark.x - 1f, mark.y - 1f, mark.width + 2f, mark.height + 2f), new Color(0f, 0f, 0f, 0.8f));
         Outline(mark, Color.white);
+        DrawSlipSides(mark);
 
         // What one stands on, at the foot of the window and new at every step: up to three short lines, in small letters.
         string[] lines = AdventureOver ? null : WalkLines(); // at the end, its panel goes there

@@ -57,8 +57,17 @@ public partial class NoiseLab
 
     // ---- The place in numbers
 
-    void DrawData(Rect r)
+    void DrawData(Rect r, bool can)
     {
+        // Its tab, over the picture or, without room there, in its corner (Claudio, 2026-12-26).
+        const float tab = 26f;
+        bool outside = r.y >= tab + 4f, enabled = GUI.enabled;
+        WorldStyles();
+        GUI.enabled = enabled && can && !bagOpen;
+        var tabAt = new Rect(r.x, outside ? r.y - tab + 1f : r.y, 84f, tab);
+        if (!outside) DrawRect(tabAt, new Color(GameInk.r, GameInk.g, GameInk.b, 0.62f));
+        if (Fold(tabAt, "Datos", dataOn, true)) { dataOn = !dataOn; WriteHands(); }
+        GUI.enabled = enabled;
         int k = WalkWindowReady ? WalkerCell : -1;
         if (!dataOn || Event.current.type != EventType.Repaint || k < 0 || heatAdds == null || bigTemp == null || bigHeights == null) return;
         double wind = System.Math.Sqrt(windX * windX + windY * windY), under = UnderAt(k);
@@ -70,7 +79,7 @@ public partial class NoiseLab
             (FireNear(8) is Campfire f ? $"\n<color=#{FireInk}>Fuego: {(f.Embers ? "" : $"llama {Hours(f.left)}, ")}brasas {Hours(f.Lasts - f.left)}</color>" : "");
         var words = new GUIContent(says);
         Vector2 size = gameSays2.CalcSize(words);
-        var at = new Rect(r.x + 4f, r.y + 4f, Mathf.Min(size.x + 10f, r.width - 60f), size.y + 6f);
+        var at = new Rect(r.x + 4f, r.y + (outside ? 4f : tab + 2f), Mathf.Min(size.x + 10f, r.width - 60f), size.y + 6f);
         DrawRect(at, new Color(GameInk.r, GameInk.g, GameInk.b, 0.62f));
         Tell(new Rect(at.x + 5f, at.y + 3f, at.width - 6f, at.height), says, gameSays2, new Color(1f, 1f, 1f, 0.85f));
     }

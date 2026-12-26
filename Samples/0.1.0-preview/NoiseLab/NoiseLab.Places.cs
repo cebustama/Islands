@@ -530,15 +530,17 @@ public partial class NoiseLab
     // From above, flying to (hx, hy): wings, tail, a white collar and white on the wings, as a condor's. shade: only its shadow.
     static void Bird(Color32[] pixels, int wide, double cx, double cy, double hx, double hy, double span, bool shade, bool rim = false)
     {
-        int reach = (int)(0.6 * span) + 2;
+        int reach = (int)(0.6 * span) + 2, fingers = span > 60.0 ? 5 : 3; // of each wing: five as a condor's, three where five do not fit
         for (int y = -reach; y <= reach; y++)
             for (int x = -reach; x <= reach; x++)
             {
                 double along = (x * hx + y * hy) / span, off = System.Math.Abs(-x * hy + y * hx) / span; // shares of the wings
-                bool wing = off <= 0.5 && along <= 0.09 - 0.10 * off && along >= -0.11 + 0.08 * off, body = off <= 0.055 && along <= 0.17 && along >= -0.26, tail = along < -0.13 && along >= -0.27 && off <= 0.05 - 0.35 * (along + 0.13);
+                double front = 0.10 - 0.07 * off, back = -0.125 + 0.03 * off, middle = 0.5 * (front + back), fan = 1.0 + 3.0 * System.Math.Max(0.0, off - 0.36); // its feathers open like fingers
+                double finger = ((along - middle) / fan + 0.5 * (front - back)) / (front - back) * fingers, which = System.Math.Floor(finger), tip = 0.57 - 0.09 * (2.0 * which / (fingers - 1) - 1.0) * (2.0 * which / (fingers - 1) - 1.0);
+                bool within = finger >= 0.0 && finger < fingers, wing = within && (off <= 0.36 || finger - which < 0.62 && off <= tip), body = off <= 0.055 && along <= 0.17 && along >= -0.26, tail = along < -0.13 && along >= -0.27 && off <= 0.05 - 0.35 * (along + 0.13);
                 if (!wing && !body && !tail)
                 {
-                    if ((shade || rim) && off <= 0.53 && along <= 0.13 - 0.10 * off && along >= -0.15 + 0.08 * off) Dot(pixels, wide, (int)cx + x, (int)cy + y, BoneColour, rim ? 0.75f : 0.4f); // a pale rim: on a dark forest a shadow alone is not seen
+                    if ((shade || rim) && (off <= 0.36 ? along <= 0.135 - 0.07 * off && along >= -0.16 + 0.03 * off : within && off <= tip - 0.05)) Dot(pixels, wide, (int)cx + x, (int)cy + y, BoneColour, rim ? 0.75f : 0.4f); // a pale rim: on a dark forest a shadow alone is not seen
                     continue;
                 }
                 bool white = wing && off > 0.09 && off < 0.33 && along < -0.02 || body && along > 0.10 && along < 0.135;

@@ -68,7 +68,7 @@ public partial class NoiseLab
             StoryLook();
             viewStale = bigDirty = true;
         }
-        else if (storyTells && now >= storyTellAt && now >= noticeAt + NoticeStays && !walkGoing && !crossHeld)
+        else if (opening == "" && storyTells && now >= storyTellAt && now >= noticeAt + NoticeStays && !walkGoing && !crossHeld)
         {
             storyTells = false;
             walkNote = noticeSaid = $"the story goes on {storyFrom} {storyTo}: {ToThe(EastOf(WalkX, goalX), goalY - WalkY)}";
@@ -208,7 +208,7 @@ public partial class NoiseLab
         }
     }
 
-    string StorySays() => InStoryArea ? "Estás en la zona: el lugar está cerca. " : "";
+    string StorySays() => InStoryArea ? StoryGold("Estás en la zona: el lugar está cerca.") + " " : "";
 
     string StorySummary() => !storyOn ? "story: off" : $"story: {storyFound} places found; the next one {(goalSet ? $"{Machines[storyTo].name}, {GoalDistance:0} m to the middle of its area, {goalWay:0} m by the way" : storyLooking ? "being looked for" : "none")}; {storyLooked} tiles, {storyMs:0} ms";
 

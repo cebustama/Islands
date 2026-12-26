@@ -68,6 +68,14 @@ public partial class NoiseLab
         return true;
     }
 
+    // What one wakes with, over what everybody has: what that place asks for (Claudio, 2026-12-26: up on a hillside there was no stick to be found).
+    void StartKit(int kind)
+    {
+        if (kind == StartSlope) { has[Stick] = 2; rightHand = held = Stick; }
+        else if (kind == StartRapid) { has[Stick] = 1; rightHand = held = Stick; }
+        else if (kind == StartSummit || kind == StartShelter) has[Stick] = FireTakes;
+    }
+
     int startKind;          // the button
     int adventureKind = StartAnywhere; // of the adventure being played
     int startTiles, startCold; // tiles of the ground looked at; spots found where the body would not hold its heat

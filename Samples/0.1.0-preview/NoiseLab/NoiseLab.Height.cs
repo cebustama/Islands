@@ -87,6 +87,7 @@ public partial class NoiseLab
             SlopeAt(k, out double east, out double north);
             f *= HeightRule.Shade(east, north);
         }
+        if (ReliefView) f = System.Math.Min(1.25, System.Math.Max(0.75, f)); // NoiseLab.Relief: the colour has to be told
         if (f != 1.0)
         {
             dark = Times(dark, (float)f);

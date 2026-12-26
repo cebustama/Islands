@@ -27,12 +27,12 @@ public partial class NoiseLab
         new Knob { name = "Continentes", says = "A la izquierda, uno enorme; a la derecha, un mundo de islas.", low = 0.08f, high = 0.6f, step = 0.01f, log = true,
             get = l => l.GetField(FCont).frequency, set = (l, v) => { NoiseField f = l.GetField(FCont); f.frequency = SnapFrequency(v); l.SetField(FCont, f); },
             tell = (l, v) => v < 0.115f ? "uno enorme" : v < 0.215f ? "grandes" : v < 0.4f ? "medianos" : "islas" },
-        new Knob { name = "Nivel del mar", says = "Cuánto del planeta queda bajo el agua.", low = 30f, high = 85f, step = 1f,
+        new Knob { name = "Nivel del mar", says = "Cuánto del planeta queda bajo el agua.", low = 0f, high = 100f, step = 1f,
             get = l => l.waterPercent, set = (l, v) => { l.waterMode = WaterMode.Percentage; l.waterPercent = v; },
             tell = (l, v) => $"{v:0} % agua" },
         new Knob { name = "Temperatura", says = "La media de la tierra firme. Mueve el hielo, los bosques y los desiertos, y el frío que pasarás.", low = 0.5f, high = 1f, step = 0.01f,
             get = l => l.baseTemperature, set = (l, v) => l.baseTemperature = v,
-            tell = (l, v) => $"{l.worldMean + 36.0 * (v - l.baseTemperature):0} °C" },
+            tell = (l, v) => l.worldDry ? $"{l.worldMean + 36.0 * (v - l.baseTemperature):0} °C" : "sin tierra" },
         new Knob { name = "Tiempo", says = "Los ríos abren valles, vacían los lagos y gastan las montañas.", low = 0f, high = 1f, step = 0.01f,
             get = l => l.erosionAge, set = (l, v) => l.erosionAge = v,
             tell = (l, v) => v < 0.05f ? "recién hecho" : v < 0.4f ? "joven" : v < 0.8f ? "maduro" : "viejo" },
@@ -51,9 +51,10 @@ public partial class NoiseLab
     int worldStep;                        // 0 = made; 1 = asked for; 2 = that has been drawn; 3 = being made
     System.Action worldChange;
     float[] worldFirst;                   // seed and knobs of the map the app opened with
+    bool worldDry = true;                 // it has land
     double worldMean;                     // °C, of the land, by its area
     string gameLastWorld = "";            // the world of the last game
-    GUIStyle worldLeft, worldRight;
+    GUIStyle worldLeft, worldRight, worldSmall, worldSmallMiddle;
     static Texture2D foldOpen, foldShut;
 
     float[] WorldNow()
@@ -146,6 +147,7 @@ public partial class NoiseLab
                 for (int i = 0; i < wide; i++) if (bigHeights[j * wide + i] >= threshold) { sum += cos * Celsius(bigTemp[j * wide + i]); area += cos; }
             }
         worldMean = area > 0.0 ? sum / area : 0.0;
+        worldDry = area > 0.0;
     }
 
     // The tab under the planet, at its left.
@@ -153,9 +155,10 @@ public partial class NoiseLab
     {
         if (!RiversAvailable) return;
         if (Fold(new Rect(map.x, map.yMax - 1f, 92f, 28f), "Mundo", worldOpen)) { worldOpen = !worldOpen; worldTold = -1; }
+        if (worldOpen && planetMap != null) DrawHomeLayers(map); // NoiseLab.HomeMap
     }
 
-    bool Fold(Rect r, string name, bool open)
+    bool Fold(Rect r, string name, bool open, bool over = false) // over: what it opens hangs under it already
     {
         if (foldOpen == null)
         {
@@ -165,7 +168,7 @@ public partial class NoiseLab
         bool pressed = GameButton(r, "", open);
         Color ink = open ? GameGold : new Color(1f, 1f, 1f, 0.8f), before = GUI.color;
         GUI.color = ink;
-        GUI.DrawTexture(new Rect(r.x + 9f, r.center.y - 6f, 12f, 12f), open ? foldOpen : foldShut);
+        GUI.DrawTextureWithTexCoords(new Rect(r.x + 9f, r.center.y - 6f, 12f, 12f), open ? foldOpen : foldShut, open && over ? new Rect(0f, 1f, 1f, -1f) : new Rect(0f, 0f, 1f, 1f));
         GUI.color = before;
         Tell(new Rect(r.x + 27f, r.y, r.width - 30f, r.height), name, worldLeft, ink);
         return pressed;
@@ -175,6 +178,8 @@ public partial class NoiseLab
     {
         if (worldLeft != null) return;
         worldLeft = new GUIStyle(gameText) { alignment = TextAnchor.MiddleLeft };
+        worldSmall = new GUIStyle(gameText) { fontSize = 11, alignment = TextAnchor.MiddleLeft };
+        worldSmallMiddle = new GUIStyle(gameText) { fontSize = 11 };
         worldRight = new GUIStyle(gameSmall) { alignment = TextAnchor.MiddleRight, wordWrap = false };
     }
 
@@ -209,7 +214,7 @@ public partial class NoiseLab
                 y += row;
             }
         }
-        Tell(new Rect(x, y, wide, 34f), worldTold >= 0 ? Knobs[worldTold].says : "El mundo se rehace al soltar cada mando. Después, toca el mapa donde quieras empezar.", gameSmall, new Color(1f, 1f, 1f, 0.6f));
+        Tell(new Rect(x, y, wide, 34f), worldTold >= 0 ? Knobs[worldTold].says : worldTold <= -2 ? HomeLayerSays[-2 - worldTold] : "El mundo se rehace al soltar cada mando. Después, toca el mapa donde quieras empezar.", gameSmall, new Color(1f, 1f, 1f, 0.6f));
         y += 42f;
     }
 

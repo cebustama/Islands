@@ -68,7 +68,7 @@ public partial class NoiseLab
         if (farDue || !farSky.Equals(driftSky)) PaintFar(wide);
         System.Array.Copy(farPixels, pixels, pixels.Length);
         int me = WalkerCell, block = wide / n;
-        if (me >= 0) Glyph(pixels, wide, (int)((me % walkAcross - shownI + 0.5) * block), (int)((me / walkAcross - shownJ + 0.5) * block), walkMode[me] == StepRule.Swim ? SwimmerGlyph : sitting ? SitGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph, false, System.Math.Max(1, wide / 512), new Color32(255, 255, 255, 255));
+        if (me >= 0 && !Tumbling) Glyph(pixels, wide, (int)((me % walkAcross - shownI + 0.5) * block), (int)((me / walkAcross - shownJ + 0.5) * block), walkMode[me] == StepRule.Swim ? SwimmerGlyph : sitting ? SitGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph, false, System.Math.Max(1, wide / 512), new Color32(255, 255, 255, 255));
     }
 
     void PaintFar(int wide)
@@ -101,7 +101,7 @@ public partial class NoiseLab
     // The birds of a kill, over all: where they are or, out of the picture, at its edge and smaller.
     void DrawCondorsFar(Color32[] pixels, int wide, double clock, Place p, long x0, long y0, double block)
     {
-        double cx = (EastOf(x0, p.x) + 0.5) * block, cy = (p.y - y0 + 0.5) * block, edge = 0.07 * wide, span = 0.062 * wide, round = 0.045 * wide;
+        double cx = (EastOf(x0, p.x) + 0.5) * block, cy = (p.y - y0 + 0.5) * block, edge = 0.07 * wide, span = 0.085 * wide, round = 0.055 * wide;
         bool outside = cx < edge || cy < edge || cx > wide - edge || cy > wide - edge;
         if (outside)
         {
@@ -169,7 +169,7 @@ public partial class NoiseLab
             if (x < 0.0 || y < 0.0 || x > 1.0 || y > 1.0) continue;
             for (int b = 0; b < 3; b++)
             {
-                float turn = 360f * (Time.unscaledTime / (9f + b) + b / 3f), rad = turn * Mathf.Deg2Rad, round = (0.024f + 0.005f * b) * r.width, size = 0.05f * r.width;
+                float turn = 360f * (Time.unscaledTime / (9f + b) + b / 3f), rad = turn * Mathf.Deg2Rad, round = (0.024f + 0.005f * b) * r.width, size = 0.075f * r.width;
                 var at = new Vector2(r.x + (float)x * r.width + round * Mathf.Cos(rad), r.yMax - (float)y * r.width - round * Mathf.Sin(rad));
                 Matrix4x4 keep = GUI.matrix;
                 GUIUtility.RotateAroundPivot(-turn, at); // it flies along its round

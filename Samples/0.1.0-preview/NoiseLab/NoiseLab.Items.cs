@@ -67,6 +67,7 @@ public partial class NoiseLab
         warnedOf = (-1, 0, 0);
         lying = null;
         flight = default;
+        ForgetSlips(); // NoiseLab.Relief
         ForgetPlaces();
         ForgetWood();
     }

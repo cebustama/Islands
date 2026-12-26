@@ -337,6 +337,7 @@ public partial class NoiseLab
         int k = heatAdds != null && bigTemp != null && WalkWindowReady ? WalkerCell : -1;
         double danger = 0.0, feeling = k < 0 ? 0.0 : BodyFeeling(k, out danger), most = BodyRule.Most(body);
         if (System.Math.Abs(feeling) > 0.02 && !heatShown) TintEdges(pixels, wide, feeling < 0.0 ? FeelsCold : FeelsHot, (float)(0.25 * System.Math.Abs(feeling) + 0.55 * danger));
+        if (Tumbling) return; // its bar would wait where one lands (NoiseLab.Relief)
 
         int block = wide / shownAcross, unit = Mathf.Max(1, wide / 256), half = 10 * unit, thick = Mathf.Max(2, 3 * unit / 2);
         int cx = (int)((WalkX - closeX / WalkCell - shownI + 0.5) * block), top = (int)((WalkY - closeY / WalkCell - shownJ) * block) - 5 * unit;

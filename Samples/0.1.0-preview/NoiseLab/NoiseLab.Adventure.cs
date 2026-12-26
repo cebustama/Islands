@@ -180,6 +180,7 @@ public partial class NoiseLab
         else if (!hunting) FindGoal(number); // NoiseLab.Goal
         animalsHeld = false;
         ClearAnimals();
+        StartKit(adventureKind); // NoiseLab.Start
         viewStale = true;
         bigDirty = true;
         adventureMs = (float)watch.Elapsed.TotalMilliseconds;

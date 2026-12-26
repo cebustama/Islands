@@ -60,6 +60,7 @@ public partial class NoiseLab
         walkNote = "";
         TellNotice();
         if (TraceBegin("slips", to)) { TraceAdd("cells", slid); TraceAdd("strength", body.strength); TraceEnd(); }
+        TumbleBegins(-sx, -sy, slid); // NoiseLab.Relief
         AdventureCheck(to);
         if (!AdventureOver) { walkNote = noticeSaid = SlipNote; noticeAt = Time.unscaledTime; }
         DropGoal("slipped");

@@ -9,6 +9,18 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: reading a slope (sample only)
+Date: 2026-12-26 (0.14.37). No runtime code changed. PL-14. Claudio's notes after playing a slope in 0.14.36; sources and measures: `research/2026-12-26-reading-a-slope.md`.
+- **A slope says which way** (`NoiseLab.Relief.cs`): the sign of steep ground was one same stroke whatever its direction; now its points look downhill. The sides of the walker's frame and the arrows of the cross by which one would slip are red, and the words say by which way one can climb. New view *Relieve*: ground coloured by slope.
+- **A slip is seen:** the figure goes down, with dust, and leaves two furrows. A planned way that goes slantwise says why.
+- **Words:** those of the story in one gold, the rest white; they shrink until they fit; the first text stays until the player acts. **«Datos»** is a tab over the map.
+- **Starts with their kit** (`StartKit`): a staff in the hand on a slope and by a rapid; wood for a fire on a summit and under a shelter.
+- **Every tree has its trunk** (`NoiseLab.Trunks.cs`), as thick as its crown is wide. **Condors** with open feathers at the tips.
+- **Home** (`NoiseLab.HomeMap.cs`): sea level from 0 to 100 %, six layers, five zooms (40 000 to 78 km), drag and tap. With no land the temperature says so, and the game does not begin.
+- **Checks (editor):** EditMode suite 415 passed, 0 failed, and *Run all tests* (`noiselab-tests-20261226-033335.txt`) the same but for the times, both before the last change (the words are not drawn under the open box of *Interactuar*); screens after it: 131 notes, none without Spanish. Battery `ladera`: ten slips of ten without a staff, none with it. New bridge of the host, `ClaudeHillLab.cs` (`hill.trigger`): layers, zooms, drag, seas of 0, 3, 97 and 100 %, a slip and a planned way.
+- **S22:** build 0.14.37 (code 36), 0 errors; installed over Wi-Fi on 2026-12-26.
+- **Known limits:** with a sea of 0–3 % the world takes some 6 s to be made on the PC; the first picture at 313 km took 1.4 s once. Nothing measured on the S22. Not played.
+
 ## NoiseLab: the world, made on Home (sample only)
 Date: 2026-12-25 (0.14.36). No runtime code changed. PL-14. Asked for by Claudio after showing the app to someone. Measures and decisions: `research/2026-12-25-world-on-home.md`.
 - **A tab «Mundo» under the planet** (`NoiseLab.World.cs`): seed (written, or *Al azar*), size of the continents, sea level, temperature, time; and behind «Más clima», moisture and poles. In the order of how much each one changes the planet, measured. Open, it takes the place of the choices of the game; *Jugar* stays.

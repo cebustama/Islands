@@ -184,6 +184,7 @@ public partial class NoiseLab
                 Put(holds == TorchHand ? Sprite(0UL, false, TorchMark, TorchColour) : Sprite(0UL, false, ItemMarks[holds], ItemColours[holds]), me + new Vector2((h == 0 ? -0.55f : 0.55f) * unit, 0.1f * unit), 0.6f * dot);
             }
         }
+        DrawTumble(On, unit, dot); // NoiseLab.Relief
         if (Flying)
         {
             float part = Mathf.Clamp01((Time.unscaledTime - flight.began) / flight.lasts);

@@ -24,10 +24,11 @@ public partial class NoiseLab
 
     // How the game draws the ground: with signs, or in plain colours (Claudio, 2026-12-24), or with
     // signs for all but the ground, which goes in plain colours (the same day, after 0.14.33: less noise). Only the picture: the grid is the same. The first of the ways to draw it (planning/exploration/NoiseLab_Views_Catalog.md).
-    const int ViewSigns = 0, ViewPlain = 1, ViewMixed = 2;
+    const int ViewSigns = 0, ViewPlain = 1, ViewMixed = 2, ViewSteep = 3; // the last, since 0.14.37: NoiseLab.Relief
     const float MixedGround = 0.62f; // how light the ground is, of its colour: what stands on it is at 0.55
-    static readonly string[] ViewNamesEs = { "Signos", "Colores", "Mixta" };
-    bool MixedView => groundView == ViewMixed && (GameOn || battery != null);
+    static readonly string[] ViewNamesEs = { "Signos", "Colores", "Mixta", "Relieve" };
+    bool ReliefView => groundView == ViewSteep && (GameOn || battery != null);
+    bool MixedView => groundView == ViewMixed && (GameOn || battery != null) || ReliefView;
     int groundView = ViewMixed;               // since 0.14.35 (Claudio, 2026-12-24: «me gusta mucho»)
     int GameGlyphs => groundView == ViewPlain ? 0 : 1;
 
@@ -49,7 +50,7 @@ public partial class NoiseLab
         sensesOn = !kept || by[2] == "1";
         showNoise = kept && by[3] == "1";
         showSmell = kept && by[4] == "1";
-        groundView = by.Length < 6 ? ViewMixed : by[5] == "1" ? ViewPlain : by[5] == "2" ? ViewMixed : ViewSigns;
+        groundView = by.Length < 6 ? ViewMixed : by[5] == "1" ? ViewPlain : by[5] == "2" ? ViewMixed : by[5] == "3" ? ViewSteep : ViewSigns;
         dataOn = by.Length == 7 && by[6] == "1";
     }
 
@@ -278,7 +279,7 @@ public partial class NoiseLab
             GameButton(at, "", on, can);
             if (Event.current.type != EventType.Repaint) continue;
             crossArrows[c] ??= CrossArrow(dx, dy);
-            GUI.DrawTexture(new Rect(at.center.x - 11f, at.center.y - 11f, 22f, 22f), crossArrows[c], ScaleMode.StretchToFill, true, 0f, new Color(1f, 1f, 1f, can ? 0.9f : 0.3f), 0f, 0f);
+            GUI.DrawTexture(new Rect(at.center.x - 11f, at.center.y - 11f, 22f, 22f), crossArrows[c], ScaleMode.StretchToFill, true, 0f, SlipsBy(dx, dy) ? new Color(SlipRed.r, SlipRed.g, SlipRed.b, can ? 1f : 0.4f) : new Color(1f, 1f, 1f, can ? 0.9f : 0.3f), 0f, 0f); // red: that way one slips
         }
     }
 
