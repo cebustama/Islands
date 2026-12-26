@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Los gigantes de la laguna</title><meta name="claude:search" content="Baraja de tarjetas que resume dos videos sobre la megafauna de Sudamérica, la extinta y la actual, contrastada con lo hallado en Chile. Trae un palmar interactivo con y sin gonfoterios, fotogramas y propuestas para Islands que se contestan en la página."><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"><style>
+/* Layout: una baraja horizontal de tarjetas (una idea por tarjeta); cada tarjeta = lo que dice el video arriba, "en tus proyectos" abajo. Laguna y palmar: verde hondo, hueso y arcilla. */
+:root{
+  --bg:#0f211d; --surface:#182e29; --surface-2:#223d36; --line:#3f6056;
+  --fg:#f1ecdb; --muted:#a9bcb0; --ember:#f2946b; --ember-ink:#2a1006; --teal:#a5d68c; --warn:#ecc968;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#cfdccb; --surface:#f6f8ee; --surface-2:#e2ead9; --line:#a9bca6;
+  --fg:#1b2a24; --muted:#4c6157; --ember:#a13f1b; --ember-ink:#fff5ee; --teal:#22613f; --warn:#775300;
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#cfdccb; --surface:#f6f8ee; --surface-2:#e2ead9; --line:#a9bca6;
+  --fg:#1b2a24; --muted:#4c6157; --ember:#a13f1b; --ember-ink:#fff5ee; --teal:#22613f; --warn:#775300;
+  color-scheme:light; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-family:var(--mono);font-size:12.5px;color:var(--muted);flex:1 1 220px;min-width:0}
+.bar .src a{color:var(--teal)}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 15px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--ember)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted);letter-spacing:0;text-transform:none}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(38px,8vw,66px)}
+h2{font-size:clamp(28px,5.4vw,42px)}
+p{margin:0;max-width:64ch}
+.lead{font-size:1.12em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:64ch}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.games span i{font-style:italic;color:var(--fg)}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0}
+.tag{font:600 11.5px var(--mono);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--teal);color:var(--bg)}
+.tag.idea{background:var(--ember);color:var(--ember-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+.hero > *{min-width:0}
+@media (max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.hub-line{stroke:var(--line);stroke-width:2;fill:none}
+.hub-back{stroke:var(--ember);stroke-width:2;stroke-dasharray:4 5;fill:none}
+.hub-node{fill:var(--surface-2);stroke:var(--line);stroke-width:2}
+.hub-core{fill:var(--ember)}
+.hub-glow{fill:var(--ember);opacity:.16}
+.hub-txt{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}
+.hub-core-txt{font:800 15px var(--display);fill:var(--ember-ink);text-anchor:middle}
+@media (prefers-reduced-motion:no-preference){.hub-glow{animation:breathe 4s ease-in-out infinite;transform-origin:150px 130px}
+  @keyframes breathe{50%{transform:scale(1.18);opacity:.28}}}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--ember)}
+a{color:var(--teal)}
+
+:root{--valle:#2b4a40;--quema:#7a3a24;--hueso:#efe3c2}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--valle:#cddcc2;--quema:#e0a285;--hueso:#8d7a4c}}
+:root[data-theme="light"]{--valle:#cddcc2;--quema:#e0a285;--hueso:#8d7a4c}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+canvas.l{width:100%;height:auto;aspect-ratio:16/9;max-height:56vh;display:block;background:var(--surface-2);border:1px solid var(--line);border-radius:8px}
+figure{margin:0}figure img{width:100%;height:auto;border-radius:8px;display:block;border:1px solid var(--line)}figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.lab{display:grid;gap:14px}.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px}
+.ctl label{font-size:14.5px;display:grid;gap:4px}.ctl b{font-family:var(--mono);font-variant-numeric:tabular-nums}.ctl input[type=range]{width:100%;accent-color:var(--ember);min-height:28px}
+.pre{display:flex;flex-wrap:wrap;gap:8px}.pre button{font:600 14.5px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:8px 13px;min-height:44px;cursor:pointer}
+.pre button:hover,.pre button[aria-pressed=true]{border-color:var(--ember)}.pre button.p{background:var(--ember);color:var(--ember-ink);border-color:transparent}
+.pre button:focus-visible,.ctl input:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14.5px}.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.graf{position:relative}.graf svg{width:100%;touch-action:pan-y}.graf text{font:12px var(--mono);fill:var(--muted)}
+.tip{position:absolute;top:4px;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13.5px;white-space:nowrap}
+.tip div{display:flex;gap:8px;align-items:center}.tip i{width:12px;height:3px;border-radius:2px}
+.dice{font-size:1.05em;font-weight:600}
+.barras{display:grid;gap:12px}.barras .f{display:grid;gap:4px}.barras .p{height:16px;background:var(--surface-2);border-radius:4px;overflow:hidden}.barras .p span{display:block;height:100%;background:var(--ember);border-radius:0 4px 4px 0}
+.barras .t{display:flex;justify-content:space-between;gap:12px;font-size:15.5px}.barras .t b{font-family:var(--mono);white-space:nowrap}
+code{font-family:var(--mono);font-size:.88em}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+</style></head><body><div class="wrap"><div class="bar"><div class="src">Ecology Nerd · <a href="https://youtu.be/N_i_LmUB1kI">Sudamérica hace 12.000 años</a> (A, 2024) y <a href="https://youtu.be/FYju6jlymO4">la de hoy</a> (B, 2026)</div>
+<div class="nav"><button id="prev" type="button" aria-label="Tarjeta anterior">←</button><span class="count" id="count"></span><button id="next" type="button" aria-label="Tarjeta siguiente">→</button></div></div><div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen"><section class="card"><div class="hero"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="eyebrow">Wrapped de dos videos · 26-dic-2026</div><h1>Los gigantes de la laguna</h1>
+<p class="lead">Sudamérica tuvo elefantes, perezosos de varias toneladas y caballos propios. Casi todo desapareció hace unos 12.000 años. Lo que quedó todavía guarda su hueco.</p>
+<p>Pediste un paisaje de antes de los afuerinos, con animales extintos. Aquí está quién vivía en Chile de verdad, qué cambió al irse y tres propuestas para Islands.</p>
+<p class="note">Avanza con las flechas, los botones o deslizando. Al final se contesta.</p></div>
+<svg viewBox="0 0 300 260" role="img" aria-label="Costillas enormes junto a una laguna, una palma y una persona pequeña al lado">
+<ellipse cx="150" cy="226" rx="142" ry="24" fill="var(--valle)"/><g fill="none" stroke="var(--hueso)" stroke-linecap="round" stroke-width="7"><path d="M62 212C40 150 62 96 104 84M92 214C74 158 92 110 130 98M122 214C108 166 122 124 156 112M152 212C142 174 152 140 182 128"/><path d="M58 90Q130 62 214 128" stroke-width="9"/></g>
+<g stroke="var(--teal)" fill="none" stroke-linecap="round"><path d="M250 214Q246 150 252 84" stroke-width="10"/><path d="M252 84Q226 62 204 76M252 84Q236 48 212 44M252 84Q254 44 262 34M252 84Q272 54 292 60M252 84Q278 74 290 92" stroke-width="5"/></g>
+<g fill="var(--ember)"><circle cx="212" cy="186" r="5"/><path d="M206 193h12l2 24h-16z"/></g></svg></div></section>
+<section class="card"><div class="eyebrow">Dos fotos del mismo lugar <span class="min">A y B enteros</span></div><h2>Doce mil años de diferencia</h2><p class="lead">El video A cuenta 54 especies grandes, de más de 46 kg. El B cuenta 33 hoy, pero en su lista entran las que trajo la gente: vacas, búfalos, caballos, ciervos, cabras, jabalíes, castores e hipopótamos.</p><div class="tres"><figure><img src="img/A0356-gonfoterios.jpg" alt="Reconstrucción de dos gonfoterios con colmillos largos" loading="lazy"><figcaption><strong>Hace 12.000 años.</strong> Gonfoterios (A, 3:56).</figcaption></figure><figure><img src="img/B0038-guanacos.jpg" alt="Guanacos pastando en la estepa" loading="lazy"><figcaption><strong>Hoy.</strong> El guanaco, de los grandes que quedaron (B, 0:38).</figcaption></figure></div>
+<p>De los que hubo quedan guanaco, vicuña, tapir, jaguar, puma, oso de anteojos y ciervos. En la estepa del sur, el guanaco se quedó casi solo.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya está</span>Tu mundo de hoy ya se parece a la segunda foto: guanacos, un puma por venir y cóndores.</p></div></section>
+<section class="card"><div class="eyebrow">La pregunta que decide todo</div><h2>¿Qué «antes»?</h2><p class="lead">«Antes de los afuerinos» son dos épocas, con unos 11.000 años en medio. No comparten animales extintos.</p>
+<div class="tblwrap"><table><thead><tr><th></th><th>Justo antes del contacto</th><th>Los primeros pueblos</th></tr></thead><tbody>
+<tr><td>Cuándo</td><td>siglo XV</td><td>hace unos 14.500 a 11.000 años</td></tr><tr><td>Extintos vivos</td><td>chilihueque, perro fueguino</td><td>gonfoterio, milodón, caballos, dientes de sable</td></tr><tr><td>Los gigantes</td><td>ya son huesos</td><td>se cazan</td></tr><tr><td>La gente</td><td>aldeas, tejidos, canoas, comercio</td><td>grupos pequeños que se mueven</td></tr><tr><td>Los afuerinos</td><td>están por llegar</td><td>faltan 11.000 años</td></tr></tbody></table></div>
+<p>El juego trata de lo que cambia cuando llegan los afuerinos. Eso pide la primera columna.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya está</span><strong>Islands.</strong> Uno de tus lugares es una laguna con huesos enormes, y lo que dice al mirarlos encaja con la primera columna: «un animal que ya no existe».</p><p><span class="tag ok">Ya escrito</span><strong>Videojuego.</strong> La idea 25, «La laguna de los gigantes»: un lugar de memoria, «aquí matamos al último».</p><p class="note">NoiseLab.Places.cs:68 y 602; videojuego-colonizacion/historia/2026-11-02-desde-pueblos-del-agua.md</p></div></section>
+<section class="card"><div class="eyebrow">Quién vivía en Chile <span class="min">no sale en los videos</span></div><h2>Tres zonas, tres grupos</h2><p class="lead">El video A mezcla todo el continente. Busqué lo que se ha encontrado en suelo chileno, y sale repartido.</p><div class="tres"><figure><img src="img/A0356-gonfoterios.jpg" alt="Dos gonfoterios" loading="lazy"><figcaption><strong>Centro-sur.</strong> Gonfoterio (unas 4 t), caballo nativo y el ciervo <em>Antifer</em>. Al gonfoterio lo cazaron en Tagua Tagua.</figcaption></figure><figure><img src="img/A0237-hippidion.jpg" alt="Reconstrucción del caballo Hippidion saldiasi al galope" loading="lazy"><figcaption><strong>Patagonia.</strong> Milodón (1,6 t), caballo <em>Hippidion</em> (266 kg), dientes de sable, jaguar gigante y un oso.</figcaption></figure><figure><img src="img/A0916-perezoso-ruinas.jpg" alt="Reconstrucción de un perezoso gigante" loading="lazy"><figcaption><strong>Norte.</strong> Perezoso gigante, <em>Megatherium medinae</em> (de 1 a 1,8 t). El dibujo es de otro perezoso, y las ruinas, licencia del artista.</figcaption></figure></div>
+<ul><li><strong>No aparecen en Chile</strong> en esa época el toxodonte ni el gliptodonte, la estrella del video A.</li><li>Del lobo gigante hay un solo hallazgo, y es dudoso.</li><li>Casi todos los carnívoros salen de Patagonia, quizá porque es donde más se ha buscado.</li></ul><p class="note">Labarca 2015, <a href="https://publicaciones.mnhn.gob.cl/668/articles-71122_archivo_01.pdf">Museo Nacional de Historia Natural</a>, leído casi entero; Megatherium y lobo, por resúmenes de búsqueda.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span>Los huesos de un lugar deberían ser del animal de su zona. Hoy son «de un gigante», sin más.</p></div></section>
+<section class="card"><div class="eyebrow">Lo que hacían <span class="min">A 9:44 · B 2:49–4:20</span></div><h2>Un animal grande hace paisaje</h2><p class="lead">Al irse no solo faltaron ellos: cambió lo que hacían cada día.</p>
+<ul><li><strong>Comían el pasto.</strong> Sin ellos, el pasto se acumula y arde. En 410 lugares del mundo los incendios de pastizal subieron tras las extinciones, y donde más, en Sudamérica.</li>
+<li><strong>Llevaban semillas.</strong> Hay frutos demasiado grandes para los animales de hoy. El sarro de los dientes de gonfoterio guarda restos de <strong>palma chilena</strong>: 96 dientes, desde Los Vilos hasta Chiloé.</li></ul><figure><img src="img/A0944-perezoso-rama.jpg" alt="Perezoso gigante que baja una rama con las garras" loading="lazy"><figcaption>A, 9:44. El video habla de perezosos que movían semillas.</figcaption></figure><p class="note">Fuego: Karp et al. 2021, <a href="https://news.yale.edu/2021/11/25/loss-ancient-grazers-triggered-global-rise-fires">nota de Yale</a> (resumen). Palma: González-Guarda et al. 2025, <a href="https://www.uab.cat/web/sala-de-prensa/detalle-noticia/la-desaparicion-de-los-mastodontes-aun-pone-en-riesgo-la-flora-nativa-de-america-del-sur-1345830290069.html">nota de la UAB</a> (leída; el artículo no abrió).</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Encaja</span><strong>Fuego que se propaga</strong> (aceptado, con sesión propia): donde pasta la manada, el pasto queda corto y el fuego se frena. Es un cruce que se ve, entre dos cosas que ya tendrás.</p><p class="note">NEXT_SESSION.md, «En cola»; reference/systems-matrix.md</p></div></section>
+<section class="card" id="lab"><div class="eyebrow">El palmar, para tocar <span class="min">modelo mío, de juguete</span></div><h2>Siete valles y un gigante</h2><div class="lab"><div class="pre" role="group" aria-label="Gigantes"><button type="button" id="p-si" aria-pressed="true">Con gonfoterios</button><button type="button" id="p-no" aria-pressed="false">Sin ellos</button></div><canvas class="l" id="cp" role="img" aria-label="Mapa de siete valles con puntos que son palmas"></canvas>
+<p id="pd" class="dice" role="status"></p><div class="pre"><button type="button" class="p" id="p-go">Empezar</button><button type="button" id="p-otra">Otro mapa</button></div></div>
+<p>Cada tanto un valle se quema entero. Cerca, la palma se las arregla sola. Para volver a un valle vacío necesita que alguien le lleve la semilla. Prueba a quitar los gigantes a mitad de camino.</p>
+<div class="tblwrap"><table><thead><tr><th>300 mapas, a los 10.000 años</th><th>Valles con palmas</th><th>Mapas sin ninguna</th></tr></thead><tbody><tr><td>Con gonfoterios</td><td>6,9 de 7</td><td>0 %</td></tr><tr><td>Sin ellos</td><td>1,0 de 7</td><td>27 %</td></tr></tbody></table></div>
+<p class="note">Los números los puse yo; con incendios la mitad de frecuentes, sin gigantes quedan 2,3 valles. Enseña el mecanismo, no la historia: la palma chilena sigue viva, y hoy el degú le mueve semillas a poca distancia.</p></section>
+<section class="card"><div class="eyebrow">Contraste <span class="min">estado a 26-dic-2026</span></div><h2>Cuánto creerse</h2><div class="tblwrap"><table><thead><tr><th>Lo que dice</th><th>Estado</th><th>Qué se sabe</th></tr></thead><tbody>
+<tr><td>«No hay argumento real» contra que fueron los humanos (B 3:07)</td><td>⚖️ debatido</td><td>Lo hay. A favor: en 15 de 20 sitios del sur, más del 80 % de los huesos eran de megafauna (<a href="https://www.science.org/doi/10.1126/sciadv.adx2615">Prates 2025</a>). En Patagonia convivieron de 1.000 a 3.000 años y el final llegó con el calor (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4928889">Metcalf 2016</a>). Otro estudio no puede asignar causa (<a href="https://www.nature.com/articles/s41467-025-58134-5">Becerra-Valdivia 2025</a>)</td></tr>
+<tr><td>Los humanos llegaron hace unos 13.000 años (B 2:29)</td><td>⚖️ debatido</td><td>Monte Verde da 14.500. Un artículo de marzo de 2026 lo rebaja mucho y varios equipos lo han respondido (tu informe del 2-nov)</td></tr>
+<tr><td>Sin grandes herbívoros, más fuego (B 2:49)</td><td>✅ en pastizal</td><td>Karp 2021. Con los que comían ramas, como el gonfoterio, el efecto fue menor</td></tr>
+<tr><td>Hay árboles que perdieron a quien los llevaba (B 4:06)</td><td>✅ en parte</td><td>Fruto de palma en los dientes, sí. Que eso explique su riesgo actual es la lectura de los autores</td></tr>
+<tr><td>Jaguar de Patagonia, el doble que el de hoy (A 7:10)</td><td>⚖️ debatido</td><td>De 190 a 231 kg según el autor. Se discute si era un jaguar (<a href="https://en.wikipedia.org/wiki/Panthera_onca_mesembrina">resumen</a>)</td></tr>
+<tr><td><em>Megatherium</em>, 5 toneladas y omnívoro (A 9:10)</td><td>⚖️ debatido</td><td>Cálculos de 3,7 a 4 t; los isótopos apuntan a que solo comía plantas (<a href="https://en.wikipedia.org/wiki/Megatherium">resumen</a>). El chileno era menor</td></tr></tbody></table></div>
+<p><strong>Lo nuevo:</strong> el guanaco volvió al Chaco argentino: cinco en diciembre de 2025 y cuatro en abril de 2026, tras 3.200 km de viaje. <a href="https://news.mongabay.com/2026/02/guanacos-return-to-gran-chaco-restirs-debate-around-wildlife-translocations/">Mongabay</a></p>
+<p><strong>Veredicto:</strong> buenos catálogos para saber que existieron. La causa la cuentan más cerrada de lo que está, y para Chile hay que filtrar. El B está patrocinado por una organización que restaura fauna, justo su tema.</p><p class="note">Prates, Metcalf, Becerra-Valdivia, Karp y Mongabay: por resúmenes de búsqueda.</p></section>
+<section class="card"><div class="eyebrow">Los que casi alcanzaste <span class="min">no salen en los videos</span></div><h2>Dos extintos con dueño</h2><p class="lead">Los más útiles para tu juego no son gigantes. Vivían con la gente y desaparecieron por los afuerinos o poco después.</p>
+<ul><li><strong>Chilihueque.</strong> Por el ADN de isla Mocha, un guanaco domesticado. Daba lana fina, araba, se cambiaba y servía de dote. La oveja ocupó su lugar.</li>
+<li><strong>Perro fueguino.</strong> Leonado o blanco, orejas erguidas, del tamaño de un zorro culpeo. Cazaba con la gente y daba calor de noche. El único ejemplar analizado se parece más al culpeo que al perro. En 1919 ya no quedaban entre los yaganes; se señala la caza de los colonos durante el genocidio selk'nam.</li></ul>
+<p>El gigante lo perdieron los primeros pueblos. Estos dos se perdieron con los afuerinos: <strong>es la historia que quieres contar.</strong></p><p class="note"><a href="https://laderasur.com/articulo/chiliweke-y-perro-fueguino-los-supuestos-y-olvidados-protagonistas-de-la-historia-nuestros-pueblos-originarios/">Ladera Sur</a> y <a href="https://en.wikipedia.org/wiki/Fuegian_dog">Fuegian dog</a> (leídas); <a href="https://www.nature.com/articles/srep38708">Westbury 2016</a> (resumen). El origen de los dos se discute.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya aceptado</span>El chilihueque es el primer extinto en la cola de Islands.</p></div></section>
+<section class="card"><div class="eyebrow">Lo que llegó después <span class="min">B 1:10 · 8:04 · 10:56</span></div><h2>Veinte castores</h2><figure><img src="img/B1104-bosque-castor.jpg" alt="Bosque muerto e inundado, con troncos blancos caídos" loading="lazy"><figcaption>B, 11:04. Bosque dañado por castores en Tierra del Fuego.</figcaption></figure><p class="lead">En 1946 el gobierno argentino soltó 20 castores para vender pieles. El negocio falló. Las estimaciones van de 100.000 a 200.000, y cruzaron a Chile.</p>
+<p>En Canadá un árbol roído rebrota; el bosque del sur no creció con castores.</p><p class="note"><a href="https://en.wikipedia.org/wiki/Beavers_in_Southern_Patagonia">Beavers in Southern Patagonia</a> (leída; las cifras son de 2011 o antes). Lo del rebrote es conocimiento general, sin fuente leída.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span><strong>Videojuego.</strong> Un afuerino suelta veinte animales y se va. Años después, el bosque del primer nivel está bajo el agua. Nadie disparó. Va como apunte en la propuesta 3.</p></div></section>
+<section class="card" id="pr-epoca"><div class="eyebrow">Propuestas</div><h2>Mundo de antes, un gigante vivo</h2><p><strong>Empezaría por esta:</strong> no pide código y ordena las demás.</p><p class="lead"><span class="tag idea">Propuesta</span><strong>Islands y videojuego.</strong> Fijar la época justo antes del contacto. Los gigantes son huesos, del animal de cada zona. Y <strong>uno sigue vivo</strong>, como licencia: el gonfoterio, en pocos sitios apartados con palmas y agua.</p>
+<ul><li><strong>Hoy:</strong> una laguna con «un hueso más largo que tú».</li><li><strong>Qué cambia:</strong> encuentras huesos, luego un árbol pelado muy arriba, luego una huella imposible. Y un día, uno.</li><li><strong>Por qué solo uno:</strong> si hay gigantes por todas partes dejan de ser un hallazgo, y «aquí matamos al último» pierde sentido.</li>
+<li><strong>Por qué el gonfoterio:</strong> tiene la prueba más fuerte en Chile (caza en Tagua Tagua), y laguna y palmares ya existen en NoiseLab.</li><li><strong>Esfuerzo:</strong> la decisión, un rato; los huesos por zona, pequeño; el animal vivo, sesión propia después del puma.</li></ul><p class="note">Nota 2026-12-26-herds-shoals-and-flocks.md, §8, D-HERD-4</p></section>
+<section class="card" id="pr-palma"><div class="eyebrow">Propuestas</div><h2>Palmas jóvenes: hay un gigante cerca</h2><p class="lead"><span class="tag idea">Propuesta</span><strong>Islands, NoiseLab.</strong> En el palmar corriente solo hay palmas viejas, y las jóvenes al pie. Donde vive un gonfoterio hay palmas jóvenes lejos de las viejas, a lo largo de su camino.</p>
+<ul><li><strong>Señal:</strong> una hilera de palmas jóvenes que sale del palmar. Quien aprende a leerla lo encuentra.</li><li><strong>Reacción:</strong> bosta con coquitos, comida para ti; ramas peladas a cuatro metros; un camino abierto entre matas.</li><li><strong>Sinergia:</strong> agua, comida, rastro y miedo. La manada se aparta de él, por la misma regla con que se aparta de ti.</li>
+<li><strong>Cómo se mide:</strong> en muchas semillas, la hilera lleva al sitio nueve de cada diez veces, y sin gigante no aparece.</li><li><strong>Esfuerzo:</strong> mediano, el rastro primero: vale aunque el animal tarde. No simula siglos: se calcula al hacer el lugar.</li></ul><p class="note">Palmares: NoiseLab.CoverJob.cs, tipo Palm; lugares: NoiseLab.Places.cs</p></section>
+<section class="card" id="pr-chili"><div class="eyebrow">Propuestas</div><h2>El animal que no huye de ti</h2><p class="lead"><span class="tag idea">Propuesta</span><strong>Islands, y después el juego.</strong> El chilihueque como segunda especie, junto con la vicuña: casi el mismo cuerpo que el guanaco y la conducta contraria. No huye, se acerca, y su bosta dice «aquí vive gente».</p>
+<ul><li><strong>Hoy:</strong> una sola especie con sus sentidos en una fila (<code>Species</code>) y un número, <code>fears</code>, para cuánto teme a una persona.</li><li><strong>Qué cambia:</strong> el primer indicio de un pueblo es un animal tranquilo. Cuando lleguen los afuerinos, ovejas donde antes estaba él.</li>
+<li><strong>Cómo se mide:</strong> a 10 m, el guanaco se ha ido y el chilihueque sigue.</li><li><strong>Esfuerzo:</strong> pequeño una vez que exista «especie por animal».</li><li><strong>Con ella, dos apuntes sin fecha:</strong> el perro fueguino como compañero (calor de noche y olfato) y «veinte castores» para el videojuego.</li></ul><p class="note">NoiseLab.SenseRule.cs:15–30; NEXT_SESSION.md, «Otros animales»</p></section>
+<section class="card"><div class="eyebrow">Comprobación <span class="min">leído en el código, 0.14.42</span></div><h2>Tu mundo, pregunta a pregunta</h2><div class="tblwrap"><table><thead><tr><th>Pregunta</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead><tbody>
+<tr><td>¿Hay animales de los afuerinos?</td><td>No, y está decidido</td><td>Nada</td></tr><tr><td>¿Hay rastro de gigantes?</td><td>Huesos junto a la laguna</td><td>Propuesta 1: de qué animal, por zona</td></tr><tr><td>¿Hay palmares?</td><td>Sí, en rodales, a 12–15 °C</td><td>Propuesta 2</td></tr><tr><td>¿Un animal cambia las plantas?</td><td>No lo vi en el código</td><td>Propuesta 2, y el pasto corto con el fuego</td></tr><tr><td>¿Hay animales mansos?</td><td>No</td><td>Propuesta 3</td></tr><tr><td>¿Hay cueva del milodón?</td><td>No</td><td>Esperar: la real mide unos 200 m de largo, muchos tejados juntos</td></tr></tbody></table></div><p class="note">No lo he jugado para esto.</p></section>
+<section class="card"><div class="eyebrow">Galería <span class="min">19 fotogramas</span></div><h2>Todos los fotogramas</h2><p>Propongo doce para tus referencias generales. Muchos dibujos son de artistas que el video no siempre nombra: sirven para mirar, no para copiar. En todos se ve el puntero del ratón en el centro.</p><div class="gal"><figure><img src="g/A0020.jpg" alt="Silueta con interrogante" loading="lazy"><figcaption>A · 0:20 · Silueta con interrogante<br><strong>fuera</strong></figcaption></figure><figure><img src="g/A0128.jpg" alt="Gliptodonte, de perfil" loading="lazy"><figcaption>A · 1:28 · Gliptodonte, de perfil<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/A0237.jpg" alt="Hippidion al galope" loading="lazy"><figcaption>A · 2:37 · Hippidion al galope<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/A0356.jpg" alt="Dos gonfoterios" loading="lazy"><figcaption>A · 3:56 · Dos gonfoterios<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/A0448.jpg" alt="Palaeolama" loading="lazy"><figcaption>A · 4:48 · Palaeolama<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/A0512.jpg" alt="Ciervos Antifer y Morenelaphus" loading="lazy"><figcaption>A · 5:12 · Ciervos Antifer y Morenelaphus<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/A0623.jpg" alt="Nutria y rakali: formas que se repiten" loading="lazy"><figcaption>A · 6:23 · Nutria y rakali: formas que se repiten<br><strong>fuera</strong></figcaption></figure><figure><img src="g/A0645.jpg" alt="Dientes de sable" loading="lazy"><figcaption>A · 6:45 · Dientes de sable<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/A0714.jpg" alt="Jaguar y tapir en la orilla" loading="lazy"><figcaption>A · 7:14 · Jaguar y tapir en la orilla<br><strong>fuera</strong></figcaption></figure><figure><img src="g/A0916.jpg" alt="Perezoso gigante entre ruinas" loading="lazy"><figcaption>A · 9:16 · Perezoso gigante entre ruinas<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/A0944.jpg" alt="Perezoso que baja una rama" loading="lazy"><figcaption>A · 9:44 · Perezoso que baja una rama<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/A1003.jpg" alt="Jaguar en el agua" loading="lazy"><figcaption>A · 10:03 · Jaguar en el agua<br><strong>fuera</strong></figcaption></figure><figure><img src="g/B0038.jpg" alt="Guanacos en la estepa" loading="lazy"><figcaption>B · 0:38 · Guanacos en la estepa<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/B0106.jpg" alt="Vicuñas" loading="lazy"><figcaption>B · 1:06 · Vicuñas<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/B0342.jpg" alt="Elefantes en la sabana" loading="lazy"><figcaption>B · 3:42 · Elefantes en la sabana<br><strong>fuera</strong></figcaption></figure><figure><img src="g/B0408.jpg" alt="Elefantes en el bosque" loading="lazy"><figcaption>B · 4:08 · Elefantes en el bosque<br><strong>fuera</strong></figcaption></figure><figure><img src="g/B0754.jpg" alt="Huemul" loading="lazy"><figcaption>B · 7:54 · Huemul<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/B1104.jpg" alt="Bosque inundado por castores" loading="lazy"><figcaption>B · 11:04 · Bosque inundado por castores<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/B1210.jpg" alt="Perezoso entre palmas" loading="lazy"><figcaption>B · 12:10 · Perezoso entre palmas<br><strong>fuera</strong></figcaption></figure></div></section>
+<section class="card"><div class="eyebrow">Antes de aplicarlo</div><h2>Te cuestiono</h2><ul><li><strong>Un gonfoterio vivo es inventar.</strong> En el siglo XV llevaba unos 11.000 años muerto. Si el juego quiere que se crea lo demás, esa licencia tiene que notarse como tal: un relato que resulta cierto, no un animal más.</li>
+<li><strong>Cuidado con el paraíso perdido.</strong> «Antes todo estaba intacto» también es un relato de afuerinos. Esos pueblos cazaban, quemaban y domesticaban: el chilihueque es la prueba.</li>
+<li><strong>¿Cuántos animales caben?</strong> Caiquén, puye, vicuña, huemul, puma y ahora dos más. Cada uno cuesta una sesión. Si hay que elegir, chilihueque antes que gigante.</li></ul>
+<div class="yours"><h3>Foco</h3><p>Nada de esto adelanta una sesión. La próxima de Islands sigue siendo las placas; el foco general, Carrera y ALWTTT.</p></div>
+<div class="yours"><h3>Para profundizar</h3><p>Labarca 2015, el catálogo de la megafauna de Chile (gratis, en español). Janzen y Martin, <em>Neotropical Anachronisms</em> (1982): los frutos que esperan a un animal que ya no viene. Y los niveles 2 y 3 de Tagua Tagua, donde se ve la caza.</p></div></section></div><div class="dots" id="dots" aria-label="Ir a una tarjeta"></div></div>
+<script>/* Modelo de juguete, del agente: un palmar en siete valles separados, con y sin gonfoterios. Un paso = 50 años; mapa de 1.600 x 900 m.
+   Cerca cae casi todo (coquitos, degú); lejos solo llega lo que un gigante se come y suelta. Ningún número está medido. */
+var PALMAR = {
+  W: 160, H: 90,
+  valles: [[24,22,13],[66,16,11],[112,24,14],[142,62,12],[96,68,14],[48,66,13],[14,74,9]],
+  lejos: 0.02, cerca: 0.25, muere: 0.06, quema: 0.03,
+  azar(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; },
+  valle(x, y) { return this.valles.findIndex(v => (x - v[0]) ** 2 + (y - v[1]) ** 2 < v[2] ** 2); },
+  nuevo(semilla) { const r = this.azar(semilla), p = []; for (const v of [0, 2, 4]) for (let i = 0; i < 25; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * (this.valles[v][2] - 1); this.planta(p, this.valles[v][0] + Math.cos(a) * d, this.valles[v][1] + Math.sin(a) * d, 1 + Math.floor(r() * 8)); }
+    return {r, p, t: 0, quemado: -1}; },
+  planta(p, x, y, edad) { const v = this.valle(x, y); if (v < 0 || p.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < 4)) return; p.push({x, y, v, edad}); },
+  paso(m, gigantes) { const r = m.r, hijos = []; m.t += 50; m.quemado = -1;
+    for (const q of m.p) { q.edad++; if (q.edad < 2) continue; // da fruto tarde
+      if (r() < this.cerca) { const a = r() * 6.283, d = 2 + r() * 3; hijos.push([q.x + Math.cos(a) * d, q.y + Math.sin(a) * d]); }
+      if (gigantes && r() < this.lejos) { const w = this.valles[Math.floor(r() * 7)], a = r() * 6.283, d = Math.sqrt(r()) * w[2]; hijos.push([w[0] + Math.cos(a) * d, w[1] + Math.sin(a) * d]); } }
+    m.p = m.p.filter(() => r() >= this.muere);
+    for (let v = 0; v < 7; v++) if (r() < this.quema) { m.quemado = v; m.p = m.p.filter(q => q.v !== v); }
+    for (const h of hijos) this.planta(m.p, h[0], h[1], 0); },
+  ocupados(m) { return new Set(m.p.map(q => q.v)).size; }
+};
+if (typeof module !== 'undefined') module.exports = PALMAR;
+</script>
+<script>(()=>{const $=i=>document.getElementById(i),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),c=$('cp'),HASTA=10000;let g=true,semilla=7,m,anda=false,raf=0,antes=0;
+const pinta=()=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));const x=c.getContext('2d'),e=Math.min(c.width/PALMAR.W,c.height/PALMAR.H);x.setTransform(e,0,0,e,(c.width-PALMAR.W*e)/2,(c.height-PALMAR.H*e)/2);x.clearRect(-200,-200,600,600);
+PALMAR.valles.forEach((v,i)=>{x.fillStyle=css(i===m.quemado?'--quema':'--valle');x.beginPath();x.arc(v[0],v[1],v[2],0,7);x.fill()});
+x.fillStyle=css('--teal');for(const q of m.p){x.beginPath();x.arc(q.x,q.y,q.edad<2?.45:.85,0,7);x.fill()}};
+const di=()=>{const o=PALMAR.ocupados(m);$('pd').textContent=`${m.t.toLocaleString('es')} años · palmas en ${o} de 7 valles · ${m.p.length} palmas`};
+const boton=()=>{$('p-go').textContent=anda?'Pausa':m.t>=HASTA?'Repetir':m.t?'Seguir':'Empezar';$('p-si').setAttribute('aria-pressed',g);$('p-no').setAttribute('aria-pressed',!g)};
+const nueva=()=>{m=PALMAR.nuevo(semilla);pinta();di();boton()};
+const bucle=t=>{raf=0;if(!anda)return;if(t-antes>70){antes=t;PALMAR.paso(m,g);pinta();di();if(m.t>=HASTA){anda=false;boton();return}}raf=requestAnimationFrame(bucle)};
+const sigue=()=>{if(anda&&!raf)raf=requestAnimationFrame(bucle)};
+$('p-si').onclick=()=>{g=true;boton()};$('p-no').onclick=()=>{g=false;boton()};
+$('p-go').onclick=()=>{if(!anda&&m.t>=HASTA)nueva();anda=!anda;boton();sigue()};$('p-otra').onclick=()=>{semilla=1+(Math.random()*1e6|0);anda=false;nueva()};
+new IntersectionObserver(e=>{if(!e[0].isIntersecting&&anda){anda=false;boton()}else pinta()}).observe(c);addEventListener('resize',pinta);nueva()})();
+</script>
+<script>window.RS={pagina:"2026-12-26-gigantes-de-la-laguna",items:[
+{sel:"#pr-epoca",tipo:"decide",id:"epoca-y-un-gigante",titulo:"Justo antes del contacto, gigantes en huesos y el gonfoterio vivo como licencia",accion:"marco D-HERD-4 como aceptada, lo escribo en la cola de NEXT_SESSION.md y en el catálogo de lugares (huesos por zona), y enlazo desde la idea 25 del videojuego. Sin código ahora."},
+{sel:"#pr-palma",tipo:"decide",id:"palmas-jovenes",titulo:"Palmas jóvenes en hilera: hay un gigante cerca",accion:"escribo su ficha de lugar en places-catalog.md (señal, reacción, sinergia y cómo se mide) y su fila en NoiseLab_Backlog.md. Sin código ahora."},
+{sel:"#pr-chili",tipo:"decide",id:"chilihueque",titulo:"Chilihueque manso, junto con la vicuña; apuntes del perro y los castores",accion:"lo escribo junto a la vicuña en NEXT_SESSION.md y dejo los dos apuntes en las capturas de mundo-islas y del videojuego. Sin código ahora."}]}</script>
+<script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script>
+<script>(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script>
+</body></html>

@@ -2,6 +2,35 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-26 · The giants of the lagoon: the big animals of South America, then and now (two videos, together)
+- **Type and origin:** Ecology Nerd. **A**, *MEGAFAUNA of South America 10,000 B.C. (54 Species)*, 6 June 2024 (https://youtu.be/N_i_LmUB1kI); **B**, *Every South American Megafauna Found in the Wild Today (33 Species)*, 11 June 2026 (https://youtu.be/FYju6jlymO4), sponsored by Planet Wild. Automatic captions read in full, both.
+- **What Claudio said, just before:** «me gustaría reflejar un paisaje antes de los afuerinos, incluyendo animales extintos».
+- **Wrapped (in Spanish, private, with a palm grove to play with, to be answered on the page):** https://claude.ai/artifact/2nfnSEkojWxRS6gUyRaYVH · source [`2026-12-26_gigantes-de-la-laguna_wrapped/`](2026-12-26_gigantes-de-la-laguna_wrapped/) (`build.py` joins it; `palmar.js` is the model, `medir.js` its tables) · 19 frames in `D:/Projects/_bandeja/capturas/2026-12-26-megafauna-sudamerica/`.
+- **In plain words:**
+  - A: animals over 46 kg some 12,000 years ago: bears, giant armadillos, native horses (2:29), gomphotheres (3:51), sabre-tooths (6:39) and at least eight giant sloths (9:01), which carried seeds.
+  - B: what is left, with what people brought: feral cattle, horses, red deer, goats, boar, beavers in Tierra del Fuego (10:56), hippos of Escobar (9:56). Large herbivores or fire keep the grass open (2:49); some trees lost who carried their fruit (4:06).
+- **Contrast (as of 2026-12-26):**
+
+| Claim | Status | What is known | Source |
+| --- | --- | --- | --- |
+| No real argument against humans as the cause (B 3:07) | ⚖️ | for: at 15 of 20 sites over 80 % of the bones were megafauna; but in Patagonia they lived side by side for 1,000 to 3,000 years and the end came with the warming; another study cannot assign a cause | [Prates 2025](https://www.science.org/doi/10.1126/sciadv.adx2615), [Metcalf 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4928889), [Becerra-Valdivia 2025](https://www.nature.com/articles/s41467-025-58134-5); search summaries |
+| Humans some 13,000 years ago (B 2:29) | ⚖️ | Monte Verde says 14,500; challenged in March 2026, and answered | `cuaderno-civilizaciones/informes/2026-11-02-poblamiento-de-america-y-arqueogenetica.md` |
+| Without grazers, more fire (B 2:49) | ✅ in grassland | charcoal of 410 sites; South America, the most. Less so with browsers | [Yale, Karp 2021](https://news.yale.edu/2021/11/25/loss-ancient-grazers-triggered-global-rise-fires), summary |
+| Trees without their carrier (B 4:06) | ✅ in part | remains of fruit of the Chilean palm in the tartar of gomphothere teeth (96 teeth). That it explains their risk today is the authors' reading | [UAB, González-Guarda 2025](https://www.uab.cat/web/sala-de-prensa/detalle-noticia/la-desaparicion-de-los-mastodontes-aun-pone-en-riesgo-la-flora-nativa-de-america-del-sur-1345830290069.html), read |
+| Jaguar of Patagonia, twice today's (A 7:10) | ⚖️ | 190 to 231 kg; whether it was a jaguar is argued | [Wikipedia](https://en.wikipedia.org/wiki/Panthera_onca_mesembrina), read |
+| *Megatherium*, 5 t and omnivore (A 9:10) | ⚖️ | 3.7 to 4 t; the isotopes say plants only | [Wikipedia](https://en.wikipedia.org/wiki/Megatherium), read in part |
+
+  **New, and not in the videos:** which of them lived in Chile, by zone (Labarca 2015): [`2026-12-26-herds-shoals-and-flocks.md`](2026-12-26-herds-shoals-and-flocks.md), §8. No *Toxodon* and no glyptodont found there for that time.
+- **Verdict:** good catalogues. The cause is told as more settled than it is, and for Chile they must be filtered.
+- **«Before» is two times, some 11,000 years apart:** just before contact (chilihueque and Fuegian dog alive, giants already bones), or the first peoples (giants alive, no villages).
+- **Tried by the agent, a toy:** seven valleys with palms, each burnt now and then; near the mother any seed falls, far only if a gomphothere carries it. After 10,000 years, 300 maps: 6.9 valleys of 7 with them, 1.0 without (2.3 with half the fires). The numbers are the agent's: it shows the mechanism, not the history.
+- 💡 agent · **Proposals, in order (waiting for his answer):**
+  1. **Just before contact, giants as bones of their zone, and one alive as a licence:** the gomphothere, in few far places with palms and water (D-HERD-4). A decision; bones by zone, small; the animal, its own session after the puma.
+  2. **Young palms in a line: a giant is near.** A place: signal, the line of young palms that leaves the grove; reaction, dung with coquitos, branches stripped at 4 m, an open path; synergy with water, food, track and fear. Measured: the line leads there nine times in ten, and is never there without one.
+  3. **Chilihueque, tame, with the vicuña:** it does not flee, so it says «people live here». Small once there is a species per animal. With it, two notes with no date: the Fuegian dog as a companion, and «twenty beavers» for the game of colonisation.
+- **Objection:** a living gomphothere is made up; and «before, all was untouched» is also a tale of outsiders.
+- **Three criteria:** music, nothing · PCG, who carries the seed decides where the grove is · world, the giant, the tame animal and the bones by zone.
+
 ## 2026-12-26 · The herd without a chief: flocking, and guanacos that flee alone (series of 10 videos)
 - **Type and origin:** playlist, Board To Bits Games, *Flocking Algorithm in Unity*, parts 1–9 and 5B, January to March 2019 (https://www.youtube.com/playlist?list=PL5KbKbJ6Gf99UlyIqzV1UpOzseyRn5H1d). Automatic captions read in full, all ten; the author's repository read too (boardtobits/flocking-algorithm, no licence).
 - **What Claudio said:** nothing beyond `/capturar -full`.

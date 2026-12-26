@@ -1,0 +1,12 @@
+(()=>{const $=i=>document.getElementById(i),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),c=$('cp'),HASTA=10000;let g=true,semilla=7,m,anda=false,raf=0,antes=0;
+const pinta=()=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));const x=c.getContext('2d'),e=Math.min(c.width/PALMAR.W,c.height/PALMAR.H);x.setTransform(e,0,0,e,(c.width-PALMAR.W*e)/2,(c.height-PALMAR.H*e)/2);x.clearRect(-200,-200,600,600);
+PALMAR.valles.forEach((v,i)=>{x.fillStyle=css(i===m.quemado?'--quema':'--valle');x.beginPath();x.arc(v[0],v[1],v[2],0,7);x.fill()});
+x.fillStyle=css('--teal');for(const q of m.p){x.beginPath();x.arc(q.x,q.y,q.edad<2?.45:.85,0,7);x.fill()}};
+const di=()=>{const o=PALMAR.ocupados(m);$('pd').textContent=`${m.t.toLocaleString('es')} años · palmas en ${o} de 7 valles · ${m.p.length} palmas`};
+const boton=()=>{$('p-go').textContent=anda?'Pausa':m.t>=HASTA?'Repetir':m.t?'Seguir':'Empezar';$('p-si').setAttribute('aria-pressed',g);$('p-no').setAttribute('aria-pressed',!g)};
+const nueva=()=>{m=PALMAR.nuevo(semilla);pinta();di();boton()};
+const bucle=t=>{raf=0;if(!anda)return;if(t-antes>70){antes=t;PALMAR.paso(m,g);pinta();di();if(m.t>=HASTA){anda=false;boton();return}}raf=requestAnimationFrame(bucle)};
+const sigue=()=>{if(anda&&!raf)raf=requestAnimationFrame(bucle)};
+$('p-si').onclick=()=>{g=true;boton()};$('p-no').onclick=()=>{g=false;boton()};
+$('p-go').onclick=()=>{if(!anda&&m.t>=HASTA)nueva();anda=!anda;boton();sigue()};$('p-otra').onclick=()=>{semilla=1+(Math.random()*1e6|0);anda=false;nueva()};
+new IntersectionObserver(e=>{if(!e[0].isIntersecting&&anda){anda=false;boton()}else pinta()}).observe(c);addEventListener('resize',pinta);nueva()})();
