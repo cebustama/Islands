@@ -66,9 +66,17 @@ A sentence alone may go unnoticed, as before. The thread **leans the trace** bet
 
 **Checks:** ten thousand stories by the battery: none repeats a sentence, all have a turn and an end, the same twice. **By hand:** Claudio plays one and says, without looking, who went by and what they wanted.
 
+## The thread shares what you feel (accepted by Claudio, 2026-12-26)
+From Bernstein, GDC 2014: one cares about a character after sharing something with them, and in a game that is better played than told. **Rule: when the first story of a game is chosen, prefer the thread whose need the body already feels.** Today that is only «El frío»; «La sed» joins with tanda 6 (hunger and thirst).
+Details proposed by the agent, not yet discussed:
+- It leans, it does not force: the thread still needs its condition (cold only where it is cold), and the choice comes from the seed and the start (place, season, hour), never from how the body is at that moment. The same game tells the same.
+- From the second story on, all threads that fit weigh the same.
+- **How to measure it:** by the battery, how many cold starts open with «El frío»; by hand, the check that was already there: Claudio says, without looking, who went by and what they wanted.
+Capture: `videojuego-colonizacion/historia/2026-12-capturas.md` (2026-12-26). Wrapped: https://claude.ai/artifact/2189ASXDaibtA8HnfWi75Z.
+
 ## To decide
 | # | Question | Proposal |
 | --- | --- | --- |
-| D-THREAD-1 | Which threads first? | the four; if two, «La sed» and «La manada», whose turns change most |
+| D-THREAD-1 | Which threads first? | the four; if two, «La sed» and «La manada», whose turns change most. Which one opens a game: see the rule above (26-dic) |
 | D-THREAD-2 | Is the direction still told with the sentence? | yes, in a line of its own, until the trace can do it alone |
 | D-THREAD-3 | Can the story be left halfway? | yes; a place found by chance is not told by the thread |
