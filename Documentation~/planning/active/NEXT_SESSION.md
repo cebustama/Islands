@@ -2,15 +2,15 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-26, al cerrar la sesión 2 de la ruta (NoiseLab 0.14.41). Catálogo completo en `NoiseLab_Backlog.md`.
+Escrito: 2026-12-26, al cerrar la sesión 2 de la ruta (NoiseLab 0.14.41); cambiado esa tarde: **Claudio pone las placas antes de la cuesta**. Catálogo completo en `NoiseLab_Backlog.md`.
 
 ---
 
-Proyecto Islands.PCG, NoiseLab: **sesión 3, la cuesta está viva** (sucesos: señal, aviso, reacción; filas de la sección 3 de `NoiseLab_Backlog.md`, y dirigir la caída).
+Proyecto Islands.PCG, NoiseLab: **sesión 3, las placas hacen el mundo**. Diseño, trampas y pruebas en [`ARRANQUE_placas.md`](ARRANQUE_placas.md): léelo entero antes de programar. Se comprueba en el mapa del inicio, pasando de «Placas» a «Relieve». Después va la cuesta viva (sesión 4).
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. **¿Se nota que es una historia?** Leer el wrapped «Alguien pasó antes» (https://claude.ai/artifact/7KXkdneaJeN7h1bpyywi9Q, colección `respuestas`) y la ficha `islands-alguien-paso` de «Pendientes por probar». Si Claudio no sabe decir quién pasó y qué quería, eso va antes que la sesión 3. Leer también «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic).
+2. **¿Se nota que es una historia?** Leer el wrapped «Alguien pasó antes» (https://claude.ai/artifact/7KXkdneaJeN7h1bpyywi9Q, colección `respuestas`) y la ficha `islands-alguien-paso` de «Pendientes por probar». Si Claudio no sabe decir quién pasó y qué quería, eso va antes que la cuesta (sesión 4); no frena las placas. Leer también «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic).
 3. Leer en «Textos pendientes» si `islands-hilos-frases` está lista: las 48 frases están en `NoiseLab.Thread.cs` como borrador ✦ IA y se cambian ahí.
 4. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir), y si se nota un tirón al encontrar un lugar (la búsqueda del siguiente para hasta 0,8 s en el editor).
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
@@ -20,13 +20,14 @@ Proyecto Islands.PCG, NoiseLab: **sesión 3, la cuesta está viva** (sucesos: se
 | Sesión | Qué | Pieza que comparte | Cubre |
 | --- | --- | --- | --- |
 | **1** (hecha, 0.14.39) | Resbalines y cosas que ruedan | un cuerpo que baja celda a celda | surco que se desvanece, resbalar al bajar y al correr, piedra que rueda, levantar y arrojar una roca; si cabe, lo que cae también cuenta y el río celda a celda |
-| **2** (hecha, 0.14.41; sin jugar) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la 3) y herramienta en el fogón viejo |
-| **3** (la próxima; + dirigir la caída, pedida el 26-dic) | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
-| **4** (+ fauna de cuestas, pedida el 26-dic) | La manada y las plantas | recoger y ofrecer | tandas 4 y 5, hojas para tocar al guanaco y fruta de temporada |
-| **5** | Madera, costa y herramientas | cosas de varias celdas | ballena y tronco gigante (de la 3), troncos anchos, lasca y hacha, araucarias y setas |
+| **2** (hecha, 0.14.41; sin jugar) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la tanda 3) y herramienta en el fogón viejo |
+| **3** (la próxima; pedida el 26-dic) | Las placas hacen el mundo | la altura (`CombineHeight`) | corteza, continentes y cordilleras a partir de las placas (`ARRANQUE_placas.md`) |
+| **4** (+ dirigir la caída, pedida el 26-dic) | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
+| **5** (+ fauna de cuestas, pedida el 26-dic) | La manada y las plantas | recoger y ofrecer | tandas 4 y 5, hojas para tocar al guanaco y fruta de temporada |
+| **6** | Madera, costa y herramientas | cosas de varias celdas | ballena y tronco gigante (de la tanda 3), troncos anchos, lasca y hacha, araucarias y setas |
 
-Después: **6**, el cuerpo (tanda 6, heridas y cocina), y **7**, el puma. Antes, cinco sesiones llegaban hasta el hambre; ahora entra en ellas todo lo pedido el 26-dic y el hambre pasa a ser la sexta.
-**Si una sesión se llena:** cae lo marcado «si cabe», nunca las pruebas. La 3 y la 4 son las más cargadas; se parten antes que hacerse a medias.
+Después: **7**, el cuerpo (tanda 6, heridas y cocina), y **8**, el puma. Las placas entran delante y todo lo demás se corre un puesto. Los números de las **tandas** de abajo no cambian.
+**Si una sesión se llena:** cae lo marcado «si cabe», nunca las pruebas. La 4 y la 5 son las más cargadas; se parten antes que hacerse a medias.
 **Historias** (`../../research/2026-12-24-story-threads.md`) y **ecosistema** (`../../research/2026-12-24-one-ecosystem.md`) siguen siendo las dos líneas de fondo.
 
 **Decisiones:** si Claudio no dice otra cosa, valen las propuestas de cada documento (D-LINK-1..3, D-THREAD-1..3, D-ECO-1..3). No se le vuelven a preguntar todas: solo la que una tanda necesite y no se pueda deshacer.
@@ -99,7 +100,7 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **Resbalar** (`NoiseLab.Slope.cs`): el cuerpo siente la cuesta ×3 y resbala desde 0,18 sin palo; el terreno no se tocó (su máximo medido es 0,26).
 - **Leer la cuesta** (`NoiseLab.Relief.cs`): `SteepClass`, `SlipsBy(dx,dy)` dice si un paso resbala, la caída es una serie de pasos (`SlideOne`), uno por fotograma dibujado, y mientras dura (`Tumbling`) no se mueve nada más. Fichas de aprendizaje: `reference/readability-lessons.md`. **Texto de historia:** `StoryGold`; lo demás, blanco. **Comienzos:** `StartKit` va después de vaciar la bolsa.
 - **Por qué se resbala:** `SlipCause(de, a, modo)`; `TooSteep` es solo el suelo. Un paso de una ruta va con `WalkOneStep(..., true)` y `CarefulGait`.
-- **Lo que rueda** (`NoiseLab.Roll.cs`): `RollFrom` da el camino entero y `RollStep` lo recorre; lo que pase por el camino (espantar, sonar) va en `RollStep`, no antes. Las piedras que caen solas y la avalancha (sesión 3) salen de ahí. `SoundsAt` es el ruido de cualquier cosa en cualquier sitio.
+- **Lo que rueda** (`NoiseLab.Roll.cs`): `RollFrom` da el camino entero y `RollStep` lo recorre; lo que pase por el camino (espantar, sonar) va en `RollStep`, no antes. Las piedras que caen solas y la avalancha (sesión 4) salen de ahí. `SoundsAt` es el ruido de cualquier cosa en cualquier sitio.
 - **La roca** es el quinto `Item`, fuera de la bolsa: los paneles recorren `BagKinds`, no `has.Length`.
 - **Lejos** (`walkNear` = 0): el dibujo es más ancho que la ventana de reglas; `shownI/shownJ` son negativos, así que quien indexe capas de la ventana tiene que comprobar los límites.
 - **El fuego:** `Campfire` (`NoiseLab.Wood.cs`), llama = (palos / 3)² horas y luego brasas. `heatSources` guarda los dos; `EmbersAt` los distingue. La llama (`NoiseLab.Flames.cs`) es solo dibujo.
@@ -124,4 +125,5 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 ## Material
 - `CURRENT_STATE.md`, `changelog-ssot.md`, `ARRANQUE_animales.md`.
 - `research/2026-12-24-a-night-by-the-fire.md`; `research/2026-12-24-feedback-0.14.34.md`; `reference/places-catalog.md`; `planning/exploration/Chained_Places_Seed.md`.
+- Las placas: `ARRANQUE_placas.md`.
 - «Sigamos con los ríos»: `ARRANQUE_rios.md`.

@@ -2,7 +2,13 @@
 
 Escrito el 2026-12-26 a petición de Claudio («¿convendría catalogar los pendientes y replanificar?»). Reúne lo pedido y lo aceptado, agrupado por **la pieza del código que comparten**: dos ideas que usan la misma pieza se hacen juntas. El orden de las sesiones está en `NEXT_SESSION.md`. Es planificación, no autoridad.
 
-**Estado:** `pedida` (idea de Claudio), `aceptada` (dijo que sí a un diseño), `propuesta` (del agente, sin contestar). **S** = sesión en la que cae; «—» = después de la quinta.
+**Estado:** `pedida` (idea de Claudio), `aceptada` (dijo que sí a un diseño), `propuesta` (del agente, sin contestar). **S** = sesión en la que cae; «—» = después de la sexta. Renumerado el 26-dic por la tarde: las placas son la sesión 3 y lo demás se corre un puesto.
+
+## 0. El mundo a partir de las placas (`CombineHeight`, `EnsurePlates`, `HomeMap`)
+| Idea | Estado | S | Nota de diseño |
+| --- | --- | --- | --- |
+| Las placas hacen continentes y cordilleras | pedida 26-dic; tabla aceptada | 3 | `ARRANQUE_placas.md`; se comprueba en el mapa del inicio |
+| Punto caliente: una fila de islas que envejece | aceptada 26-dic | — | PL-23; modelo, Juan Fernández |
 
 ## 1. Moverse por la cuesta (`Slope`, `Relief`, `Walk`)
 | Idea | Estado | S | Nota de diseño |
@@ -10,7 +16,7 @@ Escrito el 2026-12-26 a petición de Claudio («¿convendría catalogar los pend
 | El surco se desvanece hasta quedar tenue | hecha, 0.14.39 | 1 | por tiempo del mundo; no llega a cero |
 | Bajar de frente también resbala, salvo en Sigilo | hecha, 0.14.39 (con palo, andando, sostiene) | 1 | misma prueba que al subir (0,18). La ruta automática tiene que contarlo: baja en diagonal o en Sigilo. Con palo, andando: por decidir (propuesta: sostiene) |
 | Correr en cuesta resbala siempre, aun con palo | hecha, 0.14.39 | 1 | al subir y al bajar. El mensaje dice la causa: correr, no llevar palo o no ir en Sigilo |
-| Dirigir la caída: moverse de lado mientras se resbala, para esquivar y seguir bajando | pedida 26-dic | 3 (propuesta) | `TumbleStep` ya va celda a celda: con la cruceta pulsada, la celda siguiente sería la de abajo en diagonal, si también resbala. Más adelante, la misma pieza en nieve es esquiar. Va con las piedras y la avalancha: esquivar tiene sentido cuando algo cae |
+| Dirigir la caída: moverse de lado mientras se resbala, para esquivar y seguir bajando | pedida 26-dic | 4 (propuesta) | `TumbleStep` ya va celda a celda: con la cruceta pulsada, la celda siguiente sería la de abajo en diagonal, si también resbala. Más adelante, la misma pieza en nieve es esquiar. Va con las piedras y la avalancha: esquivar tiene sentido cuando algo cae |
 | El río arrastra celda a celda | propuesta; no cupo en la 1 | — | ficha 2 de `reference/readability-lessons.md` |
 
 ## 2. Lo que rueda y lo que pesa (`Items`, `Act`, `Bag` y la caída de la sección 1)
@@ -18,7 +24,7 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
 | La piedra lanzada rueda hasta abajo, y un poco más por inercia | hecha, 0.14.39 | 1 | la inercia crece con lo bajado, con tope. Hace ruido: puede espantar o atraer |
-| Levantar y arrojar lo que no cabe en la bolsa: roca o guanaco muerto | roca, hecha en la 0.14.39; guanaco, pedida | 1 (roca), 3 (guanaco) | ocupa las dos manos, sin palo; se anda despacio y se tira cerca |
+| Levantar y arrojar lo que no cabe en la bolsa: roca o guanaco muerto | roca, hecha en la 0.14.39; guanaco, pedida | 1 (roca), 4 (guanaco) | ocupa las dos manos, sin palo; se anda despacio y se tira cerca |
 | Lo que cae también cuenta: aviva un fuego, calla ranas, un tronco para el tiro | fuego, ranas y luciérnagas, hechas en la 0.14.39; el tronco, solo contra animales | 1 | mira la celda donde acaba; ahora, también por donde rueda |
 | La vista sigue a la piedra que rueda | **rechazada** (26-dic) | — | «prefiero que no, por defecto, aunque está interesante para pruebas» |
 | Llevar lo pesado sobre la cabeza | hecha, 0.14.40 | 1 | pedida el 26-dic |
@@ -27,42 +33,42 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 ## 3. Sucesos de la cuesta (pieza nueva: suceso = señal, aviso, reacción)
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
-| Una piedra rueda sola y hay que esquivarla | pedida 26-dic | 3 | el cuerpo que rueda de la 2, con aviso de sonido y de hacia dónde |
-| Avalancha: muchísimas piedras | pedida 26-dic | 3 | la misma, muchas a la vez. Medir coste en el S22. Siempre hay una salida: roca grande, tronco o un lado |
-| Derrumbe: una «burbuja de pendiente» que baja | pedida 26-dic | 3, primera versión | primero, un frente que baja, arrastra y deja suelo suelto, **sin cambiar las alturas**. Mover el terreno de verdad pide investigar: las alturas salen de la semilla |
-| Perder el palo: se rompe | pedida 26-dic | 3 | propuesta: por desgaste que se ve (crujido, aviso) y no al azar. «El mundo sorprende, el combate no miente» |
-| Perder el palo: te lo roba un pájaro | pedida 26-dic | 3 | suceso raro y cómico. Lo deja en su nido, que es un lugar: se puede recuperar. Candidato chileno, el tiuque: **falta leer** si roba o usa palos |
+| Una piedra rueda sola y hay que esquivarla | pedida 26-dic | 4 | el cuerpo que rueda de la 2, con aviso de sonido y de hacia dónde |
+| Avalancha: muchísimas piedras | pedida 26-dic | 4 | la misma, muchas a la vez. Medir coste en el S22. Siempre hay una salida: roca grande, tronco o un lado |
+| Derrumbe: una «burbuja de pendiente» que baja | pedida 26-dic | 4, primera versión | primero, un frente que baja, arrastra y deja suelo suelto, **sin cambiar las alturas**. Mover el terreno de verdad pide investigar: las alturas salen de la semilla |
+| Perder el palo: se rompe | pedida 26-dic | 4 | propuesta: por desgaste que se ve (crujido, aviso) y no al azar. «El mundo sorprende, el combate no miente» |
+| Perder el palo: te lo roba un pájaro | pedida 26-dic | 4 | suceso raro y cómico. Lo deja en su nido, que es un lugar: se puede recuperar. Candidato chileno, el tiuque: **falta leer** si roba o usa palos |
 
 ## 4. Que se note la historia (`Story`, `Places`)
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
 | Hilos, línea al encontrar, parejas, rastro y respiro | hecha, 0.14.41 (sin jugar) | 2 | frases ✦ IA hasta el «listo» de Claudio |
-| Huellas humanas | hechas como rastro, 0.14.41; como lugar propio, aceptadas | 2 / 5 | en roca y grava, piedras apiladas |
-| Un fogón viejo o un rastro da una herramienta (hacha, cuchillo de piedra) | hecha una primera, 0.14.41: piedra con filo | 2 y 5 | al final de cada historia; ya corta ramas. El hacha, en la 5 |
+| Huellas humanas | hechas como rastro, 0.14.41; como lugar propio, aceptadas | 2 / 6 | en roca y grava, piedras apiladas |
+| Un fogón viejo o un rastro da una herramienta (hacha, cuchillo de piedra) | hecha una primera, 0.14.41: piedra con filo | 2 y 6 | al final de cada historia; ya corta ramas. El hacha, en la 6 |
 | Recompensas por región, comarcas con carácter, hilos que se cruzan | aceptadas | — | cuando los cuatro hilos estén jugados |
 
 ## 5. La manada y las plantas (`Animals`, `Cover`, `Act`)
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
-| La manada que recuerda | aceptada | 4 | tanda 4 |
-| Fauna pequeña de las cuestas (lagartija, vizcacha, minero) | pedida 26-dic | 4 (propuesta) | `../../research/2026-12-26-slope-fauna.md` |
-| Sacar hojas y ofrecerlas para tocar al guanaco en paz | pedida 26-dic | 4 | une las tandas 4 y 5 en un solo gesto |
-| Plantas con nombre: calafate, lenga con pan de indio | aceptada | 4 | tanda 5 |
-| Fruta de temporada, que se recoge o cae al suelo | pedida 26-dic | 4 | la que cae rueda con la pieza de la 2 |
-| Araucarias con piñas, y setas | aceptada | 5 | falta leer temporada y venenosas |
+| La manada que recuerda | aceptada | 5 | tanda 4 |
+| Fauna pequeña de las cuestas (lagartija, vizcacha, minero) | pedida 26-dic | 5 (propuesta) | `../../research/2026-12-26-slope-fauna.md` |
+| Sacar hojas y ofrecerlas para tocar al guanaco en paz | pedida 26-dic | 5 | une las tandas 4 y 5 en un solo gesto |
+| Plantas con nombre: calafate, lenga con pan de indio | aceptada | 5 | tanda 5 |
+| Fruta de temporada, que se recoge o cae al suelo | pedida 26-dic | 5 | la que cae rueda con la pieza de la 2 |
+| Araucarias con piñas, y setas | aceptada | 6 | falta leer temporada y venenosas |
 
 ## 6. Madera, costa y herramientas (`Places`, `Wood`, `Items`)
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
-| Ballena varada | aceptada | 5 | tanda 3 |
-| Tronco gigante, y troncos de varias celdas | aceptada / pedida 26-dic | 5 | misma pieza |
-| Piedra y palo: lasca, cuerda, hacha | pedida 24-dic | 5 | el hacha saca leña del tronco |
+| Ballena varada | aceptada | 6 | tanda 3 |
+| Tronco gigante, y troncos de varias celdas | aceptada / pedida 26-dic | 6 | misma pieza |
+| Piedra y palo: lasca, cuerda, hacha | pedida 24-dic | 6 | el hacha saca leña del tronco |
 
 ## 7. El cuerpo (`Body`, `Rest`)
-Hambre, sed e invierno (tanda 6), heridas (aceptada; una caída larga es la primera causa natural), cocina, refugio y ropa. **Sesión 6.**
+Hambre, sed e invierno (tanda 6), heridas (aceptada; una caída larga es la primera causa natural), cocina, refugio y ropa. **Sesión 7.**
 
 ## 8. El puma
-Tanda 7. **Sesión 7.**
+Tanda 7. **Sesión 8.**
 
 ## 9. Sueltas, cada una con su investigación
 El cielo nocturno («importantísimo»), el fuego que se propaga, sombras que se mueven con el fuego, ver de más lejos (:4 y :8), ventana rectangular, otros animales, escrituras generadas.

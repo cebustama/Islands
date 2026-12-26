@@ -2,6 +2,35 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-26 · Plates before maps: fantasy maps from plate tectonics (video)
+- **Type and origin:** video, Artifexian, *Fantasy Maps & Plate Tectonics*, 8:37, 2018-03-19 (https://youtu.be/x_Tn66PvTn4). Transcript read in full.
+- **What Claudio said:** first, nothing beyond `/capturar`. On answering: «Yo definiría la sesión siguiente de Island a una que conecte las placas con la generación del mundo, se podría comprobar directamente mediante el mapa del inicio del juego en la pestaña de placas.»
+- **One-pager (in Spanish, private):** https://claude.ai/artifact/9zjiiPm55gHQi3Fp3PRovU · source [`2026-12-26_placas-y-mapas_one-pager.html`](2026-12-26_placas-y-mapas_one-pager.html).
+- **In plain words:**
+  - 0:07–2:56: how two plates meet, and which crust each one carries, says what relief there is: trench and coastal range, island arc, wide range, ridge, rift or fault.
+  - 3:27–5:29: the order: an idea for the world, the plates (7–8 large, some 10 small), which are continental and which oceanic (the largest, oceanic), which way they go.
+  - 6:00–6:19: plates also turn, so one border can change kind along its length.
+  - 6:43–7:17: hot spots, away from the borders, leave a chain of islands.
+  - 7:24: only then, the height map, with the continental shelf.
+- **Contrast (as of 2026-12-26):**
+
+| Claim (min.) | Status | What is known | Source |
+| --- | --- | --- | --- |
+| Kinds of border and their relief (0:16–2:56) | ✅ | textbook geology; not looked up on its own | – |
+| Convection carries the plates (0:07) | ⚖️ | more weight is given to the plate that sinks (pull and suction); the shares are debated | Conrad and Lithgow-Bertelloni, 2004, https://kgblab.epss.ucla.edu/publication/conrad-jgre-109-b-10407-2004 |
+| Never more than three plates at a point (4:22) | ⚖️ | a good rule for a map, but four can be stable (abstract only) | Hey and Milholland, *Nature*, 1979, https://www.nature.com/articles/277201a0 |
+| Ridges are offset because the Earth is a sphere (2:49) | ⚖️ | a model gets it from uneven growth of the crust (press note only) | Gerya, 2010, https://phys.org/news/2010-08-phenomenon-plate-tectonics.html |
+| Hot-spot chains called island arcs (6:52) | ❌ | an arc is born of subduction | https://en.wikipedia.org/wiki/Island_arc |
+
+- **New since then:** the hot spot of Juan Fernández moves too, about 20 mm a year (Lara et al., 2018, https://www.frontiersin.org/articles/10.3389/feart.2018.00194/full).
+- **Verdict:** reliable as a method and as a table; weak on causes. The author decides by eye what a generator has to decide alone.
+- 💡 agent · **Proposals, both accepted on the page (2026-12-26):**
+  1. Order (plates, crust, land) and border table, in Phase K of `../planning/active/PCG_Roadmap.md`.
+  2. Hot spot as a seed, PL-23, with Juan Fernández as its model; Hawaii taken out of PL-1.
+- **Three criteria:** music, nothing · PCG, order of generation and border table · world, islands whose age is read in their shape.
+- **Connects with:** the Pangea entry below (2026-12-07), PL-18, PL-19; `mundo-islas/ideas/2026-12-13-arcanas-campos-de-flujo.md` (fire has no volcano yet; borders and hot spots would give it a place).
+- **Status:** accepted; the next session of NoiseLab, `../planning/active/ARRANQUE_placas.md`. No code yet.
+
 ## 2026-12-24 · First the event, then the cause: the histories of Caves of Qud (video)
 - **Type and origin:** video, Jason Grinblat, *Procedural History in Caves of Qud*, Roguelike Celebration 2017, 31:48, uploaded 2017-12-23 (https://youtu.be/ClGAApZYIvI). Automatic captions read in full, and the paper: Grinblat and Bucklew, *Subverting Historical Cause & Effect*, FDG 2017 (https://pcgworkshop.com/archive/grinblat2017subverting.pdf). It was already among his bookmarks (no. 214), with three lines in `../../../mundo-islas/ideas/2026-10-27-hallazgos-marcadores-chrome.md` §2.
 - **What Claudio said:** nothing beyond `/capturar -full`.

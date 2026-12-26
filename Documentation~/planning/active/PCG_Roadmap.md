@@ -975,6 +975,23 @@ Planning / exploratory only.
   ~1,000 km wide) with no special rule. Pairs with H2's age (wear after the collision stops)
   and the per-boundary age proposed on 2026-12-07 (Pangea wrapped). Source:
   `../../research/2026-11-capturas.md`, «Supermountains».
+- **Order and border table (accepted by Claudio, 2026-12-26; Artifexian capture):** plates and their
+  motion first, then the crust of each one (continental or oceanic), then the land. NoiseLab does it
+  the other way round today: `EnsurePlates` calls a plate continental when most of it is already land.
+  The kind of border alone is not enough; the crust on each side decides the relief:
+
+  | Border | Crust | Relief |
+  | --- | --- | --- |
+  | Convergent | ocean under continent | trench at sea, volcanic range along the coast (Andes) |
+  | Convergent | ocean under ocean | trench and an arc of volcanic islands (Marianas) |
+  | Convergent | continent against continent | wide, high range inland, no trench (Himalaya) |
+  | Divergent | oceanic | mid-ocean ridge, offset in steps |
+  | Divergent | continental | rift valley with raised shoulders (East Africa) |
+  | Transform | any | little relief: a fault, offset valleys and coasts |
+
+  Take the normal of the border at each point, not the line between seeds: one border can change kind
+  along its length. Real borders are wide zones, not lines. First version, in NoiseLab, as the next
+  session: [`ARRANQUE_placas.md`](ARRANQUE_placas.md). Source: `../../research/2026-12-capturas.md` (2026-12-26).
 
 ### Phase L — Hydrology (Rivers & Lakes)
 **Done.** Implemented, test-gated, golden hashes captured, visual smoke tests 1–4 passed.
@@ -1512,7 +1529,7 @@ Items below are not planned work. They are design seeds worth preserving for whe
 ### PL-1 — Tectonic-line archipelago distribution (Phase W)
 **Date:** 2026-04-25  
 **Idea:** When distributing multiple islands on a world map, trace fracture/fault lines using noised splines across the grid and seed island origins along those lines. This produces geologically plausible archipelago chains (Ring-of-Fire pattern, mid-ocean ridges) instead of uniform random scatter.  
-**Reference:** Real-world earthquake distribution maps show that volcanic island chains (Indonesia, Japan, Philippines, Hawaii) cluster along tectonic plate boundaries.  
+**Reference:** Real-world earthquake distribution maps show that volcanic island chains (Indonesia, Japan, Philippines) cluster along tectonic plate boundaries. *Corrected 2026-12-26: Hawaii was in this list by mistake; it lies in the middle of a plate, over a hot spot (PL-23).*  
 **Relevance:** Phase W world-map generation — island placement strategy.  
 **Status:** Unvalidated seed. No implementation work.
 
@@ -1745,7 +1762,7 @@ vegetation — recalibrating vegetation densities for those biomes would change 
 **Idea (Claudio, 2026-11-10 and 2026-11-22):** start the plate line as an alternative view of the same world: switch the map between the normal view and the plates view (plates, their motion, boundary types). No effect on the terrain in this first version; later, plates drive ranges and rifts (Phase K, `Stage_Tectonics2D` in the playlist backlog).  
 **Stored material:** Phase K above (coarse Voronoi plates; convergent → ranges, divergent → rifts, transform → offset coasts); `Phase_W_Design.md` §7.2; `NoiseLab_v3_Inputs.md` item 8; `research/playlist-pcg/cards-tier3.md` (plate reconstruction video: plates as Voronoi cells with motion, boundary type from the relative velocity); `research/2026-11-05-mundo-finito-o-infinito.md` (plates as cells of an infinite jittered grid, type from the 3×3 neighbours; scale cascade); «Supermountains» in `research/2026-11-capturas.md` (age, isostasy cap, erosion by rain).  
 **Plain Voronoi is a start, not the end:** its cells are convex polygons with straight edges. The usual next step is growing plates from seeds with a weighted random flood fill on the coarse grid (irregular plates, a few large and many small). External references to check at the start of v7: Andy Gainey, Experilous «Procedural Planet Generation» (2014); Amit Patel, Red Blob Games, planet generation on a sphere (2018); Lauri Viitanen, PlaTec thesis (2012); Cortial et al., «Procedural Tectonic Planets» (Eurographics 2019).  
-**Status:** DONE 2026-11-23 as a view-only layer, NoiseLab v7 step 2 (`15847dc`): Voronoi with a periodic warp and Growth (shortest-path flood, rate per plate), Growth chosen by looking (D-V7-1). Next on this line: Phase K, plates shape the terrain (ridges and rifts at sea, trenches and ranges).
+**Status:** DONE 2026-11-23 as a view-only layer, NoiseLab v7 step 2 (`15847dc`): Voronoi with a periodic warp and Growth (shortest-path flood, rate per plate), Growth chosen by looking (D-V7-1). Next on this line: Phase K, plates shape the terrain (ridges and rifts at sea, trenches and ranges): next session, [`ARRANQUE_placas.md`](ARRANQUE_placas.md).
 
 ### PL-19 — Physical ocean: island rule and sea-floor relief (NoiseLab, after v7)
 **Date:** 2026-11-23  
@@ -1785,3 +1802,12 @@ vegetation — recalibrating vegetation densities for those biomes would change 
 **Notes to decide later:** binary or soft shape input (a governed contract change); where the bias enters Phase M; how many operators (cap it so it does not grow into a shader language); polar shapes are star-shaped only (no deep bays or lakes) unless combined or warped. Fits the «LLM as co-designer» rule: a recipe (a list of operators with their numbers) is something an LLM can design and test while the package runs it without one.  
 **Relation:** F2c / N5.a (shape hook), PL-20 (another external input: the Earth as height), PL-21 (alteration layers are also masks over an unchanged base), Phase W (the same hook between world and local scale). Web part «From noise to island» (`/labs/islands/island`, not yet published). Origin: `../../research/2026-12-capturas.md` (2026-12-03, Quilez capture).  
 **Status:** idea; no phase assigned. Not before the ALWTTT demo / current NoiseLab order (PL-16 next).
+
+### PL-23 — Hot spot: a chain of islands that ages (NoiseLab, after the plates shape the land)
+**Date:** 2026-12-26 (proposed on 2026-12-07 in the Pangea capture; accepted by Claudio on 2026-12-26)  
+**Idea:** a point fixed under the plates, away from their borders, that makes a volcano every so often. The plate moves over it (`plateMove`, `plateSpin` already exist in NoiseLab), so a line of islands is left, in order of age: the young one high and steep, the old ones worn, the oldest sunk. The age is read in the shape of each island.  
+**Model: Juan Fernández (Chile).** Ages in millions of years: Alejandro Selkirk about 0.8; Robinson Crusoe about 4 (3.79–4.23 in Stuessy, 1984; other sources give 1–4); the Alpha seamount 4.6; the O'Higgins guyot 8.4, under water. The hot spot itself also moves, some 20 mm a year (Lara et al., *Frontiers in Earth Science*, 2018), so the line need not be straight nor evenly spaced.  
+**Not an island arc:** an arc is born where one plate sinks under another (Phase K table); this is a hot-spot chain.  
+**Notes to decide later:** how many hot spots per planet; the time between volcanoes; how age becomes wear (H2's age is one for the whole planet) and sinking.  
+**Relation:** Phase K, PL-1 (archipelagos on borders), PL-18, H2 (erosion). Origin: `../../research/2026-12-capturas.md` (2026-12-07 and 2026-12-26).  
+**Status:** accepted as a seed; no code. After `ARRANQUE_placas.md`.

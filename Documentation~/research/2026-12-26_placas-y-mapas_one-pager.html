@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Placas antes que mapas</title>
+<meta name="claude:search" content="One-pager en español sobre cómo usar la tectónica de placas para dibujar mapas de fantasía creíbles. Un corte del Pacífico hasta los Andes muestra islas volcánicas que envejecen al alejarse del punto caliente; una tabla dice qué relieve sale en cada borde de placa. Incluye qué es sólido y qué se discute, y dos propuestas que se aceptan o rechazan en la página. Ficha resumen de un video, en amarillo, turquesa y coral.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1030);--ink:light-dark(#2a1540,#fdeedd);--soft:light-dark(#6b5480,#c5aed6);--hero:light-dark(#ffd95c,#3b1f5c);--sea:light-dark(#1fa7a8,#147476);--sea2:light-dark(#0f7f86,#0d5059);--rock:light-dark(#6a3d8f,#8d62b3);--rock2:light-dark(#4d2a6e,#6b4590);--land:light-dark(#a86a3d,#b57a4c);--land2:light-dark(#83502c,#8c5a35);--man:light-dark(#ffb199,#6e2b3d);--hot:light-dark(#e8364f,#ff5f6d);--line:light-dark(#e6dced,#46305f);--tint:light-dark(#e2f5f3,#123a44);--key:light-dark(#c2183a,#ff8d95);--rs-hi:#ffd95c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.42 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--hero)}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px 32px}
+h1,h2{font-family:Alegreya,Georgia,serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,52px)}h2{font-size:25px;margin-bottom:8px}
+p{margin:0}a{color:inherit}
+.say{display:flex;flex-direction:column;gap:14px;padding-block:28px;justify-content:center}
+.lead{font-size:19px;max-width:44ch}.src{font-size:15px}
+header svg{width:100%;align-self:end;display:block}
+svg text{font:700 27px "Alegreya Sans",sans-serif;fill:var(--ink)}svg .n{font-weight:500}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:15px;color:var(--soft)}td small{display:block;font-size:14.5px;color:var(--soft)}
+main .in{padding-block:26px 28px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:26px 32px}
+.a{grid-column:span 7}.b{grid-column:span 5}.c{grid-column:1/-1}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 10px}dt{font-weight:700}dd{margin:0}.x{color:var(--key)}
+main .use{background:var(--tint)}
+.use .in{grid-template-columns:repeat(3,minmax(0,1fr))}
+.use small{display:block;margin-top:6px;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.rs-final{max-width:1240px;margin:auto;padding:26px max(16px,3vw)}.rs-final .eye{display:none}
+footer{font-size:14.5px;color:var(--soft)}
+@media(max-width:820px){.a,.b{grid-column:1/-1}.use .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){header .in{grid-template-columns:minmax(0,1fr)}.say{padding-bottom:0}svg text{font-size:29px}}
+@media(max-width:560px){table{font-size:15px}th,td{padding-right:7px}}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+
+</style></head><body>
+<header><div class="in">
+<div class="say">
+<h1>Mueve primero las placas y el mapa se ordena solo</h1>
+<p class="lead">Si decides qué placas chocan, se separan o se rozan, ya sabes dónde van cordilleras, fosas e islas. Los puntos calientes van aparte.</p>
+<p class="src">Sobre <a href="https://youtu.be/x_Tn66PvTn4">«Fantasy Maps &amp; Plate Tectonics»</a>, Artifexian, 8:37, 2018. Contrastado el 26 de diciembre de 2026.</p>
+</div>
+<svg viewBox="0 20 760 440" role="img" aria-label="Corte del Pacífico a los Andes: sobre un punto caliente está la isla Alejandro Selkirk, joven; al este, Robinson Crusoe, más vieja y baja; después el monte O’Higgins, ya hundido; y la placa se mete bajo los Andes">
+<path fill="var(--man)" d="M0 300H760V460H0Z"/>
+<path fill="var(--sea)" d="M0 190H640V310H0Z"/><path fill="var(--sea2)" d="M0 245H610V310H0Z"/>
+<path fill="var(--hot)" d="M88 460C96 410 92 380 62 340C60 326 90 318 120 318C150 318 180 326 178 340C148 380 144 410 152 460Z"/>
+<path fill="var(--rock)" d="M40 292L100 164Q120 140 142 166L200 292Z"/><path fill="var(--rock2)" d="M200 292L142 166Q132 152 122 152L134 200L126 292Z"/>
+<path fill="var(--hot)" d="M108 153Q120 142 133 154L126 166L119 158L113 168Z"/>
+<path fill="var(--rock)" d="M218 292L262 206L284 180L302 188L322 178L344 212L386 292Z"/><path fill="var(--rock2)" d="M386 292L344 212L322 178L314 184L328 230L318 292Z"/>
+<path fill="var(--rock)" d="M412 292L452 226H506L546 292Z"/><path fill="var(--rock2)" d="M546 292L506 226H492L500 292Z"/>
+<path fill="var(--land)" d="M588 312L628 190L650 172L672 126L690 142L712 104L734 140L760 128V460H740C700 400 650 340 588 312Z"/>
+<path fill="var(--land2)" d="M712 104L734 140L760 128V460H740L724 300L716 180Z"/>
+<path fill="var(--hot)" d="M700 116L712 104L722 121L713 134Z"/>
+<path fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" d="M694 362C682 300 708 230 711 140"/>
+<path fill="none" stroke="var(--rock2)" stroke-width="34" d="M0 306H520C600 306 660 360 724 470"/>
+<g stroke="var(--ink)" stroke-width="2"><path d="M120 100V138M302 100V172M479 100V220M690 66V116"/></g>
+<text x="40" y="58">Selkirk</text><text class="n" x="40" y="88">0,8 M de años</text>
+<text x="208" y="58">Robinson Crusoe</text><text class="n" x="208" y="88">hasta 4 M</text>
+<text x="424" y="58">O’Higgins</text><text class="n" x="424" y="88">8,4 M, hundido</text>
+<text x="630" y="58">Los Andes</text>
+<path fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M210 356H470M456 344L472 356L456 368"/>
+<text x="210" y="396">La placa va al este</text><text x="172" y="442">Punto caliente</text>
+</svg>
+</div></header>
+<main class="deck"><div class="in">
+<section class="a"><h2>Dos preguntas por borde: cómo se mueve y qué corteza hay</h2>
+<table><thead><tr><th></th><th>Dos continentes</th><th>Océano y continente</th><th>Dos océanos</th></tr></thead><tbody>
+<tr><th>Chocan</th><td>Cordillera ancha <small>Himalaya</small></td><td>Fosa y volcanes <small>Andes</small></td><td>Fosa y arco de islas <small>Filipinas</small></td></tr>
+<tr><th>Se separan</th><td>Valle hundido <small>África oriental</small></td><td>Acaba siendo océano</td><td>Dorsal submarina <small>Atlántico</small></td></tr>
+<tr><th>Se rozan</th><td>Falla y sismos <small>San Andrés</small></td><td>El video no lo trata</td><td>Dorsal a escalones</td></tr>
+</tbody></table></section>
+<section class="b"><h2>Cuánto creerse</h2>
+<dl><dt>Sólido</dt><dd>La tabla de bordes.</dd>
+<dt>Discutido</dt><dd>Qué empuja las placas. El video dice convección; hoy pesa más la placa que se hunde y tira.</dd>
+<dt>Discutido</dt><dd>«Nunca cuatro placas en un punto»: suele durar poco, pero puede ser estable.</dd>
+<dt class="x">Erróneo</dt><dd>Llama «arco» a Hawái. Los arcos nacen donde una placa se hunde.</dd>
+<dt>Nuevo</dt><dd>El punto caliente de Juan Fernández también se mueve, unos 2 cm al año (2018).</dd></dl></section>
+</div>
+<div class="use"><div class="in">
+<section id="uso-bordes"><h2>Para las placas de NoiseLab</h2><p>Hoy la tierra decide si una placa es continental. Para que las placas hagan relieve hay que invertirlo, y usar esta tabla: el borde aún ignora la corteza.</p><small>Propuesta. NoiseLab.cs, EnsurePlates y BorderKind</small></section>
+<section id="uso-islas"><h2>Para tus archipiélagos</h2><p>Un punto caliente y la flecha de la placa dan una fila de islas donde la forma cuenta la edad: alta, gastada, hundida.</p><small>Propuesta. Además, la nota PL-1 pone Hawái en un borde de placa, y no lo está.</small></section>
+<section><h2>La objeción</h2><p>Es la tercera captura de placas del mes, y él resuelve a ojo lo que un generador debe decidir solo. Siguiente paso: ninguno; tu ruta de Islands sigue con la historia.</p></section>
+</div></div>
+<div class="in"><footer class="c">Fuentes: <a href="https://www.frontiersin.org/articles/10.3389/feart.2018.00194/full">Juan Fernández, 2018</a> · <a href="https://pubs.usgs.gov/publication/70014003">edades de Robinson Crusoe, 1984</a> · <a href="https://kgblab.epss.ucla.edu/publication/conrad-jgre-109-b-10407-2004">fuerzas de las placas, 2004</a> · <a href="https://www.nature.com/articles/277201a0">cuatro placas, 1979</a> · <a href="https://en.wikipedia.org/wiki/Island_arc">arco de islas</a>. La tabla y sus ejemplos, según el video. Dibujo sin escala.</footer></div>
+</main>
+<script>window.RS={pagina:"2026-12-26-placas-y-mapas",items:[
+{sel:"#uso-bordes",tipo:"decide",id:"tabla-bordes",titulo:"Tabla de bordes en la Fase K",pregunta:"¿Lo apunto?",accion:"escribo en la Fase K de la hoja de ruta de Islands el orden (placas, corteza, tierra) y la tabla de bordes. Sin código."},
+{sel:"#uso-islas",tipo:"decide",id:"punto-caliente",titulo:"Punto caliente y corrección de PL-1",pregunta:"¿Lo apunto?",accion:"añado una semilla «punto caliente» a la hoja de ruta, con Juan Fernández como modelo, y corrijo Hawái en PL-1. Sin código."}]}</script>
+<script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script>
+</body></html>
