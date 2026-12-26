@@ -5,7 +5,7 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
 ## 2026-12-26 · The forest that falls: building and balancing a system (series of 18 videos)
 - **Type and origin:** playlist, Board To Bits Games, *Systemic Game Series*, 18 videos, August to December 2018 (https://www.youtube.com/playlist?list=PL5KbKbJ6Gf98b44ckrGGVhuxtPN4u20K7). Parts 1–5 and an appendix on design (P); 12 of a Unity tutorial (T). Automatic captions read in full, all 18.
 - **What Claudio said:** first, nothing beyond `/capturar -full`. On answering, the three accepted: «Excelente. Cómo cambiarían las sesiones siguientes?»
-- **Wrapped (in Spanish, private, with the forest to play with, to be answered on the page):** https://claude.ai/artifact/UgjwXMqUiLdWxS9idGXztp · source [`2026-12-26_bosque-que-se-cae_wrapped/`](2026-12-26_bosque-que-se-cae_wrapped/) (`build.py` joins it; `sim.js` is the forest) · 17 frames in `D:/Projects/_bandeja/capturas/2026-12-26-systemic-game-series/`, not yet shared out.
+- **Wrapped (in Spanish, private, with the forest to play with, to be answered on the page):** https://claude.ai/artifact/UgjwXMqUiLdWxS9idGXztp · source [`2026-12-26_bosque-que-se-cae_wrapped/`](2026-12-26_bosque-que-se-cae_wrapped/) (`build.py` joins it; `sim.js` is the forest) · 17 frames in `D:/Projects/_bandeja/capturas/2026-12-26-systemic-game-series/`; five in the general references, i 3638–3642 (`referencias-visuales/lotes/2026-12-26-b.md`).
 - **In plain words:**
   - P1–P2: a system takes conditions, weighs them by a rule and changes something. It imitates, and it gives results nobody wrote.
   - P3: a game is systemic if one can act on its systems and is encouraged to.
@@ -43,7 +43,7 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
 - **Objection:** an ecology nobody notices does not exist. Whoever hunts three guanacos will never see a ceiling.
 - **Three criteria:** music, nothing · PCG, trials over many seeds of what evolves · world, ceiling and refuge.
 - **Connects with:** the entry below (*The Rise of the Systemic Game*); `../reference/systems-matrix.md`; `2026-12-24-one-ecosystem.md`; `mundo-islas/ideas/2026-12-12-primer-simulaciones.md` (logistic growth).
-- **Status:** accepted and written the same day: `2026-12-24-one-ecosystem.md` §4b, `../reference/systems-matrix.md` («Traits, not names»), `../project_instructions.md` («Many games, not one») and tandas 5, 6 and 7 of `../planning/active/NEXT_SESSION.md`. No code. Frames not shared out yet.
+- **Status:** accepted and written the same day: `2026-12-24-one-ecosystem.md` §4b, `../reference/systems-matrix.md` («Traits, not names»), `../project_instructions.md` («Many games, not one») and tandas 5, 6 and 7 of `../planning/active/NEXT_SESSION.md`. No code. The same day session 5 was split in two, herd (5) and traits with plants (6), with his «adelante con todo».
 
 ## 2026-12-26 · A world whose things listen to one another (video)
 - **Type and origin:** video, Mark Brown, Game Maker's Toolkit, *The Rise of the Systemic Game*, 12:49, 2018-02-14 (https://youtu.be/SnpAAX9CkIc). Spanish subtitles read in full.
