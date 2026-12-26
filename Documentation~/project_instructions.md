@@ -52,6 +52,12 @@ Accepted by Claudio (2026-12-26) for every system and entity of the game: a worl
 - **General stimuli** (it burns, it is wet, it sounds this loud), read by whoever cares, before rules for one pair.
 - **Few and noticed.** A crossing enters if the player can perceive it, and with its check. Fire, water and wind change things and one another; things do not change things.
 
+## Many games, not one
+Accepted by Claudio (2026-12-26) for whatever changes as one plays (hunger, fire, herds, puma): no number is accepted because one game went well.
+- **Many seeds and near starts, for a long time of play,** and the worst case is what counts, not the mean.
+- **One change at a time, and double or halve** before fine steps; what was tried is written down.
+- If it only holds at one exact number, look at the shape of the rule (what limits it, where one is safe) before the number.
+
 ## Interface
 Asked by Claudio (2026-12-24) as a design rule for every screen of the game: **menus by context, and an interface that is minimal, elegant and out of the way.** Reference: *Breath of the Wild* with its Pro HUD.
 - One chooses the thing in the world first, and only then come its options, beside it and small. No lists of all that could be done.

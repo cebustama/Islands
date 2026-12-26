@@ -9,6 +9,12 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## Design rule: many games, not one (documents only)
+Date: 2026-12-26. No code changed. Accepted by Claudio on the wrapped «El bosque que se cae» (`research/2026-12-capturas.md`).
+- **Rule** in `project_instructions.md`, «Many games, not one».
+- **Reference:** `reference/systems-matrix.md`, «Traits, not names»; **design:** `research/2026-12-24-one-ecosystem.md`, §4b.
+- **Planning:** a step 0 in «Tanda 5», a ceiling and a refuge in «Tanda 7», and one line in «Hecho cuando» of 6 and 7. The order of the sessions does not change.
+
 ## Design rule: systems listen to one another (documents only)
 Date: 2026-12-26. No code changed. Accepted by Claudio on the one-pager of the capture (`research/2026-12-capturas.md`).
 - **New:** `reference/systems-matrix.md`, the living matrix of who listens to what, with the rule of what burns. Read from the code of 0.14.41, not played.

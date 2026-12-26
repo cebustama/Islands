@@ -4,7 +4,7 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
 
 ## 2026-12-26 · The forest that falls: building and balancing a system (series of 18 videos)
 - **Type and origin:** playlist, Board To Bits Games, *Systemic Game Series*, 18 videos, August to December 2018 (https://www.youtube.com/playlist?list=PL5KbKbJ6Gf98b44ckrGGVhuxtPN4u20K7). Parts 1–5 and an appendix on design (P); 12 of a Unity tutorial (T). Automatic captions read in full, all 18.
-- **What Claudio said:** nothing beyond `/capturar -full`.
+- **What Claudio said:** first, nothing beyond `/capturar -full`. On answering, the three accepted: «Excelente. Cómo cambiarían las sesiones siguientes?»
 - **Wrapped (in Spanish, private, with the forest to play with, to be answered on the page):** https://claude.ai/artifact/UgjwXMqUiLdWxS9idGXztp · source [`2026-12-26_bosque-que-se-cae_wrapped/`](2026-12-26_bosque-que-se-cae_wrapped/) (`build.py` joins it; `sim.js` is the forest) · 17 frames in `D:/Projects/_bandeja/capturas/2026-12-26-systemic-game-series/`, not yet shared out.
 - **In plain words:**
   - P1–P2: a system takes conditions, weighs them by a rule and changes something. It imitates, and it gives results nobody wrote.
@@ -36,14 +36,14 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
 | Its definition of a systemic game (P3) | ❓ | his own, and he says so | – |
 
 - **Verdict:** very good to understand and to begin. The code is for learning, as he warns; its repository shows no licence.
-- 💡 agent · **Proposals (none decided), in order:**
+- 💡 agent · **Proposals, the three accepted on the page (2026-12-26), in order:**
   1. **A ceiling for each region, and ground where the puma hunts badly,** instead of births and deaths. Today herds come from the seed and cannot run out (`NoiseLab.Animals.cs:43–55`). The same piece as the ceiling of a village in `mundo-islas/PLAN.md`, H5. Design only.
   2. **Traits in the table of things:** burns, rolls, breaks, needs both hands. Today they are asked by name (`FeedsOf`, `Rolls`, `Falls`), and only `floats` is in `Items`. At the start of session 5, before leaves and fruit. Small code, 0 different.
   3. **Many games, not one:** no number of something that changes in time is accepted because one game went well; many seeds and near starts, long, and the worst case. A rule, and «Hecho cuando» of tandas 6 and 7.
 - **Objection:** an ecology nobody notices does not exist. Whoever hunts three guanacos will never see a ceiling.
 - **Three criteria:** music, nothing · PCG, trials over many seeds of what evolves · world, ceiling and refuge.
 - **Connects with:** the entry below (*The Rise of the Systemic Game*); `../reference/systems-matrix.md`; `2026-12-24-one-ecosystem.md`; `mundo-islas/ideas/2026-12-12-primer-simulaciones.md` (logistic growth).
-- **Status:** seed; waiting for the answers on the page.
+- **Status:** accepted and written the same day: `2026-12-24-one-ecosystem.md` §4b, `../reference/systems-matrix.md` («Traits, not names»), `../project_instructions.md` («Many games, not one») and tandas 5, 6 and 7 of `../planning/active/NEXT_SESSION.md`. No code. Frames not shared out yet.
 
 ## 2026-12-26 · A world whose things listen to one another (video)
 - **Type and origin:** video, Mark Brown, Game Maker's Toolkit, *The Rise of the Systemic Game*, 12:49, 2018-02-14 (https://youtu.be/SnpAAX9CkIc). Spanish subtitles read in full.

@@ -54,6 +54,19 @@ And the limit, after *Breath of the Wild*: **fire, water and wind change things,
 
 **Missing, for the session of the fire that spreads:** how much faster fuel burns by wind speed, how wet is too wet, and what burns by biome. To be read before any number is written (`project_instructions.md`, «Research before a new technique»).
 
+## Traits, not names
+Accepted on 2026-12-26, from the capture of the *Systemic Game Series*. **A rule asks what a thing is like, not which thing it is.** Each thing is a row of `Items`; what a rule asks of it is a column. To be done as the first step of «Tanda 5», with no change in what happens.
+
+| Trait | Asked by name today | |
+| --- | --- | --- |
+| floats | no, a column already | `NoiseLab.Items.cs` |
+| burns, and how much | `FeedsOf`: stick, dung | `NoiseLab.Act.cs` |
+| rolls | `Rolls`: stone, rock | `NoiseLab.Roll.cs` |
+| breaks where it falls | `Falls`: dung | `NoiseLab.Items.cs` |
+| needs both hands | `== Rock`, in several files | `Bag`, `Items`, `Roll`, `Act` |
+
+Read in 0.14.41 (commit f52d916). On the same day another session was adding things (a stone with an edge, whole bones that are lifted and break): read the list again before starting. A new trait (is eaten, cuts) comes in only with the rule that asks for it.
+
 ## Beliefs are about someone
 
 Accepted on 2026-12-26. Today each animal holds one belief, `ofYou` (`Belief`, `NoiseLab.Animals.cs`), and that is why its column hears only one. **A belief will say who it is about.** Then the puma, a fire or another herd come in by the same door: the same `Learn`, the same decay, the greatest fear wins in `Act`.
@@ -75,4 +88,5 @@ The others wait until somebody misses them.
 
 ## Changes
 
+- 2026-12-26 · «Traits, not names» added. No cell changed.
 - 2026-12-26 · Made, from the code of 0.14.41. Finer than the one-pager it comes from: the wind that cools is the breeze of the coast alone, and no water reaches a campfire.

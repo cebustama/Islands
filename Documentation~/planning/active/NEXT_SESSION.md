@@ -53,6 +53,7 @@ Hecho: hilos, línea al encontrar, parejas, rastro, respiro y una piedra con fil
 **Hecho cuando:** la batería mide la distancia de huida con cada valor, y a mano se nota sin número en pantalla.
 
 ## Tanda 5 · Plantas con nombre (aceptada; ecosistema, el este de Torres del Paine)
+0. **Antes de la primera hoja o fruta, los rasgos en la tabla** (aceptado el 26-dic): lo que hoy se pregunta por el nombre de la cosa (arde y cuánto, rueda, se rompe al caer, pide las dos manos) pasa a columnas de `Items`; las nuevas, «se come» y «corta», solo cuando una regla las use. Sin cambio de conducta: 0 distintas antes de seguir. Lista en `reference/systems-matrix.md`, «Traits, not names».
 1. **Medir primero:** cuántas baldosas de NoiseLab tienen el clima del Paine (5–8 °C y 170–270 mm; parte de la cifra es de memoria). Si casi no sale, se ajusta el rango antes de poner plantas.
 2. **Calafate y lenga con pan de indio**, con sus meses (§3). Se recoge con *Interactuar*, y pesa en la bolsa. Regla del tercio: el arbusto da dos de tres.
 3. **Ofrecer hojas** a la manada: lenga y ñirre en verano, murtilla.
@@ -64,10 +65,12 @@ Hecho: hilos, línea al encontrar, parejas, rastro, respiro y una piedra con fil
 2. **Junio, julio y agosto no dan fruto en la lista:** se seca comida al fuego en verano. Es el papel que hoy le falta al fogón.
 3. **Siempre otra forma:** desde cada comienzo, algo de comer sin matar a menos de 480 m, según la fecha. En invierno, algo seco en un fogón viejo o la orilla.
 4. **Falta leer antes:** cuánto alimenta cada cosa y en qué meses se marisca.
-**Hecho cuando:** mil comienzos por fecha, ninguno sin comida al alcance; y tres días jugados sin matar, tan interesantes como cazando.
+**Hecho cuando:** mil comienzos por fecha, ninguno sin comida al alcance; y tres días jugados sin matar, tan interesantes como cazando. Los números del hambre, con «Many games, not one» (`project_instructions.md`): se mira el peor caso.
 
 ## Tanda 7 · El puma (aceptado)
 Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranquila lo delata: lo teme por la creencia de la tanda 4. Sería el primero al que le importe el fuego en sí. Antes de programarlo, su fila y su columna en `reference/systems-matrix.md`. Diseño de partida: `ARRANQUE_investigacion_combate.md` y «El puma». Pide su propio arranque al cerrar la 6.
+- **Techo y refugio** (aceptado el 26-dic): los guanacos no se simulan por nacimientos y muertes. Cada comarca tiene un techo y se rellena a ritmo fijo, y hay terreno donde el puma caza mal. `research/2026-12-24-one-ecosystem.md`, §4b. Antes de programarlo, decir **en qué momento lo nota quien juega**.
+**Hecho cuando:** además de lo de abajo, muchas partidas largas con arranques parecidos y, en la peor, siguen el puma y la manada.
 
 ## En cola
 - **El río que arrastra, celda a celda**, como la caída (ficha 2 de `reference/readability-lessons.md`): propuesta del agente, sin decidir.

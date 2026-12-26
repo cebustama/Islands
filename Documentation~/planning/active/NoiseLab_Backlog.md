@@ -60,6 +60,7 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 | Sacar hojas y ofrecerlas para tocar al guanaco en paz | pedida 26-dic | 5 | une las tandas 4 y 5 en un solo gesto |
 | Plantas con nombre: calafate, lenga con pan de indio | aceptada | 5 | tanda 5 |
 | Fruta de temporada, que se recoge o cae al suelo | pedida 26-dic | 5 | la que cae rueda con la pieza de la 2 |
+| Rasgos en la tabla de cosas (arde, rueda, se rompe, dos manos) | aceptada 26-dic | 5 | primer paso, antes de hojas y fruta; `reference/systems-matrix.md`, «Traits, not names» |
 | Araucarias con piñas, y setas | aceptada | 6 | falta leer temporada y venenosas |
 
 ## 6. Madera, costa y herramientas (`Places`, `Wood`, `Items`)
@@ -73,7 +74,7 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 Hambre, sed e invierno (tanda 6), heridas (aceptada; una caída larga es la primera causa natural), cocina, refugio y ropa. **Sesión 7.**
 
 ## 8. El puma
-Tanda 7. **Sesión 8.** Lo temerá el guanaco por la creencia de la 5; que los animales rodeen el fuego (propuesta) va aquí.
+Tanda 7. **Sesión 8.** Lo temerá el guanaco por la creencia de la 5; que los animales rodeen el fuego (propuesta) va aquí. **Techo de guanacos por comarca y terreno donde caza mal:** aceptado el 26-dic, `../../research/2026-12-24-one-ecosystem.md`, §4b.
 
 ## 8 bis. Lo que arde (`Wood`, `Items`, `Heat`)
 | Idea | Estado | S | Nota de diseño |

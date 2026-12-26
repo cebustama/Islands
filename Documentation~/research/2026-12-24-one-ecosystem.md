@@ -90,6 +90,16 @@ Months in which each is gathered in Tierra del Fuego, from the official guide of
 
 - **Added on 2026-12-26 (accepted by Claudio):** the belief of an animal will say who it is about, and not only «you». It is done in this same session, before the fear of the herd (`../planning/active/NEXT_SESSION.md`, «Tanda 4»), so that fear of the puma comes in by the same door.
 
+## 4b. A ceiling for each region, and a refuge
+Accepted by Claudio on 2026-12-26, from the capture of the *Systemic Game Series* (`2026-12-capturas.md`). Design; no code.
+
+- **No births or deaths are simulated.** Each region holds as many guanacos as its food allows (its ceiling), and fills up again at a fixed pace. To hunt a lot in one place leaves it empty for a time; the next one is still alive.
+- **There is always ground where the puma hunts badly.** Without it, the web lasts by luck.
+- **Why:** in a toy of grass, rabbits and wolves, only the two together held: 79 of 80 forests alive, against 0 of 80 with fixed growth alone and 6 of 20, in a shorter trial, with a refuge alone. It says which shape to try, not how many guanacos.
+- **Today:** herds of 3 to 5, in two of each three tiles, from the seed (`NoiseLab.Animals.cs`, `HerdIn`, `HerdLeast`); they cannot run out.
+- **Goes with** the ceiling of a village, `mundo-islas/PLAN.md`, H5: the same piece.
+- **Missing, before any number:** how big a region is; how fast it fills; on what ground the puma of the Paine fails (to be read); and **when the player would notice**. If there is no answer to the last one, a number for each region is enough, or nothing.
+
 ## 5. In what order
 In the plan since 2026-12-25 as tandas 4 to 7 of `../planning/active/NEXT_SESSION.md`; step 5 waits.
 
