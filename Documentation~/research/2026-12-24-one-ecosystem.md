@@ -88,6 +88,8 @@ Months in which each is gathered in Tierra del Fuego, from the official guide of
 - **Memory:** one number for each herd (tile and draw), kept with the game. Today a guanaco forgets in 40 s, and a herd is born again from the seed.
 - **What is real and what is not:** that they tolerate more where they are not harassed, yes [sum, Wildlife Research WR11174]. That they know one person, or are won with leaves, was not found: licence of the game.
 
+- **Added on 2026-12-26 (accepted by Claudio):** the belief of an animal will say who it is about, and not only «you». It is done in this same session, before the fear of the herd (`../planning/active/NEXT_SESSION.md`, «Tanda 4»), so that fear of the puma comes in by the same door.
+
 ## 5. In what order
 In the plan since 2026-12-25 as tandas 4 to 7 of `../planning/active/NEXT_SESSION.md`; step 5 waits.
 

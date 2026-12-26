@@ -9,6 +9,12 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## Design rule: systems listen to one another (documents only)
+Date: 2026-12-26. No code changed. Accepted by Claudio on the one-pager of the capture (`research/2026-12-capturas.md`).
+- **New:** `reference/systems-matrix.md`, the living matrix of who listens to what, with the rule of what burns. Read from the code of 0.14.41, not played.
+- **Rule** in `project_instructions.md`, «Systems listen to one another»: row and column before building, cells at the close.
+- **Planning:** the belief about someone enters «Tanda 4»; the common rule opens the session of the fire that spreads; the order of the sessions does not change (`NEXT_SESSION.md`, `NoiseLab_Backlog.md`).
+
 ## NoiseLab: somebody went this way before (sample only)
 Date: 2026-12-26 (0.14.41). No runtime code changed. PL-14. Session 2 of the route. Design and numbers: `research/2026-12-24-story-threads.md`, «Built».
 - **A thread for each story** (`NoiseLab.Thread.cs`): five places told by who went by before, with one want, a turn and one of two ends. By the seed, the game and the number of the story. Forty-eight sentences, draft ✦ IA: Claudio has not marked them as ready.

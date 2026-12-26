@@ -45,6 +45,13 @@ Keep it short: it ends when the choice is clear. It is not a reason to delay a s
 ## Places are machines
 Asked by Claudio (2026-12-24) for every design of a place to play in, after Brogue: a place is a table of parts and the relations between them (how many, how far, on what ground, facing what), never a plan on a grid; it is tried on ground that exists and dropped if a part does not reach its least. Each one is designed with its **signal** (what calls from afar), its **reaction** (what it changes) and its **synergy** with a system there is, and carries a check that counts them. Real places brought by `/capturar` enter by the card in `reference/places-catalog.md`; what they lack is written there.
 
+## Systems listen to one another
+Accepted by Claudio (2026-12-26) for every system and entity of the game: a world seems alive when its things act on one another, and not only on who plays. The living matrix is `reference/systems-matrix.md`.
+- **Before building** a system or an entity, write its row (what it gives out) and its column (what it hears) there. **At the close,** fill in the cells that changed.
+- **The same rule for all.** What acts on one acts on an animal, a fire or a thing by the same rule, or the exception is written down with its reason.
+- **General stimuli** (it burns, it is wet, it sounds this loud), read by whoever cares, before rules for one pair.
+- **Few and noticed.** A crossing enters if the player can perceive it, and with its check. Fire, water and wind change things and one another; things do not change things.
+
 ## Interface
 Asked by Claudio (2026-12-24) as a design rule for every screen of the game: **menus by context, and an interface that is minimal, elegant and out of the way.** Reference: *Breath of the Wild* with its Pro HUD.
 - One chooses the thing in the world first, and only then come its options, beside it and small. No lists of all that could be done.

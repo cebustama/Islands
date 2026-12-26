@@ -27,7 +27,7 @@ The puma's row is from `research/2026-12-22-roguelike-combat.md`, «El puma».
 
 1. **Water and cold have no stealth, and that is right.** They do not perceive. It is not a gap.
 2. **The river is the poorest in tools.** Once it is deep, a stick does nothing. The trunk that floats and the raft, both already asked for by Claudio, fill that cell.
-3. **Fire does one thing to the cold and another to the guanaco.** To animals it is only light by which they see one (`LightAt`, `NoiseLab.Animals`). The puma would be the first to mind the fire itself.
+3. **Fire does one thing to the cold and another to the guanaco.** To animals it is only light by which they see one (`LightAt`, `NoiseLab.Animals`). The puma would be the first to mind the fire itself. Who acts on whom, whole: `systems-matrix.md`.
 4. **The puma needs a way before the meeting.** Its senses could be the guanaco's, with other numbers. To decide when it is built.
 
 ## To check when playing

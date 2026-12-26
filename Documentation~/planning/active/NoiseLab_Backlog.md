@@ -41,6 +41,8 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 | Perder el palo: se rompe | pedida 26-dic | 4 | propuesta: por desgaste que se ve (crujido, aviso) y no al azar. «El mundo sorprende, el combate no miente» |
 | Perder el palo: te lo roba un pájaro | pedida 26-dic | 4 | suceso raro y cómico. Lo deja en su nido, que es un lugar: se puede recuperar. Candidato chileno, el tiuque: **falta leer** si roba o usa palos |
 
+**Antes de programar los sucesos (4):** su fila en `reference/systems-matrix.md`. Lo que rueda debería alcanzar igual a quien juega, al guanaco y a la fogata; hoy no te alcanza a ti.
+
 ## 4. Que se note la historia (`Story`, `Places`)
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
@@ -53,6 +55,7 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
 | La manada que recuerda | aceptada | 5 | tanda 4 |
+| La creencia dice sobre quién es | aceptada 26-dic | 5 | con la especie de cada animal, sin cambiar la conducta; abre la puerta al puma |
 | Fauna pequeña de las cuestas (lagartija, vizcacha, minero) | pedida 26-dic | 5 (propuesta) | `../../research/2026-12-26-slope-fauna.md` |
 | Sacar hojas y ofrecerlas para tocar al guanaco en paz | pedida 26-dic | 5 | une las tandas 4 y 5 en un solo gesto |
 | Plantas con nombre: calafate, lenga con pan de indio | aceptada | 5 | tanda 5 |
@@ -70,7 +73,15 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 Hambre, sed e invierno (tanda 6), heridas (aceptada; una caída larga es la primera causa natural), cocina, refugio y ropa. **Sesión 7.**
 
 ## 8. El puma
-Tanda 7. **Sesión 8.**
+Tanda 7. **Sesión 8.** Lo temerá el guanaco por la creencia de la 5; que los animales rodeen el fuego (propuesta) va aquí.
+
+## 8 bis. Lo que arde (`Wood`, `Items`, `Heat`)
+| Idea | Estado | S | Nota de diseño |
+| --- | --- | --- | --- |
+| Una regla común: combustible, agua, viento y a qué prende | aceptada 26-dic | — | `reference/systems-matrix.md`; el primer paso de la sesión del fuego |
+| Fuego que se propaga | aceptada | — | sobre la regla común; pide investigación |
+| Encender la antorcha en la fogata sin gastar palo | propuesta | — | hueco visto al hacer la matriz |
+| Lluvia al caminar | propuesta, sin diseño | — | sin ella, el agua no llega a una fogata |
 
 ## 9. Sueltas, cada una con su investigación
-El cielo nocturno («importantísimo»), el fuego que se propaga, sombras que se mueven con el fuego, ver de más lejos (:4 y :8), ventana rectangular, otros animales, escrituras generadas.
+El cielo nocturno («importantísimo»), sombras que se mueven con el fuego, ver de más lejos (:4 y :8), ventana rectangular, otros animales, escrituras generadas.

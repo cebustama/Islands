@@ -2,6 +2,36 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-26 · A world whose things listen to one another (video)
+- **Type and origin:** video, Mark Brown, Game Maker's Toolkit, *The Rise of the Systemic Game*, 12:49, 2018-02-14 (https://youtu.be/SnpAAX9CkIc). Spanish subtitles read in full.
+- **What Claudio said:** first, nothing beyond `/capturar`. On the page: «Excelente, vamos a mantener esta super matriz y la actualizamos a medida que integramos sistemas y entidades»; and on the guanaco: «Excelente».
+- **One-pager (in Spanish, private):** «Cosas que se escuchan», https://claude.ai/artifact/Fqjvmu3Tz7pzVGJ21KALiB · source [`2026-12-26_juego-sistemico_one-pager.html`](2026-12-26_juego-sistemico_one-pager.html).
+- **In plain words:**
+  - 0:01: in *Breath of the Wild* rain makes rock slippery, steps silent, and puts fires out.
+  - 1:45–2:49: a system gives something out and another takes it in, by a rule. In many games everything knows only the player.
+  - 5:32: the rules have to be the same for all, or nobody can plan with them.
+  - 6:02: give out abstract stimuli (fire, noise), not particular objects, and new things work by themselves.
+  - 7:03: a system slightly out of balance makes things happen; one in balance stands still.
+  - 7:47–8:18: one solution that always works kills the rest; tools that change things, not only kill.
+- **Contrast (as of 2026-12-26):**
+
+| Claim (min.) | Status | What is known | Source |
+| --- | --- | --- | --- |
+| *Zelda* joins nearly all by rules (0:35, 5:25) | ✅ | three: elements change materials, elements change elements, materials do not change materials | [Thumbsticks, 2017](https://www.thumbsticks.com/gdc-17-breath-of-the-wild-science-lies) |
+| The more connections, the better (5:09) | ⚖️ | the third rule of *Zelda* is a limit (reading of the agent) | the same |
+| Drunken cats of *Dwarf Fortress* (11:08) | ✅, with a but | it happened, by an error of amounts: a lick counted as a whole mug (search excerpt) | [PC Gamer, 2016](https://www.pcgamer.com/how-cats-get-drunk-in-dwarf-fortress-and-why-its-creators-havent-figured-out-time-travel-yet) |
+| Police slower in black districts, *Mafia III* (10:32) | ✅ | on purpose | [Spiel Times](https://www.spieltimes.io/news/mafia-definitive-edition-wont-have-mafia-3s-neighborhood-policing-system/) |
+| Advice of Smith and Colantonio on stimuli (6:02) | ❓ | the original was not found | – |
+
+- **Verdict:** reliable as a way of designing; it does not look at the cost.
+- 💡 agent · **Proposals, both accepted on the page (2026-12-26):**
+  1. A living sheet of who listens to what, and one rule for all that burns: `../reference/systems-matrix.md`.
+  2. A belief that says who it is about: `../planning/active/NEXT_SESSION.md`, «Tanda 4».
+- **Corrected when the sheet was made** (and on the page): the one-pager said that wind cools one. Only the breeze of the coast does; the wind of the map carries smells and covers noise.
+- **Three criteria:** music, nothing · PCG, little (common rules instead of cases by hand) · world, the matrix.
+- **Connects with:** `../reference/obstacles-and-ways.md`; *Spelunky* and *Brogue* below; `mundo-islas/PLAN.md`, D19; `videojuego-colonizacion/historia/2026-10-27-ideas-desde-marcadores-de-chrome.md` (*Mafia III*: dispossession lived through systems).
+- **Status:** accepted and written into rules and planning the same day. No code.
+
 ## 2026-12-26 · Plates before maps: fantasy maps from plate tectonics (video)
 - **Type and origin:** video, Artifexian, *Fantasy Maps & Plate Tectonics*, 8:37, 2018-03-19 (https://youtu.be/x_Tn66PvTn4). Transcript read in full.
 - **What Claudio said:** first, nothing beyond `/capturar`. On answering: «Yo definiría la sesión siguiente de Island a una que conecte las placas con la generación del mundo, se podría comprobar directamente mediante el mapa del inicio del juego en la pestaña de placas.» And what for: «Me parece importante para introducir volcanes con calderas, cordilleras reales, archipielados, relieve en el fondo marino en fosas, etc y terremotos, que serían eventos muy inspirados en Chile y quiero que existan en el juego».

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cosas que se escuchan</title>
+<meta name="claude:search" content="One-pager en español sobre el diseño sistémico de juegos, a partir de un video de Game Maker's Toolkit. Un dibujo de lluvia sobre una fogata, una roca y un caminante; una matriz de qué sistema afecta a cuál en NoiseLab; qué creerse, dos propuestas que se aceptan o rechazan en la página y una objeción. Ficha resumen o infografía en turquesa de lluvia y bermellón.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071f22);--ink:light-dark(#0b2d31,#e3f4f0);--soft:light-dark(#43676a,#9cc4c1);--hero:light-dark(#8fd3cb,#0f4a4d);--line:light-dark(#c4e0dc,#1d4a4d);--far:light-dark(#6dbab3,#176063);--hill:light-dark(#1c6a69,#0a3436);--rock:light-dark(#0f4a4c,#061f21);--cloud:light-dark(#e9f7f4,#2f7f80);--rain:light-dark(#ffffff,#9fdcd5);--fire:light-dark(#e5401c,#ff6a45);--tint:light-dark(#dff2ef,#0d3437);--rs-hi:#ff8a66}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.42 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--hero);overflow:hidden}
+.rs-final{max-width:1240px;margin:auto;padding:0 max(16px,3vw) 32px}.rs-final .eye{display:none}
+header .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px 32px}
+h1,h2{font-family:Alegreya,Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-weight:800;font-size:clamp(34px,4.6vw,52px)}h2{font-weight:700;font-size:25px;margin-bottom:8px}
+p{margin:0}a{color:inherit;font-weight:700}
+.say{display:flex;flex-direction:column;gap:14px;padding-block:28px 24px;justify-content:center}
+.lead{font-size:19px;max-width:46ch}.src{font-size:15px}
+header svg{width:100%;max-height:430px;align-self:end;display:block;overflow:visible}
+svg text{font:700 21px "Alegreya Sans",sans-serif;fill:var(--ink)}svg text.on{fill:#fff}
+main .in{padding-block:24px 28px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:26px 32px}
+.a{grid-column:span 7}.b{grid-column:span 5}.c,.rs-final{grid-column:1/-1}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.25}
+thead th{font-size:15px;color:var(--soft)}td.n{color:var(--fire);font-weight:700}td.o{color:var(--soft)}
+.cap{font-size:15px;color:var(--soft);margin-top:8px}
+dl{margin:0;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:9px 10px}dt{font-weight:700}dd{margin:0}
+.use{background:var(--tint);margin-inline:calc(50% - 50vw);padding-block:22px}
+.use .in{padding-block:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.use small{display:block;margin-top:6px;font-size:14.5px;color:var(--soft);overflow-wrap:anywhere}
+footer{font-size:15px;color:var(--soft)}
+@media(max-width:820px){svg text{font-size:25px}.a,.b{grid-column:1/-1}.use .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){header .in{grid-template-columns:minmax(0,1fr)}.say{padding-bottom:0}table{font-size:14px}thead th{font-size:13px}header svg{max-height:340px}th,td{padding-right:6px}}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+
+</style></head><body>
+<header><div class="in">
+<div class="say">
+<h1>Un mundo parece vivo cuando sus cosas se escuchan entre sí, no solo a ti</h1>
+<p class="lead">En un juego sistémico, la lluvia no es decorado: cambia la roca, el fuego y tus pasos con las mismas reglas para todos.</p>
+<p class="src">Sobre <a href="https://youtu.be/SnpAAX9CkIc">«El auge del juego sistémico»</a>, Game Maker's Toolkit, 13 min, 2018. Contrastado el 26 de diciembre de 2026.</p>
+</div>
+<svg viewBox="0 0 600 460" role="img" aria-label="Llueve sobre un caminante, una fogata que se apaga y una pared de roca mojada">
+<path fill="var(--far)" d="M0 460C20 350 60 268 130 266C180 264 215 276 250 290C330 250 420 230 600 270V460Z"/>
+<path fill="var(--rock)" d="M430 460C426 390 446 330 440 270C452 226 486 206 520 200C552 194 580 176 600 172V460Z"/>
+<path fill="none" stroke="var(--cloud)" stroke-width="5" stroke-linecap="round" opacity=".7" d="M486 236C478 290 492 330 482 372M534 216C526 270 544 320 532 372M578 200C570 250 586 300 576 350"/>
+<path fill="var(--rock)" d="M599 172H1500V460H599Z"/>
+<path fill="var(--hill)" d="M-40 460C0 372 60 346 130 348C200 350 250 354 310 352C390 350 420 372 600 366H1500V460Z"/>
+<path fill="var(--cloud)" d="M92 128C60 128 44 104 60 82C70 64 96 62 108 70C116 36 176 22 206 48C232 18 300 22 318 54C350 34 402 44 408 76C446 66 484 84 478 108C474 126 452 130 436 128Z"/>
+<g id="r" stroke="var(--rain)" stroke-width="3.5" stroke-linecap="round"></g>
+<path fill="var(--rock)" d="M86 356C82 318 90 288 106 272C100 256 108 240 122 240C138 240 144 256 138 272C156 288 162 320 158 356Z"/><path fill="var(--cloud)" d="M126 250C138 250 142 264 134 270C126 270 122 260 126 250Z"/>
+<path stroke="var(--rock)" stroke-width="6" stroke-linecap="round" d="M170 262L176 358"/>
+<path fill="var(--fire)" d="M300 350C276 342 274 316 290 300C290 312 298 314 300 306C302 292 298 284 308 272C312 292 332 304 328 328C326 342 316 350 300 350Z"/><path fill="#ffd9a8" d="M302 350C290 344 292 330 302 320C304 330 316 334 312 344C310 350 306 351 302 350Z"/>
+<path stroke="var(--rock)" stroke-width="11" stroke-linecap="round" d="M270 356L336 346M272 346L338 358"/>
+<path fill="none" stroke="var(--cloud)" stroke-width="5" stroke-linecap="round" d="M312 258C300 240 326 230 314 210"/>
+<text class="on" x="40" y="402">Pasos: no se oyen</text><text class="on" x="240" y="436">Fuego: se apaga</text><text class="on" x="440" y="402">Roca: resbala</text>
+</svg>
+</div></header>
+<main class="deck"><div class="in">
+<section class="a"><h2>Quién escucha a qué, hoy, en NoiseLab</h2>
+<table><thead><tr><th></th><th>Tú</th><th>Guanaco</th><th>Ranas</th><th>Fogata</th></tr></thead><tbody>
+<tr><th>Fuego</th><td>calienta, seca</td><td>solo le ayuda a verte</td><td class="n">nada</td><td class="o">–</td></tr>
+<tr><th>Agua</th><td>moja, arrastra</td><td>va a beber</td><td class="o">–</td><td class="n">nada</td></tr>
+<tr><th>Viento</th><td>enfría, si es la brisa del mar</td><td>le lleva tu olor</td><td class="o">–</td><td class="n">nada</td></tr>
+<tr><th>Lo que lanzas</th><td class="o">–</td><td>lo alerta</td><td>callan</td><td>un palo la aviva</td></tr>
+<tr><th>Guanaco</th><td>lo oyes</td><td>avisa a su manada</td><td>callan</td><td class="n">nada</td></tr>
+</tbody></table><p class="cap">Leído en el código de la 0.14.41, sin jugarlo. La fogata es la más sorda: solo cuenta el tiempo y la leña. La antorcha, en cambio, sí se apaga al nadar.</p></section>
+<section class="b"><h2>Cuánto creerse</h2>
+<dl><dt>Sólido</dt><dd><i>Zelda</i> lo hace con tres reglas: el fuego, el agua o el viento cambian los objetos, se cambian entre sí, y los objetos no se cambian unos a otros.</dd>
+<dt>Discutido</dt><dd>«Cuantas más conexiones, mejor». La tercera regla de <i>Zelda</i> es justo un límite.</dd>
+<dt>Con matiz</dt><dd>Los gatos que mueren borrachos en <i>Dwarf Fortress</i> salieron de un error: cada lamida contaba como una jarra entera.</dd></dl></section>
+<div class="c use"><div class="in" style="display:grid">
+<section id="u1"><h2>Una regla para todo lo que arde</h2><p>Que fogata, antorcha y pasto seco respondan igual al agua y al viento, antes de hacer el fuego que se propaga.</p><small>Propuesta. NoiseLab.Wood.cs, BurnFires; NoiseLab.Items.cs, BurnTorch</small></section>
+<section id="u2"><h2>Que el guanaco crea en algo más que en ti</h2><p>Hoy solo guarda una creencia, sobre ti. Para temer al puma necesita otra.</p><small>Propuesta. NoiseLab.Animals.cs, Belief ofYou</small></section>
+<section class="card"><h2>La objeción</h2><p>Cada cruce nuevo hay que probarlo, y uno que no se nota no existe. Siguiente paso: ninguno ahora; primero van las placas.</p></section>
+</div></div>
+<footer class="c">Fuentes: <a href="https://www.thumbsticks.com/gdc-17-breath-of-the-wild-science-lies">reglas de <i>Zelda</i>, Thumbsticks, 2017</a> · <a href="https://www.pcgamer.com/how-cats-get-drunk-in-dwarf-fortress-and-why-its-creators-havent-figured-out-time-travel-yet">gatos, PC Gamer, 2016</a> (por extracto). El efecto de la lluvia, según el video.</footer>
+</div></main>
+<script>{let s='';for(let i=0;i<46;i++){const x=70+(i*61)%400,y=142+(i*47)%190;s+=`<path d="M${x} ${y}l-7 20"/>`}document.getElementById('r').innerHTML=s}</script>
+<script>window.RS={pagina:"2026-12-26-juego-sistemico",items:[
+{sel:"#u1",tipo:"decide",id:"regla-de-lo-que-arde",titulo:"Una regla para todo lo que arde",accion:"creo en Islands una hoja de referencia con esta matriz y la regla común, y la enlazo en la sesión del fuego que se propaga. Solo documento, sin código."},
+{sel:"#u2",tipo:"decide",id:"creencia-sobre-otros",titulo:"Que el guanaco crea en algo más que en ti",accion:"añado a la tanda «La manada que recuerda» que la creencia diga sobre quién es, sin cambiar su conducta hasta el puma. Solo documento, sin código."}]}</script>
+<script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script>
+</body></html>

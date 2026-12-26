@@ -75,7 +75,7 @@ He asked which places his captures, references and notebooks suggest. The source
 
 ## Synergies to look for first
 
-A recipe is worth more when it joins two systems that did not touch. Those there are: light, noise, smell, wind, temperature and wet, tide and current, tracks, thirst of the herds, things to throw, fire.
+A recipe is worth more when it joins two systems that did not touch. Which ones do, and where the gaps are: `systems-matrix.md`. Those there are: light, noise, smell, wind, temperature and wet, tide and current, tracks, thirst of the herds, things to throw, fire.
 
 - Fire at a lagoon: warm and dry, but the light puts an end to stealth, and the lights in the trees say who comes.
 - Kill of a puma + wind: later, the smell of the carcass covers one's own.

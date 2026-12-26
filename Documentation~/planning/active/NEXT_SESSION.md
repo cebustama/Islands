@@ -46,9 +46,10 @@ Hecho: hilos, línea al encontrar, parejas, rastro, respiro y una piedra con fil
 
 ## Tanda 4 · La manada que recuerda (aceptada; números propuestos)
 1. **Cada `Animal`, su especie:** `Species.Guanaco` está escrito a mano en 19 líneas de seis archivos. Sin cambio de conducta: 0 distintas antes de seguir. Sirve también para el puma.
-2. **Un número de miedo por manada**, guardado con la partida; hoy un guanaco olvida en 40 s y la manada renace de la semilla.
-3. **Estirar `KeenFlees` y no solo `fears`:** tabla en §4 (36 m si te vieron matar, 24 m como hoy, sin huir si confían). Está calculada con la fórmula, no jugada.
-4. **Qué lo mueve:** ver matar, un golpe, el olor junto a un herido; a favor, estar cerca sin hacer nada. Ofrecer hojas espera a la tanda 5.
+2. **Una creencia sobre alguien** (aceptada el 26-dic): hoy `Animal` guarda solo `ofYou`; la creencia dirá **sobre quién es**, y `Learn` y `Act` valdrán para cualquiera. Va con el punto 1, porque toca los mismos archivos (51 usos de `ofYou` en ocho). Sin cambio de conducta hasta el puma: 0 distintas antes de seguir. `reference/systems-matrix.md`, «Beliefs are about someone».
+3. **Un número de miedo por manada**, guardado con la partida; hoy un guanaco olvida en 40 s y la manada renace de la semilla.
+4. **Estirar `KeenFlees` y no solo `fears`:** tabla en §4 (36 m si te vieron matar, 24 m como hoy, sin huir si confían). Está calculada con la fórmula, no jugada.
+5. **Qué lo mueve:** ver matar, un golpe, el olor junto a un herido; a favor, estar cerca sin hacer nada. Ofrecer hojas espera a la tanda 5.
 **Hecho cuando:** la batería mide la distancia de huida con cada valor, y a mano se nota sin número en pantalla.
 
 ## Tanda 5 · Plantas con nombre (aceptada; ecosistema, el este de Torres del Paine)
@@ -66,7 +67,7 @@ Hecho: hilos, línea al encontrar, parejas, rastro, respiro y una piedra con fil
 **Hecho cuando:** mil comienzos por fecha, ninguno sin comida al alcance; y tres días jugados sin matar, tan interesantes como cazando.
 
 ## Tanda 7 · El puma (aceptado)
-Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranquila lo delata. Diseño de partida: `ARRANQUE_investigacion_combate.md` y «El puma». Pide su propio arranque al cerrar la 6.
+Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranquila lo delata: lo teme por la creencia de la tanda 4. Sería el primero al que le importe el fuego en sí. Antes de programarlo, su fila y su columna en `reference/systems-matrix.md`. Diseño de partida: `ARRANQUE_investigacion_combate.md` y «El puma». Pide su propio arranque al cerrar la 6.
 
 ## En cola
 - **El río que arrastra, celda a celda**, como la caída (ficha 2 de `reference/readability-lessons.md`): propuesta del agente, sin decidir.
@@ -83,7 +84,7 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **Piedra y palo** (Claudio, 24-dic): lasca, cuerda y luego hacha o boleadoras. Investigar con las fuentes abiertas.
 - **El cielo nocturno** («importantísimo», Claudio, 24-dic): `mundo-islas/ideas/2026-12-24-cielo-nocturno.md`. Sesión de investigación propia.
 - **Recompensas por región** y **comarcas con carácter** (aceptadas), en la semilla de lugares encadenados.
-- **Fuego que se propaga** (aceptado): sesión propia con investigación.
+- **Fuego que se propaga** (aceptado): sesión propia con investigación. **Empieza por la regla común de lo que arde** (aceptada el 26-dic; `reference/systems-matrix.md`): fogata, antorcha, palos y pasto seco responden igual al agua y al viento. El viento va primero, porque ya existe; hoy ninguna agua llega a una fogata (no llueve al caminar). Falta leer cuánto acelera el viento, cuándo algo está demasiado mojado y qué arde en cada bioma.
 - **Otros animales**, después del puma y solo si cambian a otra pieza: ñandú, caiquén, zorros, mariscos. **Liebres no**, hasta que haya afuerinos (D-ECO-3).
 - **Refugio y ropa** (Supervivencia, aceptada el 22-dic): detrás de la tanda 6.
 - **Hilos que se cruzan** y **el hilo eres tú** (`../../research/2026-12-24-story-threads.md`): cuando los cuatro primeros estén jugados.
@@ -111,7 +112,7 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **Toda nota nueva de una partida** pide su línea en `NotesEs`, `SenseSaid` o `Said`, y en `Notes()` de `ClaudeScreensBridge.cs`. Todo mando que afecte a una partida se fija en `GameStep` y va en `ToolsKept`.
 - **Mezcla de finales de línea:** `NoiseLab.cs` está en CRLF y otros en LF; un parche por texto tiene que respetarlo.
 
-**Hecho cuando** (cada tanda): suite en verde, *Run all tests* con 0 distintas, `screens.trigger` todo True, batería sin excepciones, build en el S22, ficha en «Pendientes por probar» y wrapped.
+**Hecho cuando** (cada tanda): si entró un sistema o una entidad, `reference/systems-matrix.md` al día (fila, columna y «Changes»); suite en verde, *Run all tests* con 0 distintas, `screens.trigger` todo True, batería sin excepciones, build en el S22, ficha en «Pendientes por probar» y wrapped.
 
 ## Estado comprobado (26-dic, editor, 0.14.41)
 - Suite: 415 pasan, 0 fallan. *Run all tests*: los mismos recuentos, y 10 000 historias contadas dos veces, 0 distintas (`noiselab-tests-20261226-133852.txt`). Pantallas: 186 notas, 0 sin castellano.
@@ -124,6 +125,6 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 
 ## Material
 - `CURRENT_STATE.md`, `changelog-ssot.md`, `ARRANQUE_animales.md`.
-- `research/2026-12-24-a-night-by-the-fire.md`; `research/2026-12-24-feedback-0.14.34.md`; `reference/places-catalog.md`; `planning/exploration/Chained_Places_Seed.md`.
+- `research/2026-12-24-a-night-by-the-fire.md`; `research/2026-12-24-feedback-0.14.34.md`; `reference/places-catalog.md`; `reference/systems-matrix.md` (quién escucha a qué; al día con cada sistema); `planning/exploration/Chained_Places_Seed.md`.
 - Las placas: `ARRANQUE_placas.md`.
 - «Sigamos con los ríos»: `ARRANQUE_rios.md`.
