@@ -46,9 +46,10 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 ## 4. Que se note la historia (`Story`, `Places`)
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
-| Un tramo sin flecha ni círculo | aceptada; hecha, 0.14.42 (sin jugar) | 2 | el tercero de cada historia; vuelven si uno se aleja del rastro |
+| Un tramo sin flecha ni círculo | aceptada; hecha, 0.14.42 (jugada, bien) | 2 | el tercero de cada historia; vuelven si uno se aleja del rastro |
 | Más tipos de lugar, y nunca dos iguales seguidos | pedida; hecha, 0.14.42 | 2 | apacheta, taller de piedra y lecho de ramas |
 | Hilos, línea al encontrar, parejas, rastro y respiro | hecha, 0.14.41 (jugada, gusta) | 2 | frases ✦ IA hasta el «listo» de Claudio |
+| **Dejar una piedra en la apacheta** | pedida 26-dic | sin asignar | *Interactuar* con una piedra en la bolsa. **Para qué sirve, por diseñar con Claudio** antes de programar |
 | Huellas humanas | hechas como rastro, 0.14.41; como lugar propio, aceptadas | 2 / 7 | en roca y grava, piedras apiladas |
 | Un fogón viejo o un rastro da una herramienta (hacha, cuchillo de piedra) | hecha una primera, 0.14.41: piedra con filo | 2 y 7 | al final de cada historia; ya corta ramas. El hacha, en la 7 |
 | Recompensas por región, comarcas con carácter, hilos que se cruzan | aceptadas | — | cuando los cuatro hilos estén jugados |

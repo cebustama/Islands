@@ -37,7 +37,7 @@ A place with no signal is not found; one with no reaction or synergy is a pictur
 
 | Place | Where | Parts | Signal | Reaction, synergy | From |
 | --- | --- | --- | --- | --- | --- |
-| **Apacheta** | open, rock or gravel, off the water | a heap, 2–4 stones | seen from twice as far | stones to throw; the piles of the trail are its small sisters | Andes: each traveller adds a stone |
+| **Apacheta** | open, rock or gravel, off the water | a heap, 2–4 stones | seen from twice as far | stones to throw; the piles of the trail are its small sisters | Andes: each traveller adds a stone. Asked by Claudio (2026-12-26), for later: to leave one oneself; what it is for is not designed |
 | **Knapping site** | anywhere dry but snow | 3–5 spots of flakes, 1–3 stones | — | hints at the edge that is left at the end | lithic workshops |
 | **Bed of branches** | beside a trunk | crushed branches, 1–3 sticks | — | wood in the woods, where only the puma's kill was | ours |
 

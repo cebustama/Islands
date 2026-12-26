@@ -47,7 +47,7 @@ Cada ficha: **problema** (con sus palabras), **por qué pasaba**, **solución**,
 - **Aprendizaje:** el movimiento no basta para que se vea algo; lo que se mueve lleva una huella que dice de dónde viene y hacia dónde va.
 - **Lo que dijo (0.14.41, S22):** «son demasiadas y muy seguidas. Reducir a la mitad al menos y que sea un poco irregular».
 - **Aprendizaje 2:** cerrar el hueco no pide el mismo ritmo que la huella. Una señal que se ve de más lejos se pone más separada, y a mano: ni a distancias iguales ni en línea.
-- **Estado:** rehecho en la 0.14.42, sin probar.
+- **Estado:** rehecho en la 0.14.42; probado, bien (S22, 26-dic).
 
 ## 5. Lo que parece una cosa tiene que serlo
 - **Problema (Claudio, 0.14.39):** «no puedo interactuar con las rocas ni levantarlas».
@@ -61,18 +61,18 @@ Cada ficha: **problema** (con sus palabras), **por qué pasaba**, **solución**,
 - **Por qué pasaba:** la regla era cierta (en la roca no quedan huellas), pero el jugador se quedaba sin nada que leer en las laderas, que es donde más se duda.
 - **Solución:** donde el suelo no guarda una huella, la misma persona deja otra cosa: unas piedras apiladas.
 - **Aprendizaje:** al poner una señal, medir en qué suelos desaparece y qué haría allí quien la deja. El hueco más largo dice más que el número de señales.
-- **Estado:** sin probar por Claudio.
+- **Estado:** probado, bien (0.14.42, S22, 26-dic).
 
 ## 7. Lo que se cuenta, con la cosa delante
 - **Problema (Claudio, 0.14.42):** la frase de un lugar salía a diez celdas, antes de saber de qué hablaba.
 - **Por qué pasaba:** una sola distancia para todos los lugares, sin mirar el zoom.
 - **Solución (0.14.43):** cada lugar tiene su radio, más corto cuanto más pequeño es, y solo cuenta si está dentro de lo que se ve.
 - **Aprendizaje:** un texto que explica una cosa espera a que la cosa esté a la vista. La distancia la pone el tamaño del objeto, no el texto.
-- **Estado:** sin probar.
+- **Estado:** probado, bien (0.14.43, S22, 26-dic).
 
 ## 8. En la penumbra se oscurece, no se borra
 - **Problema (Claudio, 0.14.42):** la gravilla de detrás desaparecía al andar.
 - **Por qué pasaba:** el dibujo se saltaba las celdas oscuras en vez de oscurecerlas, y el borde saltaba con cada paso.
 - **Solución (0.14.43):** se oscurece en la misma proporción que el suelo.
 - **Aprendizaje:** lo que forma parte del suelo sigue la luz del suelo. Un corte a partir de un umbral se nota mucho más que un cambio gradual.
-- **Estado:** sin probar.
+- **Estado:** probado, bien (0.14.43, S22, 26-dic).

@@ -2,7 +2,7 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-26, tras los arreglos de la 0.14.43 (Claudio jugó la 0.14.42). **Las placas van antes de la cuesta.** Catálogo completo en `NoiseLab_Backlog.md`.
+Escrito: 2026-12-26, tras los arreglos de la 0.14.43 (jugada: «todo probado y bien»). **Las placas van antes de la cuesta.** Catálogo completo en `NoiseLab_Backlog.md`.
 
 ---
 
@@ -10,7 +10,7 @@ Proyecto Islands.PCG, NoiseLab: **sesión 3, las placas hacen el mundo**. Diseñ
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. **Se nota que es una historia** (contestado el 26-dic). Leer la ficha `islands-notas-0-14-43` (0.14.43) de «Pendientes por probar» y traer sus fotos y vídeos: `python D:/Projects/_comun/remoto/traer_capturas.py`. Leer también «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic).
+2. **Se nota que es una historia** (contestado el 26-dic). La 0.14.43 está probada y su ficha, cerrada. Si hay fotos o vídeos nuevos, se traen con `python D:/Projects/_comun/remoto/traer_capturas.py`. Leer también «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic).
 3. Leer en «Textos pendientes» si `islands-hilos-frases` está lista: las 60 frases están en `NoiseLab.Thread.cs` como borrador ✦ IA y se cambian ahí.
 4. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir), y si se nota un tirón al encontrar un lugar (la búsqueda del siguiente para hasta 0,5 s en el editor).
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
@@ -84,6 +84,7 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 **Hecho cuando:** además de lo de abajo, muchas partidas largas con arranques parecidos y, en la peor, siguen el puma y la manada.
 
 ## En cola
+- **Dejar una piedra en la apacheta** (Claudio, 26-dic; sesión posterior, sin fecha): primero se diseña con él para qué sirve.
 - **El río que arrastra, celda a celda**, como la caída (ficha 2 de `reference/readability-lessons.md`): propuesta del agente, sin decidir.
 **Lo pedido el 26-dic** está repartido en la ruta y en `NoiseLab_Backlog.md`.
 
