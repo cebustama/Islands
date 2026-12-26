@@ -60,6 +60,11 @@ public partial class NoiseLab
             byte kind = LiesAt(x, y);
             if (kind != NoItem) Picks(Add(x, y, ItemMarks[kind], ItemColours[kind], Capital(Items[kind].some), ""), kind, false);
             else if (FootAt(x, y, out Foot under) && StonyAt(under)) { Target t = Add(x, y, StoneMark, StoneColour, under.type == CellJob.Gravel ? "Grava" : "El lecho del río", "Aquí las piedras no se acaban."); t.faint = true; Picks(t, Stone, true); }
+            if (kind != Rock && !RockInHands && RocksOf(x, y, out bool huge)) // what looks like a rock is one: NoiseLab.Roll
+            {
+                Target t = Add(x, y, RockMark, RockColour, huge ? "Una roca enorme" : "Rocas", huge ? "Pesa toneladas: no se mueve." : "");
+                if (!huge) Picks(t, Rock, true);
+            }
             if (HearthAt(x, y) && FireNear() == null) Add(x, y, FireMark, TorchColour, "Un fogón viejo", $"Bastan {HearthTakes} palos (tienes {has[Stick]}), y arde hora y media.").deeds.Add(("Encender", has[Stick] >= HearthTakes, false, LightFire));
             else if (!HearthAt(x, y) && PlaceEs(x, y) is string story && story != "") Add(x, y, BoneMark, BoneColour, "Lo que ves aquí", Capital(story) + ".");
         }

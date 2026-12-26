@@ -199,6 +199,16 @@ public partial class NoiseLab
         return false;
     }
 
+    // The rocks of the ground itself (the pale shapes on a hillside): one is lifted from them as a stone from gravel, without end. Those that
+    // block the way are too large. Claudio, 2026-12-26: he walked 413 steps over them and found none to lift.
+    bool RocksOf(long x, long y, out bool huge)
+    {
+        huge = false;
+        if (!FootAt(x, y, out Foot f) || f.type <= CellJob.Shallow || (f.thing & CoverRule.KindBits) != CoverRule.Boulder) return false;
+        huge = ModeOf(f) == StepRule.Blocked;
+        return true;
+    }
+
     // Who swims cannot hold it.
     void LoseRock()
     {

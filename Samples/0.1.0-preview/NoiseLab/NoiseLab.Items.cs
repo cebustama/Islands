@@ -352,6 +352,7 @@ public partial class NoiseLab
         if (!TorchBurns || !FootAt(x, y, out Foot f)) return "";
         if (StonyAt(f)) return "; hay piedras para recoger";
         long key = CellKey(x, y);
+        if (RocksOf(x, y, out bool huge)) return huge ? "" : "; hay rocas que puedes levantar";
         if (!itemsFound.Contains(key)) return "";
         byte kind = itemsFell.TryGetValue(key, out var fell) ? fell.kind : LooseAt(x, y);
         return kind == NoItem ? "" : "; hay " + Items[kind].some;

@@ -649,7 +649,7 @@ public partial class NoiseLab
         }
         else
         {
-            bool cold = bodyOn && (body.celsius < 36.5 || body.wet > 0.2), takes = Reachable(out _, out _, out byte kind, out bool endless) && !(endless && kind == Stone), hearth = FireNear() == null && has[Stick] >= HearthTakes && FireSpot(out _, out _, out bool old) && old, feeds = FireNear() is Campfire f && f.left < FireOffers && has[Stick] + has[Muck] > 0, lights = !feeds && !hearth && cold && FireNear(4) == null && has[Stick] >= FireCosts;
+            bool cold = bodyOn && (body.celsius < 36.5 || body.wet > 0.2), takes = Reachable(out _, out _, out byte kind, out bool endless) && !(endless && kind == Stone) && !RockInHands, hearth = FireNear() == null && has[Stick] >= HearthTakes && FireSpot(out _, out _, out bool old) && old, feeds = FireNear() is Campfire f && f.left < FireOffers && has[Stick] + has[Muck] > 0, lights = !feeds && !hearth && cold && FireNear(4) == null && has[Stick] >= FireCosts;
             Animal near = StrikeHere(); // NoiseLab.Equip
             int chips = (takes ? 1 : 0) + (feeds || lights || hearth ? 1 : 0) + (near != null ? 1 : 0);
             if (takes) wide = Mathf.Min(132f, (r.width - 4f * gap) / 3f);

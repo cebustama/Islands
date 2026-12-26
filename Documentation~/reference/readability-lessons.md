@@ -46,3 +46,10 @@ Cada ficha: **problema** (con sus palabras), **por qué pasaba**, **solución**,
 - **Solución:** la que rueda es la mitad más grande y deja siete celdas de polvo que se apaga.
 - **Aprendizaje:** el movimiento no basta para que se vea algo; lo que se mueve lleva una huella que dice de dónde viene y hacia dónde va.
 - **Estado:** sin probar por Claudio.
+
+## 5. Lo que parece una cosa tiene que serlo
+- **Problema (Claudio, 0.14.39):** «no puedo interactuar con las rocas ni levantarlas».
+- **Por qué pasaba:** había rocas que se levantan y otras que son terreno. Las del terreno eran las más visibles y no contestaban; el agente había probado solo con las suyas, puestas a mano.
+- **Solución (0.14.40):** las del terreno también se levantan, y las que no, dicen por qué.
+- **Aprendizaje:** quien juega no distingue capas del código, distingue formas. Y una prueba de una mecánica debe partir de lo que se encuentra andando, no de un objeto colocado.
+- **Estado:** sin probar por Claudio.

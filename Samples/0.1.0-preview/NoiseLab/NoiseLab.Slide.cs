@@ -174,7 +174,7 @@ public partial class NoiseLab
                 Square(at.x + heavy * far * into * dx * unit, at.y - heavy * (far * into * dy * 0.8f + 2f * into * (1f - into)) * unit, 1f - 0.6f * into);
             }
         }
-        if (RockInHands && !AdventureOver) Put(Sprite(0UL, false, RockMark, RockColour), On(WalkX, WalkY) - new Vector2(0f, 0.55f * unit), dot); // NoiseLab.Roll
+        if (RockInHands && !AdventureOver) Put(Sprite(0UL, false, RockMark, RockColour), On(WalkX, WalkY) - new Vector2(0f, 0.85f * unit), 1.4f * dot); // over the head: NoiseLab.Roll
         if (Near >= 2 && !AdventureOver) // what is in the hands, beside one: NoiseLab.Equip
         {
             Vector2 me = On(WalkX, WalkY);

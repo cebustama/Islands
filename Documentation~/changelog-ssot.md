@@ -9,6 +9,14 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: the rocks one sees are rocks (sample only)
+Date: 2026-12-26 (0.14.40). No runtime code changed. PL-14. Claudio played 0.14.39: going down, the message and the stone, «me gusta»; the rock, not one to be lifted.
+- **Cause:** the pale rocks of a hillside are cover, and only `RockAt` (some 25 in 10,000 cells, drawn almost as a stone) could be lifted. In his game, 413 steps on rock without one.
+- **Fix** (`RocksOf`): the rocks of the ground give one, as gravel gives stones; those that block say that they weigh tonnes. The words of the ground tell it.
+- **The rock is carried over the head**, larger; with it in the hands, no chip offers stones.
+- **Declined by him:** the view that follows a rolling stone (only of interest for tests).
+- **Checks (editor):** suite 415 passed, 0 failed; *Run all tests*, the same counts; screens, 140 notes, 0 without Spanish; battery `rodar`, 12 cases as expected; `hill.trigger` with `lift`: lifted from the ground on three hillsides by its own box (the fourth had none near). On the S22, code 39, not played.
+
 ## NoiseLab: slips going down, and things that roll (sample only)
 Date: 2026-12-26 (0.14.39). No runtime code changed. PL-14. Session 1 of the route accepted by Claudio that day. Measures, sources and decisions: `research/2026-12-26-slides-and-rolling.md`.
 - **Why one slips** (`SlipCause`): climbing without a staff; going down walking without one (in stealth, no); running, always, even with it. One message for each, and what to do. The red sides and arrows count the way down too. The furrow fades in an hour of the world to a fifth.

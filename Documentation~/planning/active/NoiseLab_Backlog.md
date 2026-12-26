@@ -10,6 +10,7 @@ Escrito el 2026-12-26 a petición de Claudio («¿convendría catalogar los pend
 | El surco se desvanece hasta quedar tenue | hecha, 0.14.39 | 1 | por tiempo del mundo; no llega a cero |
 | Bajar de frente también resbala, salvo en Sigilo | hecha, 0.14.39 (con palo, andando, sostiene) | 1 | misma prueba que al subir (0,18). La ruta automática tiene que contarlo: baja en diagonal o en Sigilo. Con palo, andando: por decidir (propuesta: sostiene) |
 | Correr en cuesta resbala siempre, aun con palo | hecha, 0.14.39 | 1 | al subir y al bajar. El mensaje dice la causa: correr, no llevar palo o no ir en Sigilo |
+| Dirigir la caída: moverse de lado mientras se resbala, para esquivar y seguir bajando | pedida 26-dic | 3 (propuesta) | `TumbleStep` ya va celda a celda: con la cruceta pulsada, la celda siguiente sería la de abajo en diagonal, si también resbala. Más adelante, la misma pieza en nieve es esquiar. Va con las piedras y la avalancha: esquivar tiene sentido cuando algo cae |
 | El río arrastra celda a celda | propuesta; no cupo en la 1 | — | ficha 2 de `reference/readability-lessons.md` |
 
 ## 2. Lo que rueda y lo que pesa (`Items`, `Act`, `Bag` y la caída de la sección 1)
@@ -19,7 +20,8 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 | La piedra lanzada rueda hasta abajo, y un poco más por inercia | hecha, 0.14.39 | 1 | la inercia crece con lo bajado, con tope. Hace ruido: puede espantar o atraer |
 | Levantar y arrojar lo que no cabe en la bolsa: roca o guanaco muerto | roca, hecha en la 0.14.39; guanaco, pedida | 1 (roca), 3 (guanaco) | ocupa las dos manos, sin palo; se anda despacio y se tira cerca |
 | Lo que cae también cuenta: aviva un fuego, calla ranas, un tronco para el tiro | fuego, ranas y luciérnagas, hechas en la 0.14.39; el tronco, solo contra animales | 1 | mira la celda donde acaba; ahora, también por donde rueda |
-| La vista sigue a la piedra que rueda | propuesta, en el wrapped «Lo que rueda» | — | como sigue ya la caída; quita el control unos segundos |
+| La vista sigue a la piedra que rueda | **rechazada** (26-dic) | — | «prefiero que no, por defecto, aunque está interesante para pruebas» |
+| Llevar lo pesado sobre la cabeza | hecha, 0.14.40 | 1 | pedida el 26-dic |
 | Empujar cosas grandes, y balsa | pedida 24-dic | — | con el tronco gigante |
 
 ## 3. Sucesos de la cuesta (pieza nueva: suceso = señal, aviso, reacción)
@@ -43,6 +45,7 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
 | La manada que recuerda | aceptada | 4 | tanda 4 |
+| Fauna pequeña de las cuestas (lagartija, vizcacha, minero) | pedida 26-dic | 4 (propuesta) | `../../research/2026-12-26-slope-fauna.md` |
 | Sacar hojas y ofrecerlas para tocar al guanaco en paz | pedida 26-dic | 4 | une las tandas 4 y 5 en un solo gesto |
 | Plantas con nombre: calafate, lenga con pan de indio | aceptada | 4 | tanda 5 |
 | Fruta de temporada, que se recoge o cae al suelo | pedida 26-dic | 4 | la que cae rueda con la pieza de la 2 |

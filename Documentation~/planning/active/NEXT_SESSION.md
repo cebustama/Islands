@@ -2,7 +2,7 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-26, al cerrar la sesión 1 de la ruta (NoiseLab 0.14.39). Catálogo completo en `NoiseLab_Backlog.md`.
+Escrito: 2026-12-26, al cerrar la sesión 1 de la ruta (NoiseLab 0.14.40). Catálogo completo en `NoiseLab_Backlog.md`.
 
 ---
 
@@ -10,7 +10,7 @@ Proyecto Islands.PCG, NoiseLab: **sesión 2, que se note que es una historia** (
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. Leer la ficha `islands-lo-que-rueda` de «Pendientes por probar» y las respuestas de los wrappeds «Lo que rueda» (https://claude.ai/artifact/X4D5QGWTJQaxd2SQxfVFU3) y «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic), colección `respuestas`. **Si algo de la 0.14.39 no le gustó, se arregla antes de abrir la historia.**
+2. Leer la ficha `islands-rocas` de «Pendientes por probar» (la 0.14.40 arregla las rocas que no pudo levantar; «Lo que rueda» ya está contestado: bajar, mensaje y piedra le gustan, y la cámara que sigue a la piedra, no) y las respuestas del wrapped «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic), colección `respuestas`. **Si las rocas siguen fallando, se arregla antes de abrir la historia.**
 3. Leer en «Textos pendientes» si `islands-hilos-frases` está lista: sin ella, las frases van marcadas ✦ IA.
 4. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir).
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
@@ -21,8 +21,8 @@ Proyecto Islands.PCG, NoiseLab: **sesión 2, que se note que es una historia** (
 | --- | --- | --- | --- |
 | **1** (hecha, 0.14.39) | Resbalines y cosas que ruedan | un cuerpo que baja celda a celda | surco que se desvanece, resbalar al bajar y al correr, piedra que rueda, levantar y arrojar una roca; si cabe, lo que cae también cuenta y el río celda a celda |
 | **2** (la próxima) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la 3) y herramienta en el fogón viejo |
-| **3** | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
-| **4** | La manada y las plantas | recoger y ofrecer | tandas 4 y 5, hojas para tocar al guanaco y fruta de temporada |
+| **3** (+ dirigir la caída, pedida el 26-dic) | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
+| **4** (+ fauna de cuestas, pedida el 26-dic) | La manada y las plantas | recoger y ofrecer | tandas 4 y 5, hojas para tocar al guanaco y fruta de temporada |
 | **5** | Madera, costa y herramientas | cosas de varias celdas | ballena y tronco gigante (de la 3), troncos anchos, lasca y hacha, araucarias y setas |
 
 Después: **6**, el cuerpo (tanda 6, heridas y cocina), y **7**, el puma. Antes, cinco sesiones llegaban hasta el hambre; ahora entra en ellas todo lo pedido el 26-dic y el hambre pasa a ser la sexta.
