@@ -120,7 +120,7 @@ In the plan since 2026-12-25 as tandas 4 to 7 of `../planning/active/NEXT_SESSIO
 | --- | --- | --- |
 | D-ECO-1 | Which ecosystem? | the east of Torres del Paine |
 | D-ECO-2 | Real names of plants on screen? | yes: calafate, lenga, murtilla |
-| D-ECO-3 | Hares? | no, until there are outsiders |
+| D-ECO-3 | Hares? | no, until there are outsiders. **Accepted by Claudio on 2026-12-26, and wider:** the land before them, so no sheep, goats nor trout either, and with animals now extinct (`2026-12-26-herds-shoals-and-flocks.md`, §8) |
 
 ## Sources
 - Franklin, Johnson, Sarno and Iriarte 1999, *Biological Conservation* 90: 33–40 [read in part: abstract, area, prey, conclusions].

@@ -89,6 +89,7 @@ The others wait until somebody misses them.
 
 ## Changes
 
+- 2026-12-26 · Design only, no cell changed: herds that flee together, a call that carries 60 m for all, one male to a family, and two groups with no mind (upland goose, puye) before the puma. Their rows are written before they are built. `../research/2026-12-26-herds-shoals-and-flocks.md`.
 - 2026-12-26 · 0.14.42. Row **Sun**, split from cold and heat, as design for `ARRANQUE_sol_y_sombras.md`. Bones that break when thrown.
 - 2026-12-26 · «Traits, not names» added. No cell changed.
 - 2026-12-26 · Made, from the code of 0.14.41. Finer than the one-pager it comes from: the wind that cools is the breeze of the coast alone, and no water reaches a campfire.

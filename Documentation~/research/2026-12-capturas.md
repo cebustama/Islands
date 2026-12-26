@@ -39,6 +39,7 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
   1. **The herd breaks up only if surprised:** a pull to the herd in `Flee` (0.25) and, in `Graze`, walk instead of grazing when over 12 m off. In tanda 4 (session 5). Measured in the battery on real ground, many seeds, the worst case; both at 0, 0 different. Small code.
   2. **The call reaches 60 m for all,** as for who plays: «the same rule for all», or the exception written. One condition, same session.
   3. **Two notes, with no date:** buttons «only one rule» in the boids scene of the web, and King's sheep for the game of the sheepdog (#60 of the bank of ideas).
+- **Answered on 2026-12-26, in the chat («Adelante con todas tus recomendaciones»):** all three accepted. 1 and 2 are in `../planning/active/NEXT_SESSION.md`, «Tanda 4».
 - **Would not take:** its architecture (an object per rule, physics to find neighbours): tied to the frame, and not deterministic.
 - **Objection:** with three to five animals and a view of some metres, perhaps all one sees is that one left. The numbers come from a toy meadow, and the reason from sheep.
 - **Three criteria:** music, nothing · PCG, nothing new · world, the herd in flight and the call.

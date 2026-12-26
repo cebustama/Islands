@@ -24,6 +24,7 @@ Proyecto Islands.PCG, NoiseLab: **sesión 3, las placas hacen el mundo**. Diseñ
 | **3** (la próxima; pedida el 26-dic) | Las placas hacen el mundo | la altura (`CombineHeight`) | corteza, continentes y cordilleras a partir de las placas (`ARRANQUE_placas.md`) |
 | **4** (+ dirigir la caída, pedida el 26-dic) | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
 | **5** (+ fauna de cuestas, pedida el 26-dic) | La manada que recuerda | cada animal: especie y creencia | tanda 4 |
+| **5b** (aceptada el 26-dic) | La bandada y el cardumen | un grupo que se mueve por fórmula | tanda 4b: caiquén y puye |
 | **6** (separada de la 5 el 26-dic) | Rasgos y plantas | la tabla de cosas; recoger y ofrecer | tanda 5, hojas para tocar al guanaco y fruta de temporada |
 | **7** | Madera, costa y herramientas | cosas de varias celdas | ballena y tronco gigante (de la tanda 3), troncos anchos, lasca y hacha, araucarias y setas |
 
@@ -50,7 +51,17 @@ Hecho: hilos, línea al encontrar, parejas, rastro, respiro y una piedra con fil
 3. **Un número de miedo por manada**, guardado con la partida; hoy un guanaco olvida en 40 s y la manada renace de la semilla.
 4. **Estirar `KeenFlees` y no solo `fears`:** tabla en §4 (36 m si te vieron matar, 24 m como hoy, sin huir si confían). Está calculada con la fórmula, no jugada.
 5. **Qué lo mueve:** ver matar, un golpe, el olor junto a un herido; a favor, estar cerca sin hacer nada. Ofrecer hojas espera a la tanda 5.
-**Hecho cuando:** la batería mide la distancia de huida con cada valor, y a mano se nota sin número en pantalla.
+6. **Se juntan al huir y vuelven a reunirse** (aceptado el 26-dic): un término hacia el centro de la manada en `Flee` (0,25 para empezar) y, en `Graze`, andar en vez de pastar a más de 12 m de los suyos. Perseguirla no la rompe; sorprenderla, sí. Los números salen de una réplica en prado llano: `../../research/2026-12-capturas.md`, «The herd without a chief». Con los dos a 0, 0 distintas.
+7. **La llamada llega a 60 m, para todos** (aceptado el 26-dic): hoy avisa a toda la manada a cualquier distancia (`Act`, `Warning`). 0 distintas mientras estén a menos de 60 m.
+8. **Un macho por familia** (aceptado el 26-dic): avisa primero y corre el último, entre los suyos y quien viene. Tomado de la vicuña: licencia escrita. Y **tres clases de grupo**: familia (4 a 9), tropilla de machos y, a veces, uno solo. Medir antes cuánto cuesta una manada de 9. `../../research/2026-12-26-herds-shoals-and-flocks.md`, §1.
+**Hecho cuando:** la batería mide la distancia de huida con cada valor, y a mano se nota sin número en pantalla. Y, con muchas semillas en terreno real y mirando el peor caso: cuántas manadas se rompen y cuánto tardan en reunirse.
+**Si se llena:** los puntos 1, 2, 6 y 7 van primero; el 8 puede pasar a la 5b.
+
+## Tanda 4b · La bandada y el cardumen (aceptada el 26-dic, antes del puma)
+Dibujo con señal y susto, sin mente: un centro que sigue un camino y cada uno con su desfase, por fórmula (`../../research/2026-12-26-herds-shoals-and-flocks.md`, §6). **Primero un prototipo**, porque decide el ojo; coste sin medir en el PC y en el S22. Antes de programar, sus filas en `reference/systems-matrix.md`.
+1. **Caiquén:** se ve al ×0,5 (`NoiseLab.Far.cs`), dice dónde hay agua y se levanta si algo se acerca. Bandadas en otoño, parejas en primavera.
+2. **Puye:** cardumen de día en agua dulce, quieta y poco profunda (`PlaceGround.pond`); se abre si entras o cae una piedra; de noche no está.
+**Hecho cuando:** misma semilla y hora, mismo dibujo; se ve sin que se lo digan; y el susto se nota.
 
 ## Tanda 5 · Plantas con nombre (aceptada; ecosistema, el este de Torres del Paine)
 0. **Antes de la primera hoja o fruta, los rasgos en la tabla** (aceptado el 26-dic): lo que hoy se pregunta por el nombre de la cosa (arde y cuánto, rueda, se rompe al caer, pide las dos manos) pasa a columnas de `Items`; las nuevas, «se come» y «corta», solo cuando una regla las use. Sin cambio de conducta: 0 distintas antes de seguir. Lista en `reference/systems-matrix.md`, «Traits, not names».
@@ -88,7 +99,8 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **El cielo nocturno** («importantísimo», Claudio, 24-dic): `mundo-islas/ideas/2026-12-24-cielo-nocturno.md`. Sesión de investigación propia.
 - **Recompensas por región** y **comarcas con carácter** (aceptadas), en la semilla de lugares encadenados.
 - **Fuego que se propaga** (aceptado): sesión propia con investigación. **Empieza por la regla común de lo que arde** (aceptada el 26-dic; `reference/systems-matrix.md`): fogata, antorcha, palos y pasto seco responden igual al agua y al viento. El viento va primero, porque ya existe; hoy ninguna agua llega a una fogata (no llueve al caminar). Falta leer cuánto acelera el viento, cuándo algo está demasiado mojado y qué arde en cada bioma.
-- **Otros animales**, después del puma y solo si cambian a otra pieza: ñandú, caiquén, zorros, mariscos. **Liebres no**, hasta que haya afuerinos (D-ECO-3).
+- **Otros animales**, solo si cambian a otra pieza. Caiquén y puye van antes del puma (tanda 4b). **Vicuña**, cuando esté «especie por animal»; **huemul** después (huye a la ladera rocosa); ñandú, zorros y mariscos, tras el puma.
+- **El paisaje de antes de los afuerinos** (Claudio, 26-dic): nada traído por ellos: ni liebres, ni **ovejas, cabras o truchas** (D-ECO-3). Y con animales extintos: **chilihueque** primero. Qué época y cuáles: `../../research/2026-12-26-herds-shoals-and-flocks.md`, §8.
 - **Refugio y ropa** (Supervivencia, aceptada el 22-dic): detrás de la tanda 6.
 - **Hilos que se cruzan** y **el hilo eres tú** (`../../research/2026-12-24-story-threads.md`): cuando los cuatro primeros estén jugados.
 - **Vestíbulos:** en `mundo-islas/PLAN.md`. **Escrituras generadas:** esperan a que haya NPC que escriban. La ventana rectangular (aceptada).

@@ -86,12 +86,47 @@ Cómo se leyó: **[leído]** la página o ficha entera; **[res]** resumen de una
 
 **Duda honesta:** `NEXT_SESSION.md` deja «otros animales» para después del puma y solo si cambian a otra pieza. Caiquén y puye cumplen lo segundo (dicen dónde hay agua, avisan de quien pasa), pero adelantarlos es cambiar esa regla, y lo decide Claudio.
 
-## Por decidir
+## 8. El paisaje de antes de los afuerinos y los animales extintos
+Pedido por Claudio el 26-dic: «me gustaría reflejar un paisaje antes de los afuerinos, incluyendo animales extintos». «Antes» son **dos épocas**, separadas por unos 11.000 años:
+
+| Época | Extintos que vivían en Chile | Qué falta |
+| --- | --- | --- |
+| **Justo antes del contacto** (s. XV) | **chilihueque**; **perro fueguino o patagónico** | los gigantes: ya eran huesos |
+| **Los primeros pueblos** (hace unos 14.500 a 11.000 años) | gonfoterio, milodón, caballos nativos, ciervo *Antifer*, dientes de sable | las aldeas, los tejidos, el chilihueque |
+
+**Por zona, solo lo hallado en Chile** (Labarca 2015, casi entero, salvo nota; fechas sin calibrar si no dice «cal»):
+
+| Zona | Animal | Peso | Comía | Con humanos | Última fecha |
+| --- | --- | --- | --- | --- | --- |
+| Norte | *Megatherium medinae*, perezoso gigante | algo más de 1 a 1,8 t | — | no encontrado | ~16.500 cal [resumen] |
+| Norte a Patagonia | *Macrauchenia patachonica* | ~1,1 t | mixta | ninguna prueba | 11.665 |
+| Centro-sur | **Gonfoterio**, *Notiomastodon platensis* | ~4 t | hojas y **frutos** | **caza en Tagua Tagua** | ~11.600–11.300 cal |
+| Centro-sur | *Equus*, caballo nativo | ~220 kg | pasto y ramas | cortes en huesos [resumen] | 11.457 |
+| Centro-sur | *Antifer ultra*, ciervo | — | — | un asta en Tagua Tagua 3 | ~12.500 cal |
+| Patagonia | **Milodón**, *Mylodon darwini* | ~1,6 t | pasto y ciperáceas | convivencia; cortes en un sitio | 9.700 |
+| Patagonia | *Hippidion saldiasi*, caballo | ~266 kg | pasto | **caza** | 10.310 |
+| Patagonia | *Smilodon*, jaguar gigante, oso *Arctotherium* | 220–360; ~190–231; 139–360 kg | carne; el oso, de todo | coincidieron | 11.100; 10.840; 10.345 |
+| Patagonia | *Dusicyon avus*, zorro | ~16 kg | carne y carroña | caza y consumo | hace unos 400 años [resumen] |
+
+**No en Chile en esa época, por lo encontrado:** *Toxodon*, gliptodontes, *Megatherium americanum*. Lobo gigante: un registro tentativo en el Tamarugal.
+
+**Los dos recientes:**
+- **Chilihueque:** el ADN de isla Mocha lo pone con los guanacos (Westbury 2016 [resumen]). Lana fina, carne en ocasiones, arado, trueque y dote; de 6 a 8 por persona en algunas zonas (Ladera Sur [leído]). Tamaño y color: sin fuente.
+- **Perro fueguino:** leonado o blanco, orejas erguidas, cola gruesa, del tamaño de un culpeo. Daba calor y ayudaba a cazar. Un solo ejemplar analizado: 97,57 % igual al culpeo. Otros autores separan un perro patagónico (de zorro) y uno fueguino (de perro). En 1919 ya no quedaban entre los yaganes; se señala la caza de los colonos durante el genocidio selk'nam (Wikipedia [leído]).
+
+**Un animal y su árbol.** En el sarro de dientes de gonfoterio hay restos de fruto de **palma chilena**: 96 dientes, de Los Vilos a Chiloé, casi la mitad de Tagua Tagua (González-Guarda et al. 2025, por la nota de la UAB [leída]). Hoy al coquito lo mueve sobre todo el degú, y cerca. NoiseLab ya tiene palmares y una laguna con huesos.
+
+**Propuesta (sin contestar, en el wrapped «Los gigantes de la laguna», `2026-12-26_gigantes-de-la-laguna_wrapped/`):** el mundo vivo es el de justo antes del contacto; los gigantes son huesos de la zona que toca; y **uno sigue vivo como licencia**, el gonfoterio, en pocos sitios apartados con palmas y agua.
+
+## Decidido y por decidir
+D-HERD-1, 2 y 3: **aceptadas por Claudio el 2026-12-26** («Adelante con todas tus recomendaciones»).
+
 | # | Pregunta | Propuesta |
 | --- | --- | --- |
 | D-HERD-1 | ¿Un macho que llama y va detrás? | sí, tomado de la vicuña y escrito como licencia |
 | D-HERD-2 | ¿Caiquén y puye antes del puma? | sí, solo como dibujo con señal y susto |
 | D-HERD-3 | ¿Ovejas y cabras? | con los afuerinos, como las liebres (D-ECO-3) |
+| D-HERD-4 | ¿Qué época, y un gigante vivo? | **por contestar:** antes del contacto, gigantes en huesos y el gonfoterio vivo como licencia (§8) |
 
 ## Fuentes
 - ADW: [guanaco](https://animaldiversity.org/accounts/Lama_guanicoe/), [vicuña](https://animaldiversity.org/accounts/Vicugna_vicugna/), [huemul](https://animaldiversity.org/accounts/Hippocamelus_bisulcus/). MHNV: [guanaco](https://www.mhnv.gob.cl/multimedia/guanaco-lama-guanicoe). Leídas.
@@ -101,4 +136,7 @@ Cómo se leyó: **[leído]** la página o ficha entera; **[res]** resumen de una
 - Puye: https://www.sernapesca.cl/files/importacion/rescateyconservacion/fichasespecies_conservacion/peces_dulceacuicolas/puye.pdf (leída); https://www.mdpi.com/1424-2818/12/8/304 y https://www.scielo.cl/scielo.php?script=sci_arttext&pid=S0718-560X2013000300001 (resúmenes).
 - Caiquén: https://www.redobservadores.cl/wp-content/uploads/2024/04/Caiquen-pdf.pdf (leída); https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2024/04/Chloephaga_picta_19RCE_FINAL.pdf y censo de 1983, https://bibliotecadigital.umag.cl/bitstreams/c7f31da9-9ed3-4a10-9a13-d2624f58bee4/download (resúmenes).
 - Cabras: https://pmc.ncbi.nlm.nih.gov/articles/PMC7200440 y https://peerj.com/articles/9296 (resúmenes). Chilihueque: https://en.wikipedia.org/wiki/Chilihueque (leída). Juan Fernández: https://www.mdpi.com/2223-7747/12/23/4038 (resumen).
+- Extintos (§8): Labarca 2015, https://publicaciones.mnhn.gob.cl/668/articles-71122_archivo_01.pdf (casi entero); Villavicencio 2015, https://ib.berkeley.edu/labs/barnosky/Villavicencio_et_al-2015-Ecography.pdf y Tagua Tagua 3, https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0302465 (en parte); *Megatherium*, https://onlinelibrary.wiley.com/doi/full/10.1111/pala.70011 y *Dusicyon*, https://en.wikipedia.org/wiki/Dusicyon (resúmenes); jaguar, https://en.wikipedia.org/wiki/Panthera_onca_mesembrina (leída).
+- Gonfoterio y palma: https://doi.org/10.1038/s41559-025-02713-8 (no se pudo abrir); nota de la UAB, https://www.uab.cat/web/sala-de-prensa/detalle-noticia/la-desaparicion-de-los-mastodontes-aun-pone-en-riesgo-la-flora-nativa-de-america-del-sur-1345830290069.html (leída). Degú: https://repositorio.uchile.cl/handle/2250/159510 (resumen).
+- Chilihueque y perro: https://www.nature.com/articles/srep38708 (resumen); https://laderasur.com/articulo/chiliweke-y-perro-fueguino-los-supuestos-y-olvidados-protagonistas-de-la-historia-nuestros-pueblos-originarios/ y https://en.wikipedia.org/wiki/Fuegian_dog (leídas).
 - **Falta leer:** Iranzo 2018 entero, y Franklin 1982 sobre la conducta de los camélidos silvestres.
