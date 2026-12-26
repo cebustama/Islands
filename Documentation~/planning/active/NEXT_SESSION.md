@@ -10,7 +10,7 @@ Proyecto Islands.PCG, NoiseLab: **sesión 2, que se note que es una historia** (
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. Leer la ficha `islands-rocas` de «Pendientes por probar» (la 0.14.40 arregla las rocas que no pudo levantar; «Lo que rueda» ya está contestado: bajar, mensaje y piedra le gustan, y la cámara que sigue a la piedra, no) y las respuestas del wrapped «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic), colección `respuestas`. **Si las rocas siguen fallando, se arregla antes de abrir la historia.**
+2. La 0.14.40 está jugada y aprobada («perfecto, arreglado»), y «Lo que rueda», contestado: nada pendiente de la sesión 1. Leer las respuestas del wrapped «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic), colección `respuestas`.
 3. Leer en «Textos pendientes» si `islands-hilos-frases` está lista: sin ella, las frases van marcadas ✦ IA.
 4. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir).
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.

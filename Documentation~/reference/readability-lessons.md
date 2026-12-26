@@ -51,5 +51,5 @@ Cada ficha: **problema** (con sus palabras), **por qué pasaba**, **solución**,
 - **Problema (Claudio, 0.14.39):** «no puedo interactuar con las rocas ni levantarlas».
 - **Por qué pasaba:** había rocas que se levantan y otras que son terreno. Las del terreno eran las más visibles y no contestaban; el agente había probado solo con las suyas, puestas a mano.
 - **Solución (0.14.40):** las del terreno también se levantan, y las que no, dicen por qué.
-- **Aprendizaje:** quien juega no distingue capas del código, distingue formas. Y una prueba de una mecánica debe partir de lo que se encuentra andando, no de un objeto colocado.
-- **Estado:** sin probar por Claudio.
+- **Aprendizaje (aprobada la solución por Claudio, 26-dic):** quien juega no distingue capas del código, distingue formas. Y una prueba de una mecánica debe partir de lo que se encuentra andando, no de un objeto colocado.
+- **Estado:** «perfecto, arreglado» (S22, 26-dic).

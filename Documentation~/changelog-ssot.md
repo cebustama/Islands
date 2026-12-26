@@ -15,7 +15,7 @@ Date: 2026-12-26 (0.14.40). No runtime code changed. PL-14. Claudio played 0.14.
 - **Fix** (`RocksOf`): the rocks of the ground give one, as gravel gives stones; those that block say that they weigh tonnes. The words of the ground tell it.
 - **The rock is carried over the head**, larger; with it in the hands, no chip offers stones.
 - **Declined by him:** the view that follows a rolling stone (only of interest for tests).
-- **Checks (editor):** suite 415 passed, 0 failed; *Run all tests*, the same counts; screens, 140 notes, 0 without Spanish; battery `rodar`, 12 cases as expected; `hill.trigger` with `lift`: lifted from the ground on three hillsides by its own box (the fourth had none near). On the S22, code 39, not played.
+- **Checks (editor):** suite 415 passed, 0 failed; *Run all tests*, the same counts; screens, 140 notes, 0 without Spanish; battery `rodar`, 12 cases as expected; `hill.trigger` with `lift`: lifted from the ground on three hillsides by its own box (the fourth had none near). On the S22, code 39; played by Claudio the same day: «perfecto, arreglado».
 
 ## NoiseLab: slips going down, and things that roll (sample only)
 Date: 2026-12-26 (0.14.39). No runtime code changed. PL-14. Session 1 of the route accepted by Claudio that day. Measures, sources and decisions: `research/2026-12-26-slides-and-rolling.md`.
