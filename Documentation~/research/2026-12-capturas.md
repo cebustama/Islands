@@ -24,10 +24,12 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
 - **Verdict:** good catalogues. The cause is told as more settled than it is, and for Chile they must be filtered.
 - **«Before» is two times, some 11,000 years apart:** just before contact (chilihueque and Fuegian dog alive, giants already bones), or the first peoples (giants alive, no villages).
 - **Tried by the agent, a toy:** seven valleys with palms, each burnt now and then; near the mother any seed falls, far only if a gomphothere carries it. After 10,000 years, 300 maps: 6.9 valleys of 7 with them, 1.0 without (2.3 with half the fires). The numbers are the agent's: it shows the mechanism, not the history.
-- 💡 agent · **Proposals, in order (waiting for his answer):**
+- 💡 agent · **Proposals, in order:**
   1. **Just before contact, giants as bones of their zone, and one alive as a licence:** the gomphothere, in few far places with palms and water (D-HERD-4). A decision; bones by zone, small; the animal, its own session after the puma.
   2. **Young palms in a line: a giant is near.** A place: signal, the line of young palms that leaves the grove; reaction, dung with coquitos, branches stripped at 4 m, an open path; synergy with water, food, track and fear. Measured: the line leads there nine times in ten, and is never there without one.
   3. **Chilihueque, tame, with the vicuña:** it does not flee, so it says «people live here». Small once there is a species per animal. With it, two notes with no date: the Fuegian dog as a companion, and «twenty beavers» for the game of colonisation.
+- **Answered on 2026-12-26, in the chat («Si a todo»):** all three accepted; nothing written on the page. In `../planning/active/NEXT_SESSION.md` (queue), `NoiseLab_Backlog.md` (§5), `../reference/places-catalog.md` and D-HERD-4. No code.
+- **Frames:** 12 in the general references, i 3643–3654.
 - **Objection:** a living gomphothere is made up; and «before, all was untouched» is also a tale of outsiders.
 - **Three criteria:** music, nothing · PCG, who carries the seed decides where the grove is · world, the giant, the tame animal and the bones by zone.
 
@@ -69,6 +71,7 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
   2. **The call reaches 60 m for all,** as for who plays: «the same rule for all», or the exception written. One condition, same session.
   3. **Two notes, with no date:** buttons «only one rule» in the boids scene of the web, and King's sheep for the game of the sheepdog (#60 of the bank of ideas).
 - **Answered on 2026-12-26, in the chat («Adelante con todas tus recomendaciones»):** all three accepted. 1 and 2 are in `../planning/active/NEXT_SESSION.md`, «Tanda 4».
+- **Frames:** 5 in the general references, i 3655–3659.
 - **Would not take:** its architecture (an object per rule, physics to find neighbours): tied to the frame, and not deterministic.
 - **Objection:** with three to five animals and a view of some metres, perhaps all one sees is that one left. The numbers come from a toy meadow, and the reason from sheep.
 - **Three criteria:** music, nothing · PCG, nothing new · world, the herd in flight and the call.

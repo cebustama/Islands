@@ -54,6 +54,18 @@ A place with no signal is not found; one with no reaction or synergy is a pictur
 | Quebrada La Higuera, near Caldera | November, day not checked | dry gorge with a thread of water and all the green in it | reading a dry valley |
 | Glacier caves with fossils | November, day not checked | roof of ice, bones, cold | glaciers one walks on |
 | Island that hides under the ground | 2-Nov, 55 | flavour, underground | a level below |
+| **Bones of the giant of the zone** (accepted 26-Dec) | 26-Dec | the lagoon of the giants, with the animal that was found there: *Megatherium* in the north, gomphothere in the centre and south, *Mylodon* in Patagonia (`../research/2026-12-26-herds-shoals-and-flocks.md`, §8) | what each bone says when looked at; the zones of Chile read as climate, not as a place on the map |
+| **Young palms in a line** (accepted 26-Dec) | 26-Dec | see below | the line itself, dung with coquitos; the animal, later |
+
+**Young palms in a line** (💡 the agent's, accepted by Claudio on 2026-12-26; not built).
+- **Source:** remains of fruit of the Chilean palm in gomphothere teeth (González-Guarda et al. 2025, read in the note of the UAB).
+- **What and where:** a grove of old palms in a mild climate, with fresh still water near; the place of a living gomphothere. Rare.
+- **Parts:** old palms; 5–9 young ones in a line that leaves the grove, 8–20 m apart, towards the water; dung; branches stripped at 4 m; an open path.
+- **Signal:** the line of young palms. In a common grove the young ones stand at the foot of the old.
+- **Reaction:** the dung gives coquitos to eat; the path is easy to walk.
+- **Synergy:** water, food, track; the herd keeps away from the giant by the rule by which it keeps away from who plays.
+- **Function:** reward for who learns to read it.
+- **Check:** over many seeds, the line leads to the place nine times in ten, and there is none without a giant. The numbers are the agent's, to be tried.
 
 ## From his own collections (proposed 2026-12-24; 1, 2 and 3 accepted the same day, not built)
 

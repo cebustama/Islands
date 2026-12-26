@@ -61,8 +61,10 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 | Se juntan al huir y se reúnen; la llamada llega a 60 m | aceptada 26-dic | 5 | tanda 4, puntos 6 y 7; `../../research/2026-12-capturas.md` |
 | Un macho por familia y tres clases de grupo | aceptada 26-dic | 5 | tanda 4, punto 8 |
 | Caiquén (bandada, ×0,5) y puye (cardumen) | aceptada 26-dic | 5b | tanda 4b; por fórmula, con prototipo antes |
-| Vicuña; después huemul | aceptada 26-dic | — | piden «especie por animal» |
-| Animales extintos de antes de los afuerinos | pedida 26-dic | — | `../../research/2026-12-26-herds-shoals-and-flocks.md`, §8 |
+| Vicuña y chilihueque manso; después huemul | aceptada 26-dic | — | piden «especie por animal» |
+| Huesos de gigante según la zona | aceptada 26-dic | — | hoy todos dicen lo mismo; `../../research/2026-12-26-herds-shoals-and-flocks.md`, §8 |
+| Palmas jóvenes en hilera: un gigante cerca | aceptada 26-dic | — | ficha en `../../reference/places-catalog.md`; el rastro puede ir antes que el animal |
+| Gonfoterio vivo, como licencia | aceptada 26-dic | — | sesión propia, después del puma |
 | Ovejas, cabras y truchas | aceptada 26-dic | — | solo cuando haya afuerinos (D-ECO-3) |
 | Fauna pequeña de las cuestas (lagartija, vizcacha, minero) | pedida 26-dic | 5 (propuesta) | `../../research/2026-12-26-slope-fauna.md` |
 | Sacar hojas y ofrecerlas para tocar al guanaco en paz | pedida 26-dic | 6 | une las tandas 4 y 5 en un solo gesto |

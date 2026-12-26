@@ -116,7 +116,7 @@ Pedido por Claudio el 26-dic: «me gustaría reflejar un paisaje antes de los af
 
 **Un animal y su árbol.** En el sarro de dientes de gonfoterio hay restos de fruto de **palma chilena**: 96 dientes, de Los Vilos a Chiloé, casi la mitad de Tagua Tagua (González-Guarda et al. 2025, por la nota de la UAB [leída]). Hoy al coquito lo mueve sobre todo el degú, y cerca. NoiseLab ya tiene palmares y una laguna con huesos.
 
-**Propuesta (sin contestar, en el wrapped «Los gigantes de la laguna», `2026-12-26_gigantes-de-la-laguna_wrapped/`):** el mundo vivo es el de justo antes del contacto; los gigantes son huesos de la zona que toca; y **uno sigue vivo como licencia**, el gonfoterio, en pocos sitios apartados con palmas y agua.
+**Aceptado por Claudio el 2026-12-26 («Si a todo»; wrapped «Los gigantes de la laguna», `2026-12-26_gigantes-de-la-laguna_wrapped/`):** el mundo vivo es el de justo antes del contacto; los gigantes son huesos de la zona que toca; y **uno sigue vivo como licencia**, el gonfoterio, en pocos sitios apartados con palmas y agua.
 
 ## Decidido y por decidir
 D-HERD-1, 2 y 3: **aceptadas por Claudio el 2026-12-26** («Adelante con todas tus recomendaciones»).
@@ -126,7 +126,7 @@ D-HERD-1, 2 y 3: **aceptadas por Claudio el 2026-12-26** («Adelante con todas t
 | D-HERD-1 | ¿Un macho que llama y va detrás? | sí, tomado de la vicuña y escrito como licencia |
 | D-HERD-2 | ¿Caiquén y puye antes del puma? | sí, solo como dibujo con señal y susto |
 | D-HERD-3 | ¿Ovejas y cabras? | con los afuerinos, como las liebres (D-ECO-3) |
-| D-HERD-4 | ¿Qué época, y un gigante vivo? | **por contestar:** antes del contacto, gigantes en huesos y el gonfoterio vivo como licencia (§8) |
+| D-HERD-4 | ¿Qué época, y un gigante vivo? | **aceptada el 26-dic:** justo antes del contacto, gigantes en huesos y el gonfoterio vivo como licencia (§8) |
 
 ## Fuentes
 - ADW: [guanaco](https://animaldiversity.org/accounts/Lama_guanicoe/), [vicuña](https://animaldiversity.org/accounts/Vicugna_vicugna/), [huemul](https://animaldiversity.org/accounts/Hippocamelus_bisulcus/). MHNV: [guanaco](https://www.mhnv.gob.cl/multimedia/guanaco-lama-guanicoe). Leídas.
