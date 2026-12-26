@@ -47,6 +47,12 @@ public partial class NoiseLab
         if (StrikeHere() is Animal a) Add(a.x, a.y, ItemMarks[StrikesWith], ItemColours[StrikesWith], "Un guanaco", $"Golpeas con: {Items[StrikesWith].es.ToLowerInvariant()}.").deeds.Add(("Golpear", true, false, Strike));
         if (!TorchBurns) return acts;
         if (FloaterNear() is Floater w) Picks(Add((long)System.Math.Floor(w.x), (long)System.Math.Floor(w.y), StickMark, StickColour, "Un palo que baja con el río", ""), Stick, true);
+        if (RockInHands) // NoiseLab.Roll
+        {
+            Target rock = Add(WalkX, WalkY, RockMark, RockColour, "La roca que cargas", "Pesa 20 kg: vas despacio, y sin palo ni antorcha.");
+            rock.deeds.Add(("Arrojar", true, false, () => { acting = false; Arm(true); }));
+            rock.deeds.Add(("Dejar", true, false, () => Leave(Rock)));
+        }
         for (int c = 0; c < 9; c++)
         {
             int at = (c + 4) % 9; // one's own cell first
@@ -62,7 +68,7 @@ public partial class NoiseLab
         void Picks(Target t, byte kind, bool endless)
         {
             t.says = (t.says == "" ? "" : t.says + " ") + WeighsEs(kind) + ".";
-            t.deeds.Add(("Recoger", FitsBag(kind), endless && kind == Stone, () => TakeFrom(t.x, t.y, kind, endless)));
+            t.deeds.Add((kind == Rock ? "Levantar" : "Recoger", FitsBag(kind), endless && kind == Stone, () => TakeFrom(t.x, t.y, kind, endless)));
         }
     }
 

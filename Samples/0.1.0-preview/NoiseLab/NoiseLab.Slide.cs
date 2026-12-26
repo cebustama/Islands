@@ -163,7 +163,7 @@ public partial class NoiseLab
         if (splash.kind != NoItem && since >= 0f && since < SplashLasts)
         {
             Vector2 at = On(splash.x, splash.y);
-            float part = since / SplashLasts, heavy = 0.8f + 0.5f * (float)Items[splash.kind].kilos, ring = heavy * (0.3f + 0.6f * part) * unit;
+            float part = since / SplashLasts, heavy = Mathf.Min(2.2f, 0.8f + 0.5f * (float)Items[splash.kind].kilos), ring = heavy * (0.3f + 0.6f * part) * unit;
             void Square(float x, float y, float a) => DrawRect(new Rect(Mathf.Round((x - at.x) / dot) * dot + at.x - 0.5f * dot, Mathf.Round((y - at.y) / dot) * dot + at.y - 0.5f * dot, dot, dot), new Color(SplashColour.r / 255f, SplashColour.g / 255f, SplashColour.b / 255f, a));
             for (int s = 0; s < 24; s += 2) // the ring, in dots of the picture
                 Square(at.x + ring * (float)HourRule.Cosine(s * System.Math.PI / 12.0), at.y + 0.8f * ring * (float)HourRule.Sine(s * System.Math.PI / 12.0), 0.45f * (1f - part));
@@ -174,6 +174,7 @@ public partial class NoiseLab
                 Square(at.x + heavy * far * into * dx * unit, at.y - heavy * (far * into * dy * 0.8f + 2f * into * (1f - into)) * unit, 1f - 0.6f * into);
             }
         }
+        if (RockInHands && !AdventureOver) Put(Sprite(0UL, false, RockMark, RockColour), On(WalkX, WalkY) - new Vector2(0f, 0.55f * unit), dot); // NoiseLab.Roll
         if (Near >= 2 && !AdventureOver) // what is in the hands, beside one: NoiseLab.Equip
         {
             Vector2 me = On(WalkX, WalkY);
@@ -185,6 +186,7 @@ public partial class NoiseLab
             }
         }
         DrawTumble(On, unit, dot); // NoiseLab.Relief
+        DrawRoll(On, (what, at, size) => Put(what, at, size), dot);
         if (Flying)
         {
             float part = Mathf.Clamp01((Time.unscaledTime - flight.began) / flight.lasts);

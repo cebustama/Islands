@@ -267,6 +267,10 @@ public partial class NoiseLab
         if (leg.StartsWith("near ")) { int near = System.Array.IndexOf(NearLegs, leg.Substring(5).Trim()); if (near >= 0 && does) { walkNear = near == 3 ? 4 : near; bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } } return near >= 0; } // NoiseLab.Far
         if (leg == "to steep") { if (does) ToSteep(); return true; } // NoiseLab.Slope
         if (leg == "straight") { if (does) WalkOneStep(straightX, straightY); return true; }
+        if (leg == "throw on fire") { if (does && campfires.Count > 0) Throw(campfires[0].x, campfires[0].y); return true; }
+        if (leg == "to steep top") { if (does) ToSteepAt(true); return true; }
+        if (leg == "straight down") { if (does) WalkOneStep(-straightX, -straightY); return true; }
+        if (leg == "roll stone" || leg == "roll rock") { if (does) ThrowToRoll(leg == "roll rock" ? Rock : Stone); return true; } // NoiseLab.Roll
         if (leg == "slopes") { if (does) batteryLines.Add("  " + SlopeSurvey()); return true; } // NoiseLab.Slope
         if (leg.StartsWith("view ")) { int view = System.Array.IndexOf(ViewLegs, leg.Substring(5).Trim()); if (view >= 0 && does) { groundView = view; cellGlyphs = GameGlyphs; bigDirty = true; if (rec != null) { playValue = walkSteps; recordWant = true; } } return view >= 0; } // NoiseLab.Near
         if (leg == "sit") { if (does) { Sit(!sitting); if (rec != null) { playValue = walkSteps; recordWant = true; } } return true; } // NoiseLab.Rest
@@ -475,7 +479,7 @@ public partial class NoiseLab
             }
             case 5: // the walk
             {
-                if (walkGoing || Tumbling || storyLooking || restLeft > 0.0 || BatteryWaits || bigDirty || recordWant) return;
+                if (walkGoing || Tumbling || Rolling || storyLooking || restLeft > 0.0 || BatteryWaits || bigDirty || recordWant) return;
                 if (goalLegs.Count > 0 && bigPicture != null)
                 {
                     (long x, long y) to = goalLegs.Dequeue();

@@ -76,7 +76,7 @@ public partial class NoiseLab
 
     bool SlipsBy(int dx, int dy)
     {
-        if (StaffInHand || AdventureOver || bigDirty || !WalkWindowReady || bigHeights == null || bigHeights.Length != walkMode.Length) return false;
+        if (AdventureOver || bigDirty || !WalkWindowReady || bigHeights == null || bigHeights.Length != walkMode.Length) return false;
         int k = WalkerCell, i = k % walkAcross + dx, j = k / walkAcross + dy;
         return k >= 0 && (dx != 0 || dy != 0) && i >= 0 && j >= 0 && i < walkAcross && j < walkAcross && SlipsAt(k, j * walkAcross + i);
     }
@@ -98,22 +98,25 @@ public partial class NoiseLab
 
     static readonly Color SlipRed = new Color(1f, 0.3f, 0.24f);
 
-    // From here, without a staff: the ways that climb and hold, the steepest first, two at most.
+    // From here: why one would slip and, without a staff, the ways that climb and hold, the steepest first, two at most.
     string HoldsEs()
     {
         int k = WalkerCell;
         var holds = new List<(double rise, int way)>();
-        bool slips = false;
+        bool slips = false, down = false;
         for (int w = 0; w < 8 && k >= 0; w++)
         {
             int i = k % walkAcross + Ways[w].dx, j = k / walkAcross + Ways[w].dy;
             if (i < 0 || j < 0 || i >= walkAcross || j >= walkAcross) continue;
             int n = j * walkAcross + i;
-            if (SlipsAt(k, n)) { slips = true; continue; }
+            byte cause = SlipCause(k, n, gait);
+            if (cause == SlipRunning) return ": corriendo resbalas" + (StaffInHand ? ", aun con el palo" : "");
+            if (cause != SlipNone) { if (cause == SlipUp) slips = true; else down = true; continue; }
             double rise = ((double)bigHeights[n] - bigHeights[k]) * MetresPerHeight / (WalkMetres * (w % 2 == 0 ? 1.0 : 1.4142135623730951));
             if (walkMode[n] == StepRule.Walk && rise > 0.02) holds.Add((rise, w));
         }
-        if (!slips) return "";
+        if (StaffInHand) return "; el palo te sostiene";
+        if (!slips) return down ? ": baja en Sigilo o con un palo en la mano" : "";
         holds.Sort((a, b) => a.rise != b.rise ? b.rise.CompareTo(a.rise) : a.way.CompareTo(b.way));
         return holds.Count == 0 ? ": sin un palo en la mano, por aquí no se sube" : $": sin un palo en la mano, sube por el {TowardsEs[holds[0].way]}{(holds.Count > 1 ? $" o el {TowardsEs[holds[1].way]}" : "")}";
     }
@@ -126,9 +129,11 @@ public partial class NoiseLab
     bool slipping;
     int slipCells;                                // down, this time
     float slipDue;
-    readonly List<(long x, long y, int dx, int dy)> slipMarks = new List<(long, long, int, int)>(); // from the middle of a cell to that of the next
+    byte slipCause;
+    readonly List<(long x, long y, int dx, int dy, double when)> slipMarks = new List<(long, long, int, int, double)>(); // from the middle of a cell to that of the next
     readonly List<(long x, long y, int dx, int dy, float at)> dust = new List<(long, long, int, int, float)>();
     const int SlipMarksMost = 400;
+    const double SlipMarkFades = 3600.0, SlipMarkStays = 0.2; // seconds of the world till a furrow is at its faintest; how much of it stays (Claudio, 2026-12-26)
 
     bool Tumbling => slipping;
 
@@ -140,22 +145,23 @@ public partial class NoiseLab
     }
 
     // From WalkOneStep, with the step taken: the foot does not hold.
-    void SlipBegins(int sx, int sy)
+    void SlipBegins(int sx, int sy, byte cause)
     {
+        slipCause = cause;
         DropGoal("slipped");
         crossHeld = crossAsked = false;
         slipping = true;
         slipCells = 0;
         slipDue = Time.unscaledTime + SlipFirst;
         dust.Add((WalkX, WalkY, -sx, -sy, Time.unscaledTime));
-        walkNote = noticeSaid = SlipNote;
+        walkNote = noticeSaid = SlipSays(cause);
         noticeAt = Time.unscaledTime;
     }
 
     // From SlideOne: what one has just come down by.
     void MarkSlip(long x, long y, int dx, int dy)
     {
-        slipMarks.Add((x, y, dx, dy));
+        slipMarks.Add((x, y, dx, dy, walkWorld));
         if (slipMarks.Count > SlipMarksMost) slipMarks.RemoveRange(0, slipMarks.Count - SlipMarksMost);
         dust.RemoveAll(d => Time.unscaledTime - d.at > DustLasts);
         dust.Add((x, y, dx, dy, Time.unscaledTime));
@@ -175,8 +181,8 @@ public partial class NoiseLab
         }
         slipping = crossAsked = crossHeld = false;
         DropGoal("slipped");
-        if (TraceBegin("slips", WalkerCell)) { TraceAdd("cells", slipCells); TraceAdd("strength", body.strength); TraceEnd(); }
-        if (!AdventureOver) { TellNotice(); walkNote = noticeSaid = SlipNote; noticeAt = Time.unscaledTime; }
+        if (TraceBegin("slips", WalkerCell)) { TraceAdd("cells", slipCells); TraceAdd("why", SlipSays(slipCause)); TraceAdd("strength", body.strength); TraceEnd(); }
+        if (!AdventureOver) { TellNotice(); walkNote = noticeSaid = SlipSays(slipCause); noticeAt = Time.unscaledTime; }
         bigDirty = true;
         return true;
     }
@@ -203,8 +209,9 @@ public partial class NoiseLab
     // Into the picture, before its light: two furrows by the way one came down, never where one is nor ahead.
     void PaintSlipMarks(Color32[] pixels, long x0, long y0, int across, int block, int walker)
     {
-        foreach ((long x, long y, int dx, int dy) in slipMarks)
+        foreach ((long x, long y, int dx, int dy, double when) in slipMarks)
         {
+            float fresh = 0.45f * (float)System.Math.Max(SlipMarkStays, 1.0 - (1.0 - SlipMarkStays) * (walkWorld - when) / SlipMarkFades);
             long i = EastOf(x0, x), j = y - y0;
             if (i < 0 || j < 0 || i >= across || j >= across) continue;
             double length = System.Math.Sqrt(dx * dx + dy * dy), cx = (i + 0.5) * block, cy = (j + 0.5) * block;
@@ -216,7 +223,7 @@ public partial class NoiseLab
                         if (px < 0 || py < 0 || px >= WalkPixels || py >= WalkPixels) continue;
                         int k = py / block * across + px / block;
                         if (k == walker || k >= cellTypes.Length || cellTypes[k] <= CellJob.Shallow) continue;
-                        pixels[py * WalkPixels + px] = Color32.Lerp(pixels[py * WalkPixels + px], wide > 0.2 ? new Color32(0xE8, 0xD8, 0xB4, 255) : new Color32(0x18, 0x10, 0x08, 255), 0.45f);
+                        pixels[py * WalkPixels + px] = Color32.Lerp(pixels[py * WalkPixels + px], wide > 0.2 ? new Color32(0xE8, 0xD8, 0xB4, 255) : new Color32(0x18, 0x10, 0x08, 255), fresh);
                     }
         }
     }

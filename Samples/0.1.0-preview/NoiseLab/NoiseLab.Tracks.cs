@@ -350,7 +350,7 @@ public partial class NoiseLab
             walkToX = WalkX + (long)System.Math.Round(12.0 * HourRule.Cosine(turn));
             walkToY = WalkY + (long)System.Math.Round(12.0 * HourRule.Sine(turn));
         }
-        if (WalkPlan(out int sx, out int sy) && WalkOneStep(sx, sy)) return;
+        if (WalkPlan(out int sx, out int sy) && WalkOneStep(sx, sy, true)) return;
         walkPath.Clear();
         IdleTick(WalkerCell, SenseRule.Tick * 2.0);
     }

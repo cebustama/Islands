@@ -631,11 +631,12 @@ public partial class NoiseLab
         {
             int many = 0, i = 0;
             foreach (int h in has) if (h > 0) many++;
+            if (RockInHands) many = 1;
             if (many == 0) return;
             wide = Mathf.Min(120f, (r.width - (many + 1) * gap) / many);
             float x = r.center.x - 0.5f * (many * (wide + gap) - gap);
             for (byte kind = 0; kind < has.Length; kind++)
-                if (has[kind] > 0 && Chip(x + i++ * (wide + gap), $"{Items[kind].es} {has[kind]}", kind == held)) { held = kind; bigDirty = true; }
+                if (has[kind] > 0 && (kind == Rock || !RockInHands) && Chip(x + i++ * (wide + gap), $"{Items[kind].es} {has[kind]}", kind == held)) { held = kind; bigDirty = true; }
         }
         else if (gameLooks)
         {

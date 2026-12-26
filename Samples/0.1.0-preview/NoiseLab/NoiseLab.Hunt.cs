@@ -39,6 +39,7 @@ public partial class NoiseLab
         bool byHand = throwing;
         throwing = false;
         if (!WalkWindowReady || bigDirty || BodyStops) return;
+        RollStep(true); // the one before
         Animal at = null;
         double nearest = 0.6 + FingerCells; // NoiseLab.Near
         foreach (Animal a in animals)
@@ -81,25 +82,20 @@ public partial class NoiseLab
             huntHit = true;
         }
         if (TraceBegin("stone", WalkerCell)) { TraceAdd("is", what.name); TraceAdd("metres", far); TraceAdd("animal", at?.id ?? 0); TraceAdd("result", hits ? "hit" : at == null ? "ground" : shut ? "something between" : runs ? "it runs" : wide ? "wide" : "it saw it coming"); TraceAdd("chance", at == null ? 0.0 : what.Chance(far)); TraceAdd("left", has[held]); TraceEnd(); }
-        double calm = SenseRule.Calm(System.Math.Sqrt(windX * windX + windY * windY));
-        foreach (Animal a in animals)
-        {
-            if (a.stunned > 0.0 || !OnGround(a.x, a.y) || a.ofYou.sure >= SenseRule.Sure) continue;
-            double dx = EastOf(x, a.x), dy = a.y - y, off = System.Math.Max(WalkMetres, WalkMetres * System.Math.Sqrt(dx * dx + dy * dy));
-            if (SenseRule.Hearing(Species.Guanaco, what.loud, calm, RiverAt(a.x, a.y), 0.0) <= off) continue;
-            a.ofYou.sure = System.Math.Max(a.ofYou.sure, 50.0);
-            a.ofYou.x = x;
-            a.ofYou.y = y;
-            a.ofYou.doubt = 1.0;
-            a.ofYou.by = SenseRule.Hears;
-        }
-        Fly1(held, x, y, Falls(held, x, y));
+        SoundsAt(x, y, what.loud); // NoiseLab.Roll
+        byte thrown = held;
+        var rolls = hits ? new List<(long x, long y)>() : RollFrom(thrown, x, y);
+        bool feeds = false;
+        FallStartles(x, y);
+        if (rolls.Count > 0) { fellWet = false; Fly1(thrown, x, y, 0L); RollBegins(thrown, x, y, rolls); }
+        else { feeds = FeedsFire(thrown, x, y); if (feeds) fellWet = false; Fly1(thrown, x, y, feeds ? 0L : Falls(thrown, x, y)); }
+        if (thrown == Rock) held = Stone;
         Rest(0, "a stone");
         SpendTime(WalkerCell, 1.0, BodyRule.Still + 1.0);
         stillSince = Time.unscaledTime;
         senseNote = "";
         noticeSaid = "";
-        walkNote = hits ? what.stuns <= 0.0 ? "you hit it, and it runs" : $"{HitNote}{(what.stuns * KeenStuns[animalKeen]).ToString("0.#", Inv)} s" : at == null ? $"the {what.name} falls{(fellWet ? " in the water" : "")}" : shut ? "you missed: there is something in between" : runs ? "you missed: it was running" : wide ? "you missed: from so far it is not sure" : "you missed: it saw it coming";
+        walkNote = hits ? what.stuns <= 0.0 ? "you hit it, and it runs" : $"{HitNote}{(what.stuns * KeenStuns[animalKeen]).ToString("0.#", Inv)} s" : at == null ? feeds ? "it falls on the fire and feeds it" : rolls.Count > 0 ? $"the {what.name} rolls down" : $"the {what.name} falls{(fellWet ? " in the water" : "")}" : shut ? "you missed: there is something in between" : runs ? "you missed: it was running" : wide ? "you missed: from so far it is not sure" : "you missed: it saw it coming";
         AdventureCheck(WalkerCell);
         viewStale = bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; }
@@ -160,7 +156,7 @@ public partial class NoiseLab
             double along = (EastOf(a.x, WalkX) * windX + (WalkY - a.y) * windY) / u; // cells down the wind of the animal: where its smell comes to one
             if (along < 6.0) { walkToX += (long)System.Math.Round(14.0 * windX / u); walkToY += (long)System.Math.Round(14.0 * windY / u); }
         }
-        if (!WalkPlan(out int sx, out int sy) || !WalkOneStep(sx, sy))
+        if (!WalkPlan(out int sx, out int sy) || !WalkOneStep(sx, sy, true))
         {
             walkPath.Clear();
             IdleTick(WalkerCell, SenseRule.Tick * 2.0);

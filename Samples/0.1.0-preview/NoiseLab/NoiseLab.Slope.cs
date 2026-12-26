@@ -9,23 +9,45 @@ using UnityEngine;
 //   body feels a slope as twice as steep: larger than life, and only for the strength. The ground, the seconds of a step and the ways are the same.
 // - From 0.18 one slips without a staff: the step is taken, the foot does not hold, and one goes down cell by cell by the steepest way until a cell where one
 //   would not slip, or against something (Claudio, 2026-12-26; it was always two cells back). Slantwise the same ground climbs less: a zigzag gets up without
-//   one, so that nobody is left at the bottom of a valley for want of a stick. Walking down, never.
+//   one, so that nobody is left at the bottom of a valley for want of a stick.
+// - Going down as steep a step slips too, unless one goes in stealth, that is to go down with care, or walks with a staff; running slips whichever way, even
+//   with it (Claudio, 2026-12-26). A way planned takes care by itself: CarefulGait. Measured: Documentation~/research/2026-12-26-slides-and-rolling.md.
 public partial class NoiseLab
 {
     const double SlopeFeels = 2.0;               // times what it is, for the strength. With 3, any hillside wore one out in 80 m without a staff
     const double SlipFrom = 0.18;                // rise over run of a step from which one slips
     const int SlipPlanMs = 600000;               // what a planner counts for such a step: only if there is no other way
     const double SlipSeconds = 0.5;              // of the world, for each cell down
-    const string SlipNote = "you slip: too steep without a staff";
+    const string SlipNote = "you slip: too steep without a staff", SlipDownNote = "you slip: going down without care", SlipRunNote = "you slip: running on a slope";
+    const byte SlipNone = 0, SlipUp = 1, SlipCareless = 2, SlipRunning = 3;
+    static string SlipSays(byte cause) => cause == SlipRunning ? SlipRunNote : cause == SlipCareless ? SlipDownNote : SlipNote;
 
-    // Of a step between two neighbours of the window.
-    bool SlipsAt(int from, int to)
+    // Of a step between two neighbours of the window: the ground alone, up or down.
+    bool TooSteep(int from, int to)
     {
-        if (StaffInHand || walkMode[to] != StepRule.Walk || walkMode[from] != StepRule.Walk) return false;
-        double rise = ((double)bigHeights[to] - bigHeights[from]) * MetresPerHeight;
+        if (walkMode[to] != StepRule.Walk || walkMode[from] != StepRule.Walk) return false;
+        double rise = System.Math.Abs((double)bigHeights[to] - bigHeights[from]) * MetresPerHeight;
         if (rise < SlipFrom * WalkMetres) return false;
         int by = System.Math.Abs(to - from);
         return rise >= SlipFrom * WalkMetres * (by == 1 || by == walkAcross ? 1.0 : 1.4142135623730951);
+    }
+
+    // Why one would slip taking it so. SlipNone: one holds.
+    byte SlipCause(int from, int to, byte how)
+    {
+        if (!TooSteep(from, to)) return SlipNone;
+        if (how == SenseRule.Run) return SlipRunning;
+        return StaffInHand ? SlipNone : bigHeights[to] > bigHeights[from] ? SlipUp : how == SenseRule.Sneak ? SlipNone : SlipCareless;
+    }
+
+    bool SlipsAt(int from, int to) => SlipCause(from, to, gait) != SlipNone;
+
+    // How a way planned takes that step: as one goes, or else walking, or else in stealth, the first that holds.
+    byte CarefulGait(int from, int to)
+    {
+        if (SlipCause(from, to, gait) == SlipNone) return gait;
+        if (SlipCause(from, to, SenseRule.Walk) == SlipNone) return SenseRule.Walk;
+        return SlipCause(from, to, SenseRule.Sneak) == SlipNone ? SenseRule.Sneak : gait;
     }
 
     // The steepest way up from a cell of the window is one of those.
@@ -48,7 +70,7 @@ public partial class NoiseLab
                 int ni = i + dx, nj = j + dy, n = nj * walkAcross + ni;
                 if (dx == 0 && dy == 0 || ni < 0 || nj < 0 || ni >= walkAcross || nj >= walkAcross) continue;
                 double falls = ((double)bigHeights[k] - bigHeights[n]) / (dx != 0 && dy != 0 ? 1.4142135623730951 : 1.0);
-                if (falls <= most || !SlipsAt(n, k) && walkMode[n] == StepRule.Walk) continue;
+                if (falls <= most || !TooSteep(n, k) && walkMode[n] == StepRule.Walk) continue;
                 most = falls;
                 best = walkMode[n] != StepRule.Walk || FireAt(n) || AnimalAt(closeX / WalkCell + ni, closeY / WalkCell + nj) != null ? -1 : n;
             }
@@ -59,9 +81,13 @@ public partial class NoiseLab
     // (measured on six, 2026-12-26). Of a tree, its trunk and not its crown; a tillandsia has no root.
     bool HoldsHere(int k)
     {
-        if (cellThings == null) return false;
-        int kind = cellThings[k] & CoverRule.KindBits;
-        return kind != CoverRule.None && kind != CoverRule.Tillandsia && (kind > CoverRule.Riverside || (cellThings[k] & CoverRule.Middle) != 0);
+        return cellThings != null && HoldsThing(cellThings[k]);
+    }
+
+    static bool HoldsThing(byte thing)
+    {
+        int kind = thing & CoverRule.KindBits;
+        return kind != CoverRule.None && kind != CoverRule.Tillandsia && (kind > CoverRule.Riverside || (thing & CoverRule.Middle) != 0);
     }
 
     // One cell down, as a step of its own: the picture, the camera and the furrow go with it. False: one holds.
@@ -84,7 +110,8 @@ public partial class NoiseLab
 
     // Of a battery: to the foot of the steepest step in sight, and then straight up, as with the arrows.
     int straightX, straightY;
-    void ToSteep()
+    void ToSteep() => ToSteepAt(false);
+    void ToSteepAt(bool top)                     // top: on its upper cell
     {
         int best = -1;
         double most = 0.0;
@@ -106,7 +133,7 @@ public partial class NoiseLab
         }
         if (best < 0) return;
         batteryLines.Add($"  the steepest step in sight: {most * MetresPerHeight / WalkMetres:0.000}");
-        StandOn(closeX / WalkCell + best % walkAcross, closeY / WalkCell + best / walkAcross);
+        StandOn(closeX / WalkCell + best % walkAcross + (top ? straightX : 0), closeY / WalkCell + best / walkAcross + (top ? straightY : 0));
         viewStale = bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; }
     }

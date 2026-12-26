@@ -40,6 +40,15 @@ public partial class NoiseLab
         { "no slope found: anywhere", "No encontré una cuesta: despiertas donde sea." },
         { "no mild place in this world: the least harsh", "En este mundo no hay ningún sitio templado: despiertas en el menos duro que encontré." },
         { "nothing at hand", "Ahí no hay nada que puedas usar. Lo que tienes a tu alcance está marcado." },
+        { SlipDownNote, "¡Resbalas! Bajabas sin cuidado. Baja en Sigilo, o andando con un palo en la mano (Equipo)." },
+        { SlipRunNote, "¡Resbalas! En una cuesta así no se puede correr, ni con palo. Andando con un palo, te sostienes." },
+        { "the stone rolls down", "La piedra rueda cuesta abajo. Quien la oiga mirará hacia ahí." },
+        { "the rock rolls down", "La roca rueda cuesta abajo, y suena mucho." },
+        { "the rock falls", "La roca cae, y suena mucho. Quien la oiga mirará hacia ahí." },
+        { "the rock falls in the water", "La roca se hunde." },
+        { "too far for a rock: 4 m at most", "Está muy lejos: la roca llega a 4 m." },
+        { "it falls on the fire and feeds it", "Cae en el fuego y lo aviva." },
+        { "both hands hold the rock", "Tienes las dos manos en la roca: déjala antes." },
         { SlipNote, "¡Resbalas! Es demasiado empinado. Empuña un palo (Equipo), o sube por donde tu marco no esté rojo." },
         { "too far to tell", "Está demasiado lejos para distinguirlo." },
         { "it does not fit: too heavy", "No puedes con más peso: suelta o usa algo." },
@@ -217,12 +226,12 @@ public partial class NoiseLab
         int kind = cellThings != null ? cellThings[k] & CoverRule.KindBits : 0;
         SlopeAt(k, out double east, out double north);
         double slope = System.Math.Sqrt(east * east + north * north);
-        return (walkGoing && walkZigzags ? "Subes en zigzag: de frente resbalarías. " : "") + Capital(CellNamesEs[cellTypes[k]]) + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindWithEs.Length ? ", " + KindWithEs[kind] : "")
+        return (walkGoing && walkCareful ? "Bajas con cuidado: así no resbalas. " : walkGoing && walkZigzags ? "Subes en zigzag: de frente resbalarías. " : "") + Capital(CellNamesEs[cellTypes[k]]) + (RoofedAt(k) ? ", bajo un alero de roca" : kind > 0 && kind < KindWithEs.Length ? ", " + KindWithEs[kind] : "")
             + (slope < 0.08 ? "" : $"; {(slope < SlipFrom ? "sube" : "sube muy empinado")} hacia el {Towards(east, north)}") + StaffHelpsEs(k, slope) + (FoundAt(WalkX, WalkY) is Sign s ? "; " + SignEs(s) : "") + (PlaceEs(WalkX, WalkY) is string story && story != "" ? "; " + StoryGold(story) : "") + LyingEs(WalkX, WalkY) + "."; // felt three times as steep: NoiseLab.Slope
     }
 
     // As WalkOneStep counts it: uphill, whichever way that is.
-    string StaffHelpsEs(int k, double slope) => walkMode[k] != StepRule.Walk || slope < 0.08 ? "" : StaffInHand ? "; el palo te sostiene" : k == WalkerCell ? HoldsEs() : "";
+    string StaffHelpsEs(int k, double slope) => walkMode[k] != StepRule.Walk || slope < 0.08 ? "" : k == WalkerCell ? HoldsEs() : StaffInHand ? "; el palo te sostiene" : "";
 
     // A cell of the window, seen from where one stands.
     string LookSays(int k)

@@ -12,7 +12,8 @@ using UnityEngine;
 // - A torch is a stick that burns for 40 minutes of the world, the mean of the replicas of Isuntza; put out, what is left of it stays. Only in an adventure: the tools' torch is free.
 public partial class NoiseLab
 {
-    const byte Stone = 0, Stick = 1, Muck = 2, Bone = 3, NoItem = 255;
+    const byte Stone = 0, Stick = 1, Muck = 2, Bone = 3, Rock = 4, NoItem = 255;
+    const int BagKinds = 4;                      // those before the rock, that goes in the hands: NoiseLab.Roll
 
     readonly struct Item
     {
@@ -36,13 +37,14 @@ public partial class NoiseLab
         new Item("stick", "Palo", "un palo", 0.5, 4.0, 7.0, 14.0, 500.0, 0.6, 4, 1, true),
         new Item("dung", "Bosta", "bosta de guanaco", 0.1, 3.0, 5.0, 10.0, 150.0, 0.0, 4, 0),
         new Item("bone", "Hueso", "un hueso", 0.4, 5.0, 8.0, 16.0, 1400.0, 0.9, 3, 0), // of the places: NoiseLab.Places
+        new Item("rock", "Roca", "una roca grande", 20.0, 2.5, 2.5, 4.0, 3000.0, 3.0, 1, 0),
     };
 
     const int ItemUse = 9000;                    // draws (AdventureRule.Draw)
     const int ItemFrom = 8;                      // cells from which one on the ground is seen by day; at night, half
     const double TorchLasts = 2400.0, TorchLow = 600.0; // seconds of the world
 
-    readonly int[] has = { StonesEach, 1, 0, 0 };
+    readonly int[] has = { StonesEach, 1, 0, 0, 0 };
     int stones { get => has[Stone]; set => has[Stone] = value; }
     byte held;                                   // what the next tap would throw
     double torchLeft;                            // of the stick that is lit or was
@@ -68,6 +70,7 @@ public partial class NoiseLab
         lying = null;
         flight = default;
         ForgetSlips(); // NoiseLab.Relief
+        ForgetRoll();
         ForgetPlaces();
         ForgetWood();
     }
@@ -87,7 +90,8 @@ public partial class NoiseLab
     static int SticksIn(byte thing, bool beside) => beside ? 800 : IsTree(thing) ? 100 : 0;
 
     // A draw by the cell: the same from any window. The cells around are only asked where the draw could need them.
-    byte LooseAt(long x, long y)
+    byte LooseAt(long x, long y) => SmallAt(x, y) is byte small && small != NoItem ? small : RockAt(x, y) ? Rock : NoItem;
+    byte SmallAt(long x, long y)
     {
         long key = CellKey(x, y);
         uint draw = AdventureRule.Draw(seed ^ (int)(key ^ key >> 32), adventure ? adventureNo : 0, ItemUse);
@@ -144,12 +148,12 @@ public partial class NoiseLab
         itemsMs = (float)watch.Elapsed.TotalMilliseconds;
     }
 
-    static readonly string[] StoneMark = { "...", ".#.", "###", "###", "..." }, StickMark = { "..#", "..#", ".#.", "#..", "#.." };
-    static readonly Color32 StoneColour = new Color32(0xE4, 0xE6, 0xEA, 255), StickColour = new Color32(0xE8, 0xB4, 0x6C, 255);
+    static readonly string[] StoneMark = { "...", ".#.", "###", "###", "..." }, StickMark = { "..#", "..#", ".#.", "#..", "#.." }, RockMark = { ".##", "###", "###", "###", "##." };
+    static readonly Color32 StoneColour = new Color32(0xE4, 0xE6, 0xEA, 255), StickColour = new Color32(0xE8, 0xB4, 0x6C, 255), RockColour = new Color32(0xB8, 0xB0, 0xA4, 255);
     static string[][] itemMarks; // made when first asked for: they are of several files, and the order in which those begin is not one to count on
     static Color32[] itemColours;
-    static string[][] ItemMarks => itemMarks ??= new[] { StoneMark, StickMark, DungMark, BoneMark };
-    static Color32[] ItemColours => itemColours ??= new[] { StoneColour, StickColour, SignDung, BoneColour };
+    static string[][] ItemMarks => itemMarks ??= new[] { StoneMark, StickMark, DungMark, BoneMark, RockMark };
+    static Color32[] ItemColours => itemColours ??= new[] { StoneColour, StickColour, SignDung, BoneColour, RockColour };
 
     // Pebbles on the cells with stones without end (Claudio, 2026-12-24: there was no way to tell them): four small dots, each cell its own; in the
     // bed of a river, fainter. Not where it is dark.
@@ -207,7 +211,7 @@ public partial class NoiseLab
                 y = WalkY + at / 3 - 1;
                 if (pass == 0) kind = LiesAt(x, y);
                 else kind = FootAt(x, y, out Foot f) && StonyAt(f) ? Stone : NoItem;
-                if (kind == NoItem) continue; // what does not fit is told, in red: NoiseLab.Bag
+                if (kind == NoItem || kind == Rock) continue; // the rock, only by Interactuar; what does not fit is told, in red: NoiseLab.Bag
                 endless = pass == 1;
                 return true;
             }
@@ -235,7 +239,8 @@ public partial class NoiseLab
             else itemsTaken.Add(key);
         }
         has[kind]++;
-        if (has[held] == 0) held = kind;
+        if (has[held] == 0 || kind == Rock) held = kind;
+        if (kind == Rock && gait == SenseRule.Run) gait = SenseRule.Walk;
         if (TraceBegin("take", WalkerCell)) { TraceAdd("is", Items[kind].name); TraceAdd("endless", endless ? 1 : 0); TraceAdd("has", has[kind]); TraceEnd(); }
         Rest(0, "taking");
         DropGoal("taking");
@@ -280,7 +285,8 @@ public partial class NoiseLab
     void Arm(bool on)
     {
         throwing = on;
-        if (on && Right != NoItem) held = Right; // NoiseLab.Equip
+        if (on && RockInHands) held = Rock;
+        else if (on && Right != NoItem) held = Right; // NoiseLab.Equip
         if (on && has[held] == 0) for (byte i = 0; i < has.Length; i++) if (has[i] > 0) { held = i; break; }
         bigDirty = true;
     }
@@ -291,6 +297,7 @@ public partial class NoiseLab
 
     void SetTorch(bool on)
     {
+        if (on && RockInHands) { walkNote = noticeSaid = "both hands hold the rock"; noticeAt = Time.unscaledTime; return; }
         if (on && TorchBurns && torchLeft <= 0.0)
         {
             if (has[Stick] == 0) { walkNote = noticeSaid = "no stick for a torch"; noticeAt = Time.unscaledTime; return; }
@@ -407,6 +414,6 @@ public partial class NoiseLab
         foreach (Item it in Items) odds += $" {it.name} {100.0 * it.Chance(it.reach):0}/{100.0 * it.Chance(0.5 * (it.reach + it.far)):0}/{100.0 * it.Chance(it.far):0} % at {it.reach:0}/{0.5 * (it.reach + it.far):0.0}/{it.far:0} m;";
         SetView(ViewX - 10L * WalkCell, ViewY);
         ForgetItems();
-        return StoryCheck() + $"\nthings: {s} loose stones and {w} sticks in {here.Length} cells, {ms:0.00} ms; from a window ten cells away {differ} of {both} cells differ; two stones thrown to a cell are there: {two};{odds}" + WoodCheck() + PlaceCheck();
+        return StoryCheck() + RollCheck() + $"\nthings: {s} loose stones and {w} sticks in {here.Length} cells, {ms:0.00} ms; from a window ten cells away {differ} of {both} cells differ; two stones thrown to a cell are there: {two};{odds}" + WoodCheck() + PlaceCheck();
     }
 }

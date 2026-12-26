@@ -22,8 +22,8 @@ public partial class NoiseLab
     byte rightHand = NoItem, leftHand = NoItem;
     int handChosen;                              // on the screen: 0 = the left, 1 = the right
 
-    byte Right => rightHand != NoItem && has[rightHand] > 0 ? rightHand : NoItem;
-    byte Left => torchOn ? TorchHand : leftHand != NoItem && has[leftHand] > (leftHand == Right ? 1 : 0) ? leftHand : NoItem;
+    byte Right => RockInHands ? NoItem : rightHand != NoItem && has[rightHand] > 0 ? rightHand : NoItem;
+    byte Left => RockInHands ? NoItem : torchOn ? TorchHand : leftHand != NoItem && has[leftHand] > (leftHand == Right ? 1 : 0) ? leftHand : NoItem;
     bool StaffInHand => Right == Stick || Left == Stick;
 
     void ClosePanel() => panel = PanelNone;
@@ -86,7 +86,7 @@ public partial class NoiseLab
     void DrawHands(Rect r, bool alive)
     {
         const float slot = 66f, row = 38f, gap = 6f;
-        PanelBox(r, slot + gap + 18f + has.Length * (row + 4f) + 32f, "En las manos", out Rect box, out float x, out float y, out float wide);
+        PanelBox(r, slot + gap + 18f + BagKinds * (row + 4f) + 32f, "En las manos", out Rect box, out float x, out float y, out float wide);
         float half = (wide - gap) / 2f;
         for (int h = 0; h < 2; h++)
         {
@@ -95,16 +95,16 @@ public partial class NoiseLab
             if (GameButton(at, "", handChosen == h, true)) handChosen = h;
             Tell(new Rect(at.x, at.y + 4f, at.width, 16f), h == 0 ? "Izquierda" : "Derecha", gameSmall, new Color(1f, 1f, 1f, 0.6f));
             Icon(new Rect(at.center.x - 14f, at.y + 18f, 28f, 28f), holds, 1f);
-            Tell(new Rect(at.x, at.yMax - 20f, at.width, 16f), holds == NoItem ? "Vacía" : holds == TorchHand ? "Antorcha" : Items[holds].es, gameSmall, Color.white);
+            Tell(new Rect(at.x, at.yMax - 20f, at.width, 16f), RockInHands ? "La roca" : holds == NoItem ? "Vacía" : holds == TorchHand ? "Antorcha" : Items[holds].es, gameSmall, Color.white);
         }
         y += slot + gap;
         bool burns = handChosen == 0 && torchOn;
         Tell(new Rect(x, y, wide, 18f), burns ? "La antorcha ocupa esta mano. Se apaga en Craft." : $"Poner en la {(handChosen == 0 ? "izquierda" : "derecha")}:", gameSays2, new Color(1f, 1f, 1f, 0.7f));
         y += 18f;
         byte now = handChosen == 0 ? Left : Right, other = handChosen == 0 ? Right : Left;
-        for (byte kind = 0; kind < has.Length; kind++, y += row + 4f)
+        for (byte kind = 0; kind < BagKinds; kind++, y += row + 4f)
         {
-            bool can = alive && !burns && has[kind] > (other == kind ? 1 : 0), on = now == kind;
+            bool can = alive && !burns && !RockInHands && has[kind] > (other == kind ? 1 : 0), on = now == kind;
             float a = can || on ? 1f : 0.4f;
             Icon(new Rect(x, y + 4f, 30f, 30f), kind, a);
             Tell(new Rect(x + 38f, y, wide - 38f - 82f, 16f), $"{Items[kind].es}: {has[kind]}", gameSays2, new Color(1f, 1f, 1f, a));

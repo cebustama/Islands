@@ -306,7 +306,7 @@ public partial class NoiseLab
 
     void NextGait()
     {
-        gait = gait == SenseRule.Run ? SenseRule.Sneak : (byte)(gait + 1);
+        gait = gait == SenseRule.Run || RockInHands && gait == SenseRule.Walk ? SenseRule.Sneak : (byte)(gait + 1);
         gaitTold = true; // NoiseLab.Near
         TraceSay("gait", WalkerCell, "is", SenseRule.GaitNames[gait]);
         bigDirty = true;

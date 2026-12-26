@@ -153,7 +153,7 @@ public partial class NoiseLab
         // Step 5d: the quickest way over the window, looked for again at every step (the current may have carried the walker).
         if (walkLeft-- <= 0) { DropGoal("too many steps"); return; }
         if (!WalkPlan(out int sx, out int sy)) { DropGoal("no way nearer"); return; }
-        if (!WalkOneStep(sx, sy)) { DropGoal(walkNote == "" ? "no step" : walkNote); return; }
+        if (!WalkOneStep(sx, sy, true)) { DropGoal(walkNote == "" ? "no step" : walkNote); return; }
         walkDue = Time.unscaledTime + 1f / WalkStepsPerSecond;
         viewStale = true;
         bigDirty = true;
@@ -460,7 +460,9 @@ public partial class NoiseLab
 
     // One step to a neighbour: an arrow key, or a step of the way to where a tap asked. False: no step (blocked, or the edge of the world).
     // Who swims is carried: the current times the seconds of the step, in cells; what does not make a whole cell is kept for the next.
-    bool WalkOneStep(int sx, int sy)
+    // careful: a step of a way planned, that slows down where one would slip (NoiseLab.Slope).
+    bool walkCareful;
+    bool WalkOneStep(int sx, int sy, bool careful = false)
     {
         if (!WalkWindowReady || (sx == 0 && sy == 0)) return false;
         stillSince = Time.unscaledTime;
@@ -477,8 +479,11 @@ public partial class NoiseLab
             TraceSay("blocked", cj * across + ci, "by", KindNames[thing & CoverRule.KindBits]);
             return false;
         }
-        bool slips = SlipsAt(cj * across + ci, to); // NoiseLab.Slope
-        ms = SenseRule.Paced(ms, mode, gait); // the way is looked for as if walking
+        byte goes = careful ? CarefulGait(cj * across + ci, to) : gait, slips = SlipCause(cj * across + ci, to, goes); // NoiseLab.Slope
+        walkCareful = goes != gait;
+        if (RockInHands && mode == StepRule.Swim) LoseRock(); // NoiseLab.Roll
+        ms = SenseRule.Paced(ms, mode, goes); // the way is looked for as if walking
+        if (RockInHands) ms = (int)(ms * RockSlows + 0.5);
         if (mode == StepRule.Swim && walkFlowX != null && walkCurrent > 0) carried = Carry(ref i, ref j, to, ms / 1000.0);
         else walkDriftX = walkDriftY = 0.0;
         long beforeX = ViewX, beforeY = ViewY;
@@ -487,11 +492,11 @@ public partial class NoiseLab
         double run = WalkMetres * (sx != 0 && sy != 0 ? 1.4142135623730951 : 1.0), rise = bigHeights != null ? ((double)bigHeights[to] - bigHeights[cj * across + ci]) * MetresPerHeight : 0.0;
         double feels = SlopeFeels * rise / run, effort = BodyRule.Effort(mode, cellDepths[to], WalkSpeedAt(to), feels, run, ms / 1000.0); // NoiseLab.Slope
         if (mode == StepRule.Wade && StaffInHand) effort = System.Math.Max(BodyRule.WadeLeast, StaffSaves * effort); // NoiseLab.Equip
-        byte how = GoesAs(mode, gait); // NoiseLab.Near
+        byte how = GoesAs(mode, goes); // NoiseLab.Near
         if (mode == StepRule.Walk && how != SenseRule.Run && StaffInHand && (rise / run >= StaffSlope || StepRule.Rough(cellTypes[to], cellThings != null ? cellThings[to] : CoverRule.None) >= StaffRough)) effort = System.Math.Max(BodyRule.Still, (rise / run >= StaffSlope ? StaffClimbs : StaffEases) * effort);
         if (how == SenseRule.Run) effort = System.Math.Max(effort, SenseRule.RunEffort(feels, run, ms / 1000.0));
         else if (how == SenseRule.Sneak) effort += SenseRule.SneakEffort;
-        if (slips) effort = System.Math.Max(effort, BodyRule.Steep); // NoiseLab.Slope
+        if (slips != SlipNone) effort = System.Math.Max(effort, BodyRule.Steep); // NoiseLab.Slope
         effort = Laden(effort); // NoiseLab.Bag
         faceX = sx;
         faceY = sy;
@@ -507,7 +512,7 @@ public partial class NoiseLab
         TellNotice(); // NoiseLab.Animals
         TraceWalked(to, ms, carried, rise); // NoiseLab.Trace
         AdventureCheck(to); // NoiseLab.Adventure
-        if (slips && !AdventureOver) SlipBegins(sx, sy); // NoiseLab.Relief
+        if (slips != SlipNone && !AdventureOver) SlipBegins(sx, sy, slips); // NoiseLab.Relief
         viewStale = true;
         bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; } // NoiseLab.Record: a picture per step
@@ -604,7 +609,9 @@ public partial class NoiseLab
                 if (ni < 0 || nj < 0 || ni >= across || nj >= across) continue;
                 int n = nj * across + ni, ms = WalkMs(k, n, out byte mode);
                 if (ms == 0 || n != goal && heatSources.Count > 0 && FireAt(n)) continue; // NoiseLab.Act: round a fire
-                int there = cost + StepRule.PlanMilliseconds(mode, ms, WalkSpeedAt(n)) + (SlipsAt(k, n) ? SlipPlanMs : 0); // NoiseLab.Slope
+                byte goes = CarefulGait(k, n); // NoiseLab.Slope
+                if (goes == SenseRule.Sneak && gait != SenseRule.Sneak) ms = SenseRule.Paced(ms, mode, goes);
+                int there = cost + StepRule.PlanMilliseconds(mode, ms, WalkSpeedAt(n)) + (goes == gait && SlipsAt(k, n) ? SlipPlanMs : 0);
                 if (there >= planCost[n]) continue;
                 planCost[n] = there;
                 planFrom[n] = k;
