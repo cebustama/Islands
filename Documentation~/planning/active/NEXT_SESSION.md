@@ -2,11 +2,11 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-26. La caída de la 0.14.38, jugada: «está genial». **Ruta replanificada ese día y pendiente del sí de Claudio**: agrupa por pieza del código. Catálogo completo en `NoiseLab_Backlog.md`.
+Escrito: 2026-12-26. La caída de la 0.14.38, jugada: «está genial». **Ruta replanificada y aceptada por Claudio ese día** («Perfecto»): agrupa por pieza del código. Catálogo completo en `NoiseLab_Backlog.md`.
 
 ---
 
-Proyecto Islands.PCG, NoiseLab: **sesión 1, resbalines y cosas que ruedan** (si Claudio prefiere el orden anterior, la sesión 2).
+Proyecto Islands.PCG, NoiseLab: **sesión 1, resbalines y cosas que ruedan**.
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
@@ -16,7 +16,7 @@ Proyecto Islands.PCG, NoiseLab: **sesión 1, resbalines y cosas que ruedan** (si
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 6. Mirar qué proyecto tiene abierto Unity: si no es el anfitrión de Islands, el puente no contesta. Se puede abrir en un editor aparte; el de ALWTTT no se toca.
 
-## La ruta (propuesta el 26-dic)
+## La ruta (aceptada el 26-dic)
 | Sesión | Qué | Pieza que comparte | Cubre |
 | --- | --- | --- | --- |
 | **1** (la próxima) | Resbalines y cosas que ruedan | un cuerpo que baja celda a celda | surco que se desvanece, resbalar al bajar y al correr, piedra que rueda, levantar y arrojar una roca; si cabe, lo que cae también cuenta y el río celda a celda |
