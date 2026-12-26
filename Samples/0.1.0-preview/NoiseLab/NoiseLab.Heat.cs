@@ -123,6 +123,15 @@ struct HeatJob : IJobFor
 
 public partial class NoiseLab
 {
+    // Once a game, when the body begins to be harmed by the heat: what there is against it (Claudio, 2026-12-26: there seemed to be nothing).
+    bool heatTold;
+    string HeatSays()
+    {
+        if (heatTold || !bodyOn || !GameOn || AdventureOver || body.celsius <= HarmHot || walkNote != "") return "";
+        heatTold = true;
+        return SunHere.z > 0.05 ? "the heat harms you, by day" : "the heat harms you, at night";
+    }
+
     bool heatShown;
     float[] heatAdds;      // °C over the air, of each cell of the window; null = not made
     float heatMs;

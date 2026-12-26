@@ -8,7 +8,7 @@ using UnityEngine;
 // - The wind: a small arrow in the corner, longer the stronger. It says where one's smell goes, so it is always there; it is thin and lets the ground show.
 public partial class NoiseLab
 {
-    bool dataOn;
+    bool dataOn, toolsOpen = true;
 
     static readonly string[] ItemSays =
     {
@@ -23,17 +23,17 @@ public partial class NoiseLab
     const double CarryMost = 8.0, CarryLight = 4.0, CarryTires = 0.5; // kg; up to where it is not noticed; how much more effort with all of it
     double Carried { get { double all = 0.0; for (int i = 0; i < BagKinds; i++) all += has[i] * Items[i].kilos; return all; } }
     double Room => System.Math.Max(0.0, CarryMost - Carried);
-    bool FitsBag(int kind) => !RockInHands && (kind == Rock ? !torchOn : Items[kind].kilos <= Room + 1e-6); // with the rock in one's hands, nothing: NoiseLab.Roll
+    bool FitsBag(int kind) => !RockInHands && (Heavy((byte)kind) ? !torchOn : Items[kind].kilos <= Room + 1e-6); // with the rock in one's hands, nothing: NoiseLab.Roll
     double Laden(double effort) => effort * (1.0 + CarryTires * System.Math.Min(1.0, System.Math.Max(0.0, Carried - CarryLight) / (CarryMost - CarryLight))) * (RockInHands ? 1.0 + CarryTires : 1.0);
-    string WeighsEs(int kind) => RockInHands ? "tienes las manos ocupadas" : kind == Rock ? torchOn ? "20 kg: hacen falta las dos manos, y llevas la antorcha" : "20 kg: ocupa las dos manos, sin palo y sin correr" : $"{Num(Items[kind].kilos, "0.0")} kg; te caben {Num(Room, "0.0")}"; // short: it has to fit in a chip
+    string WeighsEs(int kind) => RockInHands ? "tienes las manos ocupadas" : Heavy((byte)kind) ? $"{Items[kind].kilos:0} kg: " + (torchOn ? "hacen falta las dos manos, y llevas la antorcha" : "ocupa las dos manos, sin palo y sin correr") : $"{Num(Items[kind].kilos, "0.0")} kg; te caben {Num(Room, "0.0")}"; // short: it has to fit in a chip
 
     // One of them to the ground, where one stands or beside. Dung breaks.
     void Leave(byte kind)
     {
         if (has[kind] == 0 || bigDirty || BodyStops) return;
         has[kind]--;
-        if (kind == Rock) held = Stone;
-        Falls(kind, WalkX, WalkY); // NoiseLab.Items
+        if (Heavy(kind)) held = Stone;
+        if (kind == Ribs) PutBones(); else Falls(kind, WalkX, WalkY); // NoiseLab.Items
         if (TraceBegin("leave", WalkerCell)) { TraceAdd("is", Items[kind].name); TraceAdd("has", has[kind]); TraceAdd("kilos", Carried); TraceEnd(); }
         bigDirty = true;
     }
@@ -42,8 +42,8 @@ public partial class NoiseLab
 
     void DrawBag(Rect r, bool alive)
     {
-        const float row = 46f, gap = 6f;
-        PanelBox(r, BagKinds * (row + gap) - gap, Carried <= 0.0 ? "No llevas nada" : $"Llevas {Num(Carried, "0.0")} de {CarryMost:0} kg{(Carried > CarryLight ? ": te cansas más" : "")}", out Rect box, out float x, out float y, out float wide);
+        const float row = 46f, gap = 6f, fold = 28f;
+        PanelBox(r, BagKinds * (row + gap) - gap + (hasEdge ? gap + fold + (toolsOpen ? gap + row : 0f) : 0f), Carried <= 0.0 ? "No llevas nada" : $"Llevas {Num(Carried, "0.0")} de {CarryMost:0} kg{(Carried > CarryLight ? ": te cansas más" : "")}", out Rect box, out float x, out float y, out float wide);
         for (byte kind = 0; kind < BagKinds; kind++, y += row + gap)
         {
             float a = has[kind] > 0 ? 1f : 0.4f;
@@ -52,6 +52,22 @@ public partial class NoiseLab
             Tell(new Rect(x + 42f, y + 15f, wide - 42f - 132f, row - 15f), ItemSays[kind], gameSays2, new Color(1f, 1f, 1f, 0.6f * a));
             if (GameButton(new Rect(box.xMax - 10f - 126f, y + 6f, 60f, 32f), "Soltar", false, alive && !bigDirty && has[kind] > 0, false, true)) Leave(kind);
             if (GameButton(new Rect(box.xMax - 10f - 60f, y + 6f, 60f, 32f), "Arrojar", false, alive && has[kind] > 0 && !RockInHands, false, true)) { ClosePanel(); Arm(true); held = kind; }
+        }
+        if (hasEdge) // the tools (Claudio, 2026-12-26: it was in no list, and there was no telling how to use it)
+        {
+            if (Fold(new Rect(x, y, wide, fold), "Herramientas", toolsOpen)) toolsOpen = !toolsOpen;
+            y += fold + gap;
+        }
+        if (hasEdge && toolsOpen)
+        {
+            bool cuts = BranchesNear(out long bx, out long by), fits = FitsBag(Stick), on = Right == Edge;
+            Icon(new Rect(x, y + 4f, 36f, 36f), Edge, 1f);
+            Tell(new Rect(x + 42f, y, wide - 42f - 132f, 16f), Items[Edge].es, gameSays2, Color.white);
+            Tell(new Rect(x + 42f, y + 15f, wide - 42f - 132f, row - 15f), !cuts ? "Corta ramas: ponte junto a un arbusto o un árbol." : fits ? "Corta un palo de las ramas de al lado." : "Un palo no te cabe.", gameSays2, cuts && fits ? new Color(1f, 1f, 1f, 0.6f) : NoRed);
+            var cut = new Rect(box.xMax - 10f - 126f, y + 6f, 60f, 32f);
+            if (!cuts || !fits) ShutButton(cut, "Cortar");
+            else if (GameButton(cut, "Cortar", false, alive && !bigDirty, false, true)) { ClosePanel(); TakeFrom(bx, by, Stick, false); }
+            if (GameButton(new Rect(box.xMax - 10f - 60f, y + 6f, 60f, 32f), on ? "Guardar" : "Empuñar", on, alive && !RockInHands, false, true)) Hold(1, on ? NoItem : Edge);
         }
         PanelEnds(r, box);
     }

@@ -16,13 +16,13 @@ public partial class NoiseLab
     const int StoryNear = 9, StoryWide = 25, StoryTiles = 49; // tiles looked at for a kind that the story has not had; for any; at most
     const double StoryLeast = 54.0, StoryMost = 800.0, StoryLikes = 200.0; // metres to the next place
     const double HardClimb = 25.0, HardWade = 6.0; // metres of a leg after which a rest is better (ours)
-    const int GoesFirst = 0, GoesByTrail = 1, GoesOn = 2, GoesAnew = 3; // how the next place is told
+    const int GoesFirst = 0, GoesByTrail = 1, GoesOn = 2, GoesAnew = 3, GoesBlind = 4; // how the next place is told
     const float StoryEach = 0.35f, StoryStays = 9f; // s between two tiles; that what it says stays
 
-    static readonly (int from, int to)[] StoryPairs = { (PumaKill, Hearth), (DungHeap, Blind), (Thirst, Lagoon), (Blind, DungHeap), (Winter, Hearth), (Lagoon, Giants), (Hearth, PumaKill) };
+    static readonly (int from, int to)[] StoryPairs = { (PumaKill, Hearth), (DungHeap, Blind), (Thirst, Lagoon), (Blind, DungHeap), (Winter, Hearth), (Lagoon, Giants), (Hearth, PumaKill), (Knapping, Blind), (Blind, Knapping), (Giants, Apacheta), (Apacheta, Hearth), (PumaKill, Bed), (Bed, Knapping) };
 
-    bool storyOn, storyLooking, storyTells;
-    int storyFound, storyLooked, storyFrom = -1, storyTo = -1; // places found; tiles looked at; the kinds of the last one and of the next
+    bool storyOn, storyLooking, storyTells, storyTries;
+    int storyFound, storyLooked, storyFrom = -1, storyTo = -1, storyLast = -1; // places found; tiles looked at; the kinds of the last one and of the next
     long storyTile, storyX, storyY;              // of the next place, which nothing on the screen tells
     long storyAskedX, storyAskedY;               // where one stood when it was looked for
     float storyDue, storyTellAt;
@@ -36,10 +36,11 @@ public partial class NoiseLab
     void StoryStart()
     {
         storyFound = storiesTold = 0;
-        storyFrom = -1;
+        storyFrom = storyLast = -1;
         storyHard = hasEdge = edgeLies = false;
         storyDone.Clear();
         System.Array.Clear(storySeen, 0, storySeen.Length);
+        System.Array.Clear(storyTimes, 0, storyTimes.Length);
         ThreadBegins(0, -1); // NoiseLab.Thread
         StoryAsk();
         while (storyLooking) StoryLook();
@@ -54,6 +55,7 @@ public partial class NoiseLab
         storyTo = -1;
         storyMs = 0f;
         storyLooking = true;
+        storyTries = false;
         storyTells = false;
         storyAskedX = WalkX;
         storyAskedY = WalkY;
@@ -75,9 +77,10 @@ public partial class NoiseLab
         else if (opening == "" && storyTells && now >= storyTellAt && now >= noticeAt + StaysFor(Said(noticeSaid)) && !walkGoing && !crossHeld)
         {
             storyTells = false;
-            walkNote = noticeSaid = $"the story goes on {(thread.step > 0 ? trailSigns > 0 ? GoesByTrail : GoesOn : thread.story == 0 ? GoesFirst : GoesAnew)}: {ToThe(EastOf(WalkX, goalX), goalY - WalkY)}";
+            walkNote = noticeSaid = $"the story goes on {(thread.step > 0 ? ByTrail ? GoesBlind : trailSigns > 0 ? GoesByTrail : GoesOn : thread.story == 0 ? GoesFirst : GoesAnew)}: {ToThe(EastOf(WalkX, goalX), goalY - WalkY)}";
             noticeAt = now + StoryStays - StaysFor(Said(noticeSaid));
         }
+        else if (ByTrail) TrailStrays(); // NoiseLab.Thread
         else if (!goalSet && (System.Math.Abs(EastOf(storyAskedX, WalkX)) > 128 || System.Math.Abs(WalkY - storyAskedY) > 128)) StoryAsk(); // there was nothing: farther on, again
     }
 
@@ -86,6 +89,13 @@ public partial class NoiseLab
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         long keepX = ViewX, keepY = ViewY;
+        if (storyTries && storyCan.Count > 0) // one way looked for at a time: each may ask for some new tiles
+        {
+            StoryChoose();
+            TrimCellTiles();
+            storyMs += (float)watch.Elapsed.TotalMilliseconds;
+            return;
+        }
         int x = 0, y = 0, dx = 0, dy = -1;
         for (int s = 0; s < storyLooked; s++)
         {
@@ -105,7 +115,7 @@ public partial class NoiseLab
             }
         }
         SetView(keepX, keepY); // a tile made far away took it there, and the way begins where one stands
-        if (storyCan.Exists(c => !Repeats(c.machine) && (storyLooked >= StoryNear || PairsWell(storyFrom, c.machine))) || storyLooked >= StoryWide && storyCan.Count > 0 || storyLooked >= StoryTiles) StoryChoose();
+        if (storyCan.Exists(c => !Repeats(c.machine) && (storyLooked >= StoryNear || PairsWell(storyFrom, c.machine))) || storyLooked >= StoryWide && storyCan.Exists(c => c.machine != storyLast && SeenTimes(c.machine) < 2) || storyLooked >= StoryTiles) StoryChoose();
         SetView(keepX, keepY);
         TrimCellTiles();
         storyMs += (float)watch.Elapsed.TotalMilliseconds;
@@ -132,10 +142,14 @@ public partial class NoiseLab
 
     bool Repeats(int machine) => (thread.seen >> machine & 1) != 0; // in this story: NoiseLab.Thread
 
+    int SeenTimes(int machine) => Repeats(machine) ? storyTimes[machine] : 0;
+    readonly int[] storyTimes = new int[Machines.Length]; // of each kind, in this story
+
     static bool PairsWell(int from, int to) => System.Array.Exists(StoryPairs, p => p.from == from && p.to == to);
 
     double StoryScore((long tile, int machine, long x, long y, double metres) c) =>
-        (Repeats(c.machine) ? 1500.0 : 0.0) + (PairsWell(storyFrom, c.machine) ? -1000.0 : 0.0) + (storyHard && (c.machine == Hearth || c.machine == Lagoon) ? -500.0 : 0.0) // a rest after a hard leg, for less than a pair
+        (Repeats(c.machine) ? 1500.0 * SeenTimes(c.machine) : 0.0) + (c.machine == storyLast ? 3000.0 : 0.0) + // never the same twice running, if there is anything else within reach (Claudio, 2026-12-26)
+         (PairsWell(storyFrom, c.machine) ? -1000.0 : 0.0) + (storyHard && (c.machine == Hearth || c.machine == Lagoon) ? -500.0 : 0.0) // a rest after a hard leg, for less than a pair
         + 100.0 * storySeen[c.machine] + System.Math.Abs(c.metres - StoryLikes);
 
     // The best of them that can be reached. None: it goes on looking, up to the last tile.
@@ -144,7 +158,7 @@ public partial class NoiseLab
         long keepX = ViewX, keepY = ViewY;
         cellTileClock++;
         storyCan.Sort((a, b) => StoryScore(a) != StoryScore(b) ? StoryScore(a).CompareTo(StoryScore(b)) : a.tile != b.tile ? a.tile.CompareTo(b.tile) : a.machine.CompareTo(b.machine));
-        while (storyCan.Count > 0)
+        if (storyCan.Count > 0)
         {
             var c = storyCan[0];
             storyCan.RemoveAt(0);
@@ -153,7 +167,12 @@ public partial class NoiseLab
             bool gets = GoalWay(WalkX, WalkY, WalkX + EastOf(WalkX, c.x), c.y, 1e9);
             leanTo = -1;
             SetView(keepX, keepY);
-            if (!gets) continue;
+            storyTries = !gets && storyCan.Count > 0;
+            if (!gets)
+            {
+                if (storyCan.Count == 0 && storyLooked >= StoryTiles) storyLooking = false;
+                return;
+            }
             goalSet = true;
             storyLooking = false;
             storyTile = c.tile;
@@ -182,7 +201,11 @@ public partial class NoiseLab
         storySeen[p.machine]++;
         if (goalSet && (p.tile != storyTile || p.machine != storyTo)) return null;
         storyHard = goalSet && (goalClimb >= HardClimb || goalWade >= HardWade); // of the way and not of the body: the same each time
+        int story = thread.story;
+        storyTimes[p.machine]++;
+        storyLast = p.machine;
         string says = ThreadTells(p);
+        if (thread.story != story) System.Array.Clear(storyTimes, 0, storyTimes.Length);
         storyFrom = thread.step > 0 ? p.machine : -1;
         StoryAsk();
         storyTellAt = Time.unscaledTime + NoticeStays;
@@ -222,6 +245,7 @@ public partial class NoiseLab
         {
             case GoesFirst: return $"Alguien pasó por aquí antes que tú. Hay algo al {way}: busca en la zona dorada.";
             case GoesByTrail: return $"Siguió hacia el {way}. Busca sus huellas; en la roca, piedras apiladas.";
+            case GoesBlind: return $"Siguió hacia el {way}. Esta vez no hay flecha: sigue el rastro.";
             case GoesOn: return $"Siguió hacia el {way}. Busca en la zona dorada.";
             default: return $"Ahí empieza la historia de otra persona, al {way}. Busca en la zona dorada.";
         }

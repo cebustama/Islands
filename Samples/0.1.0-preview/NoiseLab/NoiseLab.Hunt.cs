@@ -89,13 +89,13 @@ public partial class NoiseLab
         FallStartles(x, y);
         if (rolls.Count > 0) { fellWet = false; Fly1(thrown, x, y, 0L); RollBegins(thrown, x, y, rolls); }
         else { feeds = FeedsFire(thrown, x, y); if (feeds) fellWet = false; Fly1(thrown, x, y, feeds ? 0L : Falls(thrown, x, y)); }
-        if (thrown == Rock) held = Stone;
+        if (Heavy(thrown)) held = Stone;
         Rest(0, "a stone");
         SpendTime(WalkerCell, 1.0, BodyRule.Still + 1.0);
         stillSince = Time.unscaledTime;
         senseNote = "";
         noticeSaid = "";
-        walkNote = hits ? what.stuns <= 0.0 ? "you hit it, and it runs" : $"{HitNote}{(what.stuns * KeenStuns[animalKeen]).ToString("0.#", Inv)} s" : at == null ? feeds ? "it falls on the fire and feeds it" : rolls.Count > 0 ? $"the {what.name} rolls down" : $"the {what.name} falls{(fellWet ? " in the water" : "")}" : shut ? "you missed: there is something in between" : runs ? "you missed: it was running" : wide ? "you missed: from so far it is not sure" : "you missed: it saw it coming";
+        walkNote = hits ? what.stuns <= 0.0 ? "you hit it, and it runs" : $"{HitNote}{(what.stuns * KeenStuns[animalKeen]).ToString("0.#", Inv)} s" : at == null ? feeds ? "it falls on the fire and feeds it" : rolls.Count > 0 ? $"the {what.name} rolls down" : $"the {what.name} falls{(fellWet ? " in the water" : thrown == Ribs ? " and breaks" : "")}" : shut ? "you missed: there is something in between" : runs ? "you missed: it was running" : wide ? "you missed: from so far it is not sure" : "you missed: it saw it coming";
         AdventureCheck(WalkerCell);
         viewStale = bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; }

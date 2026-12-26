@@ -46,7 +46,9 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 ## 4. Que se note la historia (`Story`, `Places`)
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
-| Hilos, línea al encontrar, parejas, rastro y respiro | hecha, 0.14.41 (sin jugar) | 2 | frases ✦ IA hasta el «listo» de Claudio |
+| Un tramo sin flecha ni círculo | aceptada; hecha, 0.14.42 (sin jugar) | 2 | el tercero de cada historia; vuelven si uno se aleja del rastro |
+| Más tipos de lugar, y nunca dos iguales seguidos | pedida; hecha, 0.14.42 | 2 | apacheta, taller de piedra y lecho de ramas |
+| Hilos, línea al encontrar, parejas, rastro y respiro | hecha, 0.14.41 (jugada, gusta) | 2 | frases ✦ IA hasta el «listo» de Claudio |
 | Huellas humanas | hechas como rastro, 0.14.41; como lugar propio, aceptadas | 2 / 7 | en roca y grava, piedras apiladas |
 | Un fogón viejo o un rastro da una herramienta (hacha, cuchillo de piedra) | hecha una primera, 0.14.41: piedra con filo | 2 y 7 | al final de cada historia; ya corta ramas. El hacha, en la 7 |
 | Recompensas por región, comarcas con carácter, hilos que se cruzan | aceptadas | — | cuando los cuatro hilos estén jugados |
@@ -71,6 +73,7 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 | Piedra y palo: lasca, cuerda, hacha | pedida 24-dic | 7 | el hacha saca leña del tronco |
 
 ## 7. El cuerpo (`Body`, `Rest`)
+**Pedido el 26-dic, contra el calor:** beber agua fría (con la sed) y sombras que se mueven con el sol (`ARRANQUE_sol_y_sombras.md`; propuesta: junto a esta sesión, por decidir). El aviso de qué hacer está hecho en la 0.14.42.
 Hambre, sed e invierno (tanda 6), heridas (aceptada; una caída larga es la primera causa natural), cocina, refugio y ropa. **Sesión 8.**
 
 ## 8. El puma

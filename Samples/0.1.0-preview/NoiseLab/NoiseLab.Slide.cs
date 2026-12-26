@@ -148,7 +148,7 @@ public partial class NoiseLab
                 Vector2 at = On(x, y);
                 Put(Sprite(GuanacoGlyph, a.faceX < 0, null, GuanacoColour), at, dot);
                 string[] mark = MarkOf(a);
-                if (mark == null) continue;
+                if (mark == null || cleanDraw) continue;
                 Put(Sprite(0UL, false, mark, a.does == Stunned ? HearBlue : SeeYellow), at - new Vector2(0f, 11f * dot), dot);
                 if (mark != StunMark)
                     for (int s = 0; s < 3; s++)
@@ -174,7 +174,7 @@ public partial class NoiseLab
                 Square(at.x + heavy * far * into * dx * unit, at.y - heavy * (far * into * dy * 0.8f + 2f * into * (1f - into)) * unit, 1f - 0.6f * into);
             }
         }
-        if (RockInHands && !AdventureOver) Put(Sprite(0UL, false, RockMark, RockColour), On(WalkX, WalkY) - new Vector2(0f, 0.85f * unit), 1.4f * dot); // over the head: NoiseLab.Roll
+        if (RockInHands && !AdventureOver) Put(Carries == Ribs ? Sprite(RibsGlyph, false, null, BoneColour) : Sprite(0UL, false, RockMark, RockColour), On(WalkX, WalkY) - new Vector2(0f, 0.85f * unit), 1.4f * dot); // over the head: NoiseLab.Roll
         if (Near >= 2 && !AdventureOver) // what is in the hands, beside one: NoiseLab.Equip
         {
             Vector2 me = On(WalkX, WalkY);
@@ -185,6 +185,7 @@ public partial class NoiseLab
                 Put(holds == TorchHand ? Sprite(0UL, false, TorchMark, TorchColour) : Sprite(0UL, false, ItemMarks[holds], ItemColours[holds]), me + new Vector2((h == 0 ? -0.55f : 0.55f) * unit, 0.1f * unit), 0.6f * dot);
             }
         }
+        DrawCondors(On, unit, r.width); // NoiseLab.Far
         DrawTumble(On, unit, dot); // NoiseLab.Relief
         DrawRoll(On, (what, at, size) => Put(what, at, size), dot);
         if (Flying)

@@ -232,7 +232,7 @@ public partial class NoiseLab
     // at the edge, where the way to it leaves. How far it is, in the lines at the foot. (Small and at the edge: Claudio, 2026-12-23.)
     void DrawGoal(Color32[] pixels, int wide)
     {
-        if (!goalSet || AdventureOver) return;
+        if (!goalSet || AdventureOver || ByTrail) return; // NoiseLab.Thread
         int across = shownAcross, block = wide / across; // NoiseLab.Near
         long x0 = closeX / WalkCell + shownI, y0 = closeY / WalkCell + shownJ;
         long gi = EastOf(x0, goalX), gj = goalY - y0;

@@ -21,7 +21,9 @@ public partial class NoiseLab
     const double RockSlows = 1.5;
 
     static bool Rolls(byte kind) => kind == Stone || kind == Rock;
-    bool RockInHands => has[Rock] > 0;
+    static bool Heavy(byte kind) => kind == Rock || kind == Ribs; // over the head, with both hands
+    byte Carries => has[Rock] > 0 ? Rock : has[Ribs] > 0 ? Ribs : NoItem;
+    bool RockInHands => Carries != NoItem;       // or the ribs
 
     // The cells it goes by from where it lands, without that one. Empty: it stays.
     List<(long x, long y)> RollFrom(byte kind, long x, long y)
@@ -212,10 +214,11 @@ public partial class NoiseLab
     // Who swims cannot hold it.
     void LoseRock()
     {
-        has[Rock] = 0;
-        Falls(Rock, WalkX, WalkY);
-        if (held == Rock) held = Stone;
-        if (TraceBegin("leave", WalkerCell)) { TraceAdd("is", Items[Rock].name); TraceAdd("why", "to swim"); TraceEnd(); }
+        byte what = Carries;
+        has[what] = 0;
+        Falls(what, WalkX, WalkY);
+        if (held == what) held = Stone;
+        if (TraceBegin("leave", WalkerCell)) { TraceAdd("is", Items[what].name); TraceAdd("why", "to swim"); TraceEnd(); }
     }
 
     // ---- Of a battery and Run all tests

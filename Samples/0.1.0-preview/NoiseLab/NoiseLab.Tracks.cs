@@ -25,7 +25,7 @@ public partial class NoiseLab
 
     const byte Print = 0, Browsed = 1, Dung = 2, Dust = 3, Paw = 4, Shoe = 5, Cairn = 6; // the last two, of who went by: NoiseLab.Thread
     static readonly string[] SignKinds = { "guanaco tracks", "branches a guanaco browsed", "guanaco dung", "a dust bath of guanacos", "puma tracks", "human footprints", "stones piled by hand" };
-    static readonly int[] SignFrom = { 6, 8, 12, 12, 7, 9, 12 };       // cells from which each is found by day (ours)
+    static readonly int[] SignFrom = { 6, 8, 12, 12, 7, 9, 16 };       // cells from which each is found by day (ours)
     const double SignPace = 60.0;                             // seconds of the world for each cell of the way a herd came by: grazing (ours)
     const int PastCells = 220;                                // of that way, at most
     const int WaterAround = 80;                               // cells to each side in which a herd knows its water

@@ -19,7 +19,7 @@ public partial class NoiseLab
     const int SayPlace = 0, SayAgain = 1, SayName = 2;
     const long TrailHerd = -3;                     // whose the signs of a trail are
 
-    static readonly string[] PlaceNamesEs = { "Laguna", "Guanaco muerto", "Huesos secos", "Huesos de varios guanacos", "Huesos gigantes", "Bosteadero", "Parapeto de cazadores", "Fogón viejo" }; // as Machines
+    static readonly string[] PlaceNamesEs = { "Laguna", "Guanaco muerto", "Huesos secos", "Huesos de varios guanacos", "Huesos gigantes", "Bosteadero", "Parapeto de cazadores", "Fogón viejo", "Apacheta", "Taller de piedra", "Lecho de ramas" }; // as Machines
 
     static readonly string[][] ThreadEs = // by thread and by machine
     {
@@ -27,21 +27,25 @@ public partial class NoiseLab
         {
             "Rodeó el agua. Mojarse, con ese frío, era no llegar.", "No quería la carne. Quería la piel.", "Aquí faltó agua. A quien pasó le faltaba calor.", "Vio cuántos no aguantaron, y siguió andando para no ser uno más.",
             "Esperó entre los huesos a que parara el viento.", "Se llevó bosta seca para quemar. Huele mal y calienta igual.", "No cazaba. Buscaba dónde no diera el viento.", "Encendió fuego en cuanto encontró abrigo.",
+            "Dejó una piedra y pidió que no nevara.", "Talló con las manos heladas: se nota en los golpes.", "Durmió bajo el árbol, donde no cae la helada.",
         },
         new[]
         {
             "Por fin agua. Podía quedarse, y no se quedó.", "Donde se caza, se bebe cerca. Eso esperaba.", "Este no llegó al agua. Quien lo vio apretó el paso.", "Había agua, y helada. Se la llevó en trozos.",
             "Bebió junto a los huesos sin preguntar de quién eran.", "Siguió a la manada: ella sabe dónde está el agua.", "Quien lo hizo conocía el agua. Por eso está tan cerca.", "Dormía de día y andaba de noche: así dura más el agua.",
+            "Dejó una piedra. Agua no tenía para dejar.", "Buscaba un filo para cavar donde la tierra estuviera húmeda.", "Se acostó a la sombra y esperó el rocío.",
         },
         new[]
         {
             "Se quedó mientras cantaron las ranas. Cuando callaron, se fue.", "La vio y cambió de rumbo.", "Casi se alegró: a este no lo mató el puma.", "Por una noche, el puma dejó de ser lo peor.",
             "Pensó en qué podía matar a algo así.", "Donde hay manada hay aviso. Si corren ellos, corre.", "Pasó la noche con las piedras a la espalda.", "El fuego no era para calentarse.",
+            "Desde aquí se ve el camino andado. Miró hacia atrás un buen rato.", "Talló de espaldas a una roca, sin dejar de mirar.", "Durmió poco: las hojas casi no están aplastadas.",
         },
         new[]
         {
             "Esperó a que bebieran, y bebió después.", "Contó uno menos.", "A este no lo encontró a tiempo.", "Llegó un invierno tarde.",
             "Se preguntó si estos también iban en manada.", "Se sentó lejos y los contó.", "Desde que vio esto, iba delante de ellos haciendo ruido.", "Hizo un fuego pequeño, para no espantarlos.",
+            "Puso una piedra por cada uno que seguía.", "Quería un filo para abrirles paso entre las ramas, no para cazarlos.", "Durmió cerca de ellos, sin que lo supieran.",
         },
     };
     static readonly string[] ThreadAgainEs = { "Otra parada igual. El frío no le daba tregua.", "Otra parada igual. Seguía racionando.", "Otra parada igual. Seguía mirando atrás.", "Otra parada igual. La manada tampoco cambiaba de camino." };
@@ -156,11 +160,30 @@ public partial class NoiseLab
         }
     }
 
+    // One leg of each story, the third, goes without arrow nor circle, if there is a trail to go by (accepted by Claudio on 2026-12-26). They come back
+    // to who has strayed from it, and stay.
+    const int BlindLeg = 2, BlindSigns = 12, BlindStrays = 25; // places told; signs at least; cells from the way
+    bool strayed;
+    bool ByTrail => storyOn && goalSet && !strayed && battery == null && thread.step == BlindLeg && trailSigns >= BlindSigns;
+
+    void TrailStrays()
+    {
+        if (!ByTrail) return;
+        for (int p = 0; p + 1 < goalPath.Count; p += 2)
+            if (System.Math.Abs(EastOf(goalPath[p], WalkX)) <= BlindStrays && System.Math.Abs(WalkY - goalPath[p + 1]) <= BlindStrays) return;
+        if (InStoryArea) return;
+        strayed = true;
+        walkNote = noticeSaid = "you have lost the trail";
+        noticeAt = Time.unscaledTime;
+        bigDirty = true;
+    }
+
     // Along the way just found, from the place told to the next one. On rock and gravel, that keep no footprint, a few stones set one on another, as the
     // apachetas of the Andes; in water, nothing. After a gap, the first cell that takes one.
     void LayTrail()
     {
         trailSigns = 0;
+        strayed = false;
         int cells = goalPath.Count / 2, every = TrailEvery[Mathf.Clamp(animalKeen, 0, TrailEvery.Length - 1)], next = 2;
         double hours = TrailHours[Mathf.Clamp(thread.step, 0, TrailHours.Length - 1)];
         for (int p = 2; p < cells - 2; p++)
@@ -168,8 +191,11 @@ public partial class NoiseLab
             if (p < next) continue;
             long x = goalPath[2 * p], y = goalPath[2 * p + 1];
             int dx = System.Math.Sign(goalPath[2 * p + 2] - goalPath[2 * p - 2]), dy = System.Math.Sign(goalPath[2 * p + 3] - goalPath[2 * p - 1]);
-            if (!Puts(x, y, Shoe, hours)) continue;
-            next = p + every + (int)(PlaceDraw(storyTile, 3950 + p) % 3u) - 1;
+            bool piled = false;
+            int aside = (int)(PlaceDraw(storyTile, 3950 + p) >> 8 & 3u) - 1; // -1 to 2 cells to a side, those piled
+            if (!Puts(x - aside * dy, y + aside * dx, Cairn, hours) && !Puts(x, y, Shoe, hours)) continue;
+            uint d = PlaceDraw(storyTile, 3950 + p);
+            next = p + (piled ? 2 * every + 2 + (int)(d % (uint)(every + 3)) : every + (int)(d % 3u) - 1); // stones are seen from farther, and nobody piles them at each step: under half as many, and not evenly (Claudio, 2026-12-26)
             if (thread.thread == ThreadPuma) Puts(x - 2 * dy, y + 2 * dx, Paw, hours - 1.0); // behind, all the time
             else if (thread.thread == ThreadHerd) { Puts(x - 2 * dy, y + 2 * dx, Print, hours + 0.3); Puts(x + 3 * dy + dx, y - 3 * dx + dy, Print, hours + 0.3); }
 
@@ -180,11 +206,13 @@ public partial class NoiseLab
                 int c = (int)((py - ty * WalkN) * WalkN + px - tx * WalkN);
                 byte type = t.types[c];
                 bool hard = PrintLasts(type) <= 6.0 * 3600.0;
+                if (kind == Cairn && !hard) return false;
                 if (hard && kind == Shoe) kind = Cairn;
                 if (type <= CellJob.Shallow || hard && kind != Cairn || StepRule.Mode(type, t.things != null ? t.things[c] : CoverRule.None, t.depths[c], 0.0) != StepRule.Walk) return false;
                 if (signs.TryGetValue(key, out Sign s) && s.kind != Print) return kind >= Shoe && s.kind >= Shoe;
                 signs[key] = new Sign { x = px, y = py, kind = kind, dx = dx, dy = dy, herd = TrailHerd, when = walkWorld - 3600.0 * ago };
                 trailSigns++;
+                piled |= kind == Cairn;
                 return true;
             }
         }
@@ -214,7 +242,8 @@ public partial class NoiseLab
 
     // ---- What was left at the end: a stone with an edge. With it, a bush or a tree gives a branch, each one once
 
-    bool hasEdge, edgeLies;
+    bool hasEdge { get => has[Edge] > 0; set => has[Edge] = value ? 1 : 0; }
+    bool edgeLies;
     long edgeX, edgeY;
     static readonly string[] EdgeMark = { "..#", ".##", "###", "##.", "#.." };
 
@@ -237,6 +266,7 @@ public partial class NoiseLab
         if (bigDirty || BodyStops) return;
         hasEdge = true;
         edgeLies = false;
+        if (rightHand == NoItem && !RockInHands) rightHand = Edge; // at hand from the first (Claudio, 2026-12-26)
         walkNote = noticeSaid = "a stone with an edge";
         noticeAt = Time.unscaledTime;
         if (TraceBegin("take", WalkerCell)) { TraceAdd("is", "edge"); TraceEnd(); }

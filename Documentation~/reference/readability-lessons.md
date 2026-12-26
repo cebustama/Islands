@@ -45,7 +45,9 @@ Cada ficha: **problema** (con sus palabras), **por qué pasaba**, **solución**,
 - **Por qué pasaba:** mismo dibujo, mismo tamaño y mismo color que una docena de cosas quietas.
 - **Solución:** la que rueda es la mitad más grande y deja siete celdas de polvo que se apaga.
 - **Aprendizaje:** el movimiento no basta para que se vea algo; lo que se mueve lleva una huella que dice de dónde viene y hacia dónde va.
-- **Estado:** sin probar por Claudio.
+- **Lo que dijo (0.14.41, S22):** «son demasiadas y muy seguidas. Reducir a la mitad al menos y que sea un poco irregular».
+- **Aprendizaje 2:** cerrar el hueco no pide el mismo ritmo que la huella. Una señal que se ve de más lejos se pone más separada, y a mano: ni a distancias iguales ni en línea.
+- **Estado:** rehecho en la 0.14.42, sin probar.
 
 ## 5. Lo que parece una cosa tiene que serlo
 - **Problema (Claudio, 0.14.39):** «no puedo interactuar con las rocas ni levantarlas».

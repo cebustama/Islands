@@ -17,8 +17,8 @@ public partial class NoiseLab
     // What a part puts on its cell; Needs puts nothing: it only asks that so many are there.
     enum Puts { Needs, Mark, Item, Thing, Sign, Fly, Frog }
 
-    const byte Carcass = 1, OldBones = 2, GiantBones = 3, Ash = 4;
-    const int Lagoon = 0, PumaKill = 1, Thirst = 2, Winter = 3, Giants = 4, DungHeap = 5, Blind = 6, Hearth = 7;
+    const byte Carcass = 1, OldBones = 2, GiantBones = 3, Ash = 4, Heap = 5, Flakes = 6, Leaves = 7;
+    const int Lagoon = 0, PumaKill = 1, Thirst = 2, Winter = 3, Giants = 4, DungHeap = 5, Blind = 6, Hearth = 7, Apacheta = 8, Knapping = 9, Bed = 10;
 
     sealed class Part
     {
@@ -87,6 +87,23 @@ public partial class NoiseLab
             new Part { puts = Puts.Mark, what = Ash, least = 1, most = 1 },
             new Part { puts = Puts.Item, what = Stick, least = 2, most = 4, near = 1, far = 4 },
         } },
+        // The two of 2026-12-26, for the grounds where a story had one kind only (Claudio: «demasiados iguales seguidos»). After the rest, so that no other place moves.
+        new Machine { name = "apacheta", note = "a heap of stones by the way", oneIn = 2, from = (g, k) => g.Stands(k) && g.water[k] > 6 && (g.t.types[k] == CellJob.Rock || g.t.types[k] == CellJob.Gravel || g.Open(k)), parts = new[]
+        {
+            new Part { puts = Puts.Needs, least = 45, most = 45, near = 0, far = 5, on = (g, k) => g.mode[k] == StepRule.Walk && !IsTree(g.Thing(k)) },
+            new Part { puts = Puts.Mark, what = Heap, least = 1, most = 1 },
+            new Part { puts = Puts.Item, what = Stone, least = 2, most = 4, near = 1, far = 3 },
+        } },
+        new Machine { name = "knapping", note = "a place where stone was worked", oneIn = 2, from = (g, k) => g.Stands(k) && g.water[k] >= 3 && g.t.types[k] != CellJob.Snow, parts = new[]
+        {
+            new Part { puts = Puts.Mark, what = Flakes, least = 3, most = 5, near = 0, far = 2.5 },
+            new Part { puts = Puts.Item, what = Stone, least = 1, most = 3, near = 1, far = 4 },
+        } },
+        new Machine { name = "bed", note = "a bed of branches", oneIn = 2, from = (g, k) => g.Stands(k) && g.ByTree(k), parts = new[] // of the woods, where there was only the puma's
+        {
+            new Part { puts = Puts.Mark, what = Leaves, least = 1, most = 1 },
+            new Part { puts = Puts.Item, what = Stick, least = 1, most = 3, near = 1, far = 3 },
+        } },
     };
 
     const int PlaceUse = 40000, PlaceTries = 10; // draws (AdventureRule.Draw); spots tried for each
@@ -108,6 +125,11 @@ public partial class NoiseLab
         public bool Stands(int k) => mode[k] == StepRule.Walk && t.types[k] > CellJob.Shallow;
         public double Warm(int k) => Celsius(t.temp[k]);
         public bool Open(int k) => mode[k] == StepRule.Walk && Thing(k) == CoverRule.None && (t.types[k] == CellJob.Grass || t.types[k] == CellJob.Bare || t.types[k] == CellJob.Scrub || t.types[k] == CellJob.Sand);
+        public bool ByTree(int k)
+        {
+            foreach (int n in new[] { k - 1, k + 1, k - WalkN, k + WalkN }) if (mode[n] == StepRule.Blocked && IsTree(Thing(n))) return true;
+            return false;
+        }
         public bool InLee(int k)                 // beside a boulder that shuts the way
         {
             foreach (int n in new[] { k - 1, k + 1, k - WalkN, k + WalkN }) if (mode[n] == StepRule.Blocked && (Thing(n) & CoverRule.KindBits) == CoverRule.Boulder) return true;
@@ -374,7 +396,7 @@ public partial class NoiseLab
             return far <= 1 || far <= from && i >= 0 && j >= 0 && i < walkAcross && j < walkAcross && (seen == null || seen[j * walkAcross + i] != 0) && (far <= from / 2 || LightAt(x, y, sky) >= 0.3);
         }
         foreach (KeyValuePair<long, (byte what, int machine, long x, long y)> at in placeMarks)
-            if (!itemsFound.Contains(at.Key) && Sees(at.Value.x, at.Value.y, at.Value.what == GiantBones ? 2 * MarkFrom : MarkFrom)) itemsFound.Add(at.Key);
+            if (!itemsFound.Contains(at.Key) && Sees(at.Value.x, at.Value.y, at.Value.what == GiantBones || at.Value.what == Heap ? 2 * MarkFrom : MarkFrom)) itemsFound.Add(at.Key);
         if (AdventureOver) return;
         foreach (Place p in places)
         {
@@ -444,9 +466,9 @@ public partial class NoiseLab
 
     // ---- On the picture
 
-    const ulong CarcassGlyph = 0x004A2A3FFFDE8000UL, RibsGlyph = 0x00AAAAFFAAAA0000UL;
-    static readonly string[] AshMark = { "...", "#.#", ".#.", "#.#", "..." }, BoneMark = { "#.#", ".#.", ".#.", ".#.", "#.#" }, PawMark = { "#.#", "...", ".#.", "###", "..." };
-    static readonly Color32 CarcassColour = new Color32(0xB8, 0x6A, 0x4A, 255), BoneColour = new Color32(0xF2, 0xEA, 0xD6, 255), AshColour = new Color32(0x8E, 0x88, 0x84, 255), PawColour = new Color32(0xF0, 0x8A, 0x6A, 255), FlyColour = new Color32(0xD8, 0xFF, 0x62, 255), CondorDark = new Color32(0x18, 0x18, 0x1C, 255);
+    const ulong CarcassGlyph = 0x004A2A3FFFDE8000UL, RibsGlyph = 0x00AAAAFFAAAA0000UL, HeapGlyph = 0x00FF7E7E3C3C1800UL, LeavesGlyph = 0x006DFFB6FF6DFF00UL;
+    static readonly string[] FlakesMark = { "#..", "..#", ".#.", "#..", ".##" }, AshMark = { "...", "#.#", ".#.", "#.#", "..." }, BoneMark = { "#.#", ".#.", ".#.", ".#.", "#.#" }, PawMark = { "#.#", "...", ".#.", "###", "..." };
+    static readonly Color32 CarcassColour = new Color32(0xB8, 0x6A, 0x4A, 255), BoneColour = new Color32(0xF2, 0xEA, 0xD6, 255), AshColour = new Color32(0x8E, 0x88, 0x84, 255), FlakeColour = new Color32(0xD6, 0xDC, 0xE2, 255), PawColour = new Color32(0xF0, 0x8A, 0x6A, 255), FlyColour = new Color32(0xD8, 0xFF, 0x62, 255), CondorDark = new Color32(0x18, 0x18, 0x1C, 255);
 
     // Under what lies and lives there.
     void DrawPlaceMarks(Color32[] pixels, int wide)
@@ -460,6 +482,9 @@ public partial class NoiseLab
             if (i < 0 || j < 0 || i >= n || j >= n || !itemsFound.Contains(at.Key)) continue;
             int cx = (int)i * block + block / 2, cy = (int)j * block + block / 2;
             if (at.Value.what == Ash) Mark(pixels, wide, cx, cy - 2 * dot, AshMark, dot, AshColour);
+            else if (at.Value.what == Heap) Glyph(pixels, wide, cx, cy, HeapGlyph, false, 2 * dot, StoneColour);
+            else if (at.Value.what == Leaves) Glyph(pixels, wide, cx, cy, LeavesGlyph, false, dot, StickColour);
+            else if (at.Value.what == Flakes) Mark(pixels, wide, cx, cy - 2 * dot, FlakesMark, dot, FlakeColour);
             else Glyph(pixels, wide, cx, cy, at.Value.what == Carcass ? CarcassGlyph : RibsGlyph, false, at.Value.what == GiantBones ? 2 * dot : dot, at.Value.what == Carcass ? CarcassColour : BoneColour);
         }
     }
@@ -473,27 +498,27 @@ public partial class NoiseLab
         foreach (Place p in places)
         {
             double cx = (EastOf(x0, p.x) + 0.5) * block, cy = (p.y - y0 + 0.5) * block;
-            if (FarOn && CondorsOver(p)) DrawCondorsFar(pixels, wide, clock, p, x0, y0, block); // NoiseLab.Far
+            if (FarOn && CondorsOver(p) && !Slides) DrawCondorsFar(pixels, wide, clock, p, x0, y0, block); // NoiseLab.Far
             if (cx < -30.0 * block || cy < -30.0 * block || cx > wide + 30.0 * block || cy > wide + 30.0 * block)
             {
                 PointAt(p);
                 continue;
             }
             if (fliesOut) foreach (Fly f in p.flies) Light(f);
-            if (CondorsOver(p) && !FarOn)
+            if (CondorsOver(p) && !FarOn && !Slides) // in a game they fly over the picture: NoiseLab.Far
                 for (int b = 0; b < 3; b++)
                 {
-                    double turn = 2.0 * math.PI_DBL * (clock / DriftJob.Round * (15 + b) + b / 3.0), radius = (5.0 + 1.5 * b) * block, cos = HourRule.Cosine(turn), sin = HourRule.Sine(turn);
-                    Bird(pixels, wide, cx + radius * cos, cy + radius * sin, -sin, cos, 4.0 * block, true); // only the shadow, half as large again as the bird (3 m), or it was not seen; and it stays when one comes. They fly higher than the eye here, and are seen on the map (Claudio, 2026-12-24)
+                    double turn = 2.0 * math.PI_DBL * (clock / DriftJob.Round * 15 + b / 3.0), radius = (5.0 + 1.5 * b) * block, cos = HourRule.Cosine(turn), sin = HourRule.Sine(turn);
+                    Bird(pixels, wide, cx + radius * cos, cy + radius * sin, -sin, cos, CondorShade * block, true, false, CondorDim); // only the shadow, and it stays when one comes. They fly higher than the eye here, and are seen on the map (Claudio, 2026-12-24); smaller and fainter since 2026-12-26
                 }
             if (cx < 0.0 || cy < 0.0 || cx >= wide || cy >= wide) PointAt(p);
         }
-        foreach (Place p in condorsFar) if (CondorsOver(p)) { if (FarOn) DrawCondorsFar(pixels, wide, clock, p, x0, y0, block); PointAt(p); }
+        foreach (Place p in condorsFar) if (CondorsOver(p)) { if (FarOn && !Slides) DrawCondorsFar(pixels, wide, clock, p, x0, y0, block); PointAt(p); }
 
         // One that called and has not been found: a point on the edge.
         void PointAt(Place p)
         {
-            if (!p.signalled || p.found) return;
+            if (!p.signalled || p.found || cleanDraw) return;
             double dx = EastOf(WalkX, p.x), dy = p.y - WalkY, far = System.Math.Sqrt(dx * dx + dy * dy), wx = (EastOf(x0, WalkX) + 0.5) * block, wy = (WalkY - y0 + 0.5) * block, size = wide / 80.0, side = 1.5 * size;
             if (far <= 0.0) return;
             dx /= far;
@@ -528,7 +553,7 @@ public partial class NoiseLab
     }
 
     // From above, flying to (hx, hy): wings, tail, a white collar and white on the wings, as a condor's. shade: only its shadow.
-    static void Bird(Color32[] pixels, int wide, double cx, double cy, double hx, double hy, double span, bool shade, bool rim = false)
+    static void Bird(Color32[] pixels, int wide, double cx, double cy, double hx, double hy, double span, bool shade, bool rim = false, float dim = 1f)
     {
         int reach = (int)(0.6 * span) + 2, fingers = span > 60.0 ? 5 : 3; // of each wing: five as a condor's, three where five do not fit
         for (int y = -reach; y <= reach; y++)
@@ -540,11 +565,11 @@ public partial class NoiseLab
                 bool within = finger >= 0.0 && finger < fingers, wing = within && (off <= 0.36 || finger - which < 0.62 && off <= tip), body = off <= 0.055 && along <= 0.17 && along >= -0.26, tail = along < -0.13 && along >= -0.27 && off <= 0.05 - 0.35 * (along + 0.13);
                 if (!wing && !body && !tail)
                 {
-                    if ((shade || rim) && (off <= 0.36 ? along <= 0.135 - 0.07 * off && along >= -0.16 + 0.03 * off : within && off <= tip - 0.05)) Dot(pixels, wide, (int)cx + x, (int)cy + y, BoneColour, rim ? 0.75f : 0.4f); // a pale rim: on a dark forest a shadow alone is not seen
+                    if ((shade || rim) && (off <= 0.36 ? along <= 0.135 - 0.07 * off && along >= -0.16 + 0.03 * off : within && off <= tip - 0.05)) Dot(pixels, wide, (int)cx + x, (int)cy + y, BoneColour, rim ? 0.75f : 0.4f * dim); // a pale rim: on a dark forest a shadow alone is not seen
                     continue;
                 }
                 bool white = wing && off > 0.09 && off < 0.33 && along < -0.02 || body && along > 0.10 && along < 0.135;
-                Dot(pixels, wide, (int)cx + x, (int)cy + y, shade ? SignDark : white ? BoneColour : CondorDark, shade ? 0.72f : 0.95f);
+                Dot(pixels, wide, (int)cx + x, (int)cy + y, shade ? SignDark : white ? BoneColour : CondorDark, shade ? 0.72f * dim : 0.95f);
             }
     }
 
@@ -570,7 +595,10 @@ public partial class NoiseLab
         switch (at.what)
         {
             case Carcass: return "un guanaco muerto hace poco, medio tapado con ramas: así guarda un puma su presa";
-            case OldBones: return ThirstEs[at.machine == Winter ? 1 : 0];
+            case OldBones: return at.machine < 0 ? "los huesos que dejaste" : ThirstEs[at.machine == Winter ? 1 : 0];
+            case Heap: return "una apacheta: cada persona que pasaba dejaba una piedra";
+            case Leaves: return "un lecho de ramas y hojas, todavía aplastado: alguien durmió aquí";
+            case Flakes: return "lascas de piedra: aquí alguien talló un filo";
             case GiantBones: return "un hueso más largo que tú: de un gigante, o de un animal que ya no existe";
             default: return at.machine == Hearth ? "un fogón viejo: con dos palos basta, y el fuego dura más" : "cenizas de una fogata";
         }

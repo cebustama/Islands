@@ -166,7 +166,8 @@ public partial class NoiseLab
         my *= wide;
         Disc(mx, my, 6.5, MapDark, 0.9f);
         Disc(mx, my, 5.0, new Color32(255, 255, 255, 255), 1f);
-        if (storyOn && goalSet)
+        if (ByTrail) { } // NoiseLab.Thread
+        else if (storyOn && goalSet)
         {
             OnMap(m, scale, goalX, goalY, out double ax, out double ay);
             double radius = System.Math.Max(7.0, StoryRadius * (double)WalkCell / UnitsPerView / scale * wide);
@@ -220,7 +221,7 @@ public partial class NoiseLab
         set { PlayerPrefs.SetInt(MapMetresKey, value ? 1 : 0); PlayerPrefs.Save(); }
     }
 
-    string GameMapSays() => storyOn ? !goalSet ? "" : InStoryArea ? "Estás en la zona: el lugar está cerca" : $"El siguiente lugar está al {Towards(EastOf(WalkX, goalX), goalY - WalkY)}" + (MapMetres ? $", a unos {System.Math.Max(10.0, 10.0 * System.Math.Round(GoalDistance / 10.0)):0} m." : ".")
+    string GameMapSays() => storyOn ? !goalSet ? "" : ByTrail ? "Sigue el rastro: esta vez no hay flecha." : InStoryArea ? "Estás en la zona: el lugar está cerca" : $"El siguiente lugar está al {Towards(EastOf(WalkX, goalX), goalY - WalkY)}" + (MapMetres ? $", a unos {System.Math.Max(10.0, 10.0 * System.Math.Round(GoalDistance / 10.0)):0} m." : ".")
         : !goalSet || GoalHere ? "" : $"Tu destino está al {Towards(EastOf(WalkX, goalX), goalY - WalkY)}" + (MapMetres ? $", a {GoalDistance:0} m en línea recta." : ".");
 
     string GameMapSummary()

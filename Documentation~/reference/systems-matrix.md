@@ -22,13 +22,14 @@ Rows give out; columns take notice.
 | | You | Guanaco | Frogs and fireflies | Campfire | Torch | Loose things | Ground |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Fire** | Warms, dries, lights (`HeatRule`); burns who stands on it (`BurnsHere`) | Only light by which it sees one (`LightAt`). Its steps do not go round it (`StepOf`): **gap** | **gap** | *Spreads: design* | **gap:** a torch always costs a stick, even beside a fire (`SetTorch`) | A stone that rolls stops there (`BurnsAt`). *A stick beside it catches: design* | Leaves ash (`BurnFires`). *Dry plants catch: design* |
-| **Water** | Wets, cools, carries, drowns | Drinks when thirsty (`GoDrink`); does not swim (`StepOf`) | They live by it | **None can reach it today** (see below) | Swimming puts it out; wading does not (`BurnTorch`) | A stick floats and strands; stone, bone and dung are lost (`Falls`) | Mud keeps a print 48 h; water, none (`PrintLasts`) |
+| **Sun** | Warms by the slope and the hour; a crown lets a quarter through, a roof none (`HeatRule.Sky`). **Nothing casts a shadow: gap.** *Shadows that move and cool: design* | *as you: design* | — | — | — | — | Lights the slope that faces it. Shadow: *design* |
+| **Water** | Wets, cools, carries, drowns. *Drinking: design (session of the body)* | Drinks when thirsty (`GoDrink`); does not swim (`StepOf`) | They live by it | **None can reach it today** (see below) | Swimming puts it out; wading does not (`BurnTorch`) | A stick floats and strands; stone, bone and dung are lost (`Falls`) | Mud keeps a print 48 h; water, none (`PrintLasts`) |
 | **Wind** | The **breeze of the coast** cools (`OpenWind`) and dries clothes (`Pass`). Both winds bring smells | Brings it one's smell (`Smell`); covers one's steps (`Calm`) | **gap** | **gap** | **gap** | Drags on still water the stick one threw (`WindDrags`) | **gap** |
 | **Cold and heat** | Cools, warms, tires | No herd is born over 22 °C (`HerdWarmest`) | Out only over 6 °C (`fliesOut`) | **gap** | — | — | Snow by the date (`NoiseLab.Season`) |
 | **Dark** | One sees less | Sees less, not as much less (`Sight`) | Out only by night | — | — | Found from nearer (`LightAt`) | Signs, from half as far |
 | **Sound** | Hears the herd call and the frogs go quiet | Looks to where it sounded (`SoundsAt`). River and frogs cover steps (`riverLoud`) | They mind who is near, not how loud (`Startles`) | — | — | — | — |
 | **Smell** | Carrion and dung heap, down the wind (`OdourOf`) | One's own | — | — | — | — | — |
-| **What is thrown or rolls** | *Hits one: design (session 4)* | Alerts, stuns; one that a roll meets runs (`RollStep`) | Go quiet (`FallStartles`) | A stick or dung feeds it (`FeedsFire`) | — | They pile up | — |
+| **What is thrown or rolls** | *Hits one: design (session 4)* | Alerts, stuns; one that a roll meets runs (`RollStep`) | Go quiet (`FallStartles`) | A stick or dung feeds it (`FeedsFire`) | — | They pile up. The bones of a guanaco break into some (`Breaks`) | — |
 | **You, going by** | — | Sees, hears, smells one | Go quiet, by one's gait (`PlacesGoBy`) | Light it, feed it | Light it | Take, throw | A furrow where one slid |
 | **Guanaco** | One sees and hears it, touches it | Its call tells the herd (`Act`) | Go quiet, by its gait | **gap** | — | — | Prints, dung, browsed branches; eaten grass takes three days (`EatenFor`) |
 | ***Puma*** | *design* | *design: a belief about it* | *as any that goes by* | *design: it minds the fire itself* | *design* | *design* | Its tracks and its kill are there already, without it |
@@ -88,5 +89,6 @@ The others wait until somebody misses them.
 
 ## Changes
 
+- 2026-12-26 · 0.14.42. Row **Sun**, split from cold and heat, as design for `ARRANQUE_sol_y_sombras.md`. Bones that break when thrown.
 - 2026-12-26 · «Traits, not names» added. No cell changed.
 - 2026-12-26 · Made, from the code of 0.14.41. Finer than the one-pager it comes from: the wind that cools is the breeze of the coast alone, and no water reaches a campfire.

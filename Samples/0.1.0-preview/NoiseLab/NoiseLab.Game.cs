@@ -265,6 +265,7 @@ public partial class NoiseLab
 
     void LeaveGame()
     {
+        FilmEnd(); // NoiseLab.Film
         if (!GameOn) return;
         idleOn = false;
         if (adventure) LeaveAdventure();
@@ -452,6 +453,7 @@ public partial class NoiseLab
         float below = strip + 1.5f * margin + high + gap + low + gap + (crossOn ? CrossTall : low); // what goes under the picture
         float side = tall ? Mathf.Min(width - 2f * margin, height - below - 2f * margin) : height - 2f * margin;
         var r = tall ? new Rect(0.5f * (width - side), Mathf.Max(margin, 0.42f * (height - side - below)), side, side) : new Rect(0.5f * (width - side), margin, side, side); // over it, where it fits, the tab of the data
+        FilmStep(r); // NoiseLab.Film
         GUI.DrawTexture(r, bigPicture);
         bool busyNow = adventureAsked != 0;
         if (!gameMapOpen)
@@ -462,6 +464,7 @@ public partial class NoiseLab
             DrawTargets(r); // NoiseLab.Act
             DrawData(r, !busyNow); // NoiseLab.Bag
             AdventurePanel(r); // NoiseLab.Adventure
+            FilmButtons(r, !busyNow); // NoiseLab.Film
         }
 
         // Five, in a row under the picture and its words, or in a column to its right.
@@ -517,7 +520,7 @@ public partial class NoiseLab
         if (gameMapOpen)
         {
             Rect a = Lower(0), b = Lower(tall ? 1 : 0);
-            if (goalSet && GameButton(new Rect(a.x, a.y, b.xMax - a.x, low), "Distancia", MapMetres, !busy, false, true)) MapMetres = !MapMetres; // NoiseLab.GameMap
+            if (goalSet && !ByTrail && GameButton(new Rect(a.x, a.y, b.xMax - a.x, low), "Distancia", MapMetres, !busy, false, true)) MapMetres = !MapMetres; // NoiseLab.GameMap
         }
         else
         {
@@ -630,13 +633,13 @@ public partial class NoiseLab
         if (throwing)
         {
             int many = 0, i = 0;
-            foreach (int h in has) if (h > 0) many++;
+            for (int h = 0; h < has.Length; h++) if (has[h] > 0 && h != Edge) many++;
             if (RockInHands) many = 1;
             if (many == 0) return;
             wide = Mathf.Min(120f, (r.width - (many + 1) * gap) / many);
             float x = r.center.x - 0.5f * (many * (wide + gap) - gap);
             for (byte kind = 0; kind < has.Length; kind++)
-                if (has[kind] > 0 && (kind == Rock || !RockInHands) && Chip(x + i++ * (wide + gap), $"{Items[kind].es} {has[kind]}", kind == held)) { held = kind; bigDirty = true; }
+                if (has[kind] > 0 && kind != Edge && (Heavy(kind) || !RockInHands) && Chip(x + i++ * (wide + gap), $"{Items[kind].es} {has[kind]}", kind == held)) { held = kind; bigDirty = true; }
         }
         else if (gameLooks)
         {
@@ -651,7 +654,8 @@ public partial class NoiseLab
         {
             bool cold = bodyOn && (body.celsius < 36.5 || body.wet > 0.2), takes = Reachable(out _, out _, out byte kind, out bool endless) && !(endless && kind == Stone) && !RockInHands, hearth = FireNear() == null && has[Stick] >= HearthTakes && FireSpot(out _, out _, out bool old) && old, feeds = FireNear() is Campfire f && f.left < FireOffers && has[Stick] + has[Muck] > 0, lights = !feeds && !hearth && cold && FireNear(4) == null && has[Stick] >= FireCosts;
             Animal near = StrikeHere(); // NoiseLab.Equip
-            int chips = (takes ? 1 : 0) + (feeds || lights || hearth ? 1 : 0) + (near != null ? 1 : 0);
+            bool cuts = !takes && Right == Edge && FitsBag(Stick) && BranchesNear(out _, out _); // the tool in hand: NoiseLab.Thread
+            int chips = (cuts ? 1 : 0) + (takes ? 1 : 0) + (feeds || lights || hearth ? 1 : 0) + (near != null ? 1 : 0);
             if (takes) wide = Mathf.Min(132f, (r.width - 4f * gap) / 3f);
             float x = r.center.x - 0.5f * (chips * (wide + gap) - gap);
             if (near != null && Chip(x, $"Golpear ({Items[StrikesWith].es.ToLowerInvariant()})", true)) { Strike(); return; }
@@ -660,6 +664,8 @@ public partial class NoiseLab
             if (feeds) x += wide + gap;
             if (takes && Chip(x, $"Recoger {Items[kind].es.ToLowerInvariant()}", false, WeighsEs(kind), FitsBag(kind))) { Take(); return; } // NoiseLab.Items; of gravel, only by Interactuar (Claudio, 2026-12-24)
             if (takes) x += wide + gap;
+            if (cuts && Chip(x, "Cortar una rama", false)) { if (BranchesNear(out long bx, out long by)) TakeFrom(bx, by, Stick, false); return; }
+            if (cuts) x += wide + gap;
             if (lights && Chip(x, "Hacer fogata", false) || hearth && Chip(x, "Encender el fogón", false)) LightFire();
         }
     }

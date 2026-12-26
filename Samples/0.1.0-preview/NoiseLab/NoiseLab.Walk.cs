@@ -23,6 +23,8 @@ public partial class NoiseLab
     const long WalkTilesAround = (long)PlanetPeriod * UnitsPerView / (WalkN * WalkCell);
     const float WalkStepsPerSecond = 12f;                      // after a tap, by hand; a battery walks a step per picture
     const ulong WalkerGlyph = 0x18183C5A18242400UL;
+    const ulong CarrierGlyph = 0x5A5A3C1818242400UL;           // both arms up, under what is carried (Claudio, 2026-12-26)
+    ulong WhoGlyph(byte mode) => mode == StepRule.Swim ? SwimmerGlyph : RockInHands ? CarrierGlyph : sitting ? SitGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph;
     const ulong SwimmerGlyph = 0x0000185A3C00A55AUL;           // head and arms over two waves
     const ulong BlockGlyph = 0x003C7E7E7E7E3C00UL;             // step 5d: a cell that blocks the way: a trunk seen from above, a stone
     static readonly string[] CurrentNames = { "off", "x1", "x2" };
@@ -135,9 +137,11 @@ public partial class NoiseLab
             TraceEnd();
         }
         if (stops) { DropGoal("a tap on oneself"); Rest(0, "a tap on oneself"); return; }
+        farWay.Clear();
         if (BodyStops) return; // spent or worse: no goal waits for the strength to come back
         walkToX = toX;
         walkToY = toY;
+        FarWay(); // NoiseLab.Far
         walkGoing = true;
         walkDue = 0f;
         walkLeft = 64 + 4 * (int)System.Math.Max(System.Math.Abs(walkToX - WalkX), System.Math.Abs(walkToY - WalkY)); // a walk that does not arrive ends
@@ -375,7 +379,7 @@ public partial class NoiseLab
                 if (heights) HeightColours(k, walker, ref dark, ref light); // NoiseLab.Height
                 if (k == walker)
                 {
-                    sign = walkMode[k] == StepRule.Swim ? SwimmerGlyph : sitting ? SitGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph;
+                    sign = WhoGlyph(walkMode[k]);
                     dark = new Color32(0, 0, 0, 255);
                     light = new Color32(255, 255, 255, 255);
                 }
@@ -384,7 +388,7 @@ public partial class NoiseLab
                     int line = (int)(sign >> (8 * (GlyphSize - 1 - r / dot))) & 0xFF, at = (j * block + block - 1 - r) * WalkPixels + i * block; // the texture's rows go up
                     for (int b = 0; b < block; b++) pixels[at + b] = (line >> (GlyphSize - 1 - b / dot) & 1) != 0 ? light : dark;
                 }
-                if (seenThrough) // the edge of what is overhead: a light line on each side where it ends
+                if (seenThrough && k != walker) // the edge of what is overhead: a light line on each side where it ends
                 {
                     int edge = Mathf.Max(1, dot), x = i * block, y = j * block;
                     for (int side = 0; side < 4; side++)
@@ -400,7 +404,14 @@ public partial class NoiseLab
                     }
                 }
             }
-        if (heights) HeightEdges(pixels, across, block, dot);
+        if (heights && walker >= 0) // no line over who walks (Claudio, 2026-12-26)
+        {
+            var who = new Color32[block * block];
+            int from = walker / across * block * WalkPixels + walker % across * block;
+            for (int y = 0; y < block; y++) System.Array.Copy(pixels, from + y * WalkPixels, who, y * block, block);
+            HeightEdges(pixels, across, block, dot);
+            for (int y = 0; y < block; y++) System.Array.Copy(who, y * block, pixels, from + y * WalkPixels, block);
+        }
         PaintSlipMarks(pixels, x0, y0, across, block, walker); // NoiseLab.Relief
         if (dim && fireLit != null) // NoiseLab.Hour
         {
@@ -555,7 +566,9 @@ public partial class NoiseLab
         long x0 = closeX / WalkCell, y0 = closeY / WalkCell;
         int si = (int)(WalkX - x0), sj = (int)(WalkY - y0);
         if (si < 0 || sj < 0 || si >= across || sj >= across) return false;
-        int ti = (int)System.Math.Min(System.Math.Max(walkToX - x0, 0L), across - 1L), tj = (int)System.Math.Min(System.Math.Max(walkToY - y0, 0L), across - 1L);
+        long toX = walkToX, toY = walkToY;
+        FarLeg(ref toX, ref toY); // NoiseLab.Far
+        int ti = (int)System.Math.Min(System.Math.Max(toX - x0, 0L), across - 1L), tj = (int)System.Math.Min(System.Math.Max(toY - y0, 0L), across - 1L);
         int start = sj * across + si, goal = tj * across + ti;
         if (planCost == null || planCost.Length != count) { planCost = new int[count]; planFrom = new int[count]; }
         if (planHeap == null || planHeap.Length < 8 * count + 8) planHeap = new long[8 * count + 8];
@@ -652,12 +665,17 @@ public partial class NoiseLab
         if (walkGoing) // step 5d: the way planned, a dot per cell
         {
             float dot = Mathf.Max(2f, 0.35f * unit);
-            for (int p = 0; p + 1 < walkPath.Count; p += 2)
+            void Dots(List<long> way, int from)
             {
-                float px = r.x + (walkPath[p] - left + 0.5f) * unit, py = r.yMax - (walkPath[p + 1] - low + 0.5f) * unit;
-                if (px < r.x || py < r.y || px > r.xMax || py > r.yMax) continue;
-                DrawRect(new Rect(px - 0.5f * dot, py - 0.5f * dot, dot, dot), new Color(1f, 1f, 1f, 0.85f));
+                for (int p = from; p + 1 < way.Count; p += 2)
+                {
+                    float px = r.x + (way[p] - left + 0.5f) * unit, py = r.yMax - (way[p + 1] - low + 0.5f) * unit;
+                    if (px < r.x || py < r.y || px > r.xMax || py > r.yMax) continue;
+                    DrawRect(new Rect(px - 0.5f * dot, py - 0.5f * dot, dot, dot), new Color(1f, 1f, 1f, 0.85f));
+                }
             }
+            Dots(walkPath, 0);
+            if (FarWayFits) Dots(farWay, 2 * farLegEnds + 2); // the rest of a long one: NoiseLab.Far
         }
         float cx = r.x + (WalkX - left + 0.5f) * unit, cy = r.yMax - (WalkY - low + 0.5f) * unit;
         var mark = new Rect(cx - 0.5f * w, cy - 0.5f * w, w, w);

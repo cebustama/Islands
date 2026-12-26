@@ -390,6 +390,7 @@ public partial class NoiseLab
 
     void WalkSigns(Color32[] pixels, double clock)
     {
+        if (CleanWanted) CleanPicture(pixels, clock); // NoiseLab.Film
         double fires = Slides ? Time.unscaledTime % DriftJob.Round : clock; // a fire is alive by turns too: NoiseLab.Flames
         FiresTremble(pixels, fires);
         DrawDark(pixels, WalkPixels); // NoiseLab.Senses
@@ -399,6 +400,7 @@ public partial class NoiseLab
         DrawFloaters(pixels, WalkPixels); // NoiseLab.Wood
         DrawSenses(pixels, WalkPixels);
         DrawPlacesOver(pixels, WalkPixels, clock);
+        if (cleanDraw) return; // the world alone: NoiseLab.Film
         DrawOdours(pixels, WalkPixels, clock);
         if (GameOn || battery != null && hunting) DrawWind(pixels, WalkPixels); // NoiseLab.Bag
         else DrawBreeze(pixels, WalkPixels);

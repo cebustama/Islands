@@ -2,7 +2,7 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-26, al cerrar la sesión 2 de la ruta (NoiseLab 0.14.41); cambiado esa tarde: **Claudio pone las placas antes de la cuesta**. Catálogo completo en `NoiseLab_Backlog.md`.
+Escrito: 2026-12-26, tras los arreglos de la 0.14.42 (Claudio jugó la 0.14.41). **Las placas van antes de la cuesta.** Catálogo completo en `NoiseLab_Backlog.md`.
 
 ---
 
@@ -10,9 +10,9 @@ Proyecto Islands.PCG, NoiseLab: **sesión 3, las placas hacen el mundo**. Diseñ
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. **¿Se nota que es una historia?** Leer el wrapped «Alguien pasó antes» (https://claude.ai/artifact/7KXkdneaJeN7h1bpyywi9Q, colección `respuestas`) y la ficha `islands-alguien-paso` de «Pendientes por probar». Si Claudio no sabe decir quién pasó y qué quería, eso va antes que la cuesta (sesión 4); no frena las placas. Leer también «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic).
-3. Leer en «Textos pendientes» si `islands-hilos-frases` está lista: las 48 frases están en `NoiseLab.Thread.cs` como borrador ✦ IA y se cambian ahí.
-4. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir), y si se nota un tirón al encontrar un lugar (la búsqueda del siguiente para hasta 0,8 s en el editor).
+2. **Se nota que es una historia** (contestado el 26-dic). Leer la ficha `islands-notas-historia` (0.14.42) de «Pendientes por probar» y traer sus fotos y vídeos: `python D:/Projects/_comun/remoto/traer_capturas.py`. Leer también «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic).
+3. Leer en «Textos pendientes» si `islands-hilos-frases` está lista: las 60 frases están en `NoiseLab.Thread.cs` como borrador ✦ IA y se cambian ahí.
+4. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir), y si se nota un tirón al encontrar un lugar (la búsqueda del siguiente para hasta 0,5 s en el editor).
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 6. Mirar qué proyecto tiene abierto Unity: si no es el anfitrión de Islands, el puente no contesta. Se puede abrir en un editor aparte; el de ALWTTT no se toca.
 
@@ -20,7 +20,7 @@ Proyecto Islands.PCG, NoiseLab: **sesión 3, las placas hacen el mundo**. Diseñ
 | Sesión | Qué | Pieza que comparte | Cubre |
 | --- | --- | --- | --- |
 | **1** (hecha, 0.14.39) | Resbalines y cosas que ruedan | un cuerpo que baja celda a celda | surco que se desvanece, resbalar al bajar y al correr, piedra que rueda, levantar y arrojar una roca; si cabe, lo que cae también cuenta y el río celda a celda |
-| **2** (hecha, 0.14.41; sin jugar) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la tanda 3) y herramienta en el fogón viejo |
+| **2** (hecha, 0.14.41, jugada; retoques en la 0.14.42) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la tanda 3) y herramienta en el fogón viejo |
 | **3** (la próxima; pedida el 26-dic) | Las placas hacen el mundo | la altura (`CombineHeight`) | corteza, continentes y cordilleras a partir de las placas (`ARRANQUE_placas.md`) |
 | **4** (+ dirigir la caída, pedida el 26-dic) | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
 | **5** (+ fauna de cuestas, pedida el 26-dic) | La manada que recuerda | cada animal: especie y creencia | tanda 4 |
@@ -35,8 +35,7 @@ Después: **8**, el cuerpo (tanda 6, heridas y cocina), y **9**, el puma. El 26-
 
 ## Lo que deja la sesión 2
 Hecho: hilos, línea al encontrar, parejas, rastro, respiro y una piedra con filo al final. Diseño y medidas en `../../research/2026-12-24-story-threads.md`, «Built».
-- **La prueba que falta es de Claudio:** jugar una historia entera y decir, sin mirar, quién pasó y qué quería.
-- **Su meta sigue en pie:** «que un día no hagan falta la flecha ni el círculo». Prueba pendiente: un tramo sin ellos, solo con huellas y piedras.
+- **Su meta sigue en pie:** «que un día no hagan falta la flecha ni el círculo». El tercer tramo de cada historia ya va sin ellos (0.14.42): falta que lo juegue.
 - **Sin hacer:** el lugar siguiente puesto a propósito (`Chained_Places_Seed.md`), recompensas por región, comarcas con carácter, hilos que se cruzan.
 
 ## Tanda 3 · Lugares (aceptados)
@@ -106,7 +105,9 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **Leer la cuesta** (`NoiseLab.Relief.cs`): `SteepClass`, `SlipsBy(dx,dy)` dice si un paso resbala, la caída es una serie de pasos (`SlideOne`), uno por fotograma dibujado, y mientras dura (`Tumbling`) no se mueve nada más. Fichas de aprendizaje: `reference/readability-lessons.md`. **Texto de historia:** `StoryGold`; lo demás, blanco. **Comienzos:** `StartKit` va después de vaciar la bolsa.
 - **Por qué se resbala:** `SlipCause(de, a, modo)`; `TooSteep` es solo el suelo. Un paso de una ruta va con `WalkOneStep(..., true)` y `CarefulGait`.
 - **Lo que rueda** (`NoiseLab.Roll.cs`): `RollFrom` da el camino entero y `RollStep` lo recorre; lo que pase por el camino (espantar, sonar) va en `RollStep`, no antes. Las piedras que caen solas y la avalancha (sesión 4) salen de ahí. `SoundsAt` es el ruido de cualquier cosa en cualquier sitio.
-- **La roca** es el quinto `Item`, fuera de la bolsa: los paneles recorren `BagKinds`, no `has.Length`.
+- **Fuera de la bolsa:** la roca y los huesos van en las manos (`Heavy`, `Carries`; `RockInHands` vale para los dos) y la piedra con filo es herramienta (`Edge`, no se lanza ni se suelta). Los paneles recorren `BagKinds`; quien recorra `has` excluye `Edge`.
+- **Foto y Grabar** (`NoiseLab.Film.cs`): con `cleanDraw` puesto, lo que se pinte es para la foto. Un signo de interfaz nuevo en `WalkSigns`, `DrawSenses` o `DrawSlides` va después de su salida.
+- **Tocar lejos** (`FarWay`): ruta sobre baldosas; `FarLeg` da el tramo que cabe en la ventana.
 - **Lejos** (`walkNear` = 0): el dibujo es más ancho que la ventana de reglas; `shownI/shownJ` son negativos, así que quien indexe capas de la ventana tiene que comprobar los límites.
 - **El fuego:** `Campfire` (`NoiseLab.Wood.cs`), llama = (palos / 3)² horas y luego brasas. `heatSources` guarda los dos; `EmbersAt` los distingue. La llama (`NoiseLab.Flames.cs`) es solo dibujo.
 - **`NoiseLab.Story.cs`:** mira una baldosa cada 0,35 s, en espiral. `storyX/storyY` es el lugar; `goalX/goalY`, el centro de la zona, desplazado.
@@ -130,5 +131,5 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 ## Material
 - `CURRENT_STATE.md`, `changelog-ssot.md`, `ARRANQUE_animales.md`.
 - `research/2026-12-24-a-night-by-the-fire.md`; `research/2026-12-24-feedback-0.14.34.md`; `reference/places-catalog.md`; `reference/systems-matrix.md` (quién escucha a qué; al día con cada sistema); `planning/exploration/Chained_Places_Seed.md`.
-- Las placas: `ARRANQUE_placas.md`.
+- Las placas: `ARRANQUE_placas.md`. El sol y las sombras (pedido el 26-dic; falta decidir cuándo): `ARRANQUE_sol_y_sombras.md`.
 - «Sigamos con los ríos»: `ARRANQUE_rios.md`.

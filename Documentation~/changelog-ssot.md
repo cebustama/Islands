@@ -15,6 +15,12 @@ Date: 2026-12-26. No code changed. Accepted by Claudio on the wrapped «El bosqu
 - **Reference:** `reference/systems-matrix.md`, «Traits, not names»; **design:** `research/2026-12-24-one-ecosystem.md`, §4b.
 - **Planning:** a step 0 in «Tanda 5», a ceiling and a refuge in «Tanda 7», and one line in «Hecho cuando» of 6 and 7. The order of the sessions does not change.
 
+## NoiseLab: what he said of the story, and a photo of the world (sample only)
+Date: 2026-12-26 (0.14.42). No runtime code changed. PL-14. Claudio played 0.14.41 and understood that somebody had gone by. Point by point, causes and measures: `research/2026-12-26-feedback-0.14.41.md`.
+- **New:** *Foto* and *Grabar* (`NoiseLab.Film.cs`): the world and the walker, without the interface. Three kinds of places (apacheta, knapping site, bed of branches). Bones of a guanaco that are lifted and break. The stone with an edge is an item, in *Herramientas*. A leg of each story without an arrow. What to do against the heat, told once.
+- **Mended:** the far tap at ×0.5, the condors, the lines over the walker, the piles of stones, the same place several times running.
+- **Known limits:** the twelve new sentences are a draft ✦ IA. No source was read for the new places.
+
 ## Design rule: systems listen to one another (documents only)
 Date: 2026-12-26. No code changed. Accepted by Claudio on the one-pager of the capture (`research/2026-12-capturas.md`).
 - **New:** `reference/systems-matrix.md`, the living matrix of who listens to what, with the rule of what burns. Read from the code of 0.14.41, not played.

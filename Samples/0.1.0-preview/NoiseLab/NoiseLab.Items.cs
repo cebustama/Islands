@@ -12,8 +12,8 @@ using UnityEngine;
 // - A torch is a stick that burns for 40 minutes of the world, the mean of the replicas of Isuntza; put out, what is left of it stays. Only in an adventure: the tools' torch is free.
 public partial class NoiseLab
 {
-    const byte Stone = 0, Stick = 1, Muck = 2, Bone = 3, Rock = 4, NoItem = 255;
-    const int BagKinds = 4;                      // those before the rock, that goes in the hands: NoiseLab.Roll
+    const byte Stone = 0, Stick = 1, Muck = 2, Bone = 3, Rock = 4, Edge = 5, Ribs = 6, NoItem = 255;
+    const int BagKinds = 4;                      // the first ones. The rock and the ribs go in the hands (NoiseLab.Roll), and the stone with an edge is a tool (NoiseLab.Thread)
 
     readonly struct Item
     {
@@ -38,13 +38,15 @@ public partial class NoiseLab
         new Item("dung", "Bosta", "bosta de guanaco", 0.1, 3.0, 5.0, 10.0, 150.0, 0.0, 4, 0),
         new Item("bone", "Hueso", "un hueso", 0.4, 5.0, 8.0, 16.0, 1400.0, 0.9, 3, 0), // of the places: NoiseLab.Places
         new Item("rock", "Roca", "una roca grande", 20.0, 2.5, 2.5, 4.0, 3000.0, 3.0, 1, 0),
+        new Item("edge", "Piedra con filo", "una piedra con filo", 0.2, 0.0, 0.0, 0.0, 800.0, 0.8, 1, 0), // neither thrown nor put down
+        new Item("skeleton", "Huesos de guanaco", "un costillar de guanaco", 8.0, 3.0, 3.0, 5.0, 2500.0, 1.5, 1, 0), // breaks where it falls (Claudio, 2026-12-26)
     };
 
     const int ItemUse = 9000;                    // draws (AdventureRule.Draw)
     const int ItemFrom = 8;                      // cells from which one on the ground is seen by day; at night, half
     const double TorchLasts = 2400.0, TorchLow = 600.0; // seconds of the world
 
-    readonly int[] has = { StonesEach, 1, 0, 0, 0 };
+    readonly int[] has = { StonesEach, 1, 0, 0, 0, 0, 0 };
     int stones { get => has[Stone]; set => has[Stone] = value; }
     byte held;                                   // what the next tap would throw
     double torchLeft;                            // of the stick that is lit or was
@@ -67,6 +69,8 @@ public partial class NoiseLab
         itemsFound.Clear();
         itemsFell.Clear();
         warnedOf = (-1, 0, 0);
+        broke.Clear();
+        heatTold = false; // NoiseLab.Heat
         lying = null;
         flight = default;
         ForgetSlips(); // NoiseLab.Relief
@@ -139,6 +143,7 @@ public partial class NoiseLab
             if (far <= 1 || far <= ItemFrom && (seen == null || seen[k] != 0) && (far <= ItemFrom / 2 || LightAt(x, y, sky) >= 0.3)) itemsFound.Add(key);
         }
         if (torchSays == "") { torchSays = fireSays; fireSays = ""; }
+        if (torchSays == "") torchSays = HeatSays(); // NoiseLab.Heat
         if (torchSays != "")
         {
             walkNote = noticeSaid = torchSays;
@@ -148,12 +153,12 @@ public partial class NoiseLab
         itemsMs = (float)watch.Elapsed.TotalMilliseconds;
     }
 
-    static readonly string[] StoneMark = { "...", ".#.", "###", "###", "..." }, StickMark = { "..#", "..#", ".#.", "#..", "#.." }, RockMark = { ".##", "###", "###", "###", "##." };
+    static readonly string[] StoneMark = { "...", ".#.", "###", "###", "..." }, StickMark = { "..#", "..#", ".#.", "#..", "#.." }, RockMark = { ".##", "###", "###", "###", "##." }, RibsMark = { "#.#", "###", "#.#", "###", ".#." };
     static readonly Color32 StoneColour = new Color32(0xE4, 0xE6, 0xEA, 255), StickColour = new Color32(0xE8, 0xB4, 0x6C, 255), RockColour = new Color32(0xB8, 0xB0, 0xA4, 255);
     static string[][] itemMarks; // made when first asked for: they are of several files, and the order in which those begin is not one to count on
     static Color32[] itemColours;
-    static string[][] ItemMarks => itemMarks ??= new[] { StoneMark, StickMark, DungMark, BoneMark, RockMark };
-    static Color32[] ItemColours => itemColours ??= new[] { StoneColour, StickColour, SignDung, BoneColour, RockColour };
+    static string[][] ItemMarks => itemMarks ??= new[] { StoneMark, StickMark, DungMark, BoneMark, RockMark, EdgeMark, RibsMark };
+    static Color32[] ItemColours => itemColours ??= new[] { StoneColour, StickColour, SignDung, BoneColour, RockColour, GoalGold, BoneColour };
 
     // Pebbles on the cells with stones without end (Claudio, 2026-12-24: there was no way to tell them): four small dots, each cell its own; in the
     // bed of a river, fainter. Not where it is dark.
@@ -190,7 +195,7 @@ public partial class NoiseLab
                 if (i + shownI < 0 || j + shownJ < 0 || i + shownI >= walkAcross || j + shownJ >= walkAcross) continue; // NoiseLab.Far
                 int k = (j + shownJ) * walkAcross + i + shownI;
                 long x = closeX / WalkCell + i + shownI, y = closeY / WalkCell + j + shownJ;
-                if (lying[k] == NoItem || k == WalkerCell || !itemsFound.Contains(CellKey(x, y)) || Flying && flight.lands == CellKey(x, y) || AnimalAt(x, y) is Animal over && Shown(over)) continue;
+                if (lying[k] == NoItem || k == WalkerCell || !itemsFound.Contains(CellKey(x, y)) || Flying && (flight.lands == CellKey(x, y) || flight.kind == Ribs && broke.Contains(CellKey(x, y))) || AnimalAt(x, y) is Animal over && Shown(over)) continue;
                 Mark(pixels, wide, i * block + block / 2, j * block + block / 2 - 2 * unit, ItemMarks[lying[k]], unit, ItemColours[lying[k]]);
             }
     }
@@ -239,9 +244,16 @@ public partial class NoiseLab
             else if (kind == Muck) signs.Remove(key);
             else itemsTaken.Add(key);
         }
+        Taken(kind, endless);
+    }
+
+    // It is one's own now: a second of the world.
+    void Taken(byte kind, bool endless)
+    {
         has[kind]++;
-        if (has[held] == 0 || kind == Rock) held = kind;
-        if (kind == Rock && gait == SenseRule.Run) gait = SenseRule.Walk;
+        if (has[held] == 0 || Heavy(kind)) held = kind;
+        if (Heavy(kind) && gait == SenseRule.Run) gait = SenseRule.Walk;
+        if (Heavy(kind)) acting = false; // with it over the head, one goes on walking (Claudio, 2026-12-26)
         if (TraceBegin("take", WalkerCell)) { TraceAdd("is", Items[kind].name); TraceAdd("endless", endless ? 1 : 0); TraceAdd("has", has[kind]); TraceEnd(); }
         Rest(0, "taking");
         DropGoal("taking");
@@ -252,6 +264,47 @@ public partial class NoiseLab
         AdventureCheck(WalkerCell);
         viewStale = bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; }
+    }
+
+    // Old bones, whole, from the ground over the head; and down again, whole too.
+    void LiftBones(long x, long y)
+    {
+        if (bigDirty || BodyStops || !FitsBag(Ribs) || !placeMarks.Remove(CellKey(x, y))) return;
+        Taken(Ribs, false);
+    }
+
+    void PutBones()
+    {
+        for (int c = 0; c < 9; c++)
+        {
+            int at = (c + 4) % 9;
+            long x = WalkX + at % 3 - 1, y = WalkY + at / 3 - 1, key = CellKey(x, y);
+            if (!FootAt(x, y, out Foot f) || ModeOf(f) != StepRule.Walk || f.type <= CellJob.Shallow || placeMarks.ContainsKey(key) || LiesAt(x, y) != NoItem) continue;
+            placeMarks[key] = (OldBones, -1, x, y); // of no place
+            itemsFound.Add(key);
+            return;
+        }
+        Falls(Ribs, WalkX, WalkY); // no room: they break
+    }
+
+    readonly HashSet<long> broke = new HashSet<long>(); // where the pieces of the last one lie: not seen till it has landed
+
+    // Two to four bones, each on a cell of its own.
+    long Breaks(long x, long y)
+    {
+        broke.Clear();
+        uint d = AdventureRule.Draw(seed ^ (int)(CellKey(x, y) ^ CellKey(x, y) >> 32), walkSteps, ItemUse + 2);
+        int many = 2 + (int)(d % 3u), first = (int)(d >> 4 & 7u);
+        for (int s = 0; s < 8 && broke.Count < many; s++)
+        {
+            Way((first + 3 * s) % 8, out int dx, out int dy);
+            int far = 1 + (int)(d >> 8 + s & 1u);
+            if (!FootAt(x + far * dx, y + far * dy, out Foot f) || f.type <= CellJob.Shallow || ModeOf(f) != StepRule.Walk) continue;
+            long key = Falls(Bone, x + far * dx, y + far * dy);
+            if (key != 0L) broke.Add(key);
+        }
+        fellWet = false;
+        return 0L;
     }
 
     // What was thrown stays where it fell, or beside it if there is something else. Dung breaks. In water, what floats goes on (NoiseLab.Wood) and the
@@ -266,6 +319,7 @@ public partial class NoiseLab
             return 0L;
         }
         if (kind == Muck) return 0L;
+        if (kind == Ribs) return Breaks(x, y);
         for (int c = 0; c < 9; c++)
         {
             int at = (c + 4) % 9;
@@ -286,19 +340,19 @@ public partial class NoiseLab
     void Arm(bool on)
     {
         throwing = on;
-        if (on && RockInHands) held = Rock;
-        else if (on && Right != NoItem) held = Right; // NoiseLab.Equip
-        if (on && has[held] == 0) for (byte i = 0; i < has.Length; i++) if (has[i] > 0) { held = i; break; }
+        if (on && RockInHands) held = Carries;
+        else if (on && Right != NoItem && Right != Edge) held = Right; // NoiseLab.Equip
+        if (on && (has[held] == 0 || held == Edge)) for (byte i = 0; i < has.Length; i++) if (has[i] > 0 && i != Edge) { held = i; break; }
         bigDirty = true;
     }
 
-    bool HandsEmpty { get { foreach (int h in has) if (h > 0) return false; return true; } }
+    bool HandsEmpty { get { for (int i = 0; i < has.Length; i++) if (has[i] > 0 && i != Edge) return false; return true; } }
 
     // ---- The torch
 
     void SetTorch(bool on)
     {
-        if (on && RockInHands) { walkNote = noticeSaid = "both hands hold the rock"; noticeAt = Time.unscaledTime; return; }
+        if (on && RockInHands) { walkNote = noticeSaid = Carries == Rock ? "both hands hold the rock" : "both hands hold the bones"; noticeAt = Time.unscaledTime; return; }
         if (on && TorchBurns && torchLeft <= 0.0)
         {
             if (has[Stick] == 0) { walkNote = noticeSaid = "no stick for a torch"; noticeAt = Time.unscaledTime; return; }

@@ -140,6 +140,7 @@ public partial class NoiseLab
         if (!animalsOn || heatShown || AdventureOver && !hunting) return;
         DrawSigns(pixels, wide); // NoiseLab.Tracks
         DrawItems(pixels, wide); // NoiseLab.Items
+        if (cleanDraw) return; // NoiseLab.Film
         if (!AdventureOver && !((looked != null || pinned != null || battery != null) && DrawInsight(pixels, wide))) // NoiseLab.Insight: those of one animal instead
         {
             if (showNoise || gaitTold || animalClock < ownNoise) DrawNoise(pixels, wide);

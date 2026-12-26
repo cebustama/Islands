@@ -33,6 +33,14 @@ A place with no signal is not found; one with no reaction or synergy is a pictur
 | **Hunter's blind** | open, 8–18 cells from water | half a ring of low stones towards the water, 2–3 stones | — | cover to wait at the place where they drink | research: parapetos of the Puna de Atacama |
 | **Old hearth** | under a roof or beside a boulder | ash, 2–4 sticks | — | a fire costs two sticks instead of three and lasts half as long again | rock shelters (`2026-12-18-chile-biomes-and-flora.md` and captures) |
 
+**Added in 0.14.42 (2026-12-26), after «son demasiados iguales seguidos».** General knowledge, no source read yet; none has a signal but the apacheta, seen from twice as far.
+
+| Place | Where | Parts | Signal | Reaction, synergy | From |
+| --- | --- | --- | --- | --- | --- |
+| **Apacheta** | open, rock or gravel, off the water | a heap, 2–4 stones | seen from twice as far | stones to throw; the piles of the trail are its small sisters | Andes: each traveller adds a stone |
+| **Knapping site** | anywhere dry but snow | 3–5 spots of flakes, 1–3 stones | — | hints at the edge that is left at the end | lithic workshops |
+| **Bed of branches** | beside a trunk | crushed branches, 1–3 sticks | — | wood in the woods, where only the puma's kill was | ours |
+
 ## Real places captured, waiting
 
 | Place | Capture | Recipe it asks for | What is missing |

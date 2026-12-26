@@ -81,12 +81,14 @@ public partial class NoiseLab
         "Golpea. De bastón: no resbalas, y subir cansa mucho menos.",
         "Para arrojar: espanta.",
         "Para arrojar, o golpear casi como un palo.",
+        "",
+        "Corta ramas de lo que tengas al lado. También golpea.",
     };
 
     void DrawHands(Rect r, bool alive)
     {
         const float slot = 66f, row = 38f, gap = 6f;
-        PanelBox(r, slot + gap + 18f + BagKinds * (row + 4f) + 32f, "En las manos", out Rect box, out float x, out float y, out float wide);
+        PanelBox(r, slot + gap + 18f + (hasEdge ? BagKinds + 1 : BagKinds) * (row + 4f) + (hasEdge ? 0f : 32f), "En las manos", out Rect box, out float x, out float y, out float wide);
         float half = (wide - gap) / 2f;
         for (int h = 0; h < 2; h++)
         {
@@ -95,15 +97,16 @@ public partial class NoiseLab
             if (GameButton(at, "", handChosen == h, true)) handChosen = h;
             Tell(new Rect(at.x, at.y + 4f, at.width, 16f), h == 0 ? "Izquierda" : "Derecha", gameSmall, new Color(1f, 1f, 1f, 0.6f));
             Icon(new Rect(at.center.x - 14f, at.y + 18f, 28f, 28f), holds, 1f);
-            Tell(new Rect(at.x, at.yMax - 20f, at.width, 16f), RockInHands ? "La roca" : holds == NoItem ? "Vacía" : holds == TorchHand ? "Antorcha" : Items[holds].es, gameSmall, Color.white);
+            Tell(new Rect(at.x, at.yMax - 20f, at.width, 16f), RockInHands ? Carries == Rock ? "La roca" : "Los huesos" : holds == NoItem ? "Vacía" : holds == TorchHand ? "Antorcha" : Items[holds].es, gameSmall, Color.white);
         }
         y += slot + gap;
         bool burns = handChosen == 0 && torchOn;
         Tell(new Rect(x, y, wide, 18f), burns ? "La antorcha ocupa esta mano. Se apaga en Craft." : $"Poner en la {(handChosen == 0 ? "izquierda" : "derecha")}:", gameSays2, new Color(1f, 1f, 1f, 0.7f));
         y += 18f;
         byte now = handChosen == 0 ? Left : Right, other = handChosen == 0 ? Right : Left;
-        for (byte kind = 0; kind < BagKinds; kind++, y += row + 4f)
+        for (byte kind = 0; kind <= Edge; kind++, y += row + 4f)
         {
+            if (kind == Rock || kind == Edge && !hasEdge) { y -= row + 4f; continue; }
             bool can = alive && !burns && !RockInHands && has[kind] > (other == kind ? 1 : 0), on = now == kind;
             float a = can || on ? 1f : 0.4f;
             Icon(new Rect(x, y + 4f, 30f, 30f), kind, a);
@@ -111,14 +114,14 @@ public partial class NoiseLab
             Tell(new Rect(x + 38f, y + 13f, wide - 38f - 82f, 28f), HandDoes[kind], gameSays2, new Color(1f, 1f, 1f, 0.6f * a));
             if (GameButton(new Rect(box.xMax - 10f - 78f, y + 3f, 78f, 32f), on ? "Guardar" : "Empuñar", on, can || on, false, true)) Hold(handChosen, on ? NoItem : kind);
         }
-        Tell(new Rect(x, y, wide, 30f), "La derecha es lo primero que arrojas. Para golpear, ponte al lado del animal.", gameSays2, new Color(1f, 1f, 1f, 0.6f));
+        if (!hasEdge) Tell(new Rect(x, y, wide, 30f), "La derecha es lo primero que arrojas. Para golpear, ponte al lado del animal.", gameSays2, new Color(1f, 1f, 1f, 0.6f));
         PanelEnds(r, box);
     }
 
     void Hold(int hand, byte kind)
     {
         if (hand == 0) leftHand = kind; else rightHand = kind;
-        if (hand == 1 && kind != NoItem) held = kind;
+        if (hand == 1 && kind != NoItem && kind != Edge) held = kind;
         if (TraceBegin("hand", WalkerCell)) { TraceAdd("which", hand == 0 ? "left" : "right"); TraceAdd("is", kind == NoItem ? "nothing" : Items[kind].name); TraceEnd(); }
         bigDirty = true;
     }

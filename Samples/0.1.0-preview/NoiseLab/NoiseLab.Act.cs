@@ -49,9 +49,10 @@ public partial class NoiseLab
         if (FloaterNear() is Floater w) Picks(Add((long)System.Math.Floor(w.x), (long)System.Math.Floor(w.y), StickMark, StickColour, "Un palo que baja con el río", ""), Stick, true);
         if (RockInHands) // NoiseLab.Roll
         {
-            Target rock = Add(WalkX, WalkY, RockMark, RockColour, "La roca que cargas", "Pesa 20 kg: vas despacio, y sin palo ni antorcha.");
+            byte what = Carries;
+            Target rock = Add(WalkX, WalkY, ItemMarks[what], ItemColours[what], what == Rock ? "La roca que cargas" : "Los huesos que cargas", $"Pesa{(what == Rock ? "" : "n")} {Items[what].kilos:0} kg: vas despacio, y sin palo ni antorcha." + (what == Rock ? "" : " Si los arrojas, se rompen."));
             rock.deeds.Add(("Arrojar", true, false, () => { acting = false; Arm(true); }));
-            rock.deeds.Add(("Dejar", true, false, () => Leave(Rock)));
+            rock.deeds.Add(("Dejar", true, false, () => Leave(what)));
         }
         if (edgeLies && System.Math.Abs(EastOf(WalkX, edgeX)) <= 1 && System.Math.Abs(edgeY - WalkY) <= 1) Add(edgeX, edgeY, EdgeMark, GoalGold, "Una piedra con filo", "Alguien la talló. Corta ramas.").deeds.Add(("Tomar", true, false, TakeEdge)); // NoiseLab.Thread
         if (BranchesNear(out long bx, out long by)) Add(bx, by, BranchMark, SignLeaf, "Ramas", WeighsEs(Stick) + ".").deeds.Add(("Cortar", FitsBag(Stick), false, () => TakeFrom(bx, by, Stick, false)));
@@ -68,9 +69,14 @@ public partial class NoiseLab
                 if (!huge) Picks(t, Rock, true);
             }
             if (HearthAt(x, y) && FireNear() == null) Add(x, y, FireMark, TorchColour, "Un fogón viejo", $"Bastan {HearthTakes} palos (tienes {has[Stick]}), y arde hora y media.").deeds.Add(("Encender", has[Stick] >= HearthTakes, false, LightFire));
-            else if (!HearthAt(x, y) && PlaceEs(x, y) is string story && story != "") Add(x, y, BoneMark, BoneColour, "Lo que ves aquí", Capital(story) + ".");
+            else if (!HearthAt(x, y) && PlaceEs(x, y) is string story && story != "") Add(x, y, BoneMark, BoneColour, "Lo que ves aquí", Capital(story) + ".").deeds.AddRange(Lifts(x, y));
         }
         return acts;
+
+        IEnumerable<(string, bool, bool, System.Action)> Lifts(long x, long y) // whole bones of a guanaco, and not what is fresh nor a giant's
+        {
+            if (!RockInHands && placeMarks.TryGetValue(CellKey(x, y), out var at) && at.what == OldBones) yield return ("Levantar", FitsBag(Ribs), false, () => LiftBones(x, y));
+        }
 
         void Picks(Target t, byte kind, bool endless)
         {
