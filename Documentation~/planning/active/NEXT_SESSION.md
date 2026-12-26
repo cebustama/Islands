@@ -2,33 +2,44 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-26, con la 0.14.38 hecha y sin jugar. La ruta es la del 25-dic (historias y ecosistema).
+Escrito: 2026-12-26. La caída de la 0.14.38, jugada: «está genial». **Ruta replanificada ese día y pendiente del sí de Claudio**: agrupa por pieza del código. Catálogo completo en `NoiseLab_Backlog.md`.
 
 ---
 
-Proyecto Islands.PCG, NoiseLab: **que se note que es una historia**, y después los tres lugares nuevos. **Orden aceptado por Claudio** (tarjeta «La historia, primero», 24-dic).
+Proyecto Islands.PCG, NoiseLab: **sesión 1, resbalines y cosas que ruedan** (si Claudio prefiere el orden anterior, la sesión 2).
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
 2. Leer la ficha `islands-leer-la-cuesta` de «Pendientes por probar» y las respuestas del wrapped de la 0.14.35 (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, colección `respuestas`).
-3. La lectura de la cuesta ya está aprobada (0.14.37). Preguntar por la 0.14.38: ¿la caída se entiende?, ¿es demasiado larga en laderas peladas?, ¿sirve que una planta te sujete? Sacar del S22 las partidas (`slip`, `near` 0,5) y el registro `World made in` y `Home map:` (tiempos en el S22, sin medir).
+3. La lectura de la cuesta (0.14.37) y la caída (0.14.38) están aprobadas: no se rehacen. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir).
 4. Medidas y decisiones de la cuesta: `research/2026-12-26-reading-a-slope.md`.
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 6. Mirar qué proyecto tiene abierto Unity: si no es el anfitrión de Islands, el puente no contesta. Se puede abrir en un editor aparte; el de ALWTTT no se toca.
 
-## La ruta: dos líneas que se cruzan
-**Historias** (`../../research/2026-12-24-story-threads.md`) y **ecosistema** (`../../research/2026-12-24-one-ecosystem.md`). Una tanda por sesión, como mínimo. Cada paso del ecosistema hace verdad en el suelo algo que un hilo ya cuenta.
-
-| Tanda | Qué | Qué gana la historia | Qué gana el ecosistema |
+## La ruta (propuesta el 26-dic)
+| Sesión | Qué | Pieza que comparte | Cubre |
 | --- | --- | --- | --- |
-| **2** (la próxima) | Que se note que es una historia | los cuatro hilos y el primer rastro | los hilos ya hablan de manada, agua y puma |
-| **3** | Ballena, huellas y tronco | las huellas son de **quien pasó antes**; cada lugar trae sus cuatro frases | la costa: carroña y leña |
-| **4** | La manada que recuerda | el final de «La manada» puede cumplirse | especie por animal y memoria por manada |
-| **5** | Plantas con nombre | paradas donde alguien recogió | calafate, lenga y pan de indio; después, araucaria y setas |
-| **6** | Hambre, sed y el invierno | «La sed» y «El frío» también te pasan a ti | comer sin cazar, secar comida al fuego |
-| **7** | El puma | el giro de «El puma»: sigue, no ataca | se cierra la red: planta, guanaco, puma, cóndor |
+| **1** (la próxima) | Resbalines y cosas que ruedan | un cuerpo que baja celda a celda | surco que se desvanece, resbalar al bajar y al correr, piedra que rueda, levantar y arrojar una roca; si cabe, lo que cae también cuenta y el río celda a celda |
+| **2** | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la 3) y herramienta en el fogón viejo |
+| **3** | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
+| **4** | La manada y las plantas | recoger y ofrecer | tandas 4 y 5, hojas para tocar al guanaco y fruta de temporada |
+| **5** | Madera, costa y herramientas | cosas de varias celdas | ballena y tronco gigante (de la 3), troncos anchos, lasca y hacha, araucarias y setas |
 
-El orden aceptado no cambia: la historia, los lugares, supervivencia y el puma. Lo nuevo es que las tandas 4 y 5 van **antes** de supervivencia: preparan lo que se come. Las tandas cortas de «En cola» caben entre dos.
+Después: **6**, el cuerpo (tanda 6, heridas y cocina), y **7**, el puma. Antes, cinco sesiones llegaban hasta el hambre; ahora entra en ellas todo lo pedido el 26-dic y el hambre pasa a ser la sexta.
+**Si una sesión se llena:** cae lo marcado «si cabe», nunca las pruebas. La 3 y la 4 son las más cargadas; se parten antes que hacerse a medias.
+**Historias** (`../../research/2026-12-24-story-threads.md`) y **ecosistema** (`../../research/2026-12-24-one-ecosystem.md`) siguen siendo las dos líneas de fondo.
+
+## Sesión 1 · Resbalines y cosas que ruedan
+1. **El surco** se desvanece con el tiempo del mundo hasta quedar muy tenue.
+2. **Bajar de frente** por donde se resbala también resbala, **salvo en Sigilo**, que es bajar con cuidado. Marco y cruceta en rojo también hacia abajo, y la ruta automática lo cuenta. *Decidir:* si el palo sostiene al bajar andando (propuesta: sí).
+3. **Correr en cuesta** resbala siempre, con palo o sin él.
+4. **Un mensaje por causa:** subir sin palo, bajar sin cuidado o correr; cada uno dice qué hacer.
+5. **La piedra lanzada rueda** hasta abajo y sigue un poco por inercia (`SlipDown` ya da el camino). Hace ruido al rodar.
+6. **Una roca que no cabe en la bolsa** se levanta con las dos manos, se arroja cerca y rueda.
+7. Si cabe: lo que cae también cuenta, y el río que arrastra celda a celda.
+
+**Antes de programar:** nota corta de investigación de la inercia (fórmula cerrada) y medir en seis laderas cuánto se rueda y cuántas bajadas normales pasan a resbalar: si casi todo bajar obliga al Sigilo, se cansa uno del juego.
+**Hecho cuando:** batería con un caso por causa de resbalón, con palo y sin él, y la piedra acaba siempre en el mismo sitio con la misma semilla.
 
 **Decisiones:** si Claudio no dice otra cosa, valen las propuestas de cada documento (D-LINK-1..3, D-THREAD-1..3, D-ECO-1..3). No se le vuelven a preguntar todas: solo la que una tanda necesite y no se pueda deshacer.
 
@@ -75,12 +86,7 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 
 ## En cola
 - **El río que arrastra, celda a celda**, como la caída (ficha 2 de `reference/readability-lessons.md`): propuesta del agente, sin decidir.
-**Pedido por Claudio el 26-dic, tras jugar la cuesta (sin programar):**
-- **Piedras que ruedan** (tanda corta propuesta): una piedra rueda cuesta abajo y hay que esquivarla; las piedras grandes se levantan, se lanzan cerca y siguen rodando desde donde caen. Misma pieza para las dos. Nuestras cuestas son suaves para eso: expresivo, no realista. Nota: `research/2026-12-26-reading-a-slope.md`.
-- **Herramientas de quien pasó antes:** un fogón viejo o un rastro puede dar un hacha o un cuchillo de piedra. Encaja en la tanda 2 (el rastro) y con «Piedra y palo».
-- **Hojas para acercarse en paz al guanaco** y tocarlo sin piedras: tandas 4 y 5 (ya estaba «Ofrecer hojas»).
-- **Frutos de temporada** que se recogen o caen al suelo: tanda 5.
-- **Troncos de varias celdas** para árboles muy grandes: con el tronco gigante, tanda 3.
+**Lo pedido el 26-dic** está repartido en la ruta y en `NoiseLab_Backlog.md`.
 
 - **Araucarias, piñas y setas** (aceptado el 24-dic; **van con la tanda 5**): por temperatura; setas al pie de algunos árboles, para tener comida. `research/2026-12-24-araucaria-bag-and-wounds.md` y, para las setas (changle al pie, digüeñe en la rama), `research/2026-12-24-feedback-0.14.34.md`. **Falta leer** la temporada y cuáles son venenosas.
 - **Heridas** (aceptado el 24-dic, «me gusta muchísimo»): ampollas y quemaduras primero. Inspiración, *Metal Gear Solid 3*: la herida baja el máximo hasta que sana o se cura; el hambre se oye. Falta leer una fuente buena sobre sus curas, animales y comida: lo que hay son resúmenes.
@@ -122,7 +128,7 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - Batería `ladera`: sin palo, diez resbalones de diez; con palo, ninguno. En «cuesta» se empieza con el palo en la mano: los casos «sin» piden `right stone`.
 - Puente nuevo, `ClaudeHillLab.cs` (`hill.trigger`: `home`, `sea`, `hill`).
 - Build 0.14.37 (código 36), 0 errores, instalada en el S22 por wifi el 26-dic. Sin abrir por el agente.
-**Sin verificar:** la 0.14.37 jugada con el dedo; los tiempos en el S22 de rehacer el mundo, de las capas del inicio y del ×0,5.
+**Sin verificar:** los tiempos en el S22 de rehacer el mundo, de las capas del inicio y del ×0,5.
 
 ## Fuera de la próxima sesión
 `Runtime/`; la balsa, el hacha y el cielo.

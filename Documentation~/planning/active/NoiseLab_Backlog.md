@@ -1,0 +1,64 @@
+# NoiseLab: catálogo de pendientes por pieza
+
+Escrito el 2026-12-26 a petición de Claudio («¿convendría catalogar los pendientes y replanificar?»). Reúne lo pedido y lo aceptado, agrupado por **la pieza del código que comparten**: dos ideas que usan la misma pieza se hacen juntas. El orden de las sesiones está en `NEXT_SESSION.md`. Es planificación, no autoridad.
+
+**Estado:** `pedida` (idea de Claudio), `aceptada` (dijo que sí a un diseño), `propuesta` (del agente, sin contestar). **S** = sesión en la que cae; «—» = después de la quinta.
+
+## 1. Moverse por la cuesta (`Slope`, `Relief`, `Walk`)
+| Idea | Estado | S | Nota de diseño |
+| --- | --- | --- | --- |
+| El surco se desvanece hasta quedar tenue | pedida 26-dic | 1 | por tiempo del mundo; no llega a cero |
+| Bajar de frente también resbala, salvo en Sigilo | pedida 26-dic | 1 | misma prueba que al subir (0,18). La ruta automática tiene que contarlo: baja en diagonal o en Sigilo. Con palo, andando: por decidir (propuesta: sostiene) |
+| Correr en cuesta resbala siempre, aun con palo | pedida 26-dic | 1 | al subir y al bajar. El mensaje dice la causa: correr, no llevar palo o no ir en Sigilo |
+| El río arrastra celda a celda | propuesta | 1, si cabe | ficha 2 de `reference/readability-lessons.md` |
+
+## 2. Lo que rueda y lo que pesa (`Items`, `Act`, `Bag` y la caída de la sección 1)
+Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o para lo que encuentra.
+| Idea | Estado | S | Nota de diseño |
+| --- | --- | --- | --- |
+| La piedra lanzada rueda hasta abajo, y un poco más por inercia | pedida 26-dic | 1 | la inercia crece con lo bajado, con tope. Hace ruido: puede espantar o atraer |
+| Levantar y arrojar lo que no cabe en la bolsa: roca o guanaco muerto | pedida 26-dic | 1 (roca), 3 (guanaco) | ocupa las dos manos, sin palo; se anda despacio y se tira cerca |
+| Lo que cae también cuenta: aviva un fuego, calla ranas, un tronco para el tiro | aceptada 24-dic | 1, si cabe | mira la celda donde acaba; ahora, también por donde rueda |
+| Empujar cosas grandes, y balsa | pedida 24-dic | — | con el tronco gigante |
+
+## 3. Sucesos de la cuesta (pieza nueva: suceso = señal, aviso, reacción)
+| Idea | Estado | S | Nota de diseño |
+| --- | --- | --- | --- |
+| Una piedra rueda sola y hay que esquivarla | pedida 26-dic | 3 | el cuerpo que rueda de la 2, con aviso de sonido y de hacia dónde |
+| Avalancha: muchísimas piedras | pedida 26-dic | 3 | la misma, muchas a la vez. Medir coste en el S22. Siempre hay una salida: roca grande, tronco o un lado |
+| Derrumbe: una «burbuja de pendiente» que baja | pedida 26-dic | 3, primera versión | primero, un frente que baja, arrastra y deja suelo suelto, **sin cambiar las alturas**. Mover el terreno de verdad pide investigar: las alturas salen de la semilla |
+| Perder el palo: se rompe | pedida 26-dic | 3 | propuesta: por desgaste que se ve (crujido, aviso) y no al azar. «El mundo sorprende, el combate no miente» |
+| Perder el palo: te lo roba un pájaro | pedida 26-dic | 3 | suceso raro y cómico. Lo deja en su nido, que es un lugar: se puede recuperar. Candidato chileno, el tiuque: **falta leer** si roba o usa palos |
+
+## 4. Que se note la historia (`Story`, `Places`)
+| Idea | Estado | S | Nota de diseño |
+| --- | --- | --- | --- |
+| Hilos, línea al encontrar, parejas, rastro y respiro | aceptada | 2 | tanda 2 |
+| Huellas humanas | aceptada | 2 | se adelantan: son la mejor pieza para el rastro entre dos lugares |
+| Un fogón viejo o un rastro da una herramienta (hacha, cuchillo de piedra) | pedida 26-dic | 2 (se encuentra), 5 (sirve) | es la recompensa del rastro |
+| Recompensas por región, comarcas con carácter, hilos que se cruzan | aceptadas | — | cuando los cuatro hilos estén jugados |
+
+## 5. La manada y las plantas (`Animals`, `Cover`, `Act`)
+| Idea | Estado | S | Nota de diseño |
+| --- | --- | --- | --- |
+| La manada que recuerda | aceptada | 4 | tanda 4 |
+| Sacar hojas y ofrecerlas para tocar al guanaco en paz | pedida 26-dic | 4 | une las tandas 4 y 5 en un solo gesto |
+| Plantas con nombre: calafate, lenga con pan de indio | aceptada | 4 | tanda 5 |
+| Fruta de temporada, que se recoge o cae al suelo | pedida 26-dic | 4 | la que cae rueda con la pieza de la 2 |
+| Araucarias con piñas, y setas | aceptada | 5 | falta leer temporada y venenosas |
+
+## 6. Madera, costa y herramientas (`Places`, `Wood`, `Items`)
+| Idea | Estado | S | Nota de diseño |
+| --- | --- | --- | --- |
+| Ballena varada | aceptada | 5 | tanda 3 |
+| Tronco gigante, y troncos de varias celdas | aceptada / pedida 26-dic | 5 | misma pieza |
+| Piedra y palo: lasca, cuerda, hacha | pedida 24-dic | 5 | el hacha saca leña del tronco |
+
+## 7. El cuerpo (`Body`, `Rest`)
+Hambre, sed e invierno (tanda 6), heridas (aceptada; una caída larga es la primera causa natural), cocina, refugio y ropa. **Sesión 6.**
+
+## 8. El puma
+Tanda 7. **Sesión 7.**
+
+## 9. Sueltas, cada una con su investigación
+El cielo nocturno («importantísimo»), el fuego que se propaga, sombras que se mueven con el fuego, ver de más lejos (:4 y :8), ventana rectangular, otros animales, escrituras generadas.

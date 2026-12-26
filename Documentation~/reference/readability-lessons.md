@@ -31,11 +31,11 @@ Cada ficha: **problema** (con sus palabras), **por qué pasaba**, **solución**,
   - Lo que mueve al jugador sin su permiso tiene que usar el mismo movimiento que él ya conoce.
   - Un vídeo mirado fotograma a fotograma encuentra en un minuto lo que las capturas sueltas no enseñan: mis capturas mostraban la figura y el surco, y no vi que la cámara saltaba.
 - **Dónde más sirve:** el río que te arrastra (hoy se calcula de golpe), piedras que ruedan, un empujón de un animal.
-- **Estado:** por probar.
+- **Estado:** probado por Claudio en el S22 el 26-dic: «la caída en sí está genial».
 
 ## 3. Una regla justa puede dar un resultado absurdo
 - **Problema:** la regla pedida, «se resbala hasta una celda en que no resbalaría», daba caídas de 68 a 183 celdas (80 a 220 m) en seis laderas medidas.
 - **Por qué pasaba:** las laderas del generador son muy parejas: si una celda resbala, casi todas las de abajo también.
 - **Solución (0.14.38):** se conserva la regla y se añade algo del mundo que frena: una planta, una roca o un tronco. La caída típica queda en 6–13 celdas.
 - **Aprendizaje:** medir la regla en terreno de verdad antes de darla por buena, y corregir con algo que se vea en el suelo antes que con un tope escondido. Así el arbusto pasa a ser información: *por aquí caería menos*.
-- **Estado:** por probar.
+- **Estado:** probado por Claudio en el S22 el 26-dic: «la caída en sí está genial».
