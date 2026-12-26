@@ -62,6 +62,7 @@ public partial class NoiseLab
         { "a dung heap of guanacos", "Un bosteadero: las manadas vuelven siempre al mismo. Andan cerca." },
         { "a hunter's blind", "Un parapeto de cazadores: medio círculo de piedras. En sigilo entre ellas, apenas se te ve." },
         { "an old hearth", "Un fogón viejo: aquí bastan dos palos, y el fuego dura más." },
+        { "the world ends here", "Aquí termina el mundo: más allá solo queda el polo." },
         { "no dry ground for a fire", "Aquí no hay suelo seco para una fogata." },
         { "not enough sticks for a fire", "Te faltan palos para la fogata." },
         { "a fire: stay beside it to get warm and dry", "Fogata encendida. Descansa al lado para calentarte y secarte." },

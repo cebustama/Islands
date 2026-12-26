@@ -111,7 +111,7 @@ public partial class NoiseLab
             foreach (Place p in PlacesOfTile(tx, ty))
             {
                 double ex = EastOf(storyAskedX, p.x), ey = p.y - storyAskedY, metres = WalkMetres * System.Math.Sqrt(ex * ex + ey * ey);
-                if (metres >= StoryLeast && metres <= StoryMost && !storyDone.Contains((id, p.machine))) storyCan.Add((id, p.machine, p.x, p.y, metres));
+                if (Walkable(p.y) && metres >= StoryLeast && metres <= StoryMost && !storyDone.Contains((id, p.machine))) storyCan.Add((id, p.machine, p.x, p.y, metres));
             }
         }
         SetView(keepX, keepY); // a tile made far away took it there, and the way begins where one stands

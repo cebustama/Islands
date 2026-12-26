@@ -2,7 +2,7 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-26, tras los arreglos de la 0.14.42 (Claudio jugó la 0.14.41). **Las placas van antes de la cuesta.** Catálogo completo en `NoiseLab_Backlog.md`.
+Escrito: 2026-12-26, tras los arreglos de la 0.14.43 (Claudio jugó la 0.14.42). **Las placas van antes de la cuesta.** Catálogo completo en `NoiseLab_Backlog.md`.
 
 ---
 
@@ -10,7 +10,7 @@ Proyecto Islands.PCG, NoiseLab: **sesión 3, las placas hacen el mundo**. Diseñ
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. **Se nota que es una historia** (contestado el 26-dic). Leer la ficha `islands-notas-historia` (0.14.42) de «Pendientes por probar» y traer sus fotos y vídeos: `python D:/Projects/_comun/remoto/traer_capturas.py`. Leer también «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic).
+2. **Se nota que es una historia** (contestado el 26-dic). Leer la ficha `islands-notas-0-14-43` (0.14.43) de «Pendientes por probar» y traer sus fotos y vídeos: `python D:/Projects/_comun/remoto/traer_capturas.py`. Leer también «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic).
 3. Leer en «Textos pendientes» si `islands-hilos-frases` está lista: las 60 frases están en `NoiseLab.Thread.cs` como borrador ✦ IA y se cambian ahí.
 4. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir), y si se nota un tirón al encontrar un lugar (la búsqueda del siguiente para hasta 0,5 s en el editor).
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
@@ -20,7 +20,7 @@ Proyecto Islands.PCG, NoiseLab: **sesión 3, las placas hacen el mundo**. Diseñ
 | Sesión | Qué | Pieza que comparte | Cubre |
 | --- | --- | --- | --- |
 | **1** (hecha, 0.14.39) | Resbalines y cosas que ruedan | un cuerpo que baja celda a celda | surco que se desvanece, resbalar al bajar y al correr, piedra que rueda, levantar y arrojar una roca; si cabe, lo que cae también cuenta y el río celda a celda |
-| **2** (hecha, 0.14.41, jugada; retoques en la 0.14.42) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la tanda 3) y herramienta en el fogón viejo |
+| **2** (hecha, 0.14.41, jugada; retoques en la 0.14.42 y la 0.14.43) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la tanda 3) y herramienta en el fogón viejo |
 | **3** (la próxima; pedida el 26-dic) | Las placas hacen el mundo | la altura (`CombineHeight`) | corteza, continentes y cordilleras a partir de las placas (`ARRANQUE_placas.md`) |
 | **4** (+ dirigir la caída, pedida el 26-dic) | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
 | **5** (+ fauna de cuestas, pedida el 26-dic) | La manada que recuerda | cada animal: especie y creencia | tanda 4 |
@@ -106,6 +106,9 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **Vestíbulos:** en `mundo-islas/PLAN.md`. **Escrituras generadas:** esperan a que haya NPC que escriban. La ventana rectangular (aceptada).
 
 ## Lo que hay que saber
+- **La primera build de cada sesión del editor se para en un diálogo** («Unsupported Input Handling», por `activeInputHandler: 2`): hay que contestar *Yes*. Si `build.txt` sigue en `building` y Unity no gasta CPU, es eso. Al instalar, `adb -s`: el móvil puede salir dos veces.
+- **El mundo tiene final** (`NoiseLab.Start.cs`): se anda de `WalkSouth` a `WalkNorth`. Todo lo que elija una celda a la que ir pasa por `Walkable`. Más allá, las alturas se rompen en línea recta: ver si las placas lo heredan.
+- **Para volver a un sitio de Claudio** en el editor hace falta su mundo entero, no solo la semilla: `hill.trigger` con `picked` (mandos de su código, en el orden de `Knobs`).
 - **Hacer una baldosa lejana mueve la vista:** quien llame a `StoryTile`, `PlacesOfTile` o `GoalWay` la devuelve (`SetView`) antes de volver a usar `WalkX`. Ese fallo estuvo desde la 0.14.32.
 - **El hilo** (`NoiseLab.Thread.cs`): `Thread.Begin` y `Thread.Tells` solo dependen de sorteos; `ThreadSays` pone las palabras. El rastro son señales `Shoe` y `Cairn` sobre `goalPath`; `leanTo` inclina la búsqueda, nunca por debajo de 100.
 - **Probar historias sin andar:** `hill.trigger` con `threads` (un minuto y medio, seis partidas) y `follow` (escena para vídeo). Una batería que anda una historia entera tarda más de 2 minutos por partida; `battery.stop` la corta.

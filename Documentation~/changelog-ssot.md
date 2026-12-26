@@ -9,6 +9,11 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: the end of the world, and four things seen while playing (sample only)
+Date: 2026-12-26 (0.14.43). No runtime code changed. PL-14. Claudio played 0.14.42. Causes and measures: `research/2026-12-26-feedback-0.14.42.md`.
+- **Fixed:** a game could start on the last row that can be walked, with its next place beyond it. Starts, places and goals now stay inside, and the end of the world says so. The apacheta, drawn upside down, is a new drawing. The ash of a hearth is not painted over its fire. Gravel behind one darkens instead of going out.
+- **Changed:** what happened in a place is told from 4 to 9 cells, by its size, and only when it is on the screen (it was ten cells for all).
+
 ## Design rule: many games, not one (documents only)
 Date: 2026-12-26. No code changed. Accepted by Claudio on the wrapped «El bosque que se cae» (`research/2026-12-capturas.md`).
 - **Rule** in `project_instructions.md`, «Many games, not one».

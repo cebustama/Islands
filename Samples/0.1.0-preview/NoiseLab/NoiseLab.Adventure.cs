@@ -211,7 +211,7 @@ public partial class NoiseLab
         for (int look = 0; look < AdventureLooks && adventureTried < AdventureWindows; look++)
         {
             int at = (int)(AdventureRule.Draw(seed, number, 2 + look) % (uint)(RiverW * RiverH)), gx = at % RiverW, gy = at / RiverW;
-            if (seaFar[at] < 0.5f || gy < 2 || gy >= RiverH - 2) continue;
+            if (seaFar[at] < 0.5f || !StartsAt(gy)) continue;
             double latitude = ((gy + 0.5) / RiverPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan;
             WhenAt(number, latitude);
             double day = Celsius(riverTemp[at]) + seasons * SeasonRule.Air(latitude, seaFar[at] * KmPerView / RiverPerView, yearDay);
@@ -239,7 +239,7 @@ public partial class NoiseLab
         for (int look = 0; look < AdventureLooks; look++)
         {
             int at = (int)(AdventureRule.Draw(seed, number, 2 + look) % (uint)(RiverW * RiverH)), gy = at / RiverW;
-            if (seaFar[at] < 0.5f || gy < 2 || gy >= RiverH - 2) continue;
+            if (seaFar[at] < 0.5f || !StartsAt(gy)) continue;
             double latitude = ((gy + 0.5) / RiverPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan;
             WhenAt(number, latitude);
             double day = Celsius(riverTemp[at]) + seasons * SeasonRule.Air(latitude, seaFar[at] * KmPerView / RiverPerView, yearDay);
@@ -440,7 +440,7 @@ public partial class NoiseLab
             {
                 looks++;
                 int at = (int)(AdventureRule.Draw(seed, number, 2 + look) % (uint)(RiverW * RiverH)), gy = at / RiverW;
-                if (seaFar[at] < 0.5f || gy < 2 || gy >= RiverH - 2) continue;
+                if (seaFar[at] < 0.5f || !StartsAt(gy)) continue;
                 double latitude = ((gy + 0.5) / RiverPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan;
                 double day = Celsius(riverTemp[at]) + SeasonRule.Air(latitude, seaFar[at] * KmPerView / RiverPerView, date);
                 if (day < AdventureRule.Coolest || day > AdventureRule.Warmest) continue;

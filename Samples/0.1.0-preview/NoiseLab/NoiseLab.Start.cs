@@ -54,12 +54,19 @@ public partial class NoiseLab
         gameStart = StartHere;
     }
 
+    // The picture is centred on who walks and it does not pass a pole, so one walks from half a view off the one to half a view off the other (84.4° of
+    // latitude). The tiles past that are not made with the view on them, and the ground breaks in a straight line there (232 mm a cell, against 0.1 to 0.4
+    // elsewhere): one stops before it can be seen. Found by Claudio on 2026-12-26: a start farther north was left on that last row, with the next place beyond it.
+    const long EndRoom = 96, WalkSouth = UnitsPerView / 2 / WalkCell + EndRoom, WalkNorth = ((long)(2f * LatitudeSpan) * UnitsPerView - UnitsPerView / 2) / WalkCell - EndRoom;
+    static bool Walkable(long y) => y > WalkSouth && y < WalkNorth;
+    static bool StartsAt(int gy) => gy > RiverPerView / 2 && gy < RiverH - RiverPerView / 2 - 1; // a row of the planet's grid, 39 km: none that touches those ends
+
     // The cell nearest to it, within its window, where one can stand: the weather there is what it is.
     bool FindHere(int number)
     {
         if (herePlays.seed != seed) return false;
         adventureTried = 1;
-        long y = System.Math.Min(System.Math.Max(herePlays.y, 64L), (long)(2f * LatitudeSpan) * UnitsPerView / WalkCell - 64L);
+        long y = System.Math.Min(System.Math.Max(herePlays.y, WalkSouth + 2 * WalkN), WalkNorth - 2 * WalkN); // off the ends of what can be walked
         WhenAt(number, (y * (double)WalkCell / UnitsPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan);
         StandOn(herePlays.x, y);
         MakeBigPicture(WalkScale);
@@ -110,7 +117,7 @@ public partial class NoiseLab
         while (startGroup.Count < (kind == StartCoast || kind == StartRapid ? 1 : StartGroup) && look < AdventureLooks)
         {
             int at = (int)(AdventureRule.Draw(seed, number, 2 + look++) % (uint)(RiverW * RiverH)), gx = at % RiverW, gy = at / RiverW;
-            if (seaFar[at] < 0.5f || gy < 2 || gy >= RiverH - 2) continue;
+            if (seaFar[at] < 0.5f || !StartsAt(gy)) continue;
             double latitude = ((gy + 0.5) / RiverPerView - LatitudeSpan) * 0.5 * math.PI_DBL / LatitudeSpan;
             WhenAt(number, latitude); // NoiseLab.When
             double day = Celsius(riverTemp[at]) + seasons * SeasonRule.Air(latitude, seaFar[at] * KmPerView / RiverPerView, yearDay);

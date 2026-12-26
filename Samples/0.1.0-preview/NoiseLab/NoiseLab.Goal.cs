@@ -65,7 +65,7 @@ public partial class NoiseLab
         goalFromY = WalkY;
         if (goalMetres < GoalLeast) return;
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        long keepX = ViewX, keepY = ViewY, x = WalkX, y = WalkY, high = WalkTilesHigh * WalkN;
+        long keepX = ViewX, keepY = ViewY, x = WalkX, y = WalkY;
         int use = GoalUse + reached * GoalUses, ways = 0;
         double far = goalMetres / WalkMetres;
         cellTileClock++; // the tiles of this search are not thrown away while it lasts
@@ -80,7 +80,7 @@ public partial class NoiseLab
                 length = System.Math.Sqrt(a * a + b * b);
             } while (length < 0.1 || length > 1.0 || a * cameX + b * cameY < -0.3 * length * System.Math.Sqrt(cameX * cameX + cameY * cameY));
             long toX = x + (long)System.Math.Floor(far * a / length + 0.5), toY = y + (long)System.Math.Floor(far * b / length + 0.5);
-            if (toY < WalkN || toY >= high - WalkN) continue;
+            if (!Walkable(toY)) continue;
             if (GoalWay(x, y, toX, toY, 0.6 * far) && ++ways == GoalWays) break;
         }
         SetView(keepX, keepY);
@@ -177,6 +177,7 @@ public partial class NoiseLab
                 int ni = i + (d == 0 || d == 3 || d == 5 ? -1 : d == 2 || d == 4 || d == 7 ? 1 : 0), nj = j + (d < 3 ? -1 : d < 5 ? 0 : 1);
                 if (ni < 0 || nj < 0 || ni >= w || nj >= h) continue;
                 int n = nj * w + ni;
+                if (!Walkable(ty0 * WalkN + nj)) continue; // NoiseLab.Start
                 byte mode = Mode(n);
                 if (mode == StepRule.Blocked || mode == StepRule.Swim) continue;
                 CellTile t = Tile(n, out int c);

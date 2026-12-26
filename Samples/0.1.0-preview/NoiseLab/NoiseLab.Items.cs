@@ -161,7 +161,7 @@ public partial class NoiseLab
     static Color32[] ItemColours => itemColours ??= new[] { StoneColour, StickColour, SignDung, BoneColour, RockColour, GoalGold, BoneColour };
 
     // Pebbles on the cells with stones without end (Claudio, 2026-12-24: there was no way to tell them): four small dots, each cell its own; in the
-    // bed of a river, fainter. Not where it is dark.
+    // bed of a river, fainter. Behind one, as dark as the ground they are part of (Claudio, 2026-12-26: they went out all at once with each step).
     void DrawPebbles(Color32[] pixels, int wide)
     {
         if (FarOn) return; // too small to be told
@@ -170,15 +170,16 @@ public partial class NoiseLab
             for (int i = 0; i < n; i++)
             {
                 int k = (j + shownJ) * walkAcross + i + shownI;
-                if (k == WalkerCell || cellTypes[k] != CellJob.Gravel && cellTypes[k] != CellJob.Shallow || viewShade != null && viewShade[k] > 0.35f * darkness) continue;
+                if (k == WalkerCell || cellTypes[k] != CellJob.Gravel && cellTypes[k] != CellJob.Shallow) continue;
                 long x = closeX / WalkCell + i + shownI, y = closeY / WalkCell + j + shownJ;
                 if (!FootAt(x, y, out Foot f) || !StonyAt(f)) continue;
                 uint d = AdventureRule.Draw((int)x, (int)y, ItemUse + 1);
-                float a = f.type == CellJob.Gravel ? 0.95f : 0.6f;
+                float a = f.type == CellJob.Gravel ? 0.95f : 0.6f, left = viewShade != null ? 1f - viewShade[k] : 1f;
+                Color32 stone = Color32.Lerp(new Color32(0, 0, 0, 255), StoneColour, left);
                 for (int p = 0; p < 4; p++) // one in each quarter
                 {
                     int px = i * block + (p & 1) * block / 2 + (int)(d >> 6 * p & 7u) * (block / 2 - size) / 7, py = j * block + (p >> 1) * block / 2 + (int)(d >> 6 * p + 3 & 7u) * (block / 2 - size) / 7;
-                    for (int v = 0; v <= size; v++) for (int u = 0; u <= size; u++) Dot(pixels, wide, px + u, py + v, v == 0 || u == size ? SignDark : StoneColour, v == 0 || u == size ? 0.5f * a : a);
+                    for (int v = 0; v <= size; v++) for (int u = 0; u <= size; u++) Dot(pixels, wide, px + u, py + v, v == 0 || u == size ? SignDark : stone, v == 0 || u == size ? 0.5f * a : a);
                 }
             }
     }

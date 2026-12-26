@@ -109,7 +109,10 @@ public partial class NoiseLab
     const int PlaceUse = 40000, PlaceTries = 10; // draws (AdventureRule.Draw); spots tried for each
     const int PlaceRoom = 17;                    // cells between a middle and the edge of its tile: no part goes farther
     const double PlacesApart = 45.0;             // cells between two middles
-    const int PlaceFrom = 10, MarkFrom = 12;     // cells from which a place is found, and one of its marks, by day
+    const int MarkFrom = 12;     // cells from which one of its marks is seen, by day
+    // Cells from which each place is found and what happened there is told: beside it, and nearer the smaller it is (Claudio, 2026-12-26: it was told from
+    // ten cells, before one had seen of what). As Machines.
+    static readonly int[] PlaceTold = { 9, 5, 5, 7, 7, 5, 5, 4, 5, 4, 4 };
     const double CondorsFrom = 300.0, LightsFrom = 90.0, FrogsFrom = 60.0; // metres to its signal
     const double CarrionFrom = 90.0, DungFrom = 70.0; // metres down a good wind from which one smells it (ours: larger than life)
     const int BlindFrom = 32;                    // cells from which stones set by hand stand out by day
@@ -393,7 +396,12 @@ public partial class NoiseLab
         bool Sees(long x, long y, int from)
         {
             long far = System.Math.Max(System.Math.Abs(EastOf(WalkX, x)), System.Math.Abs(y - WalkY)), i = EastOf(x0, x), j = y - y0;
-            return far <= 1 || far <= from && i >= 0 && j >= 0 && i < walkAcross && j < walkAcross && (seen == null || seen[j * walkAcross + i] != 0) && (far <= from / 2 || LightAt(x, y, sky) >= 0.3);
+            return far <= 1 || far <= from && i >= 0 && j >= 0 && i < walkAcross && j < walkAcross && (seen == null || seen[j * walkAcross + i] != 0) && (far <= System.Math.Max(from / 2, 5) || LightAt(x, y, sky) >= 0.3);
+        }
+        bool InPicture(long x, long y) // of what is on the screen now, by the zoom, and off its edge; one stands in the middle of it
+        {
+            int half = (FarOn ? walkAcross : walkAcross / Near) / 2 - 2;
+            return System.Math.Abs(EastOf(WalkX, x)) <= half && System.Math.Abs(y - WalkY) <= half;
         }
         foreach (KeyValuePair<long, (byte what, int machine, long x, long y)> at in placeMarks)
             if (!itemsFound.Contains(at.Key) && Sees(at.Value.x, at.Value.y, at.Value.what == GiantBones || at.Value.what == Heap ? 2 * MarkFrom : MarkFrom)) itemsFound.Add(at.Key);
@@ -403,7 +411,7 @@ public partial class NoiseLab
             if (p.found) continue;
             double metres = MetresTo(p.x, p.y);
             string note = null;
-            if (Sees(p.x, p.y, PlaceFrom)) note = p.machine == Lagoon && !fliesOut ? "a lagoon among trees" : CondorsOver(p) ? "a dead guanaco under condors" : Machines[p.machine].note;
+            if (Sees(p.x, p.y, PlaceTold[p.machine]) && InPicture(p.x, p.y)) note = p.machine == Lagoon && !fliesOut ? "a lagoon among trees" : CondorsOver(p) ? "a dead guanaco under condors" : Machines[p.machine].note;
             else if (!p.signalled)
             {
                 string at = ": " + ToThe(EastOf(WalkX, p.x), p.y - WalkY);
@@ -466,9 +474,43 @@ public partial class NoiseLab
 
     // ---- On the picture
 
-    const ulong CarcassGlyph = 0x004A2A3FFFDE8000UL, RibsGlyph = 0x00AAAAFFAAAA0000UL, HeapGlyph = 0x00FF7E7E3C3C1800UL, LeavesGlyph = 0x006DFFB6FF6DFF00UL;
+    const ulong CarcassGlyph = 0x004A2A3FFFDE8000UL, RibsGlyph = 0x00AAAAFFAAAA0000UL, LeavesGlyph = 0x006DFFB6FF6DFF00UL;
     static readonly string[] FlakesMark = { "#..", "..#", ".#.", "#..", ".##" }, AshMark = { "...", "#.#", ".#.", "#.#", "..." }, BoneMark = { "#.#", ".#.", ".#.", ".#.", "#.#" }, PawMark = { "#.#", "...", ".#.", "###", "..." };
     static readonly Color32 CarcassColour = new Color32(0xB8, 0x6A, 0x4A, 255), BoneColour = new Color32(0xF2, 0xEA, 0xD6, 255), AshColour = new Color32(0x8E, 0x88, 0x84, 255), FlakeColour = new Color32(0xD6, 0xDC, 0xE2, 255), PawColour = new Color32(0xF0, 0x8A, 0x6A, 255), FlyColour = new Color32(0xD8, 0xFF, 0x62, 255), CondorDark = new Color32(0x18, 0x18, 0x1C, 255);
+
+    // An apacheta: stones of the hills, each of its own colour and size, that people who went by laid one on another; the last one, pale, on the top.
+    static readonly string[] ApachetaStones =
+    {
+        "........ww......",
+        ".......wwww.....",
+        "................",
+        ".....ccc.bbb....",
+        "....cccc.bbbb...",
+        "................",
+        "...dd.aaaaa.cc..",
+        "..ddd.aaaaa.ccc.",
+        "..ddd..aaa..ccc.",
+        "................",
+        ".bbbb.ccc.ddd.aa",
+        "bbbbb.cccc.dd.aa",
+        "bbbb..cccc.dd.aa",
+    };
+
+    static void DrawApacheta(Color32[] pixels, int wide, int cx, int cy, int dot)
+    {
+        int rows = ApachetaStones.Length, across = ApachetaStones[0].Length;
+        for (int pass = 0; pass < 2; pass++)
+            for (int r = 0; r < rows; r++)
+                for (int b = 0; b < across; b++)
+                {
+                    char of = ApachetaStones[r][b];
+                    if (of == '.') continue;
+                    Color32 stone = of == 'a' ? new Color32(0xA0, 0x7C, 0x5A, 255) : of == 'b' ? new Color32(0x7C, 0x62, 0x50, 255) : of == 'c' ? new Color32(0xB8, 0x98, 0x70, 255) : of == 'd' ? new Color32(0x86, 0x80, 0x78, 255) : new Color32(0xEC, 0xE2, 0xCC, 255);
+                    if (r > 0 && ApachetaStones[r - 1][b] == '.') stone = Color32.Lerp(stone, new Color32(255, 246, 224, 255), 0.28f); // the light, from above
+                    int x = cx + (b - across / 2) * dot, y = cy + (rows / 2 - r) * dot, rim = pass == 0 ? Mathf.Max(1, dot / 2 + 1) : 0;
+                    for (int v = -rim; v < dot + rim; v++) for (int u = -rim; u < dot + rim; u++) Dot(pixels, wide, x + u, y + v, pass == 0 ? SignDark : stone, 1f);
+                }
+    }
 
     // Under what lies and lives there.
     void DrawPlaceMarks(Color32[] pixels, int wide)
@@ -481,8 +523,8 @@ public partial class NoiseLab
             long i = EastOf(x0, at.Value.x), j = at.Value.y - y0;
             if (i < 0 || j < 0 || i >= n || j >= n || !itemsFound.Contains(at.Key)) continue;
             int cx = (int)i * block + block / 2, cy = (int)j * block + block / 2;
-            if (at.Value.what == Ash) Mark(pixels, wide, cx, cy - 2 * dot, AshMark, dot, AshColour);
-            else if (at.Value.what == Heap) Glyph(pixels, wide, cx, cy, HeapGlyph, false, 2 * dot, StoneColour);
+            if (at.Value.what == Ash) { if (campfires.Exists(f => f.x == at.Value.x && f.y == at.Value.y)) continue; Mark(pixels, wide, cx, cy - 2 * dot, AshMark, dot, AshColour); } // under a fire there is none to be seen
+            else if (at.Value.what == Heap) DrawApacheta(pixels, wide, cx, cy, dot);
             else if (at.Value.what == Leaves) Glyph(pixels, wide, cx, cy, LeavesGlyph, false, dot, StickColour);
             else if (at.Value.what == Flakes) Mark(pixels, wide, cx, cy - 2 * dot, FlakesMark, dot, FlakeColour);
             else Glyph(pixels, wide, cx, cy, at.Value.what == Carcass ? CarcassGlyph : RibsGlyph, false, at.Value.what == GiantBones ? 2 * dot : dot, at.Value.what == Carcass ? CarcassColour : BoneColour);

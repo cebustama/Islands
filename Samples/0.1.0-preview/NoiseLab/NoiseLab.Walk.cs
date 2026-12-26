@@ -482,6 +482,12 @@ public partial class NoiseLab
         sitting = false; // NoiseLab.Rest
         int across = walkAcross, ci = (int)(WalkX - closeX / WalkCell), cj = (int)(WalkY - closeY / WalkCell), i = ci + sx, j = cj + sy;
         if (ci < 0 || cj < 0 || ci >= across || cj >= across || i < 0 || j < 0 || i >= across || j >= across) return false;
+        if (!Walkable(WalkY + sy) && Walkable(WalkY)) // NoiseLab.Start
+        {
+            walkNote = noticeSaid = "the world ends here";
+            noticeAt = Time.unscaledTime;
+            return false;
+        }
         int to = j * across + i, ms = WalkMs(cj * across + ci, to, out byte mode), carried = 0;
         if (ms == 0)
         {
