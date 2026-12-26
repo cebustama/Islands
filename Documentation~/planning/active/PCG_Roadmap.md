@@ -1811,3 +1811,21 @@ vegetation — recalibrating vegetation densities for those biomes would change 
 **Notes to decide later:** how many hot spots per planet; the time between volcanoes; how age becomes wear (H2's age is one for the whole planet) and sinking.  
 **Relation:** Phase K, PL-1 (archipelagos on borders), PL-18, H2 (erosion). Origin: `../../research/2026-12-capturas.md` (2026-12-07 and 2026-12-26).  
 **Status:** accepted as a seed; no code. After `ARRANQUE_placas.md`.
+
+### PL-24 — Volcanoes with calderas (after the plates shape the land)
+**Date:** 2026-12-26  
+**Asked for by Claudio:** «Me parece importante para introducir volcanes con calderas, cordilleras reales, archipielados, relieve en el fondo marino en fosas, etc y terremotos, que serían eventos muy inspirados en Chile y quiero que existan en el juego».  
+**Where (proposal):** a line inland of a border where ocean sinks under a continent, and along an island arc (Phase K table); and on hot spots (PL-23). Never sown at random.  
+**What (proposal):** from the seed, each one its size, age and state: asleep, smoking, active. A cone is a shape added to the height at the scale of a tile, which the 39 km grid cannot hold; a caldera is a large one that emptied and fell in, often with a lake.  
+**What it opens:** volcanic soil (in the queue since the ground work), lava tubes (`../../research/2026-12-21-caves-overhangs-and-roofs.md`, option B, which waits for this), hot springs, a place to go to.  
+**To read first:** Chilean volcanoes and calderas, sizes and spacing. Nothing looked up yet.  
+**Status:** wanted by Claudio; not designed, no code.
+
+### PL-25 — Earthquakes, inspired by Chile (events; NoiseLab, then the game)
+**Date:** 2026-12-26  
+**Asked for by Claudio:** the same words as PL-24: events, and he wants them in the game.  
+**Where and how strong (proposal):** from the plates: near borders, stronger where ocean sinks under a continent. So a region has its own way of shaking, and one can learn it.  
+**As an event (proposal):** the piece of session 4 of the route (sign, warning, reaction): animals that fall silent or flee, the sound, the shake, and then what it leaves: stones that roll, a slope that gives way, aftershocks. By the sea, the water draws back: go up. A small tremor could be the first cause of the falling stones of session 4.  
+**Limits today:** heights come from the seed, so an earthquake cannot yet raise or sink a coast; that asks for a layer of changes over the base (PL-21).  
+**To read first:** Valdivia 1960 and 2010, with sources; how people and animals notice one; and what Mapuche accounts tell of the earth and the sea (Treng Treng and Kai Kai), with care and from their own sources.  
+**Status:** wanted by Claudio; not designed, no code.

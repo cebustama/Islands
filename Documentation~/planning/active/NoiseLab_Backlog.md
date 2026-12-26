@@ -9,6 +9,8 @@ Escrito el 2026-12-26 a petición de Claudio («¿convendría catalogar los pend
 | --- | --- | --- | --- |
 | Las placas hacen continentes y cordilleras | pedida 26-dic; tabla aceptada | 3 | `ARRANQUE_placas.md`; se comprueba en el mapa del inicio |
 | Punto caliente: una fila de islas que envejece | aceptada 26-dic | — | PL-23; modelo, Juan Fernández |
+| Volcanes con caldera | pedida 26-dic | — | PL-24; detrás del borde donde el océano se hunde. Falta leer |
+| Terremotos inspirados en Chile | pedida 26-dic | — | PL-25; usa la pieza de sucesos de la 4. Propuesta: un temblor pequeño como causa de las piedras que caen, ya en la 4 |
 
 ## 1. Moverse por la cuesta (`Slope`, `Relief`, `Walk`)
 | Idea | Estado | S | Nota de diseño |

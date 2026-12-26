@@ -6,7 +6,7 @@ Escrito: 2026-12-26, al cerrar la sesión 2 de la ruta (NoiseLab 0.14.41); cambi
 
 ---
 
-Proyecto Islands.PCG, NoiseLab: **sesión 3, las placas hacen el mundo**. Diseño, trampas y pruebas en [`ARRANQUE_placas.md`](ARRANQUE_placas.md): léelo entero antes de programar. Se comprueba en el mapa del inicio, pasando de «Placas» a «Relieve». Después va la cuesta viva (sesión 4).
+Proyecto Islands.PCG, NoiseLab: **sesión 3, las placas hacen el mundo**. Diseño, trampas y pruebas en [`ARRANQUE_placas.md`](ARRANQUE_placas.md): léelo entero antes de programar. Se comprueba en el mapa del inicio, pasando de «Placas» a «Relieve». Es la base de lo que Claudio quiere en el juego: cordilleras, fosas, archipiélagos, volcanes con caldera (PL-24) y terremotos (PL-25), con Chile como modelo. Después va la cuesta viva (sesión 4).
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.

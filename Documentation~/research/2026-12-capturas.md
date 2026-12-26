@@ -4,7 +4,7 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
 
 ## 2026-12-26 · Plates before maps: fantasy maps from plate tectonics (video)
 - **Type and origin:** video, Artifexian, *Fantasy Maps & Plate Tectonics*, 8:37, 2018-03-19 (https://youtu.be/x_Tn66PvTn4). Transcript read in full.
-- **What Claudio said:** first, nothing beyond `/capturar`. On answering: «Yo definiría la sesión siguiente de Island a una que conecte las placas con la generación del mundo, se podría comprobar directamente mediante el mapa del inicio del juego en la pestaña de placas.»
+- **What Claudio said:** first, nothing beyond `/capturar`. On answering: «Yo definiría la sesión siguiente de Island a una que conecte las placas con la generación del mundo, se podría comprobar directamente mediante el mapa del inicio del juego en la pestaña de placas.» And what for: «Me parece importante para introducir volcanes con calderas, cordilleras reales, archipielados, relieve en el fondo marino en fosas, etc y terremotos, que serían eventos muy inspirados en Chile y quiero que existan en el juego».
 - **One-pager (in Spanish, private):** https://claude.ai/artifact/9zjiiPm55gHQi3Fp3PRovU · source [`2026-12-26_placas-y-mapas_one-pager.html`](2026-12-26_placas-y-mapas_one-pager.html).
 - **In plain words:**
   - 0:07–2:56: how two plates meet, and which crust each one carries, says what relief there is: trench and coastal range, island arc, wide range, ridge, rift or fault.
@@ -29,7 +29,7 @@ Ideas, links and videos delivered with `/capturar` that belong to Islands. Most 
   2. Hot spot as a seed, PL-23, with Juan Fernández as its model; Hawaii taken out of PL-1.
 - **Three criteria:** music, nothing · PCG, order of generation and border table · world, islands whose age is read in their shape.
 - **Connects with:** the Pangea entry below (2026-12-07), PL-18, PL-19; `mundo-islas/ideas/2026-12-13-arcanas-campos-de-flujo.md` (fire has no volcano yet; borders and hot spots would give it a place).
-- **Status:** accepted; the next session of NoiseLab, `../planning/active/ARRANQUE_placas.md`. No code yet.
+- **Status:** accepted; the next session of NoiseLab, `../planning/active/ARRANQUE_placas.md`. Volcanoes with calderas and earthquakes, asked for the same day: PL-24 and PL-25. No code yet.
 
 ## 2026-12-24 · First the event, then the cause: the histories of Caves of Qud (video)
 - **Type and origin:** video, Jason Grinblat, *Procedural History in Caves of Qud*, Roguelike Celebration 2017, 31:48, uploaded 2017-12-23 (https://youtu.be/ClGAApZYIvI). Automatic captions read in full, and the paper: Grinblat and Bucklew, *Subverting Historical Cause & Effect*, FDG 2017 (https://pcgworkshop.com/archive/grinblat2017subverting.pdf). It was already among his bookmarks (no. 214), with three lines in `../../../mundo-islas/ideas/2026-10-27-hallazgos-marcadores-chrome.md` §2.
