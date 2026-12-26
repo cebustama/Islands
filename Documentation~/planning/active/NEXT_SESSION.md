@@ -2,7 +2,7 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-26, con la 0.14.37 hecha y sin jugar. La ruta es la del 25-dic (historias y ecosistema).
+Escrito: 2026-12-26, con la 0.14.38 hecha y sin jugar. La ruta es la del 25-dic (historias y ecosistema).
 
 ---
 
@@ -11,7 +11,7 @@ Proyecto Islands.PCG, NoiseLab: **que se note que es una historia**, y después 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
 2. Leer la ficha `islands-leer-la-cuesta` de «Pendientes por probar» y las respuestas del wrapped de la 0.14.35 (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, colección `respuestas`).
-3. La 0.14.37 está instalada en el S22 desde el 26-dic. Preguntar: ¿sube la cuesta a mano?, ¿usa Relieve?, ¿se nota el resbalón? Sacar del S22 las partidas (`slip`, `near` 0,5) y el registro `World made in` y `Home map:` (tiempos en el S22, sin medir).
+3. La lectura de la cuesta ya está aprobada (0.14.37). Preguntar por la 0.14.38: ¿la caída se entiende?, ¿es demasiado larga en laderas peladas?, ¿sirve que una planta te sujete? Sacar del S22 las partidas (`slip`, `near` 0,5) y el registro `World made in` y `Home map:` (tiempos en el S22, sin medir).
 4. Medidas y decisiones de la cuesta: `research/2026-12-26-reading-a-slope.md`.
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 6. Mirar qué proyecto tiene abierto Unity: si no es el anfitrión de Islands, el puente no contesta. Se puede abrir en un editor aparte; el de ALWTTT no se toca.
@@ -74,6 +74,7 @@ Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una histori
 Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranquila lo delata. Diseño de partida: `ARRANQUE_investigacion_combate.md` y «El puma». Pide su propio arranque al cerrar la 6.
 
 ## En cola
+- **El río que arrastra, celda a celda**, como la caída (ficha 2 de `reference/readability-lessons.md`): propuesta del agente, sin decidir.
 **Pedido por Claudio el 26-dic, tras jugar la cuesta (sin programar):**
 - **Piedras que ruedan** (tanda corta propuesta): una piedra rueda cuesta abajo y hay que esquivarla; las piedras grandes se levantan, se lanzan cerca y siguen rodando desde donde caen. Misma pieza para las dos. Nuestras cuestas son suaves para eso: expresivo, no realista. Nota: `research/2026-12-26-reading-a-slope.md`.
 - **Herramientas de quien pasó antes:** un fogón viejo o un rastro puede dar un hacha o un cuchillo de piedra. Encaja en la tanda 2 (el rastro) y con «Piedra y palo».
@@ -104,7 +105,7 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **Interactuar** (`NoiseLab.Act.cs`): modo, como Mirar. `ActsHere` da los objetivos (`Target`: celda, dibujo, qué se puede hacer); lo nuevo que se pueda usar es un `Add` ahí. La caja sale junto a la cosa. Regla de interfaz en `project_instructions.md`, «Interface».
 - **El peso** (`NoiseLab.Bag.cs`): `CarryMost` 8 kg, `FitsBag`, `Laden` multiplica el esfuerzo. Lo que se recoja pasa por `TakeFrom`.
 - **Resbalar** (`NoiseLab.Slope.cs`): el cuerpo siente la cuesta ×3 y resbala desde 0,18 sin palo; el terreno no se tocó (su máximo medido es 0,26).
-- **Leer la cuesta** (`NoiseLab.Relief.cs`): `SteepClass`, `SlipsBy(dx,dy)` dice si un paso resbala, `Tumbling` dura lo que se ve el resbalón y el turno espera. **Texto de historia:** `StoryGold`; lo demás, blanco. **Comienzos:** `StartKit` va después de vaciar la bolsa.
+- **Leer la cuesta** (`NoiseLab.Relief.cs`): `SteepClass`, `SlipsBy(dx,dy)` dice si un paso resbala, la caída es una serie de pasos (`SlideOne`), uno por fotograma dibujado, y mientras dura (`Tumbling`) no se mueve nada más. Fichas de aprendizaje: `reference/readability-lessons.md`. **Texto de historia:** `StoryGold`; lo demás, blanco. **Comienzos:** `StartKit` va después de vaciar la bolsa.
 - **Lejos** (`walkNear` = 0): el dibujo es más ancho que la ventana de reglas; `shownI/shownJ` son negativos, así que quien indexe capas de la ventana tiene que comprobar los límites.
 - **El fuego:** `Campfire` (`NoiseLab.Wood.cs`), llama = (palos / 3)² horas y luego brasas. `heatSources` guarda los dos; `EmbersAt` los distingue. La llama (`NoiseLab.Flames.cs`) es solo dibujo.
 - **`NoiseLab.Story.cs`:** mira una baldosa cada 0,35 s, en espiral. `storyX/storyY` es el lugar; `goalX/goalY`, el centro de la zona, desplazado.
@@ -116,7 +117,7 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 
 **Hecho cuando** (cada tanda): suite en verde, *Run all tests* con 0 distintas, `screens.trigger` todo True, batería sin excepciones, build en el S22, ficha en «Pendientes por probar» y wrapped.
 
-## Estado comprobado (26-dic, editor, 0.14.37)
+## Estado comprobado (26-dic, editor; lo de la 0.14.38, en el changelog)
 - Suite EditMode: 415 pasan, 0 fallan. Pantallas: 131 notas, ninguna sin castellano. *Run all tests* (`noiselab-tests-20261226-033335.txt`): solo cambian los tiempos. Las dos se pasaron antes del último retoque (las palabras se callan con la caja de *Interactuar* abierta); las pantallas se repitieron después.
 - Batería `ladera`: sin palo, diez resbalones de diez; con palo, ninguno. En «cuesta» se empieza con el palo en la mano: los casos «sin» piden `right stone`.
 - Puente nuevo, `ClaudeHillLab.cs` (`hill.trigger`: `home`, `sea`, `hill`).

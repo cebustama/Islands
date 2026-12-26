@@ -373,7 +373,7 @@ public partial class NoiseLab
                 }
                 else if (heat) HeatColours(FeltAt(k), ref dark, ref light);
                 if (heights) HeightColours(k, walker, ref dark, ref light); // NoiseLab.Height
-                if (k == walker && !Tumbling) // who slips is drawn over the picture
+                if (k == walker)
                 {
                     sign = walkMode[k] == StepRule.Swim ? SwimmerGlyph : sitting ? SitGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph;
                     dark = new Color32(0, 0, 0, 255);
@@ -405,7 +405,7 @@ public partial class NoiseLab
         if (dim && fireLit != null) // NoiseLab.Hour
         {
             var lightWatch = System.Diagnostics.Stopwatch.StartNew();
-            LightWindow(pixels, fireLit, HourRule.Light(SunHere.z, MoonLight), across, Tumbling ? -1 : walker, useBurst);
+            LightWindow(pixels, fireLit, HourRule.Light(SunHere.z, MoonLight), across, walker, useBurst);
             lightMs = (float)lightWatch.Elapsed.TotalMilliseconds;
         }
         if (bigPicture != null && (bigPicture.width != WalkPixels || bigPicture.height != WalkPixels)) { Destroy(bigPicture); bigPicture = null; }
@@ -481,7 +481,6 @@ public partial class NoiseLab
         ms = SenseRule.Paced(ms, mode, gait); // the way is looked for as if walking
         if (mode == StepRule.Swim && walkFlowX != null && walkCurrent > 0) carried = Carry(ref i, ref j, to, ms / 1000.0);
         else walkDriftX = walkDriftY = 0.0;
-        if (slips) return Slip(cj * across + ci, sx, sy, ms / 1000.0, Laden(BodyRule.Steep));
         long beforeX = ViewX, beforeY = ViewY;
         SetView(ViewX + (long)(i - ci) * WalkCell, ViewY + (long)(j - cj) * WalkCell);
         if (ViewX == beforeX && ViewY == beforeY && carried == 0) return false; // a pole; carried back to where it was, a stroke counts all the same
@@ -492,6 +491,7 @@ public partial class NoiseLab
         if (mode == StepRule.Walk && how != SenseRule.Run && StaffInHand && (rise / run >= StaffSlope || StepRule.Rough(cellTypes[to], cellThings != null ? cellThings[to] : CoverRule.None) >= StaffRough)) effort = System.Math.Max(BodyRule.Still, (rise / run >= StaffSlope ? StaffClimbs : StaffEases) * effort);
         if (how == SenseRule.Run) effort = System.Math.Max(effort, SenseRule.RunEffort(feels, run, ms / 1000.0));
         else if (how == SenseRule.Sneak) effort += SenseRule.SneakEffort;
+        if (slips) effort = System.Math.Max(effort, BodyRule.Steep); // NoiseLab.Slope
         effort = Laden(effort); // NoiseLab.Bag
         faceX = sx;
         faceY = sy;
@@ -507,6 +507,7 @@ public partial class NoiseLab
         TellNotice(); // NoiseLab.Animals
         TraceWalked(to, ms, carried, rise); // NoiseLab.Trace
         AdventureCheck(to); // NoiseLab.Adventure
+        if (slips && !AdventureOver) SlipBegins(sx, sy); // NoiseLab.Relief
         viewStale = true;
         bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; } // NoiseLab.Record: a picture per step
@@ -651,12 +652,11 @@ public partial class NoiseLab
                 DrawRect(new Rect(px - 0.5f * dot, py - 0.5f * dot, dot, dot), new Color(1f, 1f, 1f, 0.85f));
             }
         }
-        Vector2 off = TumbleOff(); // NoiseLab.Relief
-        float cx = r.x + (WalkX - left + 0.5f + off.x) * unit, cy = r.yMax - (WalkY - low + 0.5f + off.y) * unit;
+        float cx = r.x + (WalkX - left + 0.5f) * unit, cy = r.yMax - (WalkY - low + 0.5f) * unit;
         var mark = new Rect(cx - 0.5f * w, cy - 0.5f * w, w, w);
         Outline(new Rect(mark.x - 1f, mark.y - 1f, mark.width + 2f, mark.height + 2f), new Color(0f, 0f, 0f, 0.8f));
         Outline(mark, Color.white);
-        DrawSlipSides(mark);
+        if (!Tumbling) DrawSlipSides(mark); // NoiseLab.Relief
 
         // What one stands on, at the foot of the window and new at every step: up to three short lines, in small letters.
         string[] lines = AdventureOver ? null : WalkLines(); // at the end, its panel goes there

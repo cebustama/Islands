@@ -1,0 +1,41 @@
+# Lo que se ve y lo que se entiende: problemas, soluciones y aprendizajes
+
+Fichas de soluciones que Claudio ha probado con el dedo y que pueden servir en otra parte del juego o en otro proyecto. Empezadas a petición suya el 2026-12-26: «vamos a registrar el problema/solución y aprendizaje por si nos sirve en el futuro». Consultar antes de diseñar cómo se muestra algo que no se ve a simple vista. No es autoridad sobre reglas: esas están en el código y en los SSoT.
+
+Cada ficha: **problema** (con sus palabras), **por qué pasaba**, **solución**, **aprendizaje**, **dónde más sirve** y **estado**.
+
+## 1. Mostrar el relieve visto desde arriba
+- **Problema (0.14.36):** «Cuesta entender dónde está empinada y en qué dirección, y por lo tanto me es imposible subir "manualmente"».
+- **Por qué pasaba:** un solo signo decía «empinado», igual en todas direcciones. Contaba una propiedad del suelo, y la pregunta de quien juega es otra: *¿puedo ir por ahí?*
+- **Solución (0.14.37), en cuatro capas, de la más discreta a la más completa:**
+  1. **Curvas de nivel** negras cada 1,2 m, que ya estaban: la forma general.
+  2. **Puntas que miran cuesta abajo**, una o dos según lo empinado, en una celda de cada dos. Dirección y fuerza en un solo signo. Lo llano queda limpio.
+  3. **La respuesta exacta, junto al jugador:** los lados del marco y las flechas de la cruceta en rojo por donde se resbala.
+  4. **Vista «Relieve»**, opcional: el suelo teñido por clases de pendiente (llano sin color, ocre, naranja, rojo).
+- **Veredicto:** «Excelente, está muy bien! Me parece una forma muy elegante de mostrar el relieve desde esta perspectiva».
+- **Aprendizaje:**
+  - Responder a la decisión («por aquí resbalas») y no solo describir el terreno.
+  - Un signo con dirección vale más que otro color.
+  - El detalle, cerca; el panorama, a petición. Marcar menos celdas se lee mejor: con todas marcadas era ruido.
+  - El color rojo se guarda para un solo significado: *por aquí no*.
+  - Los mapas ya lo resolvieron: hachuras de Lehmann (1799), por la línea de máxima pendiente y con lo llano en blanco. Fuentes en `../research/2026-12-26-reading-a-slope.md`.
+- **Dónde más sirve:** corriente de los ríos (por dónde te lleva y qué vado aguanta), viento y olor, ruido, calor del fuego, y a :4 y :8 cuando se vea de más lejos.
+- **Estado:** probado por Claudio en el S22.
+
+## 2. Que un movimiento forzado no parezca un salto
+- **Problema (0.14.37):** «Sigue pareciendo que se teletransporta a otra celda antes de "caer", el rastro aparece antes que se mueva».
+- **Por qué pasaba:** la regla calculaba el final de golpe y luego se *representaba* la caída encima. La cámara iba directa al final, el surco se pintaba entero y la figura llegaba después. Tres relojes distintos para un solo hecho. En el vídeo se ve en un mismo fotograma.
+- **Solución (0.14.38):** la caída **es** una serie de pasos de verdad. Se pisa la celda que falla y se baja de una en una; en cada una se mueven a la vez el caminante, la cámara, el tiempo del mundo y el surco. Nada se dibuja antes de que ocurra.
+- **Aprendizaje:**
+  - Si la animación y la regla se calculan por separado, se acaban contradiciendo. Mejor hacer la regla en pasos que adornar un resultado.
+  - Lo que mueve al jugador sin su permiso tiene que usar el mismo movimiento que él ya conoce.
+  - Un vídeo mirado fotograma a fotograma encuentra en un minuto lo que las capturas sueltas no enseñan: mis capturas mostraban la figura y el surco, y no vi que la cámara saltaba.
+- **Dónde más sirve:** el río que te arrastra (hoy se calcula de golpe), piedras que ruedan, un empujón de un animal.
+- **Estado:** por probar.
+
+## 3. Una regla justa puede dar un resultado absurdo
+- **Problema:** la regla pedida, «se resbala hasta una celda en que no resbalaría», daba caídas de 68 a 183 celdas (80 a 220 m) en seis laderas medidas.
+- **Por qué pasaba:** las laderas del generador son muy parejas: si una celda resbala, casi todas las de abajo también.
+- **Solución (0.14.38):** se conserva la regla y se añade algo del mundo que frena: una planta, una roca o un tronco. La caída típica queda en 6–13 celdas.
+- **Aprendizaje:** medir la regla en terreno de verdad antes de darla por buena, y corregir con algo que se vea en el suelo antes que con un tope escondido. Así el arbusto pasa a ser información: *por aquí caería menos*.
+- **Estado:** por probar.

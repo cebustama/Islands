@@ -9,6 +9,14 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: a slip goes down cell by cell (sample only)
+Date: 2026-12-26 (0.14.38). No runtime code changed. PL-14. Claudio on 0.14.37: how a slope is shown, «muy elegante»; the slip still looked like a jump, and it should go on down to where one would not slip. Measures: `research/2026-12-26-reading-a-slope.md`; what was learnt: `reference/readability-lessons.md` (new).
+- **The rule and the picture are one:** the steep cell is stepped on, and then one goes down a cell at a time (`SlipDown`, `SlideOne`), camera, time and furrow with it. It was two cells worked out at once and acted out afterwards.
+- **It ends** where the ground is gentle enough, against what bars the way, or on a plant or a rock (`HoldsHere`). Without the last, falls were of 68 to 183 cells.
+- A planned way takes such a step only if there is no other.
+- **Checks (editor):** EditMode suite 415 passed, 0 failed; battery `ladera`: every try without a staff slips (1 to 54 cells), none with it; six falls played, cell by cell. *Run all tests* not repeated.
+- **Known limits:** on bare hillsides a fall can last some 7 s.
+
 ## NoiseLab: reading a slope (sample only)
 Date: 2026-12-26 (0.14.37). No runtime code changed. PL-14. Claudio's notes after playing a slope in 0.14.36; sources and measures: `research/2026-12-26-reading-a-slope.md`.
 - **A slope says which way** (`NoiseLab.Relief.cs`): the sign of steep ground was one same stroke whatever its direction; now its points look downhill. The sides of the walker's frame and the arrows of the cross by which one would slip are red, and the words say by which way one can climb. New view *Relieve*: ground coloured by slope.

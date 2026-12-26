@@ -25,12 +25,29 @@ Leído en resúmenes de búsqueda, no en los originales.
 - **En Mixta:** puntas dobles hacia abajo donde se resbala; lo demás, limpio.
 - **Relieve** (botón de la vista): sin color, llano; ocre, sube; naranja, resbalas de frente; rojo, también en diagonal.
 - **Marco del caminante y cruceta:** en rojo, los lados por los que resbalarías. Con el palo en la mano no hay ninguno. El texto dice por dónde se sube («sube por el este o el suroeste»).
-- **Resbalón** a la vista: la figura baja, levanta polvo y deja dos surcos.
+- **Resbalón** a la vista: la figura baja, levanta polvo y deja dos surcos (rehecho en la 0.14.38, abajo).
 - **Ruta en zigzag:** el texto lo dice mientras se anda.
 
 ## Coste
 Todo se calcula por celda al redibujar la ventana, con la pendiente que ya había; el polvo son 26 rectángulos durante el resbalón. No medido en el S22.
 Capas del mapa del inicio, en el PC: 13–280 ms cada una; una vez, 1,4 s, la primera a 313 km. Mundo con el mar al 0–3 %: 5,8–6,5 s en rehacerse; con el 71 %, 0,1 s con lo ya calculado.
+
+## La caída, rehecha (0.14.38)
+Claudio jugó la 0.14.37 y grabó un vídeo: la lectura de la cuesta, muy bien; el resbalón «sigue pareciendo que se teletransporta». Pidió que se resbale «siguiendo la pendiente hasta volver a llegar a una tile en que no resbalaría».
+
+- **Regla:** se da el paso y se pisa la celda empinada. Desde ahí se baja a la vecina más baja por pendiente (`SlipDown`), mientras subirla de vuelta hiciera resbalar. Para donde el suelo se suaviza, contra un tronco, una roca grande, agua, un fuego o un animal, o **en una planta o una roca** (`HoldsHere`).
+- **Ritmo:** 0,32 s en la celda que falla; después 0,16 s por celda, hasta 0,07 s. Cada celda es medio segundo del mundo.
+- **La ruta automática** ya no pasa por un sitio donde se resbala si hay otro camino.
+
+Medido en seis laderas del comienzo «cuesta» (editor, 26-dic), en celdas:
+
+| | Solo la pendiente | Con plantas y rocas |
+| --- | --- | --- |
+| Caídas que caben en la ventana, mitad de los casos | casi ninguna | 6–13 |
+| Nueve de cada diez | — | 22–36 |
+| Las seis caídas jugadas por el programa | 1, 68, 112, 154, 159, 183 | 3, 4, 10, 25, 35, 77 |
+
+En las laderas con pocas plantas, más de la mitad de las caídas sale de la ventana, así que las cifras de la derecha se quedan cortas. Redibujar cada celda: 10–35 ms en el PC. Aprendizajes: `../reference/readability-lessons.md`.
 
 ## Piedras que ruedan (para su tanda)
 No encontré un ángulo único desde el que rueda una piedra: depende de la forma y del suelo ([Rocscience](https://rocscience.com/help/rocfall/documentation/slope/materials/reference-tables/dynamic-friction-and-rolling-friction-coefficients-table), tabla dudosa; [estudio sobre la forma](https://www.mdpi.com/2076-3417/13/20/11351/html)). Nuestras cuestas (0,18–0,36) son suaves para eso: sería expresivo, no realista.

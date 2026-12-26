@@ -475,7 +475,7 @@ public partial class NoiseLab
             }
             case 5: // the walk
             {
-                if (walkGoing || storyLooking || restLeft > 0.0 || BatteryWaits || bigDirty || recordWant) return;
+                if (walkGoing || Tumbling || storyLooking || restLeft > 0.0 || BatteryWaits || bigDirty || recordWant) return;
                 if (goalLegs.Count > 0 && bigPicture != null)
                 {
                     (long x, long y) to = goalLegs.Dequeue();

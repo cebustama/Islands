@@ -68,7 +68,7 @@ public partial class NoiseLab
         if (farDue || !farSky.Equals(driftSky)) PaintFar(wide);
         System.Array.Copy(farPixels, pixels, pixels.Length);
         int me = WalkerCell, block = wide / n;
-        if (me >= 0 && !Tumbling) Glyph(pixels, wide, (int)((me % walkAcross - shownI + 0.5) * block), (int)((me / walkAcross - shownJ + 0.5) * block), walkMode[me] == StepRule.Swim ? SwimmerGlyph : sitting ? SitGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph, false, System.Math.Max(1, wide / 512), new Color32(255, 255, 255, 255));
+        if (me >= 0) Glyph(pixels, wide, (int)((me % walkAcross - shownI + 0.5) * block), (int)((me / walkAcross - shownJ + 0.5) * block), walkMode[me] == StepRule.Swim ? SwimmerGlyph : sitting ? SitGlyph : gait == SenseRule.Sneak ? SneakGlyph : WalkerGlyph, false, System.Math.Max(1, wide / 512), new Color32(255, 255, 255, 255));
     }
 
     void PaintFar(int wide)

@@ -117,6 +117,7 @@ Application ledgers (`archive/`):
 - `reference/shaders.md`
 - `reference/graphs.md`
 - `reference/legacy-map-generation-reference.md`
+- `reference/readability-lessons.md` (how to show what is not seen at a glance: problems, solutions and what was learnt)
 - `reference/pcg-layout-strategies-reference.md`
 - `reference/tileset-import-guide.md`
 - `reference/map-tilemap-scene-setup.md` *(added to this list 2026-08-21 — present on disk,

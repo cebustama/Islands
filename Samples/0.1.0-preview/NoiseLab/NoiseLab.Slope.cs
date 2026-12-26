@@ -7,13 +7,15 @@ using UnityEngine;
 // - Most of this land is gentle: in 16 starts of 0.14.34 no step climbed more than 0.26, and few more than 0.18. Asking for more, a start «cuesta» now finds
 //   hillsides of up to 0.36, where one slips on half of the ground. The
 //   body feels a slope as twice as steep: larger than life, and only for the strength. The ground, the seconds of a step and the ways are the same.
-// - From 0.18 one slips without a staff: down two cells, and it is said why. Slantwise the same ground climbs less: a zigzag gets up without one,
-//   so that nobody is left at the bottom of a valley for want of a stick. Going down, never.
+// - From 0.18 one slips without a staff: the step is taken, the foot does not hold, and one goes down cell by cell by the steepest way until a cell where one
+//   would not slip, or against something (Claudio, 2026-12-26; it was always two cells back). Slantwise the same ground climbs less: a zigzag gets up without
+//   one, so that nobody is left at the bottom of a valley for want of a stick. Walking down, never.
 public partial class NoiseLab
 {
     const double SlopeFeels = 2.0;               // times what it is, for the strength. With 3, any hillside wore one out in 80 m without a staff
     const double SlipFrom = 0.18;                // rise over run of a step from which one slips
-    const int SlipCells = 2, SlipPlanMs = 30000; // how far down; what a planner counts for such a step
+    const int SlipPlanMs = 600000;               // what a planner counts for such a step: only if there is no other way
+    const double SlipSeconds = 0.5;              // of the world, for each cell down
     const string SlipNote = "you slip: too steep without a staff";
 
     // Of a step between two neighbours of the window.
@@ -34,36 +36,47 @@ public partial class NoiseLab
         return east * east + north * north >= SlipFrom * SlipFrom;
     }
 
-    // The step that is not taken: its time and its effort, and down the way one came.
-    bool Slip(int from, int sx, int sy, double seconds, double effort)
+    // From a cell where one has lost one's footing, the next one down: the steepest of the eight, if one would slip going up it. -1: here one holds
+    // (it is gentle enough, or a trunk, a boulder, water, a fire or an animal is in the way).
+    int SlipDown(int k)
     {
-        int i = from % walkAcross, j = from / walkAcross, slid = 0;
-        while (slid < SlipCells)
-        {
-            int ni = i - sx, nj = j - sy;
-            if (ni < 0 || nj < 0 || ni >= walkAcross || nj >= walkAcross) break;
-            int n = nj * walkAcross + ni;
-            if (walkMode[n] != StepRule.Walk || bigHeights[n] > bigHeights[j * walkAcross + i] || FireAt(n) || AnimalAt(closeX / WalkCell + ni, closeY / WalkCell + nj) != null) break;
-            i = ni;
-            j = nj;
-            slid++;
-        }
-        int to = j * walkAcross + i;
-        SetView(ViewX + (long)(i - from % walkAcross) * WalkCell, ViewY + (long)(j - from / walkAcross) * WalkCell);
-        faceX = sx;
-        faceY = sy;
-        SpendTime(to, seconds + 1.0, effort, false, SenseRule.Walk);
-        walkSteps++;
-        walkSeconds += seconds + 1.0;
-        walkDriftX = walkDriftY = 0.0;
-        walkCarried = 0;
-        walkNote = "";
-        TellNotice();
-        if (TraceBegin("slips", to)) { TraceAdd("cells", slid); TraceAdd("strength", body.strength); TraceEnd(); }
-        TumbleBegins(-sx, -sy, slid); // NoiseLab.Relief
+        int i = k % walkAcross, j = k / walkAcross, best = -1;
+        double most = 0.0;
+        for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                int ni = i + dx, nj = j + dy, n = nj * walkAcross + ni;
+                if (dx == 0 && dy == 0 || ni < 0 || nj < 0 || ni >= walkAcross || nj >= walkAcross) continue;
+                double falls = ((double)bigHeights[k] - bigHeights[n]) / (dx != 0 && dy != 0 ? 1.4142135623730951 : 1.0);
+                if (falls <= most || !SlipsAt(n, k) && walkMode[n] == StepRule.Walk) continue;
+                most = falls;
+                best = walkMode[n] != StepRule.Walk || FireAt(n) || AnimalAt(closeX / WalkCell + ni, closeY / WalkCell + nj) != null ? -1 : n;
+            }
+        return best;
+    }
+
+    // A plant or a rock on the cell stops who comes down to it, whatever the slope: hillsides are so even that without them one went down 80 to 220 m
+    // (measured on six, 2026-12-26). Of a tree, its trunk and not its crown; a tillandsia has no root.
+    bool HoldsHere(int k)
+    {
+        if (cellThings == null) return false;
+        int kind = cellThings[k] & CoverRule.KindBits;
+        return kind != CoverRule.None && kind != CoverRule.Tillandsia && (kind > CoverRule.Riverside || (cellThings[k] & CoverRule.Middle) != 0);
+    }
+
+    // One cell down, as a step of its own: the picture, the camera and the furrow go with it. False: one holds.
+    bool SlideOne()
+    {
+        int k = WalkerCell, to = k < 0 || slipCells > 0 && HoldsHere(k) ? -1 : SlipDown(k);
+        if (to < 0) return false;
+        long wasX = WalkX, wasY = WalkY;
+        int dx = to % walkAcross - k % walkAcross, dy = to / walkAcross - k / walkAcross;
+        SetView(ViewX + (long)dx * WalkCell, ViewY + (long)dy * WalkCell);
+        if (WalkX == wasX && WalkY == wasY) return false;
+        MarkSlip(wasX, wasY, dx, dy); // NoiseLab.Relief
+        SpendTime(to, SlipSeconds, 0.5 * BodyRule.Steep, false, SenseRule.Walk);
+        walkSeconds += SlipSeconds;
         AdventureCheck(to);
-        if (!AdventureOver) { walkNote = noticeSaid = SlipNote; noticeAt = Time.unscaledTime; }
-        DropGoal("slipped");
         viewStale = bigDirty = true;
         if (rec != null) { playValue = walkSteps; recordWant = true; }
         return true;

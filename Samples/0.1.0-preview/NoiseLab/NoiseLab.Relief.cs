@@ -120,88 +120,104 @@ public partial class NoiseLab
 
     // ---- The slip, seen
 
-    const float TumbleEach = 0.24f, DustLasts = 0.7f; // s for each cell; of each grain
-    (long x, long y, int dx, int dy, int cells, float began) tumble; // to where; the way it came down; how many cells
-    readonly List<(long x, long y, int dx, int dy)> slipMarks = new List<(long, long, int, int)>();
-    const int SlipMarksMost = 200;
+    // The rule and the picture go together: what is seen is where one is. It was worked out whole and then acted out, and it looked like a jump
+    // (Claudio, 2026-12-26): the camera went first, the furrows were there before the feet.
+    const float SlipFirst = 0.32f, SlipSlow = 0.16f, SlipFast = 0.07f, DustLasts = 0.7f; // s on the cell that does not hold; of each cell, first and at speed; of the dust
+    bool slipping;
+    int slipCells;                                // down, this time
+    float slipDue;
+    readonly List<(long x, long y, int dx, int dy)> slipMarks = new List<(long, long, int, int)>(); // from the middle of a cell to that of the next
+    readonly List<(long x, long y, int dx, int dy, float at)> dust = new List<(long, long, int, int, float)>();
+    const int SlipMarksMost = 400;
 
-    float TumbleLasts => TumbleEach * tumble.cells;
-    bool Tumbling => tumble.cells > 0;           // the picture has nobody in it: who slips is drawn over it
+    bool Tumbling => slipping;
 
     void ForgetSlips()
     {
         slipMarks.Clear();
-        tumble = default;
+        dust.Clear();
+        slipping = false;
     }
 
-    // From Slip, once one is down: (dx, dy) the way down.
-    void TumbleBegins(int dx, int dy, int cells)
+    // From WalkOneStep, with the step taken: the foot does not hold.
+    void SlipBegins(int sx, int sy)
     {
-        for (int c = cells; c >= 0 && cells > 0; c--) slipMarks.Add((WalkX - c * dx, WalkY - c * dy, dx, dy));
+        DropGoal("slipped");
+        crossHeld = crossAsked = false;
+        slipping = true;
+        slipCells = 0;
+        slipDue = Time.unscaledTime + SlipFirst;
+        dust.Add((WalkX, WalkY, -sx, -sy, Time.unscaledTime));
+        walkNote = noticeSaid = SlipNote;
+        noticeAt = Time.unscaledTime;
+    }
+
+    // From SlideOne: what one has just come down by.
+    void MarkSlip(long x, long y, int dx, int dy)
+    {
+        slipMarks.Add((x, y, dx, dy));
         if (slipMarks.Count > SlipMarksMost) slipMarks.RemoveRange(0, slipMarks.Count - SlipMarksMost);
-        if (Slides) tumble = (WalkX, WalkY, dx, dy, cells, Time.unscaledTime);
+        dust.RemoveAll(d => Time.unscaledTime - d.at > DustLasts);
+        dust.Add((x, y, dx, dy, Time.unscaledTime));
     }
 
     // Update, before the steps. True = still going down: nothing else goes on.
     bool TumbleStep()
     {
-        if (!Tumbling) return false;
-        if (GameOn && !AdventureOver && Time.unscaledTime < tumble.began + TumbleLasts) return true;
-        tumble.cells = 0; // the dust goes on
+        if (!slipping) return false;
+        if (bigDirty || dirty || recordWant || !WalkWindowReady) return true; // each cell is seen
+        if (Slides && Time.unscaledTime < slipDue) return true;
+        if (!AdventureOver && SlideOne())
+        {
+            slipCells++;
+            slipDue = Time.unscaledTime + Mathf.Max(SlipFast, SlipSlow - 0.02f * slipCells); // faster and faster
+            return true;
+        }
+        slipping = crossAsked = crossHeld = false;
+        DropGoal("slipped");
+        if (TraceBegin("slips", WalkerCell)) { TraceAdd("cells", slipCells); TraceAdd("strength", body.strength); TraceEnd(); }
+        if (!AdventureOver) { TellNotice(); walkNote = noticeSaid = SlipNote; noticeAt = Time.unscaledTime; }
         bigDirty = true;
         return true;
     }
 
-    // Cells from where one is to where one is seen.
-    Vector2 TumbleOff()
-    {
-        if (!Tumbling) return Vector2.zero;
-        float part = Mathf.Clamp01((Time.unscaledTime - tumble.began) / TumbleLasts), left = tumble.cells * (1f - part * (0.4f + 0.6f * part)); // slow first
-        return new Vector2(-left * tumble.dx, -left * tumble.dy);
-    }
-
-    // From DrawSlides, inside its group. On: from a cell to a point.
+    // From DrawSlides, inside its group: the dust, left behind and out to the sides. On: from a cell to a point.
     void DrawTumble(System.Func<double, double, Vector2> on, float unit, float dot)
     {
-        float since = Time.unscaledTime - tumble.began;
-        if (tumble.began <= 0f || since > 2f * TumbleEach + DustLasts) return;
-        const int grains = 26;
+        const int grains = 9;
         double3 sky = math.max(driftSky, new double3(0.45));
-        for (int g = 0; g < grains; g++)
+        foreach ((long x, long y, int dx, int dy, float began) in dust)
         {
-            float into = (since - 2f * TumbleEach * g / grains) / DustLasts;
+            float into = (Time.unscaledTime - began) / DustLasts;
             if (into < 0f || into > 1f) continue;
-            float along = SlipCells * (1f - (float)g / grains), side = ((g * 7 % 5) - 2) * 0.22f * (0.4f + into), back = (0.2f + 0.12f * (g * 3 % 4)) * into; // left behind, and out to the sides
-            Vector2 at = on(tumble.x - (along + back) * tumble.dx + side * tumble.dy, tumble.y - (along + back) * tumble.dy - side * tumble.dx);
-            float size = (g % 3 == 0 ? 2.6f : 1.8f) * dot * (1f + 0.6f * into);
-            DrawRect(new Rect(at.x - 0.5f * size, at.y - 0.5f * size - 0.35f * unit * into, size, size), new Color(0.98f * (float)sky.x, 0.92f * (float)sky.y, 0.8f * (float)sky.z, 0.95f * (1f - into * into)));
-        }
-        if (Tumbling)
-        {
-            Vector2 off = TumbleOff(), at = on(WalkX + off.x, WalkY + off.y);
-            DrawRect(new Rect(at.x - 4.5f * dot, at.y - 4.5f * dot, 9f * dot, 9f * dot), Color.black);
-            GUI.DrawTexture(new Rect(at.x - 5f * dot, at.y - 5f * dot, 10f * dot, 10f * dot), Sprite(WalkerGlyph, false, null, new Color32(255, 255, 255, 255)));
+            for (int g = 0; g < grains; g++)
+            {
+                float along = (float)g / grains - 0.35f - (0.2f + 0.12f * (g * 3 % 4)) * into, side = ((g * 7 % 5) - 2) * 0.22f * (0.4f + into);
+                Vector2 at = on(x + along * dx + side * dy, y + along * dy - side * dx);
+                float size = (g % 3 == 0 ? 2.6f : 1.8f) * dot * (1f + 0.6f * into);
+                DrawRect(new Rect(at.x - 0.5f * size, at.y - 0.5f * size - 0.35f * unit * into, size, size), new Color(0.98f * (float)sky.x, 0.92f * (float)sky.y, 0.8f * (float)sky.z, 0.95f * (1f - into * into)));
+            }
         }
     }
 
-    // Into the picture, before its light: two furrows by the way one came down.
+    // Into the picture, before its light: two furrows by the way one came down, never where one is nor ahead.
     void PaintSlipMarks(Color32[] pixels, long x0, long y0, int across, int block, int walker)
     {
         foreach ((long x, long y, int dx, int dy) in slipMarks)
         {
             long i = EastOf(x0, x), j = y - y0;
             if (i < 0 || j < 0 || i >= across || j >= across) continue;
-            int k = (int)(j * across + i);
-            if (k == walker && !Tumbling || cellTypes[k] <= CellJob.Shallow) continue;
-            double length = System.Math.Sqrt(dx * dx + dy * dy), cx = (i + 0.5) * block, cy = (j + 0.5) * block, half = 0.5 * block * length;
+            double length = System.Math.Sqrt(dx * dx + dy * dy), cx = (i + 0.5) * block, cy = (j + 0.5) * block;
             for (int side = -1; side <= 1; side += 2)
-                for (double s = -half; s < half; s += 0.5)
-                for (double wide = 0.12; wide < 0.4; wide += 0.12)
-                {
-                    int px = (int)(cx + s * dx / length - side * wide * block * dy / length), py = (int)(cy + s * dy / length + side * wide * block * dx / length);
-                    if (px < 0 || py < 0 || px >= WalkPixels || py >= WalkPixels) continue;
-                    pixels[py * WalkPixels + px] = Color32.Lerp(pixels[py * WalkPixels + px], wide > 0.2 ? new Color32(0xE8, 0xD8, 0xB4, 255) : new Color32(0x18, 0x10, 0x08, 255), 0.45f);
-                }
+                for (double s = 0.0; s < block * length; s += 0.5)
+                    for (double wide = 0.12; wide < 0.4; wide += 0.12)
+                    {
+                        int px = (int)(cx + s * dx / length - side * wide * block * dy / length), py = (int)(cy + s * dy / length + side * wide * block * dx / length);
+                        if (px < 0 || py < 0 || px >= WalkPixels || py >= WalkPixels) continue;
+                        int k = py / block * across + px / block;
+                        if (k == walker || k >= cellTypes.Length || cellTypes[k] <= CellJob.Shallow) continue;
+                        pixels[py * WalkPixels + px] = Color32.Lerp(pixels[py * WalkPixels + px], wide > 0.2 ? new Color32(0xE8, 0xD8, 0xB4, 255) : new Color32(0x18, 0x10, 0x08, 255), 0.45f);
+                    }
         }
     }
 }
