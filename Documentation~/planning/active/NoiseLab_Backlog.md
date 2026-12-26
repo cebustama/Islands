@@ -36,9 +36,9 @@ Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o p
 ## 4. Que se note la historia (`Story`, `Places`)
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
-| Hilos, línea al encontrar, parejas, rastro y respiro | aceptada | 2 | tanda 2 |
-| Huellas humanas | aceptada | 2 | se adelantan: son la mejor pieza para el rastro entre dos lugares |
-| Un fogón viejo o un rastro da una herramienta (hacha, cuchillo de piedra) | pedida 26-dic | 2 (se encuentra), 5 (sirve) | es la recompensa del rastro |
+| Hilos, línea al encontrar, parejas, rastro y respiro | hecha, 0.14.41 (sin jugar) | 2 | frases ✦ IA hasta el «listo» de Claudio |
+| Huellas humanas | hechas como rastro, 0.14.41; como lugar propio, aceptadas | 2 / 5 | en roca y grava, piedras apiladas |
+| Un fogón viejo o un rastro da una herramienta (hacha, cuchillo de piedra) | hecha una primera, 0.14.41: piedra con filo | 2 y 5 | al final de cada historia; ya corta ramas. El hacha, en la 5 |
 | Recompensas por región, comarcas con carácter, hilos que se cruzan | aceptadas | — | cuando los cuatro hilos estén jugados |
 
 ## 5. La manada y las plantas (`Animals`, `Cover`, `Act`)

@@ -392,7 +392,7 @@ public partial class NoiseLab
             }
             if (note == null || walkNote != "") continue; // something else is being told: the next time
             bool here = !note.Contains(": ");
-            if (here) { p.found = true; StoryFinds(p); } else p.signalled = true; // NoiseLab.Story
+            if (here) { p.found = true; note = StoryFinds(p) ?? note; } else p.signalled = true; // NoiseLab.Story
             walkNote = noticeSaid = note;
             noticeAt = Time.unscaledTime;
             if (TraceBegin(here ? "found place" : "signal", WalkerCell)) { TraceAdd("is", Machines[p.machine].name); TraceAdd("metres", metres); TraceEnd(); }

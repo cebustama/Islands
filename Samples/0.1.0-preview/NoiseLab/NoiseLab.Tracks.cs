@@ -23,9 +23,9 @@ public partial class NoiseLab
         public bool found;
     }
 
-    const byte Print = 0, Browsed = 1, Dung = 2, Dust = 3, Paw = 4;
-    static readonly string[] SignKinds = { "guanaco tracks", "branches a guanaco browsed", "guanaco dung", "a dust bath of guanacos", "puma tracks" };
-    static readonly int[] SignFrom = { 6, 8, 12, 12, 7 };       // cells from which each is found by day (ours)
+    const byte Print = 0, Browsed = 1, Dung = 2, Dust = 3, Paw = 4, Shoe = 5, Cairn = 6; // the last two, of who went by: NoiseLab.Thread
+    static readonly string[] SignKinds = { "guanaco tracks", "branches a guanaco browsed", "guanaco dung", "a dust bath of guanacos", "puma tracks", "human footprints", "stones piled by hand" };
+    static readonly int[] SignFrom = { 6, 8, 12, 12, 7, 9, 12 };       // cells from which each is found by day (ours)
     const double SignPace = 60.0;                             // seconds of the world for each cell of the way a herd came by: grazing (ours)
     const int PastCells = 220;                                // of that way, at most
     const int WaterAround = 80;                               // cells to each side in which a herd knows its water
@@ -265,14 +265,14 @@ public partial class NoiseLab
             if (i < 0 || j < 0 || i >= walkAcross || j >= walkAcross || seen != null && seen[j * walkAcross + i] == 0 || !SignReads(s)) continue;
             s.found = true;
             signsFound++;
-            if (best == null || s.when > best.when) best = s;
+            if (s.kind < Shoe && (best == null || s.when > best.when)) best = s; // the story tells of its own
         }
         if (gone != null) foreach (long key in gone) signs.Remove(key);
         if (best == null || AdventureOver || animalsHeld) return;
         foreach (Animal a in animals) if (a.herd == best.herd && a.yours.sure >= SenseRule.Hint) return; // one knows where they are
         bool first = !signSaid.TryGetValue(best.herd, out double said);
         if (!first && animalClock - said < 60.0) return;
-        if (walkNote != "") return; // something else is being told: the next one
+        if (walkNote != "" || ThreadSays(noticeSaid) != null && Time.unscaledTime - noticeAt < StaysFor(Said(noticeSaid))) return; // something else is being told: the next one
         signSaid[best.herd] = animalClock;
         string note = SignNote(best);
         if (TraceBegin("sign", WalkerCell)) { TraceAdd("is", note); TraceAdd("herd", best.herd); TraceAdd("found", signsFound); TraceEnd(); }
@@ -292,8 +292,8 @@ public partial class NoiseLab
     static readonly string[] BranchMark = { "#.#", "#.#", ".#.", ".#.", ".#." }, DungMark = { "...", ".#.", "###", "###", "..." }, DustMark = { "...", "###", "#.#", "###", "..." };
     static string[][] signMarks; // as ItemMarks
     static Color32[] signColours;
-    static string[][] SignMarks => signMarks ??= new[] { null, BranchMark, DungMark, DustMark, PawMark };
-    static Color32[] SignColours => signColours ??= new[] { SignSand, SignLeaf, SignDung, SignSand, PawColour };
+    static string[][] SignMarks => signMarks ??= new[] { null, BranchMark, DungMark, DustMark, PawMark, null, CairnMark };
+    static Color32[] SignColours => signColours ??= new[] { SignSand, SignLeaf, SignDung, SignSand, PawColour, ShoeColour, ShoeColour };
 
     // Under the animals. The newer, the clearer; never quite solid, and at the end of its time next to nothing (Claudio, 2026-12-24).
     void DrawSigns(Color32[] pixels, int wide)
@@ -307,7 +307,8 @@ public partial class NoiseLab
                 int cx = i * block + block / 2, cy = j * block + block / 2;
                 double age = walkWorld - s.when, lasts = FootAt(s.x, s.y, out Foot under) ? SignLasts(s.kind, under.type) : 12.0 * 3600.0;
                 float fresh = Mathf.Clamp01(1f - (float)(age / (6.0 * 3600.0))), left = Mathf.Clamp01(1f - (float)(age / System.Math.Max(1.0, lasts))), a = s.kind == Print ? 0.08f + 0.34f * left * left : 0.24f + 0.34f * left;
-                if (s.kind != Print) { Mark(pixels, wide, cx, cy - 2 * unit, SignMarks[s.kind], unit, Color32.Lerp(new Color32(0x90, 0x88, 0x78, 255), SignColours[s.kind], 0.35f + 0.65f * fresh), a); continue; }
+                if (s.kind == Shoe) { double step = math.sqrt((double)(s.dx * s.dx + s.dy * s.dy)); if (step > 0.0) Shoes(pixels, wide, cx, cy, s.dx / step, s.dy / step, block, 0.9f); continue; } // NoiseLab.Thread
+                if (s.kind != Print) { Mark(pixels, wide, cx, cy - 2 * unit, SignMarks[s.kind], unit, s.kind == Cairn ? ShoeColour : Color32.Lerp(new Color32(0x90, 0x88, 0x78, 255), SignColours[s.kind], 0.35f + 0.65f * fresh), s.kind == Cairn ? 0.95f : a); continue; }
                 double length = math.sqrt((double)(s.dx * s.dx + s.dy * s.dy));
                 if (length > 0.0) Chevron(pixels, wide, cx, cy, s.dx / length, s.dy / length, 0.36 * block, Color32.Lerp(new Color32(0x90, 0x88, 0x78, 255), SignSand, fresh), SignDark, a);
             }

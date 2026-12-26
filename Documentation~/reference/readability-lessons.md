@@ -53,3 +53,10 @@ Cada ficha: **problema** (con sus palabras), **por qué pasaba**, **solución**,
 - **Solución (0.14.40):** las del terreno también se levantan, y las que no, dicen por qué.
 - **Aprendizaje (aprobada la solución por Claudio, 26-dic):** quien juega no distingue capas del código, distingue formas. Y una prueba de una mecánica debe partir de lo que se encuentra andando, no de un objeto colocado.
 - **Estado:** «perfecto, arreglado» (S22, 26-dic).
+
+## 6. Una señal que falta justo donde haría falta
+- **Problema (0.14.41, visto al medir, no por Claudio):** el rastro de huellas tenía huecos de hasta 270 celdas; en 4 de 16 tramos no había ninguna.
+- **Por qué pasaba:** la regla era cierta (en la roca no quedan huellas), pero el jugador se quedaba sin nada que leer en las laderas, que es donde más se duda.
+- **Solución:** donde el suelo no guarda una huella, la misma persona deja otra cosa: unas piedras apiladas.
+- **Aprendizaje:** al poner una señal, medir en qué suelos desaparece y qué haría allí quien la deja. El hueco más largo dice más que el número de señales.
+- **Estado:** sin probar por Claudio.

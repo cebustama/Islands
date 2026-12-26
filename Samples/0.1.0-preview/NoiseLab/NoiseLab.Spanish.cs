@@ -104,6 +104,7 @@ public partial class NoiseLab
         { "no stick for a torch", "No tienes un palo para la antorcha: búscalo junto a los troncos." },
         { "the torch is about to burn out", "A la antorcha le quedan 10 minutos." },
         { "the torch has burnt out", "La antorcha se consumió." },
+        { "a stone with an edge", "Una piedra con filo. Junto a un arbusto o un árbol, con Interactuar, cortas un palo." },
         { "the stone falls", "La piedra cae. Quien la oiga mirará hacia ahí." },
         { "you missed: there is something in between", "Fallaste: hay algo en medio." },
         { "you missed: it was running", "Fallaste: iba corriendo." },
@@ -163,7 +164,7 @@ public partial class NoiseLab
     }
 
     static readonly string[] DoesEs = { "que pasta", "que mira hacia donde sospecha algo", "que te vigila", "que da la alarma", "que huye", "aturdido", "que va a beber" };
-    static readonly string[] SignKindsEs = { "huellas de guanaco", "ramas que mordió un guanaco", "bosta de guanaco", "un revolcadero de guanacos", "huellas de puma" };
+    static readonly string[] SignKindsEs = { "huellas de guanaco", "ramas que mordió un guanaco", "bosta de guanaco", "un revolcadero de guanacos", "huellas de puma", "huellas de una persona", "piedras que apiló una persona" };
 
     // Of SignAge.
     static string AgeEs(string age) => age == "just now" ? "de ahora mismo" : "de hace " + age.Replace(" ago", "");
@@ -296,6 +297,7 @@ public partial class NoiseLab
             adventureSays.Add(worst == "fire" ? "Bastan dos o tres pasos de distancia para calentarse con un fuego." : worst == "sun" ? "Busca sombra al mediodía, o agua." : worst == "effort" ? "Descansa a la sombra antes de seguir subiendo." : "El agua refresca a cualquier hora.");
         }
         if (storyOn) adventureSays.Add(storyFound == 0 ? "No llegaste a encontrar ningún lugar." : storyFound == 1 ? "Encontraste un lugar con historia." : $"Encontraste {storyFound} lugares con historia.");
+        if (storyOn && storiesTold > 0) adventureSays.Add(storiesTold == 1 ? "Y seguiste a alguien hasta el final." : $"Y seguiste a {storiesTold} personas hasta el final.");
         int minutes = (int)(walkWorld / 60.0), days = minutes / 1440;
         adventureSays.Add($"Viviste {(days > 0 ? $"{days} d " : "")}{minutes / 60 % 24} h {minutes % 60} min y anduviste {walkMetresGone:0} m en {walkSteps} pasos. Aventura {adventureNo}.");
     }

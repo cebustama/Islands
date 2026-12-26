@@ -53,6 +53,8 @@ public partial class NoiseLab
             rock.deeds.Add(("Arrojar", true, false, () => { acting = false; Arm(true); }));
             rock.deeds.Add(("Dejar", true, false, () => Leave(Rock)));
         }
+        if (edgeLies && System.Math.Abs(EastOf(WalkX, edgeX)) <= 1 && System.Math.Abs(edgeY - WalkY) <= 1) Add(edgeX, edgeY, EdgeMark, GoalGold, "Una piedra con filo", "Alguien la talló. Corta ramas.").deeds.Add(("Tomar", true, false, TakeEdge)); // NoiseLab.Thread
+        if (BranchesNear(out long bx, out long by)) Add(bx, by, BranchMark, SignLeaf, "Ramas", WeighsEs(Stick) + ".").deeds.Add(("Cortar", FitsBag(Stick), false, () => TakeFrom(bx, by, Stick, false)));
         for (int c = 0; c < 9; c++)
         {
             int at = (c + 4) % 9; // one's own cell first

@@ -9,6 +9,17 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: somebody went this way before (sample only)
+Date: 2026-12-26 (0.14.41). No runtime code changed. PL-14. Session 2 of the route. Design and numbers: `research/2026-12-24-story-threads.md`, «Built».
+- **A thread for each story** (`NoiseLab.Thread.cs`): five places told by who went by before, with one want, a turn and one of two ends. By the seed, the game and the number of the story. Forty-eight sentences, draft ✦ IA: Claudio has not marked them as ready.
+- **On finding a place:** its number, its name and the sentence, for as long as it takes to read. The way on is told after it.
+- **The trace:** footprints on the way that the search of the next place already finds, leant by the thread and fresher at each leg; on rock and gravel, stones piled by hand.
+- **Which place comes next** (`StoryScore`): not a kind that the story has had, while there is another; a rest after a hard leg; farther (800 m, 49 tiles) when there is none near.
+- **At the end, a stone with an edge**, that cuts branches by *Interactuar*.
+- **Mended, there since 0.14.32:** the way to the next place was looked for from a far tile and not from where one stood.
+- **Checks (editor):** suite 415 passed, 0 failed; *Run all tests*, the same counts, and ten thousand stories told twice, 0 differ, 0 with a sentence twice, all with a turn and an end; screens, 186 notes, 0 without Spanish; six games of five places (`hill.trigger`, `threads`): 24 trails, none empty, the longest gap 9 cells; no exception in the log.
+- **Known limits:** in the editor, the search of a far leg holds a frame for up to 0.8 s; not measured on the S22. Not played.
+
 ## NoiseLab: the rocks one sees are rocks (sample only)
 Date: 2026-12-26 (0.14.40). No runtime code changed. PL-14. Claudio played 0.14.39: going down, the message and the stone, «me gusta»; the rock, not one to be lifted.
 - **Cause:** the pale rocks of a hillside are cover, and only `RockAt` (some 25 in 10,000 cells, drawn almost as a stone) could be lifted. In his game, 413 steps on rock without one.

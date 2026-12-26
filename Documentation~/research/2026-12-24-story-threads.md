@@ -1,5 +1,7 @@
 # Threads: what makes a chain of places a story (design)
 
+**Built on 2026-12-26 in NoiseLab 0.14.41; what was built, and what differs, at the end («Built»).**
+
 2026-12-24. Accepted by Claudio in the wrapped «La historia al revés» (proposal 1). **What he said:** «Me gusta el concepto, hay que desarrollarlo más para cubrir y generar hilos coherentes, interesantes, sorpresivos y entretenidos». Design only: nothing is built. It goes with tanda 2 of `../planning/active/NEXT_SESSION.md`. Origin: Grinblat and Bucklew 2017, in `2026-12-capturas.md`.
 
 ## The idea
@@ -80,3 +82,19 @@ Capture: `videojuego-colonizacion/historia/2026-12-capturas.md` (2026-12-26). Wr
 | D-THREAD-1 | Which threads first? | the four; if two, «La sed» and «La manada», whose turns change most. Which one opens a game: see the rule above (26-dic) |
 | D-THREAD-2 | Is the direction still told with the sentence? | yes, in a line of its own, until the trace can do it alone |
 | D-THREAD-3 | Can the story be left halfway? | yes; a place found by chance is not told by the thread |
+
+## Built (2026-12-26, NoiseLab 0.14.41; `NoiseLab.Thread.cs`, `NoiseLab.Story.cs`)
+Not played by Claudio yet. The sentences are still the draft ✦ IA: his answer in «Textos pendientes» (`islands-hilos-frases`) is not there.
+
+- **As designed:** four threads, one want each, the turn at the third or fourth place, five places and then another person. Two ends for each thread: the four new sentences are of the agent and are in the same card.
+- **Conditions (ours):** «El frío» where the mean of the day is under 8 °C, «La sed» from 5 °C, «El puma» and «La manada» where there are herds (under 22 °C). The first story of a cold start is that of the cold two times of three (weight 6 against 1). By place and season, never by the body or the hour.
+- **The trace:** the way that the search of the next place finds anyway (A*, `goalPath`), so no second search. Footprints every 3, 5 or 8 cells by difficulty (D-LINK-2 C). **On rock and gravel, that keep none, stones piled by hand**, as an *apacheta* of the Andes (from memory: no source was read for this). Nine hours old at the first leg and three at the last: one gets nearer.
+- **Leans:** the cost of a cell goes up by 30 to 60 % where that person would not go: the cold keeps to the trees; the thirst, beside the water and not in it; the puma, open ground; the herd, grass. Behind who flees go the puma's tracks; beside who follows the herd, the herd's.
+- **Which place comes next:** a kind that the story has had weighs more than a pair (1500 against 1000), and a rest after a hard leg (25 m up or 6 m wading), less (500). It looks at 9 tiles for a new kind, 25 for any, 49 at most (800 m).
+- **The reward (asked for on 2026-12-26):** at the end lies a stone with an edge. With it, *Interactuar* cuts a branch from a bush or a tree, one each. A flag, not an `Item`: it does not weigh. Decided by the agent: a tool that did nothing until session 5 would be an empty reward.
+- **A mistake that was there since 0.14.32:** looking at a far tile moved the view, and the way was then looked for from there and not from where one stood. Found by the trace, that did not begin at one's feet.
+
+**Measured (editor, Mono).** Ten thousand stories told twice: 0 differ, 0 with a sentence twice, all with a turn and an end. Six games of five places on different ground: 24 trails, none empty, the longest gap 9 cells. Before the piled stones and the wider search: 4 of 16 empty, 6 with gaps over 18 cells, and 3 of 6 stories cut short.
+**Not measured:** the S22. **Not known:** whether it is noticed. That is for Claudio to say.
+
+Wrapped, with the questions for Claudio: https://claude.ai/artifact/7KXkdneaJeN7h1bpyywi9Q (source in `2026-12-26_alguien-paso-antes_wrapped/`).

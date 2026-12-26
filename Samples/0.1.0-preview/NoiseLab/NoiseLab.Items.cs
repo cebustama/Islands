@@ -182,6 +182,7 @@ public partial class NoiseLab
     {
         if (lying == null || lying.Length != walkAcross * walkAcross) return;
         DrawPebbles(pixels, wide);
+        DrawEdge(pixels, wide); // NoiseLab.Thread
         int n = shownAcross, block = wide / n, unit = FarOn ? 2 : Mathf.Max(1, block / 8);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
@@ -415,6 +416,6 @@ public partial class NoiseLab
         foreach (Item it in Items) odds += $" {it.name} {100.0 * it.Chance(it.reach):0}/{100.0 * it.Chance(0.5 * (it.reach + it.far)):0}/{100.0 * it.Chance(it.far):0} % at {it.reach:0}/{0.5 * (it.reach + it.far):0.0}/{it.far:0} m;";
         SetView(ViewX - 10L * WalkCell, ViewY);
         ForgetItems();
-        return StoryCheck() + RollCheck() + $"\nthings: {s} loose stones and {w} sticks in {here.Length} cells, {ms:0.00} ms; from a window ten cells away {differ} of {both} cells differ; two stones thrown to a cell are there: {two};{odds}" + WoodCheck() + PlaceCheck();
+        return StoryCheck() + ThreadCheck() + RollCheck() + $"\nthings: {s} loose stones and {w} sticks in {here.Length} cells, {ms:0.00} ms; from a window ten cells away {differ} of {both} cells differ; two stones thrown to a cell are there: {two};{odds}" + WoodCheck() + PlaceCheck();
     }
 }

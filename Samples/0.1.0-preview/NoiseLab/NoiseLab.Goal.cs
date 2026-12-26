@@ -180,7 +180,9 @@ public partial class NoiseLab
                 byte mode = Mode(n);
                 if (mode == StepRule.Blocked || mode == StepRule.Swim) continue;
                 CellTile t = Tile(n, out int c);
-                int there = so + StepRule.Milliseconds(mode, t.types[c], Thing(t, c), t.depths[c], Speed(t, c), ((double)t.heights[c] - height) * MetresPerHeight, metres * (ni == i || nj == j ? 1.0 : 1.4142135623730951));
+                int takes = StepRule.Milliseconds(mode, t.types[c], Thing(t, c), t.depths[c], Speed(t, c), ((double)t.heights[c] - height) * MetresPerHeight, metres * (ni == i || nj == j ? 1.0 : 1.4142135623730951));
+                if (so + takes >= cost[n]) continue;
+                int there = leanTo < 0 ? so + takes : so + takes * LeanOf(leanTo, t, c) / 100; // NoiseLab.Thread
                 if (there >= cost[n]) continue;
                 cost[n] = there;
                 from[n] = k;
@@ -223,7 +225,7 @@ public partial class NoiseLab
         const int part = 12;
         goalLegs.Clear();
         for (int p = 2 * part; p < goalPath.Count - 2; p += 2 * part) goalLegs.Enqueue((goalPath[p], goalPath[p + 1]));
-        if (goalSet) goalLegs.Enqueue((goalX, goalY));
+        if (goalSet) goalLegs.Enqueue(storyOn ? (storyX, storyY) : (goalX, goalY));
     }
 
     // On the picture, so that a recording has it: the goal's cell in a thin gold frame or, while it is out of the window, a small gold point

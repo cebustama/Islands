@@ -2,17 +2,17 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-26, al cerrar la sesión 1 de la ruta (NoiseLab 0.14.40). Catálogo completo en `NoiseLab_Backlog.md`.
+Escrito: 2026-12-26, al cerrar la sesión 2 de la ruta (NoiseLab 0.14.41). Catálogo completo en `NoiseLab_Backlog.md`.
 
 ---
 
-Proyecto Islands.PCG, NoiseLab: **sesión 2, que se note que es una historia** (es la «Tanda 2» de abajo).
+Proyecto Islands.PCG, NoiseLab: **sesión 3, la cuesta está viva** (sucesos: señal, aviso, reacción; filas de la sección 3 de `NoiseLab_Backlog.md`, y dirigir la caída).
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. La 0.14.40 está jugada y aprobada («perfecto, arreglado»), y «Lo que rueda», contestado: nada pendiente de la sesión 1. Leer las respuestas del wrapped «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic), colección `respuestas`.
-3. Leer en «Textos pendientes» si `islands-hilos-frases` está lista: sin ella, las frases van marcadas ✦ IA.
-4. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir).
+2. **¿Se nota que es una historia?** Leer el wrapped «Alguien pasó antes» (https://claude.ai/artifact/7KXkdneaJeN7h1bpyywi9Q, colección `respuestas`) y la ficha `islands-alguien-paso` de «Pendientes por probar». Si Claudio no sabe decir quién pasó y qué quería, eso va antes que la sesión 3. Leer también «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic).
+3. Leer en «Textos pendientes» si `islands-hilos-frases` está lista: las 48 frases están en `NoiseLab.Thread.cs` como borrador ✦ IA y se cambian ahí.
+4. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir), y si se nota un tirón al encontrar un lugar (la búsqueda del siguiente para hasta 0,8 s en el editor).
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 6. Mirar qué proyecto tiene abierto Unity: si no es el anfitrión de Islands, el puente no contesta. Se puede abrir en un editor aparte; el de ALWTTT no se toca.
 
@@ -20,8 +20,8 @@ Proyecto Islands.PCG, NoiseLab: **sesión 2, que se note que es una historia** (
 | Sesión | Qué | Pieza que comparte | Cubre |
 | --- | --- | --- | --- |
 | **1** (hecha, 0.14.39) | Resbalines y cosas que ruedan | un cuerpo que baja celda a celda | surco que se desvanece, resbalar al bajar y al correr, piedra que rueda, levantar y arrojar una roca; si cabe, lo que cae también cuenta y el río celda a celda |
-| **2** (la próxima) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la 3) y herramienta en el fogón viejo |
-| **3** (+ dirigir la caída, pedida el 26-dic) | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
+| **2** (hecha, 0.14.41; sin jugar) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la 3) y herramienta en el fogón viejo |
+| **3** (la próxima; + dirigir la caída, pedida el 26-dic) | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
 | **4** (+ fauna de cuestas, pedida el 26-dic) | La manada y las plantas | recoger y ofrecer | tandas 4 y 5, hojas para tocar al guanaco y fruta de temporada |
 | **5** | Madera, costa y herramientas | cosas de varias celdas | ballena y tronco gigante (de la 3), troncos anchos, lasca y hacha, araucarias y setas |
 
@@ -31,21 +31,16 @@ Después: **6**, el cuerpo (tanda 6, heridas y cocina), y **7**, el puma. Antes,
 
 **Decisiones:** si Claudio no dice otra cosa, valen las propuestas de cada documento (D-LINK-1..3, D-THREAD-1..3, D-ECO-1..3). No se le vuelven a preguntar todas: solo la que una tanda necesite y no se pueda deshacer.
 
-## Tanda 2 · Que se note que es una historia (aceptada)
-**Orden dentro de la sesión:** hilos y línea al encontrar (5 y 3), parejas (2), rastro (1) y respiro (4). El hilo es una tabla y un estado, barato; pero **la sesión no se cierra sin rastro**: solo en una frase puede volver a no notarse. Si no cabe todo, cae el respiro. El rastro empieza por la pareja presa del puma → fogón (D-LINK-1) y se inclina según el hilo (el frío busca abrigo; la sed, el agua).
-**Hecho cuando, además de lo de siempre:** diez mil historias en batería sin frase repetida, todas con giro y final, e iguales dos veces; y Claudio juega una y dice, sin mirar, quién pasó y qué quería.
-
-Lo que no notó (24-dic): **el paso al siguiente lugar** y **que sea una historia**. La zona, la flecha y la frase sí las vio.
-1. **El rastro en el suelo entre dos lugares** (aceptado): `planning/exploration/Chained_Places_Seed.md`; D-LINK-1..3 por decidir. Meta de Claudio: **que un día no hagan falta la flecha ni el círculo.**
-2. **Solo parejas con sentido, o buscar más lejos.** En sus cuatro partidas de la 0.14.32 hubo seis pasos: **tres llevaron a otro lugar igual**, dos a uno suelto y solo uno (fogón → presa del puma) a una pareja con sentido. `StoryScore` prefiere las parejas, pero solo entre lo que ya encontró cerca.
-3. **Una línea discreta al encontrar cada lugar:** número, nombre y qué lo une al anterior.
-4. **Respiro tras lo duro** (aceptado el 24-dic; esperaba a saber qué era «NO SE NOTA», y ya se sabe): si el último tramo tuvo mucha subida o vado, `StoryScore` favorece fogón o laguna. `goalClimb` y `goalWade` ya se calculan (`NoiseLab.Goal.cs`), pero se borran al buscar: hay que guardarlos. Usar el tramo y no el cuerpo, para que se repita. No debe pesar más que las parejas con sentido (punto 2). Origen: *Spelunky*, `research/2026-12-capturas.md`.
-5. **Un hilo por historia** (aceptado el 24-dic): alguien pasó antes, con un solo deseo, un giro y un final; cada lugar se cuenta desde ahí. Diseño, 44 frases en borrador y comprobaciones en `../../research/2026-12-24-story-threads.md`. Sus frases se leen antes en «Textos pendientes» (`islands-hilos-frases`): sin el «listo» de Claudio van marcadas ✦ IA. **La primera historia prefiere el hilo cuya necesidad el cuerpo ya siente** (aceptado el 26-dic): hoy, «El frío»; se decide con la semilla y el comienzo, no con el cuerpo de ese momento. Regla en el mismo documento.
+## Lo que deja la sesión 2
+Hecho: hilos, línea al encontrar, parejas, rastro, respiro y una piedra con filo al final. Diseño y medidas en `../../research/2026-12-24-story-threads.md`, «Built».
+- **La prueba que falta es de Claudio:** jugar una historia entera y decir, sin mirar, quién pasó y qué quería.
+- **Su meta sigue en pie:** «que un día no hagan falta la flecha ni el círculo». Prueba pendiente: un tramo sin ellos, solo con huellas y piedras.
+- **Sin hacer:** el lugar siguiente puesto a propósito (`Chained_Places_Seed.md`), recompensas por región, comarcas con carácter, hilos que se cruzan.
 
 ## Tanda 3 · Lugares (aceptados)
 - **Ballena varada, huellas humanas (no tienen por qué ser tres) y tronco gigante:** `reference/places-catalog.md`.
 - **Con los hilos:** cada lugar nuevo trae una frase por hilo (doce en total), que pasan antes por «Textos pendientes». Un lugar sin frase cae en su nombre a secas.
-- **Las huellas**, primero: son la señal más barata de que alguien pasó, y sirven también de rastro humano entre dos lugares.
+- **Las huellas** ya son el rastro entre dos lugares (0.14.41); como lugar propio, siguen aceptadas.
 - La comida de la ballena espera a la tanda 6; mientras, no se ofrece.
 
 ## Tanda 4 · La manada que recuerda (aceptada; números propuestos)
@@ -94,6 +89,9 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **Vestíbulos:** en `mundo-islas/PLAN.md`. **Escrituras generadas:** esperan a que haya NPC que escriban. La ventana rectangular (aceptada).
 
 ## Lo que hay que saber
+- **Hacer una baldosa lejana mueve la vista:** quien llame a `StoryTile`, `PlacesOfTile` o `GoalWay` la devuelve (`SetView`) antes de volver a usar `WalkX`. Ese fallo estuvo desde la 0.14.32.
+- **El hilo** (`NoiseLab.Thread.cs`): `Thread.Begin` y `Thread.Tells` solo dependen de sorteos; `ThreadSays` pone las palabras. El rastro son señales `Shoe` y `Cairn` sobre `goalPath`; `leanTo` inclina la búsqueda, nunca por debajo de 100.
+- **Probar historias sin andar:** `hill.trigger` con `threads` (un minuto y medio, seis partidas) y `follow` (escena para vídeo). Una batería que anda una historia entera tarda más de 2 minutos por partida; `battery.stop` la corta.
 - **Un lugar solo existe para el juego cuando su baldosa entra en la ventana** (unos 40 m). Lo que deba llamar desde más lejos se busca aparte, como `NoiseLab.Condors.cs` (`condorsFar`, sin poner nada en el suelo).
 - **`PlacesOfTile`** (`NoiseLab.Story.cs`) da los lugares de una baldosa lejana; quien lo llama devuelve la vista a su sitio (`SetView`) y recorta la caché.
 - **Interactuar** (`NoiseLab.Act.cs`): modo, como Mirar. `ActsHere` da los objetivos (`Target`: celda, dibujo, qué se puede hacer); lo nuevo que se pueda usar es un `Add` ahí. La caja sale junto a la cosa. Regla de interfaz en `project_instructions.md`, «Interface».
@@ -106,7 +104,7 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **Lejos** (`walkNear` = 0): el dibujo es más ancho que la ventana de reglas; `shownI/shownJ` son negativos, así que quien indexe capas de la ventana tiene que comprobar los límites.
 - **El fuego:** `Campfire` (`NoiseLab.Wood.cs`), llama = (palos / 3)² horas y luego brasas. `heatSources` guarda los dos; `EmbersAt` los distingue. La llama (`NoiseLab.Flames.cs`) es solo dibujo.
 - **`NoiseLab.Story.cs`:** mira una baldosa cada 0,35 s, en espiral. `storyX/storyY` es el lugar; `goalX/goalY`, el centro de la zona, desplazado.
-- **`NoiseLab.Places.cs`:** un lugar nuevo es una entrada en `Machines`, su nota en `NotesEs`, su causa en `PlaceEs`, su nombre en la batería y, si encadena, su pareja en `StoryPairs` y su frase en `StoryEs`.
+- **`NoiseLab.Places.cs`:** un lugar nuevo es una entrada en `Machines`, su nota en `NotesEs`, su causa en `PlaceEs`, su nombre en la batería y, si encadena, su pareja en `StoryPairs` su nombre en `PlaceNamesEs` y sus cuatro frases en `ThreadEs` (`NoiseLab.Thread.cs`).
 - **Trampa:** los campos estáticos de `NoiseLab` se inicializan por archivos, en un orden que no está fijado. Una tabla que use campos de otro archivo se crea al pedirla.
 - **La batería no ve las excepciones:** hay que mirar el log del editor en cada pasada. **Un caso con `adventure` ignora `hour`.**
 - **Toda nota nueva de una partida** pide su línea en `NotesEs`, `SenseSaid` o `Said`, y en `Notes()` de `ClaudeScreensBridge.cs`. Todo mando que afecte a una partida se fija en `GameStep` y va en `ToolsKept`.
@@ -114,10 +112,10 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 
 **Hecho cuando** (cada tanda): suite en verde, *Run all tests* con 0 distintas, `screens.trigger` todo True, batería sin excepciones, build en el S22, ficha en «Pendientes por probar» y wrapped.
 
-## Estado comprobado (26-dic, editor, 0.14.39)
-- Suite: 415 pasan, 0 fallan. *Run all tests*: los mismos recuentos que antes (`noiselab-tests-20261226-120250.txt`). Pantallas: 140 notas, 0 sin castellano.
-- Batería `rodar` (12 casos): todas como se esperaba. Rodadas desde dos ventanas en seis laderas: 693, ninguna distinta. **`RollCheck` en *Run all tests* cae en suelo llano (0 de 0): no garantiza nada ahí.**
-- `ClaudeHillLab.cs` (`hill.trigger`): además de `home`, `sea`, `hill` y `fall`, ahora `roll` (medir laderas), `slides` (la tanda jugada), `check` (rodadas desde dos ventanas) y `film` (escenas para un wrapped, a unas 20 fotos por segundo).
+## Estado comprobado (26-dic, editor, 0.14.41)
+- Suite: 415 pasan, 0 fallan. *Run all tests*: los mismos recuentos, y 10 000 historias contadas dos veces, 0 distintas (`noiselab-tests-20261226-133852.txt`). Pantallas: 186 notas, 0 sin castellano.
+- Seis partidas de cinco lugares: 24 rastros, ninguno vacío, el hueco más largo de 9 celdas.
+- **`RollCheck` en *Run all tests* cae en suelo llano (0 de 0): no garantiza nada ahí.** Las rodadas, con `hill.trigger` y `check`.
 **Sin verificar:** los tiempos en el S22 de rehacer el mundo, de las capas del inicio, del ×0,5 y de lo que rueda.
 
 ## Fuera de la próxima sesión
