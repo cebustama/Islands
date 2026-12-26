@@ -2,6 +2,49 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-26 · The herd without a chief: flocking, and guanacos that flee alone (series of 10 videos)
+- **Type and origin:** playlist, Board To Bits Games, *Flocking Algorithm in Unity*, parts 1–9 and 5B, January to March 2019 (https://www.youtube.com/playlist?list=PL5KbKbJ6Gf99UlyIqzV1UpOzseyRn5H1d). Automatic captions read in full, all ten; the author's repository read too (boardtobits/flocking-algorithm, no licence).
+- **What Claudio said:** nothing beyond `/capturar -full`.
+- **Wrapped (in Spanish, private, with a flock and a herd to play with, to be answered on the page):** https://claude.ai/artifact/Y6VT9PGZxejj8rWu6oKsQv · source [`2026-12-26_manada-sin-jefe_wrapped/`](2026-12-26_manada-sin-jefe_wrapped/) (`build.py` joins it; `manada.js` is the replica, `medir.js` its tables) · 11 frames in `D:/Projects/_bandeja/capturas/2026-12-26-flocking/`.
+- **In plain words:**
+  - P1: nobody leads a flock. Each one looks at its neighbours and follows three rules: go to their middle (1:13), face as they face (1:29), move off from who is too near (1:38). No chance in it, and still nobody can foresee the whole (2:09).
+  - P2–P4: agents, neighbours within a circle, and each rule tried alone.
+  - P5, 5B, P7: added up with weights. One rule wins too much, they tremble, and they leave: more weight to moving off, a slower turn, and a fourth rule that brings them back to the centre.
+  - P6: an editor window for the weights.
+  - P8–P9: a filter before the rule (only mine, only obstacles) instead of new rules.
+- **Read in NoiseLab 0.14.42, not played for this:** `Graze` pulls to the middle of the herd from 5 cells on; `Flee` takes no notice of the others; the call (`Act`, `Warning`) tells the whole herd at any distance, and who plays only under 60 m.
+- **Tried by the agent:** a replica of `Act`, `Flee`, `Graze` and the sight of `Learn`, on flat ground with thickets, without slopes, rivers, smell or hearing. It flees at 24 m, as in `2026-12-24-one-ecosystem.md`, §4. 300 herds a row:
+
+| Rule | Surprised at 8 m: breaks up | Still apart after 10 min | Chased for 3 min: breaks up |
+| --- | --- | --- | --- |
+| Today | 59 % | 47 % | 23 % |
+| Pull to the herd in flight, 0.25 | 40 % | 24 % | 2 % |
+| **The same, and it walks back when over 12 m off** | **39 %** | **12 %** | **2 %** |
+| Pull 0.5, and it walks back | 12 % | 4 % | 0 % |
+
+  Breaks up: one of them over 25 m from the nearest. Apart: over 15 m from end to end. Seen coming from 35 m it breaks up only 3 % of the times today: less than the agent expected. Facing as the others do helped less than the pull.
+- **Contrast (as of 2026-12-26):**
+
+| Claim | Status | What is known | Source |
+| --- | --- | --- | --- |
+| Three rules, by Reynolds (P1) | ✅ | and in an order: first, not to collide | [SIGGRAPH page](https://education.siggraph.hosting.acm.org/static/HyperGraph/animation/art_life/flocks.htm), [red3d](https://www.red3d.com/cwr/boids/) |
+| Adding them up with weights is enough (P5) | ⚖️ | Reynolds: requests that oppose cancel out; he serves them by priority | same page |
+| A neighbour is who is within a radius (P1) | ⚖️ | starlings mind their nearest 6 or 7, at any distance | [Ballerini 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2234121), search summary |
+| The filter of neighbours (P8) | ❌ in the code | it adds the filtered and divides by all: at x = 10 with 3 strangers near, the pull is −4.5 and should be +1 | calculated from `CohesionBehavior.cs` |
+
+  **Not in the series:** 46 sheep before a dog ran to the centre of the flock ([King 2012](https://www.eurekalert.org/news-releases/903835), press release); in calm, groups of 2 to 4 go in a line behind one, and who leads changes by chance ([Gómez-Nava 2022](https://dx.doi.org/10.1038/s41567-022-01769-8), abstract).
+  **Not found:** whether guanacos flee together. One study is said to find them closer together where there are pumas; it could not be opened.
+- **Verdict:** very good to understand it and for the shape of the code; the code itself, with that division mended. `SteeredCohesionBehavior.cs` also keeps one memory of the turn for all the flock (read, not run).
+- 💡 agent · **Proposals, in order (waiting for his answer):**
+  1. **The herd breaks up only if surprised:** a pull to the herd in `Flee` (0.25) and, in `Graze`, walk instead of grazing when over 12 m off. In tanda 4 (session 5). Measured in the battery on real ground, many seeds, the worst case; both at 0, 0 different. Small code.
+  2. **The call reaches 60 m for all,** as for who plays: «the same rule for all», or the exception written. One condition, same session.
+  3. **Two notes, with no date:** buttons «only one rule» in the boids scene of the web, and King's sheep for the game of the sheepdog (#60 of the bank of ideas).
+- **Would not take:** its architecture (an object per rule, physics to find neighbours): tied to the frame, and not deterministic.
+- **Objection:** with three to five animals and a view of some metres, perhaps all one sees is that one left. The numbers come from a toy meadow, and the reason from sheep.
+- **Three criteria:** music, nothing · PCG, nothing new · world, the herd in flight and the call.
+- **Connects with:** `../reference/systems-matrix.md` («Beliefs are about someone»); the entry below; `mundo-islas/ideas/2026-12-capturas.md` (crowds of *Assassin's Creed Unity*, which left Reynolds to be read).
+- **Status:** seed.
+
 ## 2026-12-26 · The forest that falls: building and balancing a system (series of 18 videos)
 - **Type and origin:** playlist, Board To Bits Games, *Systemic Game Series*, 18 videos, August to December 2018 (https://www.youtube.com/playlist?list=PL5KbKbJ6Gf98b44ckrGGVhuxtPN4u20K7). Parts 1–5 and an appendix on design (P); 12 of a Unity tutorial (T). Automatic captions read in full, all 18.
 - **What Claudio said:** first, nothing beyond `/capturar -full`. On answering, the three accepted: «Excelente. Cómo cambiarían las sesiones siguientes?»

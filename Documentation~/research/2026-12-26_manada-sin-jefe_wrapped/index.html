@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>La manada sin jefe</title><meta name="claude:search" content="Baraja de tarjetas que resume una serie sobre bandadas (boids) en Unity: juntarse, rumbo y evitarse. Trae una bandada con controles, una manada de guanacos que huye para comparar reglas, fotogramas y propuestas que se contestan en la página."><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"><style>
+/* Layout: una baraja horizontal de tarjetas (una idea por tarjeta); cada tarjeta = lo que dice el video arriba, "en tus proyectos" abajo. Estepa de coirón: pasto dorado, canela de guanaco, cielo. */
+:root{
+  --bg:#1d1a10; --surface:#29251a; --surface-2:#383322; --line:#5a5238;
+  --fg:#f4eeda; --muted:#bdb394; --ember:#f0a060; --ember-ink:#241202; --teal:#86c9dc; --warn:#f0cf6a;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#ecdf9f; --surface:#fbf6df; --surface-2:#efe5bb; --line:#c4b678;
+  --fg:#2a2411; --muted:#62582f; --ember:#a34a10; --ember-ink:#fff6ea; --teal:#0f5f78; --warn:#7a5200;
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#ecdf9f; --surface:#fbf6df; --surface-2:#efe5bb; --line:#c4b678;
+  --fg:#2a2411; --muted:#62582f; --ember:#a34a10; --ember-ink:#fff6ea; --teal:#0f5f78; --warn:#7a5200;
+  color-scheme:light; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-family:var(--mono);font-size:12.5px;color:var(--muted);flex:1 1 220px;min-width:0}
+.bar .src a{color:var(--teal)}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 15px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--ember)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted);letter-spacing:0;text-transform:none}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(38px,8vw,66px)}
+h2{font-size:clamp(28px,5.4vw,42px)}
+p{margin:0;max-width:64ch}
+.lead{font-size:1.12em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:64ch}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.games span i{font-style:italic;color:var(--fg)}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0}
+.tag{font:600 11.5px var(--mono);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--teal);color:var(--bg)}
+.tag.idea{background:var(--ember);color:var(--ember-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+.hero > *{min-width:0}
+@media (max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.hub-line{stroke:var(--line);stroke-width:2;fill:none}
+.hub-back{stroke:var(--ember);stroke-width:2;stroke-dasharray:4 5;fill:none}
+.hub-node{fill:var(--surface-2);stroke:var(--line);stroke-width:2}
+.hub-core{fill:var(--ember)}
+.hub-glow{fill:var(--ember);opacity:.16}
+.hub-txt{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}
+.hub-core-txt{font:800 15px var(--display);fill:var(--ember-ink);text-anchor:middle}
+@media (prefers-reduced-motion:no-preference){.hub-glow{animation:breathe 4s ease-in-out infinite;transform-origin:150px 130px}
+  @keyframes breathe{50%{transform:scale(1.18);opacity:.28}}}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--ember)}
+a{color:var(--teal)}
+
+:root{--mata:#4d4a2a}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--mata:#c9bd78}}
+:root[data-theme="light"]{--mata:#c9bd78}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+canvas.l{width:100%;height:clamp(280px,46vh,440px);display:block;background:var(--surface-2);border:1px solid var(--line);border-radius:8px}
+figure{margin:0}figure img{width:100%;height:auto;border-radius:8px;display:block;border:1px solid var(--line)}figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.lab{display:grid;gap:14px}.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px}
+.ctl label{font-size:14.5px;display:grid;gap:4px}.ctl b{font-family:var(--mono);font-variant-numeric:tabular-nums}.ctl input[type=range]{width:100%;accent-color:var(--ember);min-height:28px}
+.pre{display:flex;flex-wrap:wrap;gap:8px}.pre button{font:600 14.5px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:8px 13px;min-height:44px;cursor:pointer}
+.pre button:hover,.pre button[aria-pressed=true]{border-color:var(--ember)}.pre button.p{background:var(--ember);color:var(--ember-ink);border-color:transparent}
+.pre button:focus-visible,.ctl input:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14.5px}.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.graf{position:relative}.graf svg{width:100%;touch-action:pan-y}.graf text{font:12px var(--mono);fill:var(--muted)}
+.tip{position:absolute;top:4px;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13.5px;white-space:nowrap}
+.tip div{display:flex;gap:8px;align-items:center}.tip i{width:12px;height:3px;border-radius:2px}
+.dice{font-size:1.05em;font-weight:600}
+.barras{display:grid;gap:12px}.barras .f{display:grid;gap:4px}.barras .p{height:16px;background:var(--surface-2);border-radius:4px;overflow:hidden}.barras .p span{display:block;height:100%;background:var(--ember);border-radius:0 4px 4px 0}
+.barras .t{display:flex;justify-content:space-between;gap:12px;font-size:15.5px}.barras .t b{font-family:var(--mono);white-space:nowrap}
+code{font-family:var(--mono);font-size:.88em}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+</style></head><body><div class="wrap"><div class="bar"><div class="src">Board To Bits Games, «Flocking Algorithm in Unity» · 10 videos, 2019 · <a href="https://www.youtube.com/playlist?list=PL5KbKbJ6Gf99UlyIqzV1UpOzseyRn5H1d">ver la lista</a></div>
+<div class="nav"><button id="prev" type="button" aria-label="Tarjeta anterior">←</button><span class="count" id="count"></span><button id="next" type="button" aria-label="Tarjeta siguiente">→</button></div></div><div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen"><section class="card"><div class="hero"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="eyebrow">Wrapped de una serie · 26-dic-2026</div><h1>La manada sin jefe</h1>
+<p class="lead">Diez videos de 2019 para programar una bandada en Unity. Nadie la dirige: cada una mira a sus vecinas y sigue tres reglas.</p>
+<p>Las comparé con tus guanacos. Pastan juntos, pero al huir ninguno mira a los demás. Dentro puedes tocar las dos cosas: la bandada y la manada.</p>
+<p class="note">Avanza con las flechas, los botones o deslizando. Al final se contesta.</p></div>
+<svg viewBox="0 0 300 260" role="img" aria-label="Cinco animales: cuatro corren en la misma dirección y uno se va por otro lado">
+<path class="hub-line" d="M0 226Q80 208 150 220T300 210"/><g fill="var(--mata)"><path d="M20 222l6-22 4 22zM62 216l5-18 5 18zM236 214l6-24 5 24zM274 212l4-16 5 16z"/></g>
+<g class="hub-back"><path d="M60 170L128 118M96 196L164 142M54 120L122 72M118 156L186 100"/><path d="M120 200L226 196"/></g>
+<g fill="var(--ember)"><path id="gu" d="M150 100l-26 6 9 6 0 11z"/><use href="#gu" x="36" y="25"/><use href="#gu" x="-6" y="-46"/><use href="#gu" x="58" y="-18"/></g><path d="M256 196l-24-10 5 10-5 10z" fill="var(--teal)"/>
+<text class="hub-txt" x="150" y="28">se miran</text><text class="hub-txt" x="250" y="178">este no</text></svg></div></section>
+<section class="card"><div class="eyebrow">La pregunta <span class="min">p. 1, 0:08–0:40</span></div><h2>¿Quién manda aquí?</h2><p class="lead">Una bandada parece obedecer a alguien. En realidad cada animal decide solo, mirando a los que tiene cerca, y el dibujo del grupo sale de ahí.</p>
+<p>La idea es de Craig Reynolds, en 1987. El autor avisa de algo más: todo está calculado, sin azar, y aun así no puedes predecir el conjunto. Son demasiadas decisiones pequeñas a la vez (2:09).</p><figure><img src="img/p1-0014-bandada-terminada.jpg" alt="Varios grupos de flechas de colores en la vista de juego de Unity" loading="lazy"><figcaption>Parte 1, 0:14. El resultado final de la serie.</figcaption></figure><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Conexión fuerte</span><strong>La emergencia</strong>, tu fenómeno favorito, en su ejemplo más pequeño. Tu web ya tiene una bandada que sigue al ratón, con un control por regla.</p><p class="note">web/claudiobustamante-site/src/scripts/boids.js</p></div></section>
+<section class="card"><div class="eyebrow">Las tres reglas <span class="min">p. 1, 0:57–2:01 · p. 4</span></div><h2>Júntate, sigue, no choques</h2><div class="tres"><figure><img src="img/p1-0124-cohesion.jpg" alt="La flecha blanca avanza al punto medio de tres amarillas" loading="lazy"><figcaption><strong>Juntarse.</strong> Ve al punto medio de tus vecinas (1:13).</figcaption></figure><figure><img src="img/p1-0140-alineacion.jpg" alt="La flecha blanca gira hacia la dirección media de sus vecinas" loading="lazy"><figcaption><strong>Rumbo.</strong> Mira hacia donde miran ellas, de media (1:29).</figcaption></figure><figure><img src="img/p1-0154-evitar.jpg" alt="Dos flechas rojas dentro de un círculo pequeño alrededor de la blanca" loading="lazy"><figcaption><strong>Evitarse.</strong> Si alguna está demasiado cerca, apártate (1:38).</figcaption></figure></div>
+<p>«Vecina» es quien cae dentro de un círculo. Para evitarse cuenta un círculo más pequeño, la mitad en la serie.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya está</span><strong>Guanacos, en calma.</strong> Tienen dos de las tres. Al pastar pierden puntos si se alejan más de 5 celdas del centro de su manada (juntarse), y nunca pisan la celda de otro (evitarse). El rumbo no existe.</p><p class="note"><code>Graze</code> y <code>StepOf</code>, NoiseLab.Animals.cs</p></div></section>
+<section class="card" id="lab"><div class="eyebrow">La bandada, para tocar</div><h2>Quita una regla y mira</h2><div class="lab"><div class="pre" id="bp" role="group" aria-label="Reglas"></div><canvas class="l" id="cb" role="img" aria-label="Bandada de 150 flechas que se mueve con las reglas elegidas"></canvas>
+<div class="ctl"><label>Juntarse: <b id="v-junta"></b><input type="range" id="b-junta" min="0" max="8" step="0.1"></label><label>Rumbo: <b id="v-rumbo"></b><input type="range" id="b-rumbo" min="0" max="8" step="0.1"></label>
+<label>Evitarse: <b id="v-evita"></b><input type="range" id="b-evita" min="0" max="8" step="0.1"></label><label>Quedarse cerca del centro: <b id="v-centro"></b><input type="range" id="b-centro" min="0" max="1" step="0.1"></label></div>
+<div class="pre"><button type="button" class="p" id="b-pausa">Pausa</button><button type="button" id="b-otra">Empezar de nuevo</button></div></div>
+<ul><li><strong>Solo juntarse:</strong> se apelotonan en grupitos y ahí se quedan.</li><li><strong>Solo evitarse:</strong> se separan lo justo y se paran.</li><li><strong>Solo rumbo:</strong> se ponen de acuerdo y se van de la pantalla.</li></ul>
+<p class="note">Rehecho por mí con los números de la serie. El giro suave está simplificado.</p></section>
+<section class="card"><div class="eyebrow">Mezclarlas <span class="min">p. 5, 5B y 7</span></div><h2>Tres problemas al sumar</h2><p class="lead">Cada regla propone un movimiento, se multiplica por un peso y se suman. Al hacerlo salen tres problemas:</p>
+<ul><li><strong>Manda demasiado una.</strong> Juntarse gana casi siempre; hay que subir evitarse a 2 (p. 5, 7:51).</li><li><strong>Tiemblan.</strong> Corrigen en cada fotograma. Se arregla girando poco a poco (5B).</li><li><strong>Se van.</strong> Nada las retiene, así que añade una cuarta regla: si te alejas mucho del centro, vuelve, y con más fuerza cuanto más lejos (p. 7).</li></ul><figure><img src="img/p7-0633-vuelven-al-centro.jpg" alt="Varios grupos de flechas blancas cerca del centro" loading="lazy"><figcaption>Parte 7, 6:33. Con la regla de volver a un peso de 0,1.</figcaption></figure><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya resuelto de otra forma</span><strong>NoiseLab.</strong> Un guanaco no suma fuerzas: puntúa las ocho celdas de alrededor y va a la mejor. No tiembla, y una regla nueva es un sumando más. La cuarta regla la hace el tirón al centro de la manada.</p></div></section>
+<section class="card"><div class="eyebrow">A quién miras <span class="min">p. 8 y 9</span></div><h2>La regla no cambia, cambia el filtro</h2><p class="lead">Lo mejor de la serie. Con dos bandadas, todas se mezclan. En vez de escribir reglas nuevas, pone un filtro delante: «solo las mías» o «solo los obstáculos».</p><div class="tres"><figure><img src="img/p8-0154-dos-bandadas-mezcladas.jpg" alt="Flechas azules y naranjas revueltas" loading="lazy"><figcaption>Parte 8, 1:54. Sin filtro.</figcaption></figure><figure><img src="img/p8-1540-dos-bandadas-separadas.jpg" alt="Grupos azules y grupos naranjas por separado" loading="lazy"><figcaption>Parte 8, 15:40. Con «solo las mías».</figcaption></figure></div>
+<p>Con la regla de evitarse y el filtro de obstáculos, las naranjas rodean el muro y las azules le pasan por encima (p. 9, 8:12).</p><figure><img src="img/p9-0821-muro-azules-encima.jpg" alt="Un muro de círculos blancos y las dos bandadas alrededor" loading="lazy"><figcaption>Parte 9, 8:21.</figcaption></figure><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya planeado</span><strong>Islands.</strong> Es la misma idea que «las creencias son sobre alguien», aceptada hoy: una regla sola y, aparte, de quién trata. Así entra el puma sin escribir otra huida.</p><p class="note">reference/systems-matrix.md, «Beliefs are about someone»; tanda 4 de NEXT_SESSION.md</p></div></section>
+<section class="card"><div class="eyebrow">Ojo si copias el código <span class="min">p. 5B y 8</span></div><h2>El filtro trae un fallo</h2><p class="lead">Desde la parte 8 suma solo las vecinas filtradas, pero divide entre todas. El punto medio sale mal y tira de cada animal hacia el centro del mapa.</p>
+<div class="tblwrap"><table><thead><tr><th>Dónde estoy</th><th>Mis 3 vecinas, solas</th><th>Con 3 ajenas cerca</th></tr></thead><tbody><tr><td>En el centro (x = 0)</td><td>+1,0</td><td>+0,5</td></tr><tr><td>x = 5</td><td>+1,0</td><td>−2,0</td></tr><tr><td>x = 10</td><td>+1,0</td><td>−4,5</td></tr></tbody></table></div>
+<p>Mis vecinas están siempre un paso a la derecha, así que debería dar +1. En sus videos no se nota porque la cuarta regla también tira hacia el centro.</p>
+<p>Otro, leído y sin ejecutar: la memoria del giro suave (5B) es una sola para toda la bandada, no una por animal.</p><p class="note">Repositorio boardtobits/flocking-algorithm: CohesionBehavior.cs (divide entre <code>context.Count</code>) y SteeredCohesionBehavior.cs (<code>currentVelocity</code>). Sin licencia: se aprende de él, no se copia.</p></section>
+<section class="card"><div class="eyebrow">Contraste <span class="min">estado a 26-dic-2026</span></div><h2>Cuánto creerse</h2><div class="tblwrap"><table><thead><tr><th>Lo que dice</th><th>Estado</th><th>Qué se sabe</th></tr></thead><tbody>
+<tr><td>Tres reglas, de Reynolds, 1987 (p. 1)</td><td>✅</td><td>Son las suyas, y añade un orden: primero no chocar. <a href="https://education.siggraph.hosting.acm.org/static/HyperGraph/animation/art_life/flocks.htm">Resumen de SIGGRAPH</a>, <a href="https://www.red3d.com/cwr/boids/">su web</a></td></tr>
+<tr><td>Basta sumar las reglas con pesos (p. 5)</td><td>⚖️</td><td>Reynolds avisa: dos peticiones contrarias se anulan y el animal se come la pared. Él las atiende por prioridad, hasta agotar la fuerza. <a href="https://education.siggraph.hosting.acm.org/static/HyperGraph/animation/art_life/flocks.htm">Misma fuente</a></td></tr>
+<tr><td>Vecina es quien está dentro de un radio (p. 1)</td><td>⚖️</td><td>Vale para programar. Los estorninos miran a sus 6 o 7 más cercanos, estén a la distancia que estén. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2234121">Ballerini, 2008</a> (por el resumen)</td></tr>
+<tr><td>El filtro de vecinas (p. 8)</td><td>❌</td><td>La idea es buena; la división está mal. Tarjeta anterior.</td></tr></tbody></table></div>
+<p><strong>Lo que la serie no cuenta, de rebaños de verdad:</strong></p><ul><li>Ante un perro pastor, 46 ovejas con GPS corrían <strong>hacia el centro del rebaño</strong>. <a href="https://www.eurekalert.org/news-releases/903835">King, 2012</a> (nota de prensa)</li><li>En calma, grupos de 2 a 4 ovejas van en fila detrás de una, y la guía cambia al azar. <a href="https://dx.doi.org/10.1038/s41567-022-01769-8">Gómez-Nava, 2022</a> (por el resumen)</li></ul>
+<p><strong>Veredicto:</strong> muy buena para entenderlo y para la forma del código; el código, con los arreglos de arriba.</p><p class="note">De guanacos no encontré quién midiera si huyen juntos. Un buscador resume que se agrupan más donde hay pumas; no pude abrir ese estudio.</p></section>
+<section class="card" id="lab2"><div class="eyebrow">Tu manada, para tocar <span class="min">réplica de NoiseLab</span></div><h2>Al huir, cada uno por su lado</h2><div class="lab"><div class="pre" id="mr" role="group" aria-label="Regla"></div><div class="pre" id="mi" role="group" aria-label="Cómo llegas"></div><canvas class="l" id="cm" role="img" aria-label="Manada vista desde arriba que huye de ti"></canvas>
+<p id="md" class="dice" role="status"></p><div class="pre"><button type="button" class="p" id="m-go">Empezar</button><button type="button" id="m-otra">Otra manada</button><button type="button" id="m-100">Probar 100</button></div><p id="m100" role="status"></p></div>
+<p>Al cambiar de regla se repite la misma manada, para comparar. Vas detrás del más cercano 30 segundos y te paras. Va unas seis veces más rápido que el juego.</p>
+<p class="note">Copié las fórmulas de avisar, huir, pastar y ver (0.14.42). El terreno es llano con matas: sin cuestas, ríos, olor ni oído. Huyen a 24 m, igual que en tu documento del ecosistema.</p></section>
+<section class="card"><div class="eyebrow">Lo que medí <span class="min">300 manadas por fila</span></div><h2>De lejos aguanta; de cerca, no</h2><p class="lead">Esperaba verla deshacerse siempre, y no. Si te ven venir de lejos, corren casi en paralelo y solo se rompe el 3 %. El problema aparece cuando te metes entre ellos.</p>
+<div class="tblwrap"><table><thead><tr><th>Regla</th><th>Sorpresa a 8 m: se rompe</th><th>Sigue suelta a los 10 min</th><th>3 min detrás: se rompe</th></tr></thead><tbody>
+<tr><td>Hoy</td><td>59 %</td><td>47 %</td><td>23 %</td></tr><tr><td>Se juntan al huir (0,25)</td><td>40 %</td><td>24 %</td><td>2 %</td></tr><tr><td><strong>Se juntan y vuelven (0,25)</strong></td><td><strong>39 %</strong></td><td><strong>12 %</strong></td><td><strong>2 %</strong></td></tr><tr><td>Se juntan y vuelven (0,5)</td><td>12 %</td><td>4 %</td><td>0 %</td></tr></tbody></table></div>
+<ul><li>«Se rompe»: alguno queda a más de 25 m del más cercano. «Suelta»: más de 15 m de punta a punta.</li><li>Tardan tanto en reunirse porque, en calma, dan un paso cada cuatro bocados.</li><li>Añadir la regla del rumbo ayudó menos que juntarse: no la metería.</li><li>La distancia a la que se dejan acercar no cambia.</li></ul><p class="note">medir.js, en la carpeta de la página.</p></section>
+<section class="card" id="pr-junta"><div class="eyebrow">Propuestas</div><h2>Solo se rompe si la sorprendes</h2><p><strong>Empezaría por esta.</strong></p><p class="lead"><span class="tag idea">Propuesta</span><strong>Islands, NoiseLab.</strong> Un sumando en <code>Flee</code> para acercarse al centro de la manada, y otro en <code>Graze</code>: si estás a más de 12 m de los tuyos, camina en vez de pastar.</p>
+<ul><li><strong>Hoy:</strong> <code>Flee</code> solo mira de dónde huye y qué estorba.</li><li><strong>Qué cambia para quien juega:</strong> perseguirla ya no la deshace. Acercarte sin que te noten la parte cuatro de cada diez veces, y tienes cerca de minuto y medio antes de que se reúnan. Es una táctica de caza, y la misma que usaría el puma.</li>
+<li><strong>Por qué 0,25 y no 0,5:</strong> con 0,5 casi nunca se rompe y se pierde esa jugada.</li><li><strong>Cómo se mide:</strong> la misma tabla en la batería, con terreno real, muchas semillas y el peor caso. Con los dos números a 0, 0 distintas.</li><li><strong>Esfuerzo:</strong> código, pequeño. En la sesión 5, con la manada que recuerda.</li></ul><p class="note"><code>Flee</code> y <code>Graze</code>, NoiseLab.Animals.cs; tanda 4 de NEXT_SESSION.md</p></section>
+<section class="card" id="pr-llamada"><div class="eyebrow">Propuestas</div><h2>La llamada llega hasta donde llega</h2><p class="lead"><span class="tag idea">Propuesta</span><strong>Islands, NoiseLab.</strong> Cuando un guanaco avisa, hoy se entera toda su manada, esté donde esté. Tú solo lo oyes a menos de 60 m. Que valga lo mismo para todos.</p>
+<ul><li><strong>Por qué:</strong> aceptaste hoy «la misma regla para todos, o la excepción escrita con su motivo». Esta excepción no está escrita.</li><li><strong>Qué cambia:</strong> con la manada junta, nada. Un guanaco que se quedó solo deja de saber por magia que vienes: apartarlo sirve de algo.</li>
+<li><strong>Cómo se mide:</strong> 0 distintas mientras estén a menos de 60 m; y una prueba con uno a 80 m, que no se entera.</li><li><strong>Esfuerzo:</strong> una condición. Misma sesión.</li></ul><p class="note"><code>Act</code>, caso <code>Warning</code>, NoiseLab.Animals.cs:490–510; project_instructions.md, «Systems listen to one another»</p></section>
+<section class="card" id="pr-apuntes"><div class="eyebrow">Propuestas</div><h2>Dos apuntes, sin fecha</h2><ul><li><span class="tag idea">Propuesta</span><strong>Web, tu escena de boids.</strong> Cuatro botones, como los de aquí: las tres, solo juntarse, solo rumbo, solo evitarse. Los controles ya existen, pero nadie pone tres a cero para descubrir qué hace cada uno. <em>Esfuerzo: un rato.</em></li>
+<li><span class="tag idea">Propuesta</span><strong>Juego ovejero (tu nota de 2021).</strong> Querías ovejas que «se mueven como boid y van chocando y cayendo y se van perdiendo». El dato de King es la mecánica: el perro las aprieta y ellas buscan el centro; la que no llega se pierde. <em>Esfuerzo: solo la nota.</em></li></ul>
+<p><strong>Lo que no metería:</strong> su arquitectura de Unity (un objeto por regla, físicas para buscar vecinas). Va atada a los fotogramas y NoiseLab necesita que la misma semilla dé siempre lo mismo. Con 3 a 5 animales tampoco hace falta.</p><p class="note">web/claudiobustamante-site/src/pages/labs/scenes/boids.astro; banco-ideas-juego/2026-10-24-desde-keep.md, #60</p></section>
+<section class="card"><div class="eyebrow">Comprobación <span class="min">leído en el código, 0.14.42</span></div><h2>Tu manada, pregunta a pregunta</h2><div class="tblwrap"><table><thead><tr><th>Pregunta</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead><tbody>
+<tr><td>¿Pastan juntos?</td><td>Sí, tirón al centro desde 5 celdas</td><td>Nada</td></tr><tr><td>¿Huyen juntos?</td><td>No se miran; de lejos coinciden</td><td>Propuesta 1</td></tr><tr><td>¿Se reencuentran?</td><td>Muy despacio</td><td>Propuesta 1</td></tr><tr><td>¿Se avisan?</td><td>Sí, sin límite de distancia</td><td>Propuesta 2</td></tr><tr><td>¿Rodean obstáculos?</td><td>Sí, miran hasta 4 celdas adelante</td><td>Nada</td></tr><tr><td>¿Siguen a uno?</td><td>No</td><td>Esperar: quizá en fila hacia el agua</td></tr></tbody></table></div><p class="note">No lo he jugado para esto.</p></section>
+<section class="card"><div class="eyebrow">Galería <span class="min">11 fotogramas</span></div><h2>Todos los fotogramas</h2><p>Casi todo es código en pantalla, así que saqué once y no veinte. Propongo cinco para tus referencias generales; el resto se queda en la bandeja.</p><div class="gal"><figure><img src="g/p1-0014-bandada-terminada.jpg" alt="La bandada terminada" loading="lazy"><figcaption>p. 1 · 0:14 · La bandada terminada<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/p1-0124-cohesion.jpg" alt="Juntarse" loading="lazy"><figcaption>p. 1 · 1:24 · Juntarse<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/p1-0140-alineacion.jpg" alt="Rumbo" loading="lazy"><figcaption>p. 1 · 1:40 · Rumbo<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/p1-0154-evitar.jpg" alt="Evitarse" loading="lazy"><figcaption>p. 1 · 1:54 · Evitarse<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/p4-0708-solo-cohesion.jpg" alt="Solo juntarse: grupitos" loading="lazy"><figcaption>p. 4 · 7:08 · Solo juntarse: grupitos<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p5b-0525-grupos-que-se-van.jpg" alt="Grupos que se van" loading="lazy"><figcaption>p. 5B · 5:25 · Grupos que se van<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p7-0633-vuelven-al-centro.jpg" alt="Con vuelta al centro" loading="lazy"><figcaption>p. 7 · 6:33 · Con vuelta al centro<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p8-0154-dos-bandadas-mezcladas.jpg" alt="Dos bandadas, sin filtro" loading="lazy"><figcaption>p. 8 · 1:54 · Dos bandadas, sin filtro<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p8-1540-dos-bandadas-separadas.jpg" alt="Dos bandadas, con filtro" loading="lazy"><figcaption>p. 8 · 15:40 · Dos bandadas, con filtro<br><strong>propuesto → general</strong></figcaption></figure><figure><img src="g/p9-0821-muro-azules-encima.jpg" alt="El muro" loading="lazy"><figcaption>p. 9 · 8:21 · El muro<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p9-0832-muro-naranjas-rodean.jpg" alt="El muro, 11 s después" loading="lazy"><figcaption>p. 9 · 8:32 · El muro, 11 s después<br><strong>fuera</strong></figcaption></figure></div></section>
+<section class="card"><div class="eyebrow">Antes de aplicarlo</div><h2>Te cuestiono</h2><ul><li><strong>¿Lo notarías jugando?</strong> Con tres a cinco animales y una vista de pocos metros, quizá solo veas que uno se fue. Si en la prueba no se nota, sobra.</li>
+<li><strong>Los números salen de un prado de juguete.</strong> Un río o un roquedo pueden partir la manada más que tú. El 0,25 es para empezar, no para quedarse.</li><li><strong>No tengo fuente de guanacos.</strong> Que se junten al huir lo apoyo en ovejas, y una oveja no es un guanaco.</li></ul>
+<div class="yours"><h3>Foco</h3><p>Nada de esto adelanta ninguna sesión. La próxima de Islands sigue siendo las placas; el foco general, Carrera y ALWTTT.</p></div>
+<div class="yours"><h3>Para profundizar</h3><p>Craig Reynolds, <em>Flocks, Herds, and Schools</em> (1987), el original. Hamilton, <em>Geometry for the selfish herd</em> (1971): por qué querer estar en el centro basta para que haya rebaño. Y el video de boids de Sebastian Lague, que ya tienes en marcadores (nº 1486).</p></div></section></div><div class="dots" id="dots" aria-label="Ir a una tarjeta"></div></div>
+<script>// Bandada al modo de la serie (partes 2 a 7): vecinos a 1,5; evitar a 0,75; empuje 10; tope 5; quedarse a 15 del centro.
+// El giro suave de la cohesión (parte 5B) es una versión simple, con memoria propia de cada una.
+const Bandada=(()=>{
+function rnd(s){let a=s>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function nueva(n,seed){const r=rnd(seed||1),a=[];for(let i=0;i<n;i++){const q=Math.sqrt(r())*11,t=r()*6.2832,u=r()*6.2832;a.push({x:q*Math.cos(t),y:q*Math.sin(t),ux:Math.cos(u),uy:Math.sin(u)})}return a}
+const tope=(x,y,w)=>{const l=Math.hypot(x,y);return l>1?[x/l*w,y/l*w]:[x*w,y*w]};
+function paso(A,o,dt){const M=A.map(a=>{let n=0,cx=0,cy=0,ax=0,ay=0,k=0,ex=0,ey=0;
+ for(const b of A){if(b===a)continue;const dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy;if(d>2.25)continue;n++;cx+=dx;cy+=dy;ax+=b.ux;ay+=b.uy;if(d<.5625){k++;ex-=dx;ey-=dy}}
+ let mx=0,my=0;const mas=(x,y,w)=>{const p=tope(x,y,w);mx+=p[0];my+=p[1]};
+ if(o.junta&&n){const s=o.rumbo?.25:1;mas(a.ux*(1-s)+cx/n*s,a.uy*(1-s)+cy/n*s,o.junta)}
+ if(o.rumbo)n?mas(ax/n,ay/n,o.rumbo):mas(a.ux,a.uy,o.rumbo);
+ if(o.evita&&k)mas(ex/k,ey/k,o.evita*1);
+ const R=Math.hypot(a.x,a.y)/15;if(o.centro&&R>.9)mas(-a.x*R*R,-a.y*R*R,o.centro);
+ mx*=10;my*=10;const l=Math.hypot(mx,my);return l>5?[mx/l*5,my/l*5]:[mx,my]});
+ A.forEach((a,i)=>{const[x,y]=M[i],l=Math.hypot(x,y);if(l>1e-6){a.ux=x/l;a.uy=y/l}a.x+=x*dt;a.y+=y*dt})}
+function mira(A){let s=0,v=0,n=0;for(const a of A){let x=0,y=0,k=0,m=1e9;for(const b of A){if(a===b)continue;const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<m)m=d;if(d<1.5){k++;x+=b.ux;y+=b.uy}}v+=m;if(k){s+=(x*a.ux+y*a.uy)/k;n++}}return{rumbo:n?s/n:0,cerca:v/A.length,con:n/A.length,lejos:Math.max(...A.map(a=>Math.hypot(a.x,a.y)))}}
+return{nueva,paso,mira}})();
+if(typeof module!=='undefined')module.exports=Bandada;
+// Réplica de juguete de la huida de los guanacos de NoiseLab (0.14.42): Act, Flee, Graze y Learn (solo la vista) de
+// NoiseLab.Animals.cs y SenseRule.cs, en un prado llano con matas que no dejan pasar. Los términos junta y rumbo son la propuesta.
+const Manada=(()=>{
+const M=1.19,TICK=.5,STEP=Math.exp(3.5*.05);
+const dir=d=>[d===0||d===3||d===5?-1:d===2||d===4||d===7?1:0,d<3?-1:d<5?0:1];
+function rnd(s){let a=s>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function nueva(seed,op={}){
+ const r=rnd(seed),N=op.N||260,W={seed,r,N,t:0,rest:0,wall:new Uint8Array(N*N),a:[],junta:op.junta||0,rumbo:op.rumbo||0,vuelve:op.vuelve||0,p:{},chase:op.chase??30};
+ const c=N/2,matas=op.matas??60;
+ for(let m=0;m<matas;m++){const x=r()*N|0,y=r()*N|0,R=1+r()*4;for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){const X=x+i,Y=y+j;if(i*i+j*j<=R*R&&X>=0&&Y>=0&&X<N&&Y<N&&Math.hypot(X-c,Y-c)>8)W.wall[Y*N+X]=1}}
+ const n=op.n||3+(r()*3|0);let g=0;
+ while(W.a.length<n&&g++<200){const x=c+(W.a.length?(r()*11|0)-5:0),y=c+(W.a.length?(r()*11|0)-5:0);if(W.wall[y*N+x]||W.a.some(o=>o.x===x&&o.y===y))continue;
+  W.a.push({id:W.a.length+1,x,y,fx:r()<.5?-1:1,fy:0,turns:r()*8|0,wait:r()*2,does:'pasta',warned:false,run:false,k:{sure:0,x:0,y:0}})}
+ const ang=r()*Math.PI*2,far=(op.far||35)/M;W.p={x:c+Math.cos(ang)*far,y:c+Math.sin(ang)*far,move:true};return W}
+const free=(W,x,y)=>x>=0&&y>=0&&x<W.N&&y<W.N&&!W.wall[y*W.N+x];
+const stepOf=(W,a,dx,dy)=>!free(W,a.x+dx,a.y+dy)||W.a.some(o=>o!==a&&o.x===a.x+dx&&o.y===a.y+dy)?0:M*(dx&&dy?Math.SQRT2:1)*STEP/1.35;
+const mid=(W,a)=>{let x=0,y=0;for(const g of W.a){x+=g.x-a.x;y+=g.y-a.y}return[x/W.a.length,y/W.a.length]};
+function go(a,dx,dy,run,s){a.x+=dx;a.y+=dy;a.fx=dx;a.fy=dy;a.run=run;return s}
+function flee(W,a){const k=a.k,kx=k.x-a.x,ky=k.y-a.y,now=Math.hypot(kx,ky),[mx,my]=mid(W,a);let hx=0,hy=0;
+ for(const g of W.a)if(g!==a&&g.does==='huye'){const l=Math.hypot(g.fx,g.fy)||1;hx+=g.fx/l;hy+=g.fy/l}const hl=Math.hypot(hx,hy)||1;
+ let best=-1e9,b=null;for(let d=0;d<8;d++){const[dx,dy]=dir(d),s=stepOf(W,a,dx,dy)*.45;if(!s)continue;let shut=0;for(let q=2;q<=4;q++)if(!free(W,a.x+dx*q,a.y+dy*q))shut++;
+  let v=Math.hypot(kx-dx,ky-dy)-now-.4*s-.3*shut+(dx===a.fx&&dy===a.fy?.15:0);
+  if(W.junta){const w=Math.hypot(mx,my),z=Math.hypot(mx-dx,my-dy);if(z>3)v+=W.junta*(w-z)}
+  if(W.rumbo)v+=W.rumbo*(dx*hx+dy*hy)/hl/Math.hypot(dx,dy);
+  if(v>best){best=v;b=[dx,dy,s]}}
+ if(!b){a.run=false;return .5}return go(a,b[0],b[1],true,b[2])}
+function graze(W,a){a.turns++;a.run=false;const[mx,my]=mid(W,a);if(a.turns%5&&!(W.vuelve&&Math.hypot(mx,my)*M>W.vuelve))return 1.5;let best=-1e9,b=null;
+ for(let d=0;d<8;d++){const[dx,dy]=dir(d),s=stepOf(W,a,dx,dy);if(!s)continue;const v=1+.6*(W.r()*16|0)/15-.15*Math.max(0,Math.hypot(mx-dx,my-dy)-5)-.1*s;if(v>best){best=v;b=[dx,dy,s]}}
+ return b?go(a,b[0],b[1],false,b[2]):1}
+function act(W,a){const k=a.k,s=Math.min(1,k.sure/100);let best=.28,does='pasta';const w=(n,v)=>{if(v>best){best=v;does=n}};
+ if(k.sure>=25){const far=Math.max(M,M*Math.hypot(k.x-a.x,k.y-a.y)),near=Math.min(1,Math.max(0,1.25-far/42));
+  if(k.sure<75)w('mira',.3+.35*s);else{w('vigila',.35*s+.12);if(!a.warned)w('avisa',.98*.7*s)}
+  w('huye',.7*s*near+(a.does==='huye'?.3:0))}
+ a.does=does;
+ if(does==='huye')return flee(W,a);if(does==='pasta'){a.warned=false;return graze(W,a)}
+ a.run=false;const dx=Math.sign(Math.round(k.x-a.x)),dy=Math.sign(Math.round(k.y-a.y));if(dx||dy){a.fx=dx;a.fy=dy}
+ if(does==='avisa'){a.warned=true;for(const g of W.a)if(g!==a){g.warned=true;if(g.k.sure<75){g.k.sure=80;g.k.x=k.x;g.k.y=k.y}}}
+ return 1}
+function learn(W,a){const dx=W.p.x-a.x,dy=W.p.y-a.y,d=Math.max(1,Math.hypot(dx,dy)),far=d*M,still=!a.run&&a.does!=='pasta';
+ const faces=still||(a.fx*dx+a.fy*dy)/(Math.hypot(a.fx,a.fy)*d)>=-.90631,see=faces?75*(W.p.move?1:.35)/far:0,k=a.k;
+ if(see>1){k.sure=Math.min(100,k.sure+28*Math.min(see-1,2)*TICK);k.x=Math.round(W.p.x);k.y=Math.round(W.p.y)}else k.sure=Math.max(0,k.sure-2.5*TICK)}
+function tick(W){W.t+=TICK;W.p.move=W.t<W.chase;
+ if(W.p.move){let n=W.a[0],m=1e9;for(const a of W.a){const d=Math.hypot(a.x-W.p.x,a.y-W.p.y);if(d<m){m=d;n=a}}if(m>2){const v=TICK/STEP/M;W.p.x+=(n.x-W.p.x)/m*v;W.p.y+=(n.y-W.p.y)/m*v}}
+ for(const a of W.a)learn(W,a);for(const a of W.a){a.wait-=TICK;for(let q=0;a.wait<=0&&q<4;q++)a.wait+=act(W,a)}}
+const ancho=W=>{let m=0;for(const a of W.a)for(const b of W.a)m=Math.max(m,Math.hypot(a.x-b.x,a.y-b.y));return m*M};
+const solo=W=>Math.max(...W.a.map(a=>Math.min(...W.a.filter(b=>b!==a).map(b=>Math.hypot(a.x-b.x,a.y-b.y)))))*M;
+const lejos=W=>Math.min(...W.a.map(a=>Math.hypot(a.x-W.p.x,a.y-W.p.y)))*M;
+return{nueva,tick,ancho,solo,lejos,M}})();
+if(typeof module!=='undefined')module.exports=Manada;
+</script>
+<script>(()=>{const $=i=>document.getElementById(i),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lienzo=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.max(1,r.width),h=Math.max(1,r.height);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return[g,w,h]};
+const flecha=(g,x,y,ux,uy,s)=>{g.beginPath();g.moveTo(x+ux*s,y+uy*s);g.lineTo(x-ux*s*.8-uy*s*.6,y-uy*s*.8+ux*s*.6);g.lineTo(x-ux*s*.35,y-uy*s*.35);g.lineTo(x-ux*s*.8+uy*s*.6,y-uy*s*.8-ux*s*.6);g.closePath();g.fill()};
+const veo=(c,f)=>{let on=false;new IntersectionObserver(e=>{on=e[0].isIntersecting;f()},{threshold:.3}).observe(c);return()=>on};
+/* bandada */
+{const c=$('cb'),K=['junta','rumbo','evita','centro'],P=[['Las tres',[4,1,2,.3]],['Solo juntarse',[4,0,0,0]],['Solo rumbo',[0,1,0,0]],['Solo evitarse',[0,0,2,0]]];let A,anda=!quieto,raf=0;
+const o=()=>Object.fromEntries(K.map(k=>[k,+$('b-'+k).value]));
+const pon=()=>{const v=o();K.forEach(k=>$('v-'+k).textContent=v[k].toFixed(1));[...$('bp').children].forEach((b,i)=>b.setAttribute('aria-pressed',K.every((k,j)=>v[k]===P[i][1][j])))};
+const dib=()=>{const[g,w,h]=lienzo(c),e=Math.min(w,h)/36;g.fillStyle=css('--ember');for(const a of A)flecha(g,w/2+a.x*e,h/2+a.y*e,a.ux,a.uy,5.5)};
+const otra=()=>{A=Bandada.nueva(150,(Math.random()*1e6|0)+1);dib()};
+const bucle=()=>{raf=0;if(!anda||!ve())return;Bandada.paso(A,o(),1/60);dib();raf=requestAnimationFrame(bucle)};
+const sigue=()=>{if(!raf)raf=requestAnimationFrame(bucle)};const ve=veo(c,sigue);
+P.forEach(([n,v])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{K.forEach((k,i)=>$('b-'+k).value=v[i]);pon();otra();sigue()};$('bp').append(b)});
+K.forEach((k,i)=>{$('b-'+k).value=P[0][1][i];$('b-'+k).addEventListener('input',pon);$('b-'+k).addEventListener('keydown',e=>e.stopPropagation())});
+const pa=()=>$('b-pausa').textContent=anda?'Pausa':'Seguir';$('b-pausa').onclick=()=>{anda=!anda;pa();sigue()};$('b-otra').onclick=()=>{otra();sigue()};pa();pon();otra();addEventListener('resize',dib)}
+/* manada */
+{const c=$('cm'),R=[['Hoy',{}],['Se juntan al huir',{junta:.25}],['Se juntan y vuelven',{junta:.25,vuelve:12}]],I=[['Sorpresa a 8 m',8],['De lejos, a 35 m',35]];let r=0,ini=0,seed=13,W,H,anda=false,raf=0,antes=0,peor=0,cam=null;
+const op=()=>({...R[r][1],far:I[ini][1],chase:30,matas:60,N:400});
+const marca=()=>{[...$('mr').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===r));[...$('mi').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===ini))};
+const dib=()=>{const[g,w,h]=lienzo(c),X=[...W.a.map(a=>a.x),W.p.x],Y=[...W.a.map(a=>a.y),W.p.y],x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),q={x:(x0+x1)/2,y:(y0+y1)/2,e:Math.min(w/(x1-x0+16),h/(y1-y0+16),11)};
+ cam=cam?{x:cam.x+(q.x-cam.x)*.08,y:cam.y+(q.y-cam.y)*.08,e:cam.e+(q.e-cam.e)*.08}:q;const e=cam.e,px=x=>w/2+(x-cam.x)*e,py=y=>h/2+(y-cam.y)*e;
+ g.fillStyle=css('--mata');const i0=Math.max(0,cam.x-w/2/e-1|0),i1=Math.min(W.N-1,cam.x+w/2/e+1|0),j0=Math.max(0,cam.y-h/2/e-1|0),j1=Math.min(W.N-1,cam.y+h/2/e+1|0);
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(W.wall[j*W.N+i])g.fillRect(px(i-.5),py(j-.5),e+.6,e+.6);
+ g.lineWidth=2;H.forEach(t=>{g.strokeStyle=css('--ember');g.globalAlpha=.35;g.beginPath();t.forEach((p,k)=>k?g.lineTo(px(p[0]),py(p[1])):g.moveTo(px(p[0]),py(p[1])));g.stroke()});g.globalAlpha=1;
+ g.fillStyle=css('--ember');W.a.forEach(a=>{const l=Math.hypot(a.fx,a.fy)||1;flecha(g,px(a.x),py(a.y),a.fx/l,a.fy/l,Math.max(8,e*.9))});
+ g.fillStyle=css('--teal');g.beginPath();g.arc(px(W.p.x),py(W.p.y),Math.max(6,e*.6),0,7);g.fill();g.font='600 14px sans-serif';g.fillText('tú',px(W.p.x)+11,py(W.p.y)+5);
+ const m=[5,10,20,50,100].find(v=>v/Manada.M*e>60)||100,L=m/Manada.M*e;g.fillStyle=g.strokeStyle=css('--fg');g.beginPath();g.moveTo(14,h-14);g.lineTo(14+L,h-14);g.stroke();g.fillText(m+' m',14,h-21)};
+const di=()=>{const a=Manada.ancho(W),s=W.t|0;$('md').textContent=`${s} s · de punta a punta, ${a.toFixed(0)} m`+(peor>25?' · se rompió':'')+(W.t>=240?(a>15?' · sigue suelta':' · junta otra vez'):'')};
+const nueva=()=>{W=Manada.nueva(seed*7919,op());H=W.a.map(a=>[[a.x,a.y]]);peor=0;cam=null;$('m100').textContent='';marca();dib();di()};
+const bucle=t=>{raf=0;if(!anda||!ve())return;if(t-antes>62){antes=t;Manada.tick(W);W.a.forEach((a,i)=>{const h=H[i],u=h[h.length-1];if(u[0]!==a.x||u[1]!==a.y)h.push([a.x,a.y])});peor=Math.max(peor,Manada.solo(W));di();if(W.t>=240){anda=false;pa()}}dib();raf=requestAnimationFrame(bucle)};
+const sigue=()=>{if(!raf&&anda)raf=requestAnimationFrame(bucle)};const ve=veo(c,sigue);const pa=()=>$('m-go').textContent=anda?'Pausa':W.t>=240?'Repetir':'Empezar';
+const lista=(id,L,f)=>L.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{f(i);nueva();anda=true;pa();sigue()};$(id).append(b)});
+lista('mr',R,i=>r=i);lista('mi',I,i=>ini=i);$('m-go').onclick=()=>{if(W.t>=240)nueva();anda=!anda;pa();sigue()};$('m-otra').onclick=()=>{seed++;nueva();anda=true;pa();sigue()};
+$('m-100').onclick=()=>{let ro=0,su=0;for(let s=1;s<=100;s++){const V=Manada.nueva((seed+s)*7919,op());let m=0;for(let t=0;t<480;t++){Manada.tick(V);m=Math.max(m,Manada.solo(V))}if(m>25)ro++;if(Manada.ancho(V)>15)su++}$('m100').textContent=`De 100 manadas: ${ro} se rompen y ${su} siguen sueltas a los 4 minutos.`};
+nueva();pa();addEventListener('resize',dib)}
+})();
+</script>
+<script>window.RS={pagina:"2026-12-26-manada-sin-jefe",items:[
+{sel:"#pr-junta",tipo:"decide",id:"se-juntan-y-vuelven",titulo:"La manada se junta al huir y vuelve a reunirse",accion:"lo escribo en la tanda 4 de NEXT_SESSION.md y en el documento del ecosistema (2026-12-24-one-ecosystem.md, §4), con la tabla y la prueba. El código se hace en esa sesión, no ahora."},
+{sel:"#pr-llamada",tipo:"decide",id:"la-llamada-60-m",titulo:"La llamada del guanaco llega a 60 m, para todos",accion:"lo escribo en la tanda 4 de NEXT_SESSION.md y en la fila del guanaco de la matriz de sistemas. Sin código ahora."},
+{sel:"#pr-apuntes",tipo:"decide",id:"apuntes-web-y-ovejero",titulo:"Apuntes: botones en tu escena de boids y dato para el juego ovejero",accion:"añado una nota en las ideas de la web y otra en la #60 del banco de ideas. Sin código ni publicar nada."}]}</script>
+<script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script>
+<script>(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script>
+</body></html>
