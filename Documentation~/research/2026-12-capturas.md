@@ -2,6 +2,49 @@
 
 Ideas, links and videos delivered with `/capturar` that belong to Islands. Most recent first. Research material, not authority. Trace in `../../../_comun/capturas/registro.md`.
 
+## 2026-12-26 · The forest that falls: building and balancing a system (series of 18 videos)
+- **Type and origin:** playlist, Board To Bits Games, *Systemic Game Series*, 18 videos, August to December 2018 (https://www.youtube.com/playlist?list=PL5KbKbJ6Gf98b44ckrGGVhuxtPN4u20K7). Parts 1–5 and an appendix on design (P); 12 of a Unity tutorial (T). Automatic captions read in full, all 18.
+- **What Claudio said:** nothing beyond `/capturar -full`.
+- **Wrapped (in Spanish, private, with the forest to play with, to be answered on the page):** https://claude.ai/artifact/UgjwXMqUiLdWxS9idGXztp · source [`2026-12-26_bosque-que-se-cae_wrapped/`](2026-12-26_bosque-que-se-cae_wrapped/) (`build.py` joins it; `sim.js` is the forest) · 17 frames in `D:/Projects/_bandeja/capturas/2026-12-26-systemic-game-series/`, not yet shared out.
+- **In plain words:**
+  - P1–P2: a system takes conditions, weighs them by a rule and changes something. It imitates, and it gives results nobody wrote.
+  - P3: a game is systemic if one can act on its systems and is encouraged to.
+  - P4: three marks of a good one: chance with clues (0:22), a loop that grows with one that brakes (2:06), adjectives instead of names (4:12).
+  - P5: they suit simulators, stealth, grids and open worlds.
+  - T1–T8: grass, rabbits and wolves; each turn they breed, get hungry, eat and die. As set, all animals are dead on turn 65.
+  - T9–T11: a little arithmetic to know where to look, then one change at a time, doubling or halving first. It ends alive on turn 100, and the author says it is growth and not balance (T11, 13:11).
+  - T12: names out of the code, into a list.
+- **Tried by the agent (not in the series):** a copy of its rules gives its same figures on screen (turn 85: 86,702 / 4 / 22; turn 100: 456,768 / 468 / 33).
+
+| Forest | Alive with the three |
+| --- | --- |
+| Its final settings, 75 starts nearly the same, 120 turns | 9 of 75 |
+| Its final settings, hunger +0, 5 or 10 at random, 120 turns | 7 of 100 |
+| Only grass at a fixed pace, 600 turns | 0 of 80 |
+| Only a refuge for 10 rabbits, 140 turns | 6 of 20 |
+| Both, 600 turns | 79 of 80 |
+
+  In this toy, the shape matters more than the numbers: a limit set by the place, and somewhere the hunter does not reach. Good to suspect with, not to set the numbers of guanacos.
+- **Contrast (as of 2026-12-26):**
+
+| Claim | Status | What is known | Source |
+| --- | --- | --- | --- |
+| Double or halve, by Sid Meier (T9, 2:26) | ✅ | told by Soren Johnson: rounds of testing are few | [Designer Notes, 2009](https://www.designer-notes.com/?p=119) |
+| It dies out because of the settings, not of the system (T9, 0:18) | ⚖️ | the trials above; and mites on oranges mostly died out until barriers slowed the hunter more than the prey | Huffaker, 1958, read in [Wikipedia](https://en.wikipedia.org/wiki/Huffaker%27s_mite_experiment) |
+| Settled, it is «sustainable» (T11) | ❌ as a solution | the trials above | – |
+| Systems help to fill an open world (P5, 2:46) | ⚖️ | *Ultima Online* took its ecology out in the beta; its designer blames a closed economy, not the hunting alone | [Raph Koster](https://www.raphkoster.com/?p=46439) |
+| Its definition of a systemic game (P3) | ❓ | his own, and he says so | – |
+
+- **Verdict:** very good to understand and to begin. The code is for learning, as he warns; its repository shows no licence.
+- 💡 agent · **Proposals (none decided), in order:**
+  1. **A ceiling for each region, and ground where the puma hunts badly,** instead of births and deaths. Today herds come from the seed and cannot run out (`NoiseLab.Animals.cs:43–55`). The same piece as the ceiling of a village in `mundo-islas/PLAN.md`, H5. Design only.
+  2. **Traits in the table of things:** burns, rolls, breaks, needs both hands. Today they are asked by name (`FeedsOf`, `Rolls`, `Falls`), and only `floats` is in `Items`. At the start of session 5, before leaves and fruit. Small code, 0 different.
+  3. **Many games, not one:** no number of something that changes in time is accepted because one game went well; many seeds and near starts, long, and the worst case. A rule, and «Hecho cuando» of tandas 6 and 7.
+- **Objection:** an ecology nobody notices does not exist. Whoever hunts three guanacos will never see a ceiling.
+- **Three criteria:** music, nothing · PCG, trials over many seeds of what evolves · world, ceiling and refuge.
+- **Connects with:** the entry below (*The Rise of the Systemic Game*); `../reference/systems-matrix.md`; `2026-12-24-one-ecosystem.md`; `mundo-islas/ideas/2026-12-12-primer-simulaciones.md` (logistic growth).
+- **Status:** seed; waiting for the answers on the page.
+
 ## 2026-12-26 · A world whose things listen to one another (video)
 - **Type and origin:** video, Mark Brown, Game Maker's Toolkit, *The Rise of the Systemic Game*, 12:49, 2018-02-14 (https://youtu.be/SnpAAX9CkIc). Spanish subtitles read in full.
 - **What Claudio said:** first, nothing beyond `/capturar`. On the page: «Excelente, vamos a mantener esta super matriz y la actualizamos a medida que integramos sistemas y entidades»; and on the guanaco: «Excelente».

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>El bosque que se cae</title><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"><style>
+/* Layout: una baraja horizontal de tarjetas (una idea por tarjeta); cada tarjeta = lo que dice el video arriba, "en tus proyectos" abajo. Un claro de bosque: verde muy oscuro, ocre de hoja seca. */
+:root{
+  --bg:#0f1913; --surface:#17231c; --surface-2:#22332a; --line:#38503f;
+  --fg:#ecf1e6; --muted:#a5b7a6; --ember:#e2b04a; --ember-ink:#1a1405; --teal:#8fd0a0; --warn:#e9c46a;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#e6eadb; --surface:#f7f8f1; --surface-2:#dbe2cd; --line:#b7c3a8;
+  --fg:#1a261c; --muted:#506152; --ember:#8a5a00; --ember-ink:#fff8e6; --teal:#1f6b3a; --warn:#7d5200;
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#e6eadb; --surface:#f7f8f1; --surface-2:#dbe2cd; --line:#b7c3a8;
+  --fg:#1a261c; --muted:#506152; --ember:#8a5a00; --ember-ink:#fff8e6; --teal:#1f6b3a; --warn:#7d5200;
+  color-scheme:light; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-family:var(--mono);font-size:12.5px;color:var(--muted);flex:1 1 220px;min-width:0}
+.bar .src a{color:var(--teal)}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 15px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--ember)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted);letter-spacing:0;text-transform:none}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(38px,8vw,66px)}
+h2{font-size:clamp(28px,5.4vw,42px)}
+p{margin:0;max-width:64ch}
+.lead{font-size:1.12em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:64ch}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.games span i{font-style:italic;color:var(--fg)}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0}
+.tag{font:600 11.5px var(--mono);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--teal);color:var(--bg)}
+.tag.idea{background:var(--ember);color:var(--ember-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+.hero > *{min-width:0}
+@media (max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.hub-line{stroke:var(--line);stroke-width:2;fill:none}
+.hub-back{stroke:var(--ember);stroke-width:2;stroke-dasharray:4 5;fill:none}
+.hub-node{fill:var(--surface-2);stroke:var(--line);stroke-width:2}
+.hub-core{fill:var(--ember)}
+.hub-glow{fill:var(--ember);opacity:.16}
+.hub-txt{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}
+.hub-core-txt{font:800 15px var(--display);fill:var(--ember-ink);text-anchor:middle}
+@media (prefers-reduced-motion:no-preference){.hub-glow{animation:breathe 4s ease-in-out infinite;transform-origin:150px 130px}
+  @keyframes breathe{50%{transform:scale(1.18);opacity:.28}}}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--ember)}
+a{color:var(--teal)}
+
+:root{--g:#3f9d4f;--r:#4a8fe0;--w:#d9772b}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--g:#2f8a43;--r:#2b6fc4;--w:#c2601a}}
+:root[data-theme="light"]{--g:#2f8a43;--r:#2b6fc4;--w:#c2601a}
+figure{margin:0}figure img{width:100%;height:auto;border-radius:8px;display:block;border:1px solid var(--line)}figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.lab{display:grid;gap:14px}.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px}
+.ctl label{font-size:14.5px;display:grid;gap:4px}.ctl b{font-family:var(--mono);font-variant-numeric:tabular-nums}.ctl input[type=range]{width:100%;accent-color:var(--ember);min-height:28px}
+.pre{display:flex;flex-wrap:wrap;gap:8px}.pre button{font:600 14.5px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:8px 13px;min-height:44px;cursor:pointer}
+.pre button:hover,.pre button[aria-pressed=true]{border-color:var(--ember)}.pre button.p{background:var(--ember);color:var(--ember-ink);border-color:transparent}
+.pre button:focus-visible,.ctl input:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14.5px}.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.graf{position:relative}.graf svg{width:100%;touch-action:pan-y}.graf text{font:12px var(--mono);fill:var(--muted)}
+.tip{position:absolute;top:4px;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13.5px;white-space:nowrap}
+.tip div{display:flex;gap:8px;align-items:center}.tip i{width:12px;height:3px;border-radius:2px}
+.dice{font-size:1.05em;font-weight:600}
+.barras{display:grid;gap:12px}.barras .f{display:grid;gap:4px}.barras .p{height:16px;background:var(--surface-2);border-radius:4px;overflow:hidden}.barras .p span{display:block;height:100%;background:var(--ember);border-radius:0 4px 4px 0}
+.barras .t{display:flex;justify-content:space-between;gap:12px;font-size:15.5px}.barras .t b{font-family:var(--mono);white-space:nowrap}
+code{font-family:var(--mono);font-size:.88em}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+</style></head><body><div class="wrap"><div class="bar"><div class="src">Board To Bits Games, «Systemic Game Series» · 18 videos, 2018 · <a href="https://www.youtube.com/playlist?list=PL5KbKbJ6Gf98b44ckrGGVhuxtPN4u20K7">ver la lista</a></div>
+<div class="nav"><button id="prev" type="button" aria-label="Tarjeta anterior">←</button><span class="count" id="count"></span><button id="next" type="button" aria-label="Tarjeta siguiente">→</button></div></div><div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen"><section class="card"><div class="hero"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="eyebrow">Wrapped de una serie · 26-dic-2026</div><h1>El bosque que se cae</h1>
+<p class="lead">Dieciocho videos de 2018: primero, qué hace que un sistema sea bueno; después, uno construido desde cero con hierba, conejos y lobos. Se extingue a los 65 turnos, y arreglarlo enseña más que construirlo.</p>
+<p>He rehecho el bosque aquí dentro para que lo toques. También probé lo que la serie deja sin probar, y su arreglo final resulta más frágil de lo que parece.</p>
+<p class="note">Avanza con las flechas, los botones o deslizando. Al final se contesta.</p></div>
+<svg viewBox="0 0 300 260" role="img" aria-label="La hierba alimenta a los conejos y los conejos a los lobos; al caer los conejos, caen los lobos">
+<path class="hub-line" d="M20 40V230H285"/><path d="M20 215H60V205H100V180H140V140H180V95H220V60H280" fill="none" stroke="var(--g)" stroke-width="3"/>
+<path d="M20 150H62V140H92V178H112V160H132V198H150V212H168V230H280" fill="none" stroke="var(--r)" stroke-width="3"/>
+<path d="M20 190H112V176H168V190H190V200H232V214H262V230H280" fill="none" stroke="var(--w)" stroke-width="3"/>
+<text class="hub-txt" x="250" y="50">hierba</text><text class="hub-txt" x="70" y="130">conejos</text><text class="hub-txt" x="215" y="180">lobos</text></svg></div></section>
+<section class="card"><div class="eyebrow">Diseño 1 y 2 <span class="min">p. 1 y 2</span></div><h2>Entra algo, se evalúa, sale algo</h2><p class="lead">Un sistema recibe condiciones del mundo, las evalúa con una regla y cambia algo. Hace dos cosas: imita un fenómeno y produce resultados que nadie escribió.</p>
+<p>El ejemplo (p. 2, 1:25): haces una regla para tus hechizos, «la electricidad enciende la madera». Sin tocar nada más, las tormentas empiezan a quemar árboles.</p><figure><img src="img/p2-0152-magia-y-clima.jpg" alt="Un hechizo y una tormenta comparten la electricidad, que con madera da fuego" loading="lazy"><figcaption>Parte 2, 1:52. La misma regla sirve a dos sistemas.</figcaption></figure><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya aceptado</span><strong>Islands.</strong> Es la regla común de lo que arde y la matriz de quién escucha a qué, de la captura de esta mañana. Esta serie llega al mismo sitio por otro camino.</p><p class="note">reference/systems-matrix.md</p></div></section>
+<section class="card"><div class="eyebrow">Diseño 3 y 5 <span class="min">p. 3, 0:12–3:12 · p. 5</span></div><h2>Que te convenga usarlo</h2><p class="lead">Tener sistemas no hace sistémico a un juego. Lo es si quien juega puede actuar sobre ellos y el juego le empuja a hacerlo.</p>
+<ul><li>En un plataformas la gravedad te afecta, pero no puedes usarla.</li><li>En <em>Hitman</em> puedes entrar disparando. El juego te puntúa mejor si aprovechas las rutinas de los guardias (p. 3, 2:29).</li>
+<li>Donde mejor funcionan: simuladores, sigilo, tableros con casillas y mundos abiertos (p. 5).</li></ul><figure><img src="img/p5-0152-vista-y-guardia.jpg" alt="Te mueves, la línea de visión decide si te detectan y el guardia reacciona" loading="lazy"><figcaption>Parte 5, 1:52. El sigilo como dos sistemas encadenados.</figcaption></figure><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Conexión fuerte</span><strong>NoiseLab</strong> es sigilo con casillas en un mundo abierto: tres de sus cuatro casos. El guanaco que ve, oye y huele es su guardia.</p><p><span class="tag warn">Ojo</span>La definición pide «ganar». NoiseLab no tiene victoria: el empujón lo dan el frío, la noche y la historia que sigues.</p></div></section>
+<section class="card"><div class="eyebrow">Un buen sistema, 1 <span class="min">p. 4, 0:22–2:00</span></div><h2>Azar con pistas</h2><p class="lead">El azar interesa cuando puedes decidir con él.</p>
+<ul><li>Un dado: las seis caras valen igual, así que adivinar es tirar a ciegas.</li><li>Dos dados: los cinco valores del centro salen dos de cada tres veces.</li><li>Tres dados, y el primero lo ves antes de apostar: ahora sabes algo y puedes jugártela con criterio.</li></ul><figure><img src="img/p4-0150-dados-tres.jpg" alt="Un dado visible, dos por tirar, y la curva de probabilidad desplazada hacia arriba" loading="lazy"><figcaption>Parte 4, 1:50. El dado visto mueve la curva.</figcaption></figure><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya está</span><strong>NoiseLab.</strong> Cóndores, huellas y la zona marcada son el primer dado: dicen algo antes de que decidas, sin dar el sitio exacto.</p><p class="note">planning/active/NEXT_SESSION.md: NoiseLab.Condors.cs, rastro del hilo, centro de zona desplazado.</p></div></section>
+<section class="card"><div class="eyebrow">Un buen sistema, 2 <span class="min">p. 4, 2:06–4:12</span></div><h2>Un bucle que sube y otro que frena</h2><p class="lead">Si usar algo te da más de lo mismo, crece sin parar. Si te lo gasta, se apaga. Los buenos sistemas juntan los dos.</p>
+<p>En un juego de rol, cada combate te deja con menos vida y pociones (frena), pero te sube de nivel y aguantas más combates (sube).</p>
+<p>En el bosque: más conejos hacen más conejos, y más conejos dejan menos hierba.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya planeado</span><strong>Islands.</strong> El frío y el peso ya frenan. El hambre (tanda 6) y el puma (tanda 7) son los siguientes, y ahí es donde un bucle mal puesto se desboca.</p><p class="note">planning/active/NEXT_SESSION.md</p></div></section>
+<section class="card"><div class="eyebrow">Un buen sistema, 3 <span class="min">p. 4, 4:12–5:40</span></div><h2>Adjetivos, no nombres</h2><p class="lead">Ninguna cosa se define por cómo se llama, sino por lo que es: afilada, arrojable, de una mano, que arde.</p>
+<p>Si el código pregunta «¿es una espada?», cada cosa nueva pide código nuevo. Si pregunta «¿está afilada?», el hacha ya funciona.</p><figure><img src="img/p4-0514-adjetivos.jpg" alt="Rasgos de un arma y, debajo, farol de una mano, hacha afilada y roca arrojable" loading="lazy"><figcaption>Parte 4, 5:14.</figcaption></figure><div class="yours"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span><strong>NoiseLab está a medio camino.</strong> Cada cosa ya tiene su fila con peso, alcance, ruido y si flota. Pero si arde, si rueda, si se rompe o si pide las dos manos se decide preguntando por su nombre.</p><p class="note">Leído en el código: tabla <code>Items</code> (NoiseLab.Items.cs:36), <code>FeedsOf</code> (NoiseLab.Act.cs:19), <code>Rolls</code> (NoiseLab.Roll.cs:23), <code>Falls</code> (NoiseLab.Items.cs:260). Hay cinco cosas; las próximas sesiones traen hojas, fruta, carne y hacha.</p></div></section>
+<section class="card"><div class="eyebrow">El bosque <span class="min">tutorial 2–8 y 10</span></div><h2>Tres seres, veinte perillas</h2><p class="lead">Cada turno, los seres se multiplican si hay suficientes sanos, pasan hambre, comen y mueren.</p><figure><img src="img/t10-0238-ajustes-del-bosque.jpg" alt="Tabla con los ajustes de hierba, conejos y lobos" loading="lazy"><figcaption>Tutorial 10, 2:38. Los ajustes de partida.</figcaption></figure>
+<p>El autor lo llama <strong>una máquina de extinciones que funciona perfectamente</strong>. Los conejos desaparecen en el turno 34, los lobos en el 65, y queda la hierba: casi 30.000.</p>
+<ul><li>Hizo una tabla turno a turno y una gráfica escalonada, sin líneas suaves: nunca hay siete conejos y medio.</li><li>Así vio que la hierba sobraba, que los lobos iban bien y que faltaban conejos.</li></ul><figure><img src="img/t10-0850-grafica-escalonada.jpg" alt="Gráfica escalonada: caen los conejos y, después, los lobos" loading="lazy"><figcaption>Tutorial 10, 8:50.</figcaption></figure></section>
+<section class="card" id="lab"><div class="eyebrow">El bosque, para tocar</div><h2>Intenta que no se caiga</h2><p>Empieza con los ajustes originales. La escala sube de diez en diez veces, porque la hierba se dispara.</p>
+<div class="lab"><div class="pre" id="pre" role="group" aria-label="Ajustes preparados"></div>
+<div class="ctl"><label>Padres para una camada: <b id="v-padres"></b><input type="range" id="padres" min="2" max="6"></label><label>Crías por camada: <b id="v-crias"></b><input type="range" id="crias" min="1" max="6"></label>
+<label>Hambre a la que caza el lobo: <b id="v-umbral"></b><input type="range" id="umbral" min="30" max="100" step="5"></label><label>Hierba: <b id="v-fija"></b><input type="range" id="fija" min="0" max="200" step="10"></label>
+<label>Conejos a salvo en su refugio: <b id="v-refugio"></b><input type="range" id="refugio" min="0" max="30"></label></div>
+<div class="leg"><span><i style="background:var(--g)"></i>Hierba</span><span><i style="background:var(--r)"></i>Conejos</span><span><i style="background:var(--w)"></i>Lobos</span></div>
+<div class="graf" id="graf"></div><p id="dice" class="dice" role="status"></p>
+<div class="pre"><button type="button" class="p" id="cuarenta">Probar 40 bosques casi iguales</button></div><p id="dice40" role="status"></p></div>
+<p class="note">«Casi iguales»: el hambre sube 0, 5 o 10 por turno al azar, en vez de 5 fijos. Sobrevive el que conserva las tres especies 200 turnos. El refugio es un añadido mío, no de la serie.</p></section>
+<section class="card"><div class="eyebrow">El arreglo <span class="min">tutorial 9 y 11</span></div><h2>Cambia una cosa, y a lo grande</h2><p class="lead">Hay más de veinte números que mover. Su método: un poco de cuentas para saber dónde mirar, y después probar, de uno en uno y apuntándolo todo.</p>
+<ul><li><strong>Dobla o parte por la mitad.</strong> Regla de Sid Meier: con cambios pequeños no se aprende nada (t. 9, 2:26).</li><li>Con 2 padres por camada, los conejos se comen toda la hierba en 25 turnos. Con 3, el bosque dura 85.</li>
+<li>Con los lobos cazando algo más tarde (de 50 a 55 de hambre), llega vivo al turno 100. Ahí para: «sostenible».</li></ul>
+<p>Avisa de dos cosas: es crecimiento, no equilibrio, y tendría más sentido que la hierba creciera a ritmo fijo (t. 11, 13:11–13:54). No lo prueba.</p></section>
+<section class="card"><div class="eyebrow">Lo que probé yo <span class="min">réplica, no la serie</span></div><h2>Se sostiene por suerte</h2><p class="lead">Mi réplica da sus mismos números en pantalla. Con ella repetí su arreglo cambiando muy poco el arranque: 75 bosques con entre 18 y 22 hierbas, 8 y 12 conejos, y 4 y 6 lobos.</p>
+<div class="barras">
+<div class="f"><div class="t"><span>Su arreglo final, 75 arranques casi iguales (120 turnos)</span><b>9 de 75</b></div><div class="p"><span style="width:12%"></span></div></div>
+<div class="f"><div class="t"><span>Su arreglo final, con el hambre un poco al azar (120 turnos)</span><b>7 de 100</b></div><div class="p"><span style="width:7%"></span></div></div>
+<div class="f"><div class="t"><span>Solo hierba a ritmo fijo (600 turnos)</span><b>0 de 80</b></div><div class="p"><span style="width:0"></span></div></div>
+<div class="f"><div class="t"><span>Solo refugio para 10 conejos (140 turnos)</span><b>6 de 20</b></div><div class="p"><span style="width:30%"></span></div></div>
+<div class="f"><div class="t"><span>Hierba fija y refugio para 10 (600 turnos)</span><b>79 de 80</b></div><div class="p"><span style="width:98.75%"></span></div></div></div>
+<p><strong>Lo que lo salva es la forma, no el número:</strong> un límite que pone el lugar y un sitio al que el lobo no llega. Hacen falta los dos.</p>
+<p>En ecología se vio en 1958: Huffaker criaba ácaros y sus cazadores sobre naranjas, y casi siempre se extinguían. Aguantaron tres ciclos cuando puso barreras que frenaban más al cazador que a la presa.</p><p class="note">Hierba fija: 20, 50, 100 y 200 cada cinco turnos, 20 bosques de cada una. Las tres últimas filas, con el lobo cazando a 50 y el hambre algo al azar. Es un modelo de juguete: vale para sospechar, no para fijar números de guanacos.</p></section>
+<section class="card"><div class="eyebrow">Contraste <span class="min">estado a 26-dic-2026</span></div><h2>Cuánto creerse</h2><div class="tblwrap"><table><thead><tr><th>Lo que dice</th><th>Estado</th><th>Qué se sabe</th></tr></thead><tbody>
+<tr><td>Doblar o partir por la mitad, de Sid Meier (t. 9)</td><td>✅</td><td>La cuenta Soren Johnson, que trabajó con él: hay pocas vueltas de prueba y no conviene gastarlas en ajustes finos. <a href="https://www.designer-notes.com/?p=119">Columna de 2009</a></td></tr>
+<tr><td>El bosque ajustado es «sostenible» (t. 11)</td><td>❌ como solución</td><td>Vale para ese arranque exacto y sigue creciendo sin techo. Lo muestra mi réplica.</td></tr>
+<tr><td>El bosque se extingue por los ajustes, no por el sistema (t. 9, 0:18)</td><td>⚖️</td><td>En mis pruebas pesa más la forma que los números. Con seres reales, en un sitio simple también tendían a extinguirse: <a href="https://en.wikipedia.org/wiki/Huffaker%27s_mite_experiment">Huffaker, 1958</a> (leído en Wikipedia, no el artículo)</td></tr>
+<tr><td>Los sistemas ayudan a llenar un mundo abierto (p. 5)</td><td>⚖️</td><td><em>Ultima Online</em> quitó su ecología antes de salir. Según su diseñador, falló una economía cerrada: se acaparó la lana y dejaron de nacer ovejas. <a href="https://www.raphkoster.com/?p=46439">Raph Koster</a></td></tr>
+<tr><td>Definición de juego sistémico (p. 3)</td><td>❓</td><td>Es suya, y lo dice. No encontré una de consenso.</td></tr></tbody></table></div>
+<p><strong>Veredicto:</strong> muy buena para entender y para empezar. El código es de aprendizaje, y él lo avisa.</p></section>
+<section class="card" id="pr-techo"><div class="eyebrow">Propuestas</div><h2>Primero, el techo del lugar</h2><p><strong>Empezaría por esta</strong>, porque decide cómo se diseña el puma.</p>
+<p class="lead"><span class="tag idea">Propuesta</span>Cuando entre el puma, los guanacos no se calculan por nacimientos y muertes. Cada comarca tiene un <strong>techo</strong> según su comida y se rellena a ritmo fijo, y siempre hay <strong>terreno donde el puma caza mal</strong>.</p>
+<ul><li><strong>Hoy:</strong> las manadas salen de la semilla, de 3 a 5 animales, en dos de cada tres baldosas. La hierba comida vuelve en tres días. No hay población que se pueda agotar.</li>
+<li><strong>Qué cambia:</strong> cazar mucho en un sitio lo deja vacío un tiempo y otro sitio sigue vivo. Sin riesgo de extinguir el mapa.</li>
+<li><strong>En mundo-islas</strong> ya está propuesto lo mismo para las aldeas (techo de población, H5): sería la misma pieza.</li><li><strong>Esfuerzo:</strong> ahora, solo diseño.</li></ul><p class="note">NoiseLab.Animals.cs:43–55; mundo-islas/PLAN.md, H5.</p></section>
+<section class="card" id="pr-rasgos"><div class="eyebrow">Propuestas</div><h2>Rasgos en la tabla</h2><p class="lead"><span class="tag idea">Propuesta</span>Pasar a la tabla de cosas lo que hoy se pregunta por nombre: <strong>arde</strong> (y cuánto), <strong>rueda</strong>, <strong>se rompe al caer</strong>, <strong>pide las dos manos</strong>. Y las nuevas: <strong>se come</strong>, <strong>corta</strong>.</p>
+<ul><li><strong>Cuándo:</strong> al empezar la sesión 5, antes de añadir hojas y fruta.</li><li><strong>Qué cambia:</strong> una cosa nueva es una fila. Es también lo que necesita la regla de lo que arde.</li>
+<li><strong>Límite:</strong> solo rasgos que ya use alguna regla. Los demás esperan.</li><li><strong>Esfuerzo:</strong> código, pequeño; sin cambio de conducta, comprobable con 0 distintas.</li></ul></section>
+<section class="card" id="pr-muchas"><div class="eyebrow">Propuestas</div><h2>Muchas partidas, no una</h2><p class="lead"><span class="tag idea">Propuesta</span>Una regla para todo lo que cambie con el tiempo (hambre, fuego, manada, puma): ningún número se da por bueno por una partida que salió bien.</p>
+<ul><li>Muchas semillas y arranques parecidos, durante mucho tiempo de juego. Se mira <strong>el peor caso</strong>, no la media.</li><li>Al ajustar: una cosa cada vez, y <strong>doblar o partir</strong> antes de afinar.</li>
+<li><strong>Hoy:</strong> ya cuentas miles de baldosas y de historias al generar. Falta lo mismo para lo que evoluciona jugando.</li><li><strong>Esfuerzo:</strong> una regla escrita y una línea en «Hecho cuando» de las tandas 6 y 7.</li></ul><p class="note">project_instructions.md; planning/active/NEXT_SESSION.md.</p></section>
+<section class="card"><div class="eyebrow">Galería <span class="min">17 fotogramas</span></div><h2>Todos los fotogramas</h2><p>Es una serie de esquemas y pantallas de Unity, así que propongo guardar cinco en tus referencias generales. El resto se queda en la bandeja.</p><div class="gal"><figure><img src="g/p2-0114-capas.jpg" alt="Capas de una ciudad" loading="lazy"><figcaption>p. 2 · 1:14 · Capas de una ciudad<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p2-0152-magia-y-clima.jpg" alt="Una regla, dos sistemas" loading="lazy"><figcaption>p. 2 · 1:52 · Una regla, dos sistemas<br><strong>→ general</strong></figcaption></figure><figure><img src="g/p3-0022-definicion.jpg" alt="Definición" loading="lazy"><figcaption>p. 3 · 0:22 · Definición<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p3-0140-invisible-inc.jpg" alt="Invisible, Inc.: visión sobre casillas" loading="lazy"><figcaption>p. 3 · 1:40 · Invisible, Inc.: visión sobre casillas<br><strong>→ general</strong></figcaption></figure><figure><img src="g/p3-0248-hitman.jpg" alt="Hitman: objetivo escurridizo" loading="lazy"><figcaption>p. 3 · 2:48 · Hitman: objetivo escurridizo<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p4-0150-dados-tres.jpg" alt="Azar con pistas" loading="lazy"><figcaption>p. 4 · 1:50 · Azar con pistas<br><strong>→ general</strong></figcaption></figure><figure><img src="g/p4-0232-bucle-positivo.jpg" alt="Bucle que sube" loading="lazy"><figcaption>p. 4 · 2:32 · Bucle que sube<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p4-0403-dos-sistemas-encadenados.jpg" alt="Dos sistemas en bucle" loading="lazy"><figcaption>p. 4 · 4:03 · Dos sistemas en bucle<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p4-0514-adjetivos.jpg" alt="Adjetivos, no nombres" loading="lazy"><figcaption>p. 4 · 5:14 · Adjetivos, no nombres<br><strong>→ general</strong></figcaption></figure><figure><img src="g/p5-0152-vista-y-guardia.jpg" alt="Sigilo como dos sistemas" loading="lazy"><figcaption>p. 5 · 1:52 · Sigilo como dos sistemas<br><strong>fuera</strong></figcaption></figure><figure><img src="g/p5-0342-eventide.jpg" alt="Zelda: la isla sin equipo" loading="lazy"><figcaption>p. 5 · 3:42 · Zelda: la isla sin equipo<br><strong>fuera</strong></figcaption></figure><figure><img src="g/t10-0238-ajustes-del-bosque.jpg" alt="Ajustes del bosque" loading="lazy"><figcaption>t. 10 · 2:38 · Ajustes del bosque<br><strong>fuera</strong></figcaption></figure><figure><img src="g/t10-0508-hoja-de-calculo.jpg" alt="Hoja turno a turno" loading="lazy"><figcaption>t. 10 · 5:08 · Hoja turno a turno<br><strong>fuera</strong></figcaption></figure><figure><img src="g/t10-0850-grafica-escalonada.jpg" alt="Gráfica escalonada" loading="lazy"><figcaption>t. 10 · 8:50 · Gráfica escalonada<br><strong>→ general</strong></figcaption></figure><figure><img src="g/t11-0238-perfil-del-conejo.jpg" alt="Perfil del conejo en Unity" loading="lazy"><figcaption>t. 11 · 2:38 · Perfil del conejo en Unity<br><strong>fuera</strong></figcaption></figure><figure><img src="g/t11-0545-turno-85-quedan-4.jpg" alt="Turno 85: quedan 4" loading="lazy"><figcaption>t. 11 · 5:45 · Turno 85: quedan 4<br><strong>fuera</strong></figcaption></figure><figure><img src="g/t11-1258-turno-100.jpg" alt="Turno 100, «sostenible»" loading="lazy"><figcaption>t. 11 · 12:58 · Turno 100, «sostenible»<br><strong>fuera</strong></figcaption></figure></div></section>
+<section class="card"><div class="eyebrow">Antes de aplicarlo</div><h2>Te cuestiono</h2><ul><li><strong>Una ecología que nadie nota no existe.</strong> Si cazas tres guanacos en una partida, jamás verás el techo de una comarca. Antes de programarlo, di en qué momento lo notaría quien juega.</li>
+<li><strong>El puma no necesita un ecosistema.</strong> Basta con que siga a la manada y a ti. Lo demás puede ser un número por comarca.</li><li>Mi refugio es un truco de números: diez conejos intocables. En el mapa habría que dibujarlo (roquedo, vista abierta), y no he leído cuánto cambia la caza del puma según el terreno.</li></ul>
+<div class="yours"><h3>Foco</h3><p>Nada de esto adelanta ninguna sesión. La próxima de Islands sigue siendo las placas; el foco general, Carrera y ALWTTT.</p></div>
+<div class="yours"><h3>Para profundizar</h3><p>Michael Sellers, <em>Advanced Game Design: A Systems Approach</em>, el libro que cita la serie. Zack Simpson, <em>The In-game Economics of Ultima Online</em> (1999). Y tu serie de Primer: su «crecimiento logístico» es el techo que aquí falta.</p></div></section></div><div class="dots" id="dots" aria-label="Ir a una tarjeta"></div></div>
+<script>/* Réplica del bosque de la serie (reglas y orden de los videos). La hierba es un número; cada conejo y cada lobo, su hambre.
+   Coincide con sus pantallas: turno 85 (86.702 / 4 / 22) y turno 100 (456.768 / 468 / 33). */
+function bosque(o){
+  const T=o.T||200, cap=o.cap||20000, jit=o.azar?5:0; let s=(o.seed||1)>>>0;
+  const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const hambre=()=>5+(jit?(Math.floor(rnd()*3)-1)*jit:0);
+  let g=o.g??20, R=Array(o.r??10).fill(0), W=Array(o.w??5).fill(0); const h=[[g,R.length,W.length]];
+  for(let t=1;t<=T;t++){
+    if(t%5===0) g+=o.fija?o.fija:Math.floor(g/6)*6;
+    if(t%10===0){const n=Math.floor(R.filter(x=>x<50).length/o.padres)*o.crias;for(let i=0;i<n;i++)R.push(0)}
+    const r2=[]; for(let x of R){x+=hambre(); if(x>=100)continue; if(x>=25&&g>0){g--;x-=20} r2.push(x)} R=r2;
+    if(t%20===0){const n=Math.floor(W.filter(x=>x<100).length/2);for(let i=0;i<n;i++)W.push(0)}
+    let k=0; const L=W.map(x=>({x})), M=new Set();
+    for(let i=0;i<L.length;i++){const w=L[i];w.x+=hambre(); if(w.x>=200){M.add(w);continue}
+      if(w.x>=o.umbral){ if(R.length-k>(o.refugio||0)){k++;w.x-=40} else if(R.length-k===0){M.delete(L[0]);L.shift();w.x-=75} } }
+    R=R.slice(k); W=L.filter(w=>!M.has(w)).map(w=>w.x);
+    h.push([g,R.length,W.length]);
+    if(R.length>cap||W.length>cap||(!R.length&&!W.length)) break;
+  }
+  return h;
+}
+if(typeof module!=='undefined') module.exports=bosque;
+</script>
+<script>(()=>{const $=id=>document.getElementById(id),K=['padres','crias','umbral','fija','refugio'],
+PRE=[['Original',[4,3,50,0,0]],['Su arreglo',[3,3,55,0,0]],['Hierba fija',[3,3,50,50,0]],['Refugio',[3,3,50,0,10]],['Los dos',[3,3,50,50,10]]],N=['hierba','conejos','lobos'],CO=['var(--g)','var(--r)','var(--w)'],nf=new Intl.NumberFormat('es-ES'),
+X=640,Y=300,L=44,A=14,B=28;let H;
+const leer=()=>Object.fromEntries(K.map(k=>[k,+$(k).value])),S='http://www.w3.org/2000/svg';
+const mk=(t,a,p,x)=>{const e=document.createElementNS(S,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.append(e);return e};
+function pinta(){const o=leer();for(const k of K)$('v-'+k).textContent=k==='fija'?(o.fija?'+'+o.fija+' cada 5 turnos':'se duplica cada 5 turnos'):k==='refugio'?(o.refugio||'ninguno'):o[k];
+ [...$('pre').children].forEach((b,i)=>b.setAttribute('aria-pressed',PRE[i][1].every((v,j)=>v===o[K[j]])));
+ H=bosque({...o,T:200});const g=$('graf');g.replaceChildren();const s=mk('svg',{viewBox:`0 0 ${X} ${Y}`,role:'img','aria-label':'Hierba, conejos y lobos por turno'},g);
+ const top=Math.max(3,Math.ceil(Math.log10(1+Math.max(...H.flat())))),x=t=>L+t/200*(X-L-12),y=v=>Y-B-Math.log10(1+v)/top*(Y-A-B);
+ for(let e=0;e<=top;e+=top>6?2:1){const v=e?10**e:0;mk('line',{x1:L,x2:X-12,y1:y(v),y2:y(v),stroke:'var(--line)','stroke-width':1,opacity:.6},s);mk('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},s,v>=1e6?nf.format(v/1e6)+' M':v>=1e4?nf.format(v/1e3)+' k':nf.format(v))}
+ for(const t of [0,50,100,150,200])mk('text',{x:x(t),y:Y-8,'text-anchor':t===200?'end':'middle'},s,t?'turno '+t:'0');
+ for(let k=0;k<3;k++){let d=`M${x(0)} ${y(H[0][k])}`;for(let t=1;t<H.length;t++)d+=`H${x(t)}V${y(H[t][k])}`;mk('path',{d,fill:'none',stroke:CO[k],'stroke-width':2,'stroke-linejoin':'round'},s)}
+ const cr=mk('line',{y1:A,y2:Y-B,stroke:'var(--fg)','stroke-width':1,opacity:0},s),tip=document.createElement('div');tip.className='tip';tip.hidden=true;g.append(tip);
+ const mover=e=>{const r=s.getBoundingClientRect(),t=Math.max(0,Math.min(H.length-1,Math.round(((e.clientX-r.left)/r.width*X-L)/(X-L-12)*200)));cr.setAttribute('x1',x(t));cr.setAttribute('x2',x(t));cr.setAttribute('opacity',.5);
+  tip.replaceChildren();const c=document.createElement('div');c.textContent='Turno '+t;tip.append(c);H[t].forEach((v,k)=>{const f=document.createElement('div'),i=document.createElement('i'),b=document.createElement('b');i.style.background=CO[k];b.textContent=nf.format(v);f.append(i,b,' '+N[k]);tip.append(f)});
+  tip.hidden=false;const px=x(t)/X*r.width;tip.style.left=(px>r.width/2?px-tip.offsetWidth-10:px+10)+'px'};
+ s.addEventListener('pointermove',mover);s.addEventListener('pointerdown',mover);s.addEventListener('pointerleave',()=>{tip.hidden=true;cr.setAttribute('opacity',0)});
+ const f=H.at(-1),T=H.length-1,q=k=>H.findIndex(h=>h[k]===0);let m;
+ if(!f[1]&&!f[2])m=`Se cae: sin conejos en el turno ${q(1)} y sin lobos en el ${q(2)}. Quedan ${nf.format(f[0])} de hierba.`;
+ else if(!f[1]||!f[2])m=`Turno ${T}: ya no quedan ${f[1]?'lobos':'conejos'}.`;
+ else m=T<200?`Desbocado: en el turno ${T} pasa de 20.000 animales y paro la cuenta.`:`Vivo en el turno 200: ${nf.format(f[0])} de hierba, ${nf.format(f[1])} conejos y ${nf.format(f[2])} lobos.`;
+ $('dice').textContent=m;$('dice40').textContent=''}
+PRE.forEach(([n,v])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{K.forEach((k,i)=>$(k).value=v[i]);pinta()};$('pre').append(b)});
+K.forEach((k,i)=>{$(k).value=PRE[0][1][i];$(k).addEventListener('input',pinta);$(k).addEventListener('keydown',e=>e.stopPropagation())});
+$('cuarenta').onclick=()=>{let v=0,d=0;for(let i=1;i<=40;i++){const h=bosque({...leer(),azar:1,seed:i,T:200});if(Math.min(...h.at(-1))>0){v++;if(h.length<201)d++}}$('dice40').textContent=`Sobreviven ${v} de 40`+(d?`, ${d} de ellos creciendo sin techo.`:'.')};
+pinta()})();</script>
+<script>window.RS={pagina:"2026-12-26-bosque-que-se-cae",items:[
+{sel:"#pr-techo",tipo:"decide",id:"techo-del-lugar",titulo:"Techo del lugar y refugio, en el diseño del puma",accion:"lo escribo en el documento del ecosistema (2026-12-24-one-ecosystem.md), en la tanda 7 de NEXT_SESSION.md y, en una línea, en H5 de mundo-islas. Sin código."},
+{sel:"#pr-rasgos",tipo:"decide",id:"rasgos-en-la-tabla",titulo:"Rasgos en la tabla de cosas",accion:"lo pongo como primer paso de la tanda 5 en NEXT_SESSION.md, en el backlog y en la matriz de sistemas. El código se hace en esa sesión, no ahora."},
+{sel:"#pr-muchas",tipo:"decide",id:"muchas-partidas",titulo:"Muchas partidas, no una",accion:"añado la regla a project_instructions.md y una línea a «Hecho cuando» de las tandas 6 y 7. Sin código."}]}</script>
+<script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script>
+<script>(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script>
+</body></html>
