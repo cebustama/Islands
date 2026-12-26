@@ -7,18 +7,19 @@ Escrito el 2026-12-26 a petición de Claudio («¿convendría catalogar los pend
 ## 1. Moverse por la cuesta (`Slope`, `Relief`, `Walk`)
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
-| El surco se desvanece hasta quedar tenue | pedida 26-dic | 1 | por tiempo del mundo; no llega a cero |
-| Bajar de frente también resbala, salvo en Sigilo | pedida 26-dic | 1 | misma prueba que al subir (0,18). La ruta automática tiene que contarlo: baja en diagonal o en Sigilo. Con palo, andando: por decidir (propuesta: sostiene) |
-| Correr en cuesta resbala siempre, aun con palo | pedida 26-dic | 1 | al subir y al bajar. El mensaje dice la causa: correr, no llevar palo o no ir en Sigilo |
-| El río arrastra celda a celda | propuesta | 1, si cabe | ficha 2 de `reference/readability-lessons.md` |
+| El surco se desvanece hasta quedar tenue | hecha, 0.14.39 | 1 | por tiempo del mundo; no llega a cero |
+| Bajar de frente también resbala, salvo en Sigilo | hecha, 0.14.39 (con palo, andando, sostiene) | 1 | misma prueba que al subir (0,18). La ruta automática tiene que contarlo: baja en diagonal o en Sigilo. Con palo, andando: por decidir (propuesta: sostiene) |
+| Correr en cuesta resbala siempre, aun con palo | hecha, 0.14.39 | 1 | al subir y al bajar. El mensaje dice la causa: correr, no llevar palo o no ir en Sigilo |
+| El río arrastra celda a celda | propuesta; no cupo en la 1 | — | ficha 2 de `reference/readability-lessons.md` |
 
 ## 2. Lo que rueda y lo que pesa (`Items`, `Act`, `Bag` y la caída de la sección 1)
 Una sola pieza: un cuerpo que baja con `SlipDown`, celda a celda, y se lleva o para lo que encuentra.
 | Idea | Estado | S | Nota de diseño |
 | --- | --- | --- | --- |
-| La piedra lanzada rueda hasta abajo, y un poco más por inercia | pedida 26-dic | 1 | la inercia crece con lo bajado, con tope. Hace ruido: puede espantar o atraer |
-| Levantar y arrojar lo que no cabe en la bolsa: roca o guanaco muerto | pedida 26-dic | 1 (roca), 3 (guanaco) | ocupa las dos manos, sin palo; se anda despacio y se tira cerca |
-| Lo que cae también cuenta: aviva un fuego, calla ranas, un tronco para el tiro | aceptada 24-dic | 1, si cabe | mira la celda donde acaba; ahora, también por donde rueda |
+| La piedra lanzada rueda hasta abajo, y un poco más por inercia | hecha, 0.14.39 | 1 | la inercia crece con lo bajado, con tope. Hace ruido: puede espantar o atraer |
+| Levantar y arrojar lo que no cabe en la bolsa: roca o guanaco muerto | roca, hecha en la 0.14.39; guanaco, pedida | 1 (roca), 3 (guanaco) | ocupa las dos manos, sin palo; se anda despacio y se tira cerca |
+| Lo que cae también cuenta: aviva un fuego, calla ranas, un tronco para el tiro | fuego, ranas y luciérnagas, hechas en la 0.14.39; el tronco, solo contra animales | 1 | mira la celda donde acaba; ahora, también por donde rueda |
+| La vista sigue a la piedra que rueda | propuesta, en el wrapped «Lo que rueda» | — | como sigue ya la caída; quita el control unos segundos |
 | Empujar cosas grandes, y balsa | pedida 24-dic | — | con el tronco gigante |
 
 ## 3. Sucesos de la cuesta (pieza nueva: suceso = señal, aviso, reacción)

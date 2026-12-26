@@ -2,25 +2,25 @@
 
 Este archivo guarda siempre el arranque de la **próxima** sesión de Islands. Cuando Claudio dice «continuemos», el agente lo lee y sigue su ritual. Al cerrar cada sesión se **sustituye** (el historial está en `changelog-ssot.md`).
 
-Escrito: 2026-12-26. La caída de la 0.14.38, jugada: «está genial». **Ruta replanificada y aceptada por Claudio ese día** («Perfecto»): agrupa por pieza del código. Catálogo completo en `NoiseLab_Backlog.md`.
+Escrito: 2026-12-26, al cerrar la sesión 1 de la ruta (NoiseLab 0.14.39). Catálogo completo en `NoiseLab_Backlog.md`.
 
 ---
 
-Proyecto Islands.PCG, NoiseLab: **sesión 1, resbalines y cosas que ruedan**.
+Proyecto Islands.PCG, NoiseLab: **sesión 2, que se note que es una historia** (es la «Tanda 2» de abajo).
 
 **Antes de empezar, en dos minutos:**
 1. `git status` y `git log -3` en Islands; compararlos con `CURRENT_STATE.md`.
-2. Leer la ficha `islands-leer-la-cuesta` de «Pendientes por probar» y las respuestas del wrapped de la 0.14.35 (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, colección `respuestas`).
-3. La lectura de la cuesta (0.14.37) y la caída (0.14.38) están aprobadas: no se rehacen. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir).
-4. Medidas y decisiones de la cuesta: `research/2026-12-26-reading-a-slope.md`.
+2. Leer la ficha `islands-lo-que-rueda` de «Pendientes por probar» y las respuestas de los wrappeds «Lo que rueda» (https://claude.ai/artifact/X4D5QGWTJQaxd2SQxfVFU3) y «Elige y toca» (https://claude.ai/artifact/8VHpUa7P1tySfUbGKhMpoZ, sin contestar el 26-dic), colección `respuestas`. **Si algo de la 0.14.39 no le gustó, se arregla antes de abrir la historia.**
+3. Leer en «Textos pendientes» si `islands-hilos-frases` está lista: sin ella, las frases van marcadas ✦ IA.
+4. Sacar del S22 el registro `World made in` y `Home map:` (tiempos sin medir).
 5. Recordar el foco general (`_comun/foco.md`: Carrera y ALWTTT) en una línea.
 6. Mirar qué proyecto tiene abierto Unity: si no es el anfitrión de Islands, el puente no contesta. Se puede abrir en un editor aparte; el de ALWTTT no se toca.
 
 ## La ruta (aceptada el 26-dic)
 | Sesión | Qué | Pieza que comparte | Cubre |
 | --- | --- | --- | --- |
-| **1** (la próxima) | Resbalines y cosas que ruedan | un cuerpo que baja celda a celda | surco que se desvanece, resbalar al bajar y al correr, piedra que rueda, levantar y arrojar una roca; si cabe, lo que cae también cuenta y el río celda a celda |
-| **2** | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la 3) y herramienta en el fogón viejo |
+| **1** (hecha, 0.14.39) | Resbalines y cosas que ruedan | un cuerpo que baja celda a celda | surco que se desvanece, resbalar al bajar y al correr, piedra que rueda, levantar y arrojar una roca; si cabe, lo que cae también cuenta y el río celda a celda |
+| **2** (la próxima) | Que se note que es una historia | rastro en el suelo | tanda 2, huellas humanas (de la 3) y herramienta en el fogón viejo |
 | **3** | La cuesta está viva | sucesos: señal, aviso, reacción | piedra que cae, avalancha, derrumbe, palo que se rompe, pájaro ladrón, cargar un guanaco muerto |
 | **4** | La manada y las plantas | recoger y ofrecer | tandas 4 y 5, hojas para tocar al guanaco y fruta de temporada |
 | **5** | Madera, costa y herramientas | cosas de varias celdas | ballena y tronco gigante (de la 3), troncos anchos, lasca y hacha, araucarias y setas |
@@ -28,18 +28,6 @@ Proyecto Islands.PCG, NoiseLab: **sesión 1, resbalines y cosas que ruedan**.
 Después: **6**, el cuerpo (tanda 6, heridas y cocina), y **7**, el puma. Antes, cinco sesiones llegaban hasta el hambre; ahora entra en ellas todo lo pedido el 26-dic y el hambre pasa a ser la sexta.
 **Si una sesión se llena:** cae lo marcado «si cabe», nunca las pruebas. La 3 y la 4 son las más cargadas; se parten antes que hacerse a medias.
 **Historias** (`../../research/2026-12-24-story-threads.md`) y **ecosistema** (`../../research/2026-12-24-one-ecosystem.md`) siguen siendo las dos líneas de fondo.
-
-## Sesión 1 · Resbalines y cosas que ruedan
-1. **El surco** se desvanece con el tiempo del mundo hasta quedar muy tenue.
-2. **Bajar de frente** por donde se resbala también resbala, **salvo en Sigilo**, que es bajar con cuidado. Marco y cruceta en rojo también hacia abajo, y la ruta automática lo cuenta. *Decidir:* si el palo sostiene al bajar andando (propuesta: sí).
-3. **Correr en cuesta** resbala siempre, con palo o sin él.
-4. **Un mensaje por causa:** subir sin palo, bajar sin cuidado o correr; cada uno dice qué hacer.
-5. **La piedra lanzada rueda** hasta abajo y sigue un poco por inercia (`SlipDown` ya da el camino). Hace ruido al rodar.
-6. **Una roca que no cabe en la bolsa** se levanta con las dos manos, se arroja cerca y rueda.
-7. Si cabe: lo que cae también cuenta, y el río que arrastra celda a celda.
-
-**Antes de programar:** nota corta de investigación de la inercia (fórmula cerrada) y medir en seis laderas cuánto se rueda y cuántas bajadas normales pasan a resbalar: si casi todo bajar obliga al Sigilo, se cansa uno del juego.
-**Hecho cuando:** batería con un caso por causa de resbalón, con palo y sin él, y la piedra acaba siempre en el mismo sitio con la misma semilla.
 
 **Decisiones:** si Claudio no dice otra cosa, valen las propuestas de cada documento (D-LINK-1..3, D-THREAD-1..3, D-ECO-1..3). No se le vuelven a preguntar todas: solo la que una tanda necesite y no se pueda deshacer.
 
@@ -91,7 +79,7 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **Araucarias, piñas y setas** (aceptado el 24-dic; **van con la tanda 5**): por temperatura; setas al pie de algunos árboles, para tener comida. `research/2026-12-24-araucaria-bag-and-wounds.md` y, para las setas (changle al pie, digüeñe en la rama), `research/2026-12-24-feedback-0.14.34.md`. **Falta leer** la temporada y cuáles son venenosas.
 - **Heridas** (aceptado el 24-dic, «me gusta muchísimo»): ampollas y quemaduras primero. Inspiración, *Metal Gear Solid 3*: la herida baja el máximo hasta que sana o se cura; el hambre se oye. Falta leer una fuente buena sobre sus curas, animales y comida: lo que hay son resúmenes.
 - **Cocina:** cuando haya comida (tanda 6); entra en la caja del fuego.
-- **Lo que cae también cuenta** (aceptado el 24-dic, tanda corta): un palo o bosta que cae en una fogata la alimenta, una piedra calla ranas y apaga luciérnagas, y un tronco en medio para el tiro. `Falls` (`NoiseLab.Items.cs`) no mira nada de eso; `Feed` (`Wood.cs`) y `Startles` (`Places.cs`) ya existen. Un caso de batería por cruce, y ver si Claudio lo descubre sin que se lo digan. Origen: *Spelunky*, `research/2026-12-capturas.md`.
+- **Lo que cae también cuenta:** hecho en la 0.14.39, menos que un tronco en medio pare lo que se lanza al suelo (contra un animal ya lo para). Ver si Claudio lo descubre sin que se lo digan.
 - **Sombras que se mueven con el fuego:** investigar y medir en el S22; hay que rehacer la luz en cada latido.
 - **Ver de más lejos:** el ×0,5 (152 m) está hecho en la 0.14.35 (`NoiseLab.Far.cs`). Quedan :4 y :8 (305 y 610 m), donde un signo vale por un bloque; a :8, hasta 9 baldosas, justo `WalkTilesKept`.
 - **Seguir con la vista Mixta** (la de fábrica desde la 0.14.35; «vamos mejorándola siguiendo esa línea»).
@@ -112,6 +100,9 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 - **El peso** (`NoiseLab.Bag.cs`): `CarryMost` 8 kg, `FitsBag`, `Laden` multiplica el esfuerzo. Lo que se recoja pasa por `TakeFrom`.
 - **Resbalar** (`NoiseLab.Slope.cs`): el cuerpo siente la cuesta ×3 y resbala desde 0,18 sin palo; el terreno no se tocó (su máximo medido es 0,26).
 - **Leer la cuesta** (`NoiseLab.Relief.cs`): `SteepClass`, `SlipsBy(dx,dy)` dice si un paso resbala, la caída es una serie de pasos (`SlideOne`), uno por fotograma dibujado, y mientras dura (`Tumbling`) no se mueve nada más. Fichas de aprendizaje: `reference/readability-lessons.md`. **Texto de historia:** `StoryGold`; lo demás, blanco. **Comienzos:** `StartKit` va después de vaciar la bolsa.
+- **Por qué se resbala:** `SlipCause(de, a, modo)`; `TooSteep` es solo el suelo. Un paso de una ruta va con `WalkOneStep(..., true)` y `CarefulGait`.
+- **Lo que rueda** (`NoiseLab.Roll.cs`): `RollFrom` da el camino entero y `RollStep` lo recorre; lo que pase por el camino (espantar, sonar) va en `RollStep`, no antes. Las piedras que caen solas y la avalancha (sesión 3) salen de ahí. `SoundsAt` es el ruido de cualquier cosa en cualquier sitio.
+- **La roca** es el quinto `Item`, fuera de la bolsa: los paneles recorren `BagKinds`, no `has.Length`.
 - **Lejos** (`walkNear` = 0): el dibujo es más ancho que la ventana de reglas; `shownI/shownJ` son negativos, así que quien indexe capas de la ventana tiene que comprobar los límites.
 - **El fuego:** `Campfire` (`NoiseLab.Wood.cs`), llama = (palos / 3)² horas y luego brasas. `heatSources` guarda los dos; `EmbersAt` los distingue. La llama (`NoiseLab.Flames.cs`) es solo dibujo.
 - **`NoiseLab.Story.cs`:** mira una baldosa cada 0,35 s, en espiral. `storyX/storyY` es el lugar; `goalX/goalY`, el centro de la zona, desplazado.
@@ -123,12 +114,11 @@ Sigue a la manada y a ti con los sentidos que hay; la alarma de una manada tranq
 
 **Hecho cuando** (cada tanda): suite en verde, *Run all tests* con 0 distintas, `screens.trigger` todo True, batería sin excepciones, build en el S22, ficha en «Pendientes por probar» y wrapped.
 
-## Estado comprobado (26-dic, editor; lo de la 0.14.38, en el changelog)
-- Suite EditMode: 415 pasan, 0 fallan. Pantallas: 131 notas, ninguna sin castellano. *Run all tests* (`noiselab-tests-20261226-033335.txt`): solo cambian los tiempos. Las dos se pasaron antes del último retoque (las palabras se callan con la caja de *Interactuar* abierta); las pantallas se repitieron después.
-- Batería `ladera`: sin palo, diez resbalones de diez; con palo, ninguno. En «cuesta» se empieza con el palo en la mano: los casos «sin» piden `right stone`.
-- Puente nuevo, `ClaudeHillLab.cs` (`hill.trigger`: `home`, `sea`, `hill`).
-- Build 0.14.37 (código 36), 0 errores, instalada en el S22 por wifi el 26-dic. Sin abrir por el agente.
-**Sin verificar:** los tiempos en el S22 de rehacer el mundo, de las capas del inicio y del ×0,5.
+## Estado comprobado (26-dic, editor, 0.14.39)
+- Suite: 415 pasan, 0 fallan. *Run all tests*: los mismos recuentos que antes (`noiselab-tests-20261226-120250.txt`). Pantallas: 140 notas, 0 sin castellano.
+- Batería `rodar` (12 casos): todas como se esperaba. Rodadas desde dos ventanas en seis laderas: 693, ninguna distinta. **`RollCheck` en *Run all tests* cae en suelo llano (0 de 0): no garantiza nada ahí.**
+- `ClaudeHillLab.cs` (`hill.trigger`): además de `home`, `sea`, `hill` y `fall`, ahora `roll` (medir laderas), `slides` (la tanda jugada), `check` (rodadas desde dos ventanas) y `film` (escenas para un wrapped, a unas 20 fotos por segundo).
+**Sin verificar:** los tiempos en el S22 de rehacer el mundo, de las capas del inicio, del ×0,5 y de lo que rueda.
 
 ## Fuera de la próxima sesión
 `Runtime/`; la balsa, el hacha y el cielo.

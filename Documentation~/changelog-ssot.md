@@ -9,6 +9,16 @@
 > absence is recorded here so this file is not read as a complete history; backfilling
 > it was not in scope for the documentation-application session.
 
+## NoiseLab: slips going down, and things that roll (sample only)
+Date: 2026-12-26 (0.14.39). No runtime code changed. PL-14. Session 1 of the route accepted by Claudio that day. Measures, sources and decisions: `research/2026-12-26-slides-and-rolling.md`.
+- **Why one slips** (`SlipCause`): climbing without a staff; going down walking without one (in stealth, no); running, always, even with it. One message for each, and what to do. The red sides and arrows count the way down too. The furrow fades in an hour of the world to a fifth.
+- **A way planned takes care by itself** (`CarefulGait`): a step that would slip is taken walking or in stealth, the first that holds, and its time is counted.
+- **What rolls** (`NoiseLab.Roll.cs`): a stone or the rock goes on down from where it lands by an energy line (0.14 m of height for each metre, 1 m of head at most), with inertia where the ground levels. It sounds, and stops against trunks, boulders and animals. Seen cell by cell, with its dust.
+- **The rock**, 20 kg, lifted by *Interactuar* with both hands: no staff, torch nor running. A fifth `Item`, never in the bag (`BagKinds`).
+- **What falls counts too:** a stick or dung thrown on a fire feeds it; what falls or rolls hushes frogs and fireflies.
+- **Checks (editor):** suite 415 passed, 0 failed; *Run all tests*, the same counts as before the change; screens, 140 notes, 0 without Spanish; battery `rodar`, 12 cases, all as expected; 693 rolls from two windows on six hillsides, 0 end elsewhere (`hill.trigger`, `check`; in *Run all tests* the same check falls on level ground and proves nothing); no exception in the log.
+- **Known limits:** on a bare hillside a stone rolls up to 80 cells, out of sight. The river still carries in one go. Not played.
+
 ## NoiseLab: a slip goes down cell by cell (sample only)
 Date: 2026-12-26 (0.14.38). No runtime code changed. PL-14. Claudio on 0.14.37: how a slope is shown, «muy elegante»; the slip still looked like a jump, and it should go on down to where one would not slip. Measures: `research/2026-12-26-reading-a-slope.md`; what was learnt: `reference/readability-lessons.md` (new).
 - **The rule and the picture are one:** the steep cell is stepped on, and then one goes down a cell at a time (`SlipDown`, `SlideOne`), camera, time and furrow with it. It was two cells worked out at once and acted out afterwards.

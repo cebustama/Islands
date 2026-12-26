@@ -39,3 +39,10 @@ Cada ficha: **problema** (con sus palabras), **por qué pasaba**, **solución**,
 - **Solución (0.14.38):** se conserva la regla y se añade algo del mundo que frena: una planta, una roca o un tronco. La caída típica queda en 6–13 celdas.
 - **Aprendizaje:** medir la regla en terreno de verdad antes de darla por buena, y corregir con algo que se vea en el suelo antes que con un tope escondido. Así el arbusto pasa a ser información: *por aquí caería menos*.
 - **Estado:** probado por Claudio en el S22 el 26-dic: «la caída en sí está genial».
+
+## 4. Una cosa pequeña que se mueve entre cosas iguales
+- **Problema (0.14.39, visto en las capturas, no por Claudio):** la piedra que rueda se confundía con las piedras del suelo.
+- **Por qué pasaba:** mismo dibujo, mismo tamaño y mismo color que una docena de cosas quietas.
+- **Solución:** la que rueda es la mitad más grande y deja siete celdas de polvo que se apaga.
+- **Aprendizaje:** el movimiento no basta para que se vea algo; lo que se mueve lleva una huella que dice de dónde viene y hacia dónde va.
+- **Estado:** sin probar por Claudio.
